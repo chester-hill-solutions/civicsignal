@@ -179,6 +179,24 @@ export const ELECTION_RESULTS: CorpusPolicy = {
   requireSourceLink: true,
 };
 
+export const HYDAT: CorpusPolicy = {
+  id: 'hydat',
+  title: 'HYDAT historical hydrometric data',
+  publisher: 'Environment and Climate Change Canada (Water Office)',
+  licence: 'Open Government Licence - Canada',
+  licenceUrl: 'https://open.canada.ca/en/open-government-licence-canada',
+  redistribution: 'open',
+  attribution:
+    'Data Source: Environment and Climate Change Canada. Contains information licensed under the Open Government Licence - Canada.',
+  conditions: [
+    'Derived station metadata and a year-scoped daily series only; the raw HYDAT archive, the SQLite member and bulk exports are never emitted.',
+    'Not the official record; Environment and Climate Change Canada supplies the data "as is".',
+  ],
+  excerptMaxChars: 0,
+  allowFullText: false,
+  requireSourceLink: true,
+};
+
 export const CORPUS_POLICIES: CorpusPolicy[] = [
   STATUTES_CANADA,
   STATUTES_ONTARIO,
@@ -190,6 +208,7 @@ export const CORPUS_POLICIES: CorpusPolicy[] = [
   GDELT,
   BILLS_CANADA,
   ELECTION_RESULTS,
+  HYDAT,
 ];
 
 export const POLICIES_BY_ID: Map<string, CorpusPolicy> = new Map(

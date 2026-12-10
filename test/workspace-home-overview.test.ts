@@ -49,6 +49,14 @@ describe('Workspace overview layout contract', () => {
     expect(rail.trim()).toMatch(/^<RecentBriefings[^>]*\/>\s*<RecentWatch[^>]*\/>$/);
   });
 
+  it('leads with the inbox strip above both columns', () => {
+    const layout = between('export default function WorkspaceHome', '\n}');
+    const inbox = layout.indexOf('<InboxStrip ');
+    expect(inbox).toBeGreaterThanOrEqual(0);
+    expect(inbox).toBeLessThan(layout.indexOf('<RecentFiles '));
+    expect(inbox).toBeLessThan(layout.indexOf('<div className="workspace-home-rail">'));
+  });
+
   it('labels the watch section with home-updated instead of home-watch', () => {
     expect(source).toContain('aria-labelledby="home-updated"');
     expect(source).toContain('id="home-updated"');
@@ -56,13 +64,17 @@ describe('Workspace overview layout contract', () => {
     expect(source).not.toContain('id="home-watch"');
   });
 
-  it('keeps both languages of the renamed copy', () => {
-    expect(source).toContain("watch: 'Recently updated'");
-    expect(source).toContain("watch: 'Mis à jour récemment'");
+  it('keeps one page h1, an h2 per section and an h3 per row', () => {
+    const layout = between('export default function WorkspaceHome', '\n}');
+    expect(layout.match(/<h1 /g)).toHaveLength(1);
+    expect(source).toContain('<h2 id={id}>{title}</h2>');
+    expect(source).toContain('<h2 id="home-inbox">{t.inbox}</h2>');
+    expect(source.match(/<h3 className="workspace-editorial-title">/g)?.length).toBeGreaterThanOrEqual(3);
   });
 
   it('keeps every existing section id and link label', () => {
     for (const kept of [
+      'home-inbox',
       'home-policy-files',
       'home-briefings',
       "watchLink: 'Open Watchlist'",
@@ -73,8 +85,20 @@ describe('Workspace overview layout contract', () => {
     }
   });
 
+  it('keeps both languages of the inbox and panel copy', () => {
+    expect(source).toContain("watch: 'Recently updated'");
+    expect(source).toContain("watch: 'Mis à jour récemment'");
+    for (const key of [
+      'inbox', 'reviewed', 'markedReviewed', 'firstVisit', 'firstVisitDetail', 'newSince', 'newBreakdown',
+      'needAction', 'flagged', 'draftBriefs', 'draftAttention', 'loadingActivity', 'activityUnavailable',
+      'loadingWatch', 'watchUnavailable', 'loadingBriefs', 'briefsUnavailable', 'loadingFiles', 'filesUnavailable',
+    ]) {
+      expect(source.match(new RegExp(`\\b${key}:`, 'g'))?.length, key).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it('keeps the watch summary line and the existing empty states', () => {
-    expect(source).toContain('{t.watchSummary(watchCount, flagCount, gazetteAvailable)}');
+    expect(source).toContain('{t.watchSummary(activity.watchCount, activity.flagCount, gazetteAvailable)}');
     for (const kept of ['noWatched', 'noBriefs', 'noFiles', 'create']) {
       expect(source).toMatch(new RegExp(kept + ':\\s'));
     }
@@ -84,6 +108,78 @@ describe('Workspace overview layout contract', () => {
     for (const key of ['noWatched', 'noChecks', 'noChecksUnavailable', 'unreadable', 'partial']) {
       expect(source.match(new RegExp(`\\b${key}:`, 'g'))?.length).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe('Workspace overview streaming', () => {
+  it('returns the deferred slices from the loader instead of awaiting them', () => {
+    const loader = between('export async function loader', '\n}');
+    // Workspace access and the visit baseline are awaited inside readWorkspaceOverview.
+    expect(loader).toContain('await readWorkspaceOverview(');
+    expect(loader).not.toMatch(/await\s+overview\.deferred/u);
+    expect(loader).not.toMatch(/Promise\.all\(\[\s*overview\.deferred/u);
+    expect(loader).not.toMatch(/await\s+[^;\n]*deferred/u);
+    expect(loader).toContain('visitBaseline: overview.visitBaseline');
+    expect(loader).toContain('deferred: overview.deferred');
+  });
+
+  it('streams each secondary panel with a Suspense fallback and real error UI', () => {
+    for (const [name, end] of [
+      ['RecentWatch', 'function RecentBriefings('],
+      ['RecentBriefings', 'function RecentFiles('],
+      ['RecentFiles', 'export default function WorkspaceHome'],
+    ]) {
+      const panel = between(`function ${name}(`, end);
+      expect(panel, name).toContain('<Suspense');
+      expect(panel, name).toContain('<Await');
+      expect(panel, name).toMatch(/fallback=\{<PanelLoading/);
+      expect(panel, name).toContain('errorElement={<PanelError');
+    }
+  });
+
+  it('gives fallbacks and error elements their own honest UI', () => {
+    const loading = between('function PanelLoading(', 'function PanelError(');
+    expect(loading).toContain('aria-live="polite"');
+    expect(loading).toContain('workspace-home-skeleton');
+    const error = between('function PanelError(', 'function InboxStrip(');
+    expect(error).toContain('role="alert"');
+    expect(error).toContain('{retry}');
+    expect(error).toContain('href=');
+  });
+});
+
+describe('Workspace overview inbox', () => {
+  const strip = between('function InboxStrip(', 'type RecentWatchOverview');
+
+  it('offers a Reviewed action that posts the review intent', () => {
+    expect(strip).toContain('<form method="post"');
+    expect(strip).toContain('name="intent" value="review"');
+    expect(strip).toContain('<button type="submit"');
+    expect(strip).toContain('disabled={reviewing}');
+  });
+
+  it('announces the review only after the redirect, never on first paint', () => {
+    expect(strip).toContain('aria-live="polite"');
+    expect(strip).toContain("announced ? t.markedReviewed : ''");
+    expect(strip).toContain('useState(false)');
+    expect(strip).toContain('wasReviewing.current');
+  });
+
+  it('states a first visit honestly instead of showing everything as new', () => {
+    expect(strip).toContain('visitBaseline === null');
+    expect(strip).toContain('t.firstVisit');
+    expect(strip).toContain('t.firstVisitDetail');
+    expect(strip).toContain('visitBaseline !== null &&');
+  });
+
+  it('breaks the new counts out and links action-needed items to their surfaces', () => {
+    expect(strip).toContain('t.newSince(fresh)');
+    expect(strip).toContain('t.newBreakdown(activity.newSinceVisit)');
+    expect(strip).toContain('t.needAction(urgent)');
+    expect(strip).toContain('workspaceWatchlistHref(workspace.id)');
+    expect(strip).toContain('workspaceBriefingsHref(workspace.id)');
+    expect(strip).toContain('activity.flagCount > 0 &&');
+    expect(strip).toContain('activity.draftBriefCount > 0 &&');
   });
 });
 
@@ -110,8 +206,8 @@ describe('Workspace overview recent checks', () => {
 
   it('shows the partial notice next to the list, never instead of it', () => {
     const watch = between('function RecentWatch(', 'function RecentBriefings(');
-    expect(watch).toContain('{recentWatchShowsPartial(overview) && <p className="workspace-editorial-meta">{t.partial}</p>}');
-    expect(watch).toContain(' : empty && <p className="workspace-surface-empty">{t[empty]}</p>}');
+    expect(watch).toContain('{recentWatchShowsPartial(signals) && <p className="workspace-editorial-meta">{t.partial}</p>}');
+    expect(watch).toContain(': empty && <p className="workspace-surface-empty">{t[empty]}</p>}');
   });
 
   const emptyState = sourceFunction('recentWatchEmptyState');

@@ -68,5 +68,9 @@
     // a minute share the load.
     "crons": ["23 11 * * *"]
   },
-  "workers_dev": true
+  // Private: the scheduler is not a surface. Any HTTP caller with the secret
+  // reaches POST /run by binding or by an operator's own run; workers.dev and
+  // preview URLs must stay off (docs/PUBLIC-SURFACE.md).
+  "workers_dev": false,
+  "preview_urls": false
 }

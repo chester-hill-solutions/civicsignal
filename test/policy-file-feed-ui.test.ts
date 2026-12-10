@@ -190,3 +190,153 @@ describe('Phase-5 week-change Reviewed wiring', () => {
     expect(weekChangeCopyFor(weekChange({ state: 'partial-coverage', count: 1 }), 'en')?.showReviewed).toBe(true);
   });
 });
+
+function cssRule(source: string, selector: string): string {
+  // Only a rule that starts a line: variants such as
+  // ".feed-row-dismissed .feed-row-title" must not shadow the base rule.
+  let start = source.indexOf(selector);
+  while (start >= 0) {
+    let before = start - 1;
+    while (before >= 0 && (source[before] === ' ' || source[before] === '\t')) before -= 1;
+    if (before < 0 || source[before] === '\n') break;
+    start = source.indexOf(selector, start + selector.length);
+  }
+  if (start < 0) throw new Error(`missing selector ${selector}`);
+  const open = source.indexOf('{', start + selector.length);
+  let depth = 0;
+  for (let index = open; index < source.length; index += 1) {
+    if (source[index] === '{') depth += 1;
+    if (source[index] !== '}') continue;
+    depth -= 1;
+    if (depth === 0) return source.slice(open + 1, index);
+  }
+  throw new Error(`unterminated rule ${selector}`);
+}
+
+function mediaBlocks(source: string, query: string): string[] {
+  const blocks: string[] = [];
+  let index = source.indexOf(query);
+  while (index >= 0) {
+    const open = source.indexOf('{', index);
+    let depth = 0;
+    for (let cursor = open; cursor < source.length; cursor += 1) {
+      if (source[cursor] === '{') depth += 1;
+      if (source[cursor] !== '}') continue;
+      depth -= 1;
+      if (depth === 0) { blocks.push(source.slice(open + 1, cursor)); break; }
+    }
+    index = source.indexOf(query, index + query.length);
+  }
+  return blocks;
+}
+
+describe('Policy file feed visual hierarchy contracts', () => {
+  const css = readFileSync(new URL('../services/home/app/app.css', import.meta.url), 'utf8');
+  const feedSource = readFileSync(new URL('../services/home/app/policy-file-feed.tsx', import.meta.url), 'utf8');
+
+  it('locks the policy-file type scale, scoped away from the generic page clamps', () => {
+    const h1 = cssRule(css, '.policy-file .policy-file-header h1');
+    expect(h1).toContain('font-size: 1.5rem');
+    expect(h1).toContain('font-weight: 650');
+    expect(h1).toContain('line-height: 1.25');
+
+    const feedH2 = cssRule(css, '.policy-file-feed-head h2');
+    expect(feedH2).toContain('font-size: 1.125rem');
+    expect(feedH2).toContain('font-weight: 650');
+    expect(feedH2).toContain('line-height: 1.3');
+
+    const pageTitle = cssRule(css, '.policy-file-page-title');
+    expect(pageTitle).toContain('font-size: 1.125rem');
+    expect(pageTitle).toContain('font-weight: 650');
+  });
+
+  it('makes group headers sentence-case labels, not uppercase footnotes', () => {
+    const groupHead = cssRule(css, '.policy-file-feed .feed-group-head h3');
+    expect(groupHead).toContain('font-size: .8125rem');
+    expect(groupHead).toContain('font-weight: 600');
+    expect(groupHead).toContain('color: var(--foreground)');
+    expect(groupHead).toContain('text-transform: none');
+    expect(groupHead).not.toContain('uppercase');
+  });
+
+  it('renders counts as badges inside the feed h2 and every collapsed summary', () => {
+    expect(feedSource).toContain('<h2 id="policy-file-feed-title">{t.heading} <span className="feed-count-badge">{visible.length}</span></h2>');
+    expect(feedSource).not.toContain('policy-file-feed-count');
+    expect(css).not.toContain('.policy-file-feed-count');
+    expect(feedSource).toContain('<span className="feed-count-badge">{likelyAll.length}</span>');
+    expect(feedSource).toContain('<summary>{t.passing} <span className="feed-count-badge">{passing.length}</span></summary>');
+    expect(feedSource).toContain('<summary>{t.dismissed} <span className="feed-count-badge">{dismissed.length}</span></summary>');
+    expect(feedSource).toContain('<summary>{t.allMatchesAudit} <span className="feed-count-badge">{visible.length}</span></summary>');
+
+    const badge = cssRule(css, '.feed-count-badge');
+    for (const declaration of ['display: inline-flex', 'justify-content: center', 'min-inline-size: 1.4rem',
+      'padding: .05rem .35rem', 'border-radius: 999px', 'background: var(--muted)',
+      'color: var(--muted-foreground)', 'font-size: 11px', 'font-weight: 600']) {
+      expect(badge).toContain(declaration);
+    }
+  });
+
+  it('gives every collapsed group a 44px, 13px/600 foreground summary', () => {
+    const collapsed = cssRule(css, '.feed-passing > summary, .feed-dismissed > summary, .feed-all > summary');
+    expect(collapsed).toContain('min-block-size: 44px');
+    expect(collapsed).toContain('font-size: 13px');
+    expect(collapsed).toContain('font-weight: 600');
+    expect(collapsed).toContain('color: var(--foreground)');
+    const semantic = cssRule(css, '.semantic-related > summary');
+    expect(semantic).toContain('min-block-size: 44px');
+    expect(semantic).toContain('font-size: 13px');
+    expect(semantic).toContain('font-weight: 600');
+    expect(semantic).toContain('color: var(--foreground)');
+  });
+
+  it('keeps the toolbar lighter than a feed row while preserving 44px targets', () => {
+    const typeSelect = cssRule(css, '.feed-filter-bar select');
+    expect(typeSelect).toContain('font-size: 12px');
+    expect(typeSelect).toContain('min-block-size: 44px');
+    const filters = cssRule(css, '.feed-filters > summary');
+    expect(filters).toContain('font-size: 12px');
+    expect(filters).toContain('font-weight: 600');
+    expect(filters).toContain('min-block-size: 44px');
+  });
+
+  it('renders coverage inside the Filters panel instead of its own disclosure', () => {
+    const panelStart = feedSource.indexOf('className="feed-filters-panel"');
+    expect(panelStart).toBeGreaterThan(-1);
+    const panel = feedSource.slice(panelStart, feedSource.indexOf('</details>', panelStart));
+    expect(panel).toContain('className="feed-coverage"');
+    expect(panel).toContain('className="feed-coverage-summary"');
+    expect(panel).toContain('<ul aria-label={t.coverageList}>');
+    expect(feedSource).not.toContain('<details className="feed-coverage"');
+    expect(css).not.toContain('.feed-coverage > summary');
+    expect(cssRule(css, '.feed-coverage ul')).toContain('minmax(min(12rem, 100%), 1fr)');
+  });
+
+  it('hides the skip link by clipping and fully restores it on focus', () => {
+    const hidden = cssRule(css, '.skip-link');
+    expect(hidden).toContain('clip-path: inset(50%)');
+    expect(hidden).toContain('inline-size: 1px');
+    expect(hidden).toContain('block-size: 1px');
+    expect(hidden).toContain('overflow: hidden');
+    expect(hidden).toContain('white-space: nowrap');
+    expect(hidden).not.toContain('translateY(-200%)');
+    expect(css).not.toContain('translateY(-200%)');
+
+    const focused = cssRule(css, '.skip-link:focus');
+    expect(focused).toContain('clip-path: none');
+    expect(focused).toContain('inline-size: auto');
+    expect(focused).toContain('block-size: auto');
+  });
+
+  it('pins row title, meta and why so the hierarchy change cannot drift them', () => {
+    const title = cssRule(css, '.feed-row-title');
+    expect(title).toContain('font-size: 15px');
+    expect(title).toContain('font-weight: 650');
+    expect(cssRule(css, '.feed-row-meta')).toContain('font-size: 12px');
+    expect(cssRule(css, '.feed-row-why')).toContain('font-size: 11px');
+
+    const mobile = mediaBlocks(css, '@media (max-width: 40rem)').find(block => block.includes('.feed-row-meta'));
+    expect(mobile).toBeDefined();
+    expect(mobile).not.toMatch(/\.feed-row-meta\s*\{[^}]*font-size/u);
+    expect(mobile).not.toMatch(/\.feed-row-why\s*\{[^}]*font-size/u);
+  });
+});

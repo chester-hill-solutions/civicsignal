@@ -129,7 +129,7 @@ readback.
 
 | Family | Collection | Cron | Hosted preflight | Native readback |
 |---|---|---|---|---|
-| DAT-05 | `federal-hydrometric-data` | Sun 21:00 | **passed isolated preflight**. One cold-start API occurrence verified 8,057 stations per language and 25 sources through a private R2 restore and offline replay. Historical HYDAT stayed outside the catalogue. [Private station-catalogue proof](evidence/2026-12-03/dat-05-private-catalogue-staging.json) | Scheduled receipt pending |
+| DAT-05 | `federal-hydrometric-data` | 1st 21:00 (monthly) | **passed isolated preflight**. One cold-start API occurrence verified 8,057 stations per language and 25 sources through a private R2 restore and offline replay. Historical HYDAT stayed outside the catalogue. The lane now retains a compact station projection and records status and identity changes in the receipt. [Private station-catalogue proof](evidence/2026-12-03/dat-05-private-catalogue-staging.json) | Dec 6 21:00 receipt passed; first monthly occurrence due Jan 1 |
 | GOV-23 | `federal-corporations` | Sun 21:00 | **passed** — 1,583,736 paired, 19 sources, 12 chunks. 585 MB download once a week. [evidence](evidence/2026-12-02/preflight-federal-corporations-hosted.json) | Dec 6 21:00 UTC |
 | DAT-08 | `federal-open-data-catalogue` | Sun 21:00 | **passed** — 36,331 records, 5 sources; manifest 94 MiB, 17 chunks, 272 MB workspace. [evidence](evidence/2026-12-02/preflight-federal-open-data-catalogue-hosted.json) | Dec 6 21:00 UTC |
 | PAR-04 | `parliament-bills` | Sun 21:00 | **passed** — 467 records (207+207+53), 14 sources. Pinned to 45-1/C-5; the session is explicit in `args`. [evidence](evidence/2026-12-02/preflight-parliament-bills-hosted.json) | Dec 6 21:00 UTC |
@@ -405,7 +405,7 @@ Use the [private December 5–6 checklist](../ops/december-5-6-readbacks/README.
 | FIN-03 | Appropriation Workflow reusing Publications inputs; `special-warrants.py` alone is an A slice |
 | REG-08 | Qualify the Gazette lifecycle phase on its standing occurrence using the merged volume 156 bootstrap. Wider historical coverage and the read model remain open. |
 | GOV-23 | Bulk runner, preferably Institution coverage; ~585 MB originals and 1.58M paired IDs |
-| DAT-05 | Station catalogue as A; full HYDAT needs a separate bulk lane and disk budget |
+| DAT-05 | Monthly compact station projection as A; full HYDAT needs a separate bulk lane and disk budget |
 | DAT-08 | Shared partitioned/versioned open-data catalogue lane, preferably Institution coverage |
 
 ### C — primary-source access limit for the outstanding scope
@@ -431,3 +431,62 @@ Use the [private December 5–6 checklist](../ops/december-5-6-readbacks/README.
 - 2026-12-02: the two daily readbacks were captured and replayed. REG-17 passed its first complete standing receipt: 68,909 records, three sources, 34,453 paired publisher IDs, no English-only IDs, and the eight-to-three language asymmetry now resolved to three French-only IDs. REG-16 degraded on a publisher connection reset during acquisition and kept its 2026-12-01 complete state; the next daily occurrence is Dec 3 14:30 UTC. The two shell automations that were scheduled for 15:00 UTC wrote zero-byte files, so both commands were rerun interactively; a later automation-shell run of the same command completed in about 15 seconds, which points at a slow first restore being cut off. The 34 per-family shell readbacks were replaced by agent-driven sweeps at 02:00 and 15:30 UTC that retry and reject empty receipts. [December 2 readback](evidence/2026-12-02/native-readback.json)
 - 2026-12-02 (batch 8): `services/publications/collections.json` became the single source for 71 collections, generating the Worker enum, cron batches and Dockerfile collector regions. FIN-03 special warrants, LAW-08 treaty register and REG-21 transportation safety passed local acquisition and independent replay (2/70/14 records). Hosted preflight and native readbacks remain open.
 - 2026-12-02 (ledger and cold start): `50611b7c` added cold start for new collections and a per-run ledger object. `elections-canada-results` completed on the same image (343 records, ledger row written); three gc.ca collections degraded on transport read timeouts, with the ledger recording each. Bounded collectors now retry twice with backoff, serialize per host, and name the failing URL.
+
+
+## Local Home development against the API
+
+The public host is the Home Worker. Home forwards `/api/*` to the API Worker
+through the `CIVICSIGNAL_API` service binding, so there is no separate public
+API hostname. Local Home needs a reachable API; the `CIVICSIGNAL_API_URL`
+setting is the escape hatch that makes Home use `fetch` instead of the binding.
+
+Start from the committed template:
+
+```sh
+cp services/home/dev.vars.example services/home/.dev.vars
+```
+
+The copy is gitignored. Put a real workspace key in it and never commit the
+file. `CIVICSIGNAL_API_URL` accepts `https://` or `http://localhost:8787`
+(likewise `127.0.0.1`).
+
+### Option A — a local API worker
+
+```sh
+cf dev                      # repo root; the API Worker on http://127.0.0.1:8787
+cd services/home && cf dev  # Home on http://localhost:5175
+```
+
+Set `CIVICSIGNAL_API_URL=http://127.0.0.1:8787`. The local API uses local D1
+simulations, so its auth store starts empty: the key must exist in the local
+`AUTH_DB` with `civicsignal.retrieve` and a billing row in
+`civic_workspace_billing`, or the API answers 401/403. The route also needs
+`PARLVU_PREVIEW=on` (it is on in the committed `wrangler.jsonc`).
+
+### Option B — a remote-backed local API worker
+
+```sh
+cf dev --remote             # repo root; current code against deployed bindings
+```
+
+This is Worker-only (no Docker) and uses the deployed D1, KV, R2 and auth store,
+so an existing workspace key works. Point Home at
+`CIVICSIGNAL_API_URL=http://127.0.0.1:8787`. This is the quickest way to see
+the calendar live panel with today's real ParlVu feed.
+
+### Option C — the public surface
+
+`CIVICSIGNAL_API_URL=https://civicsignal.chesterhillsolutions.ca` also works
+when the deployed surface is current: Home serves `/api/parlvu/live` by
+forwarding it to the API. It adds a public round trip, so prefer A or B while
+developing.
+
+Do not use retired preview hosts. In particular
+`https://preview-policy-feed-civicsignal.chester-hill-solutions.workers.dev`
+answers 404; with that URL the calendar live panel correctly reports
+"Live information is unavailable right now" for every workspace.
+
+The ParlVu live feed is authenticated but not workspace-scoped. One configured
+feed key can serve any signed-in workspace, and the API meters each read to the
+key's issuing workspace. Keep that workspace's allowance in mind when testing.
+

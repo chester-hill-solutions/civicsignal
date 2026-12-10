@@ -108,6 +108,9 @@ export interface ParlvuLiveSessionView {
   stale: boolean;
   mediaStartAt: string | null;
   mediaEndAt: string | null;
+  /** Stream-clock anchor written by capture; null until S3. */
+  clockAnchorMs: number | null;
+  clockAnchorWallMs: number | null;
   scheduledStartAt: string | null;
   actualStartAt: string | null;
   actualEndAt: string | null;
@@ -119,8 +122,42 @@ export interface ParlvuLiveSessionView {
   hansard: ParlvuHansardEdition | null;
 }
 
+/** An official source the live response points at, never a redistributed copy. */
+export interface ParlvuAttributionLink {
+  label: string;
+  url: string;
+}
+
+/**
+ * Attribution carried by every public response: ParlVu supplied the live
+ * metadata, Hansard is the official record once published. The notice states
+ * the bridge in both languages so a client cannot present the live feed as the
+ * record of what was said.
+ */
+export interface ParlvuAttribution {
+  parlvu: ParlvuAttributionLink;
+  hansard: ParlvuAttributionLink;
+  notice: { en: string; fr: string };
+}
+
+export const PARLVU_ATTRIBUTION: ParlvuAttribution = {
+  parlvu: {
+    label: 'ParlVu (Parliament of Canada)',
+    url: 'https://parlvu.parl.gc.ca/',
+  },
+  hansard: {
+    label: 'Debates (Hansard) - official record',
+    url: 'https://www.ourcommons.ca/en/parliamentary-business/debates',
+  },
+  notice: {
+    en: 'Live meeting metadata from ParlVu. ParlVu is the only record until Hansard publishes the official debate.',
+    fr: 'Métadonnées des séances en direct de ParlVu. ParlVu est le seul compte rendu jusqu’à la publication du hansard officiel.',
+  },
+};
+
 export interface ParlvuLiveResponse {
   fetchedAt: number;
+  attribution: ParlvuAttribution;
   sessions: ParlvuLiveSessionView[];
 }
 
@@ -190,6 +227,8 @@ function sessionView(row: Record<string, unknown>, now: number): ParlvuLiveSessi
     stale: now - lastSeenAt > PARLVU_FRESH_MS,
     mediaStartAt: nullableString(row.media_start_at),
     mediaEndAt: nullableString(row.media_end_at),
+    clockAnchorMs: row.clock_anchor_ms === null || row.clock_anchor_ms === undefined ? null : Number(row.clock_anchor_ms),
+    clockAnchorWallMs: row.clock_anchor_wall_ms === null || row.clock_anchor_wall_ms === undefined ? null : Number(row.clock_anchor_wall_ms),
     scheduledStartAt: nullableString(row.scheduled_start_at),
     actualStartAt: nullableString(row.actual_start_at),
     actualEndAt: nullableString(row.actual_end_at),
@@ -200,16 +239,33 @@ function sessionView(row: Record<string, unknown>, now: number): ParlvuLiveSessi
   };
 }
 
+const SESSION_COLUMNS = `id, content_entity_id, event_date, title, venue, channel_kind,
+  player_url, status, media_start_at, media_end_at, clock_anchor_ms, clock_anchor_wall_ms,
+  scheduled_start_at, actual_start_at, actual_end_at, last_seen_at, streams_json,
+  hansard_chamber, hansard_sitting_id, hansard_language, hansard_citation_url, superseded_at`;
+
 /** Today's rows, newest page signal first. */
 export async function readParlvuLiveSessions(db: D1Database, eventDate: string, now: number): Promise<ParlvuLiveResponse> {
-  const rows = await db.prepare(`SELECT id, content_entity_id, event_date, title, venue, channel_kind,
-      player_url, status, media_start_at, media_end_at, scheduled_start_at, actual_start_at,
-      actual_end_at, last_seen_at, streams_json, hansard_chamber, hansard_sitting_id,
-      hansard_language, hansard_citation_url, superseded_at
+  const rows = await db.prepare(`SELECT ${SESSION_COLUMNS}
     FROM parlvu_live_session WHERE event_date = ? ORDER BY last_seen_at DESC`)
     .bind(eventDate)
     .all<Record<string, unknown>>();
-  return { fetchedAt: now, sessions: rows.results.map((row) => sessionView(row, now)) };
+  return { fetchedAt: now, attribution: PARLVU_ATTRIBUTION, sessions: rows.results.map((row) => sessionView(row, now)) };
+}
+
+/**
+ * One session by its storage id (`content_entity_id:event_date`), for the
+ * public caption surface. Returns null when the row is absent, so a caption
+ * that outlived a pruned live row is still readable as its own record.
+ */
+export async function readParlvuSessionById(
+  db: D1Database,
+  id: string,
+  now: number,
+): Promise<ParlvuLiveSessionView | null> {
+  const row = await db.prepare(`SELECT ${SESSION_COLUMNS} FROM parlvu_live_session WHERE id = ?`)
+    .bind(id).first<Record<string, unknown>>();
+  return row === null ? null : sessionView(row, now);
 }
 
 function editionCitation(value: unknown): string | null {

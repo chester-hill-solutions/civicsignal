@@ -14,9 +14,10 @@
  *
  *     CIVICSIGNAL_KEY=… bun scripts/diagnose-documents.ts ["Criminal Code section 322", …]
  */
-const API = 'https://api.civicsignal.chesterhillsolutions.ca';
-const ENCODER = 'https://civicsignal-encoder.chester-hill-solutions.workers.dev';
 import { readFileSync } from 'node:fs';
+import { encoderEndpoint, PUBLIC_ORIGIN } from './lib/public-endpoints';
+
+const API = PUBLIC_ORIGIN;
 
 const apiKey = process.env.CIVICSIGNAL_KEY ?? '';
 if (!apiKey) {
@@ -45,7 +46,7 @@ async function fetchProvision(topic: string): Promise<Item | undefined> {
 }
 
 async function embedDocument(title: string, text: string): Promise<number[]> {
-  const response = await fetch(`${ENCODER}/embed`, {
+  const response = await fetch(encoderEndpoint('/embed'), {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
     body: JSON.stringify({ texts: [text], titles: [title] }),
@@ -55,7 +56,7 @@ async function embedDocument(title: string, text: string): Promise<number[]> {
 }
 
 async function embedQuery(text: string): Promise<number[]> {
-  const response = await fetch(`${ENCODER}/embed-query`, {
+  const response = await fetch(encoderEndpoint('/embed-query'), {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
     body: JSON.stringify({ texts: [text] }),

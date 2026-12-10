@@ -12,14 +12,17 @@
     "APP_ORIGIN": "https://civicsignal.chesterhillsolutions.ca",
     "APP_STAFF_DOMAIN": "chsolutions.ca",
     "STAGING_PUBLICATIONS_ACCOUNT_ID": "ad5ec479b9a421faa2ed06c3d1c2b23a",
-    "PARLVU_PREVIEW": "off"
+    "PARLVU_PREVIEW": "on"
   },
   "r2_buckets": [
     { "binding": "STAGING_PUBLICATIONS", "bucket_name": "civicsignal-stage-weekly" },
     { "binding": "STAGING_DAILY_REPORTS", "bucket_name": "civicsignal-stage-funding" },
     { "binding": "STAGING_CONSULTATION_REPORTS", "bucket_name": "civicsignal-stage-consultations" }
   ],
-  "services": [{ "binding": "CIVICSIGNAL_API", "service": "civicsignal" }],
+  "services": [
+    { "binding": "CIVICSIGNAL_API", "service": "civicsignal" },
+    { "binding": "DAT_05", "service": "civicsignal-stage-dat-05" }
+  ],
   "d1_databases": [{
     "binding": "APP_AUTH_DB",
     "database_name": "civicsignal-app-auth",
@@ -30,6 +33,14 @@
     "database_name": "civicsignal",
     "database_id": "8056b1a0-f858-4f89-a332-91f7f350eb7b",
     "migrations_dir": "../../migrations"
+  }, {
+    "binding": "API_AUTH_DB",
+    "database_name": "civicsignal-api-auth",
+    "database_id": "e86875e3-77cb-473f-b4a1-8d37c77edafd"
+  }, {
+    "binding": "CAPTIONS_DB",
+    "database_name": "civicsignal-stage-parlvu-captions",
+    "database_id": "5c297eb4-6750-46b1-b67f-f0bec378ca74"
   }, {
     "binding": "PIPELINE_LEDGER_DB",
     "database_name": "civicsignal-stage-pipeline-control",

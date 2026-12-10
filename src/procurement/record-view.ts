@@ -27,7 +27,7 @@ export const recordCopy = {
     copied: 'Copied',
     source: 'Source',
     records: (n: number) => n === 1 ? '1 record' : `${n} records`,
-    notObservedRule: 'If a later import omits this record, the page says “not observed”. That does not mean DND removed it.',
+    notObservedRule: 'If a later import omits this record, the page says “not observed”. That does not mean the organization removed it.',
     contracts: (n: number) => n === 1 ? '1 contract' : `${n} contracts`,
     actionHeading: 'Can I still act?',
     closing: 'Closing',
@@ -54,7 +54,7 @@ export const recordCopy = {
     diffUnavailable: 'An amendment arrived; a field-level diff is unavailable. Check the official amendment.',
     noCitation: 'No citation',
     notRemoved: 'Not observed is not removed.',
-    knownGap: 'M1 monitors and briefs. It does not explain why DND is buying. The cited reason layer is M2.',
+    knownGap: 'M1 monitors and briefs. It does not explain why an organization is buying. The cited reason layer is M2.',
     moneyRule: 'Award-notice value only. We never add award notices, contract history and proactive disclosure.',
     connected: 'Connected',
     notConnected: 'Not connected',
@@ -117,7 +117,7 @@ export const recordCopy = {
     copied: 'Copié',
     source: 'Source',
     records: (n: number) => n === 1 ? '1 document' : `${n} documents`,
-    notObservedRule: 'Si une importation ultérieure omet cette fiche, la page indique « non observé ». Cela ne signifie pas que le MDN l’a retirée.',
+    notObservedRule: 'Si une importation ultérieure omet cette fiche, la page indique « non observé ». Cela ne signifie pas que l’organisation l’a retirée.',
     contracts: (n: number) => n === 1 ? '1 contrat' : `${n} contrats`,
     actionHeading: 'Puis-je encore agir ?',
     closing: 'Clôture',
@@ -144,7 +144,7 @@ export const recordCopy = {
     diffUnavailable: 'Une modification est arrivée; aucune différence par champ n’est disponible. Consultez la modification officielle.',
     noCitation: 'Aucune référence',
     notRemoved: 'Non observé ne signifie pas retiré.',
-    knownGap: 'La version M1 surveille et prépare des briefings. Elle n’explique pas pourquoi le MDN achète. La couche de raisons citées est la M2.',
+    knownGap: 'La version M1 surveille et prépare des briefings. Elle n’explique pas pourquoi une organisation achète. La couche de raisons citées est la M2.',
     moneyRule: 'Valeur des avis d’attribution seulement. Nous n’additionnons jamais les avis d’attribution, l’historique des contrats et la divulgation proactive.',
     connected: 'Relié',
     notConnected: 'Non relié',
@@ -210,7 +210,7 @@ export type RecordChangeView = {
 };
 export type RecordWhoRole = {
   role: string; label: string; stated: boolean; conflict: boolean;
-  organizations: { name: string; citation: number | null }[];
+  organizations: { id: string; name: string; citation: number | null }[];
 };
 export type RecordAward = {
   contractNumber: string; awardedAt: string | null; amount: string | null; dateAnomaly: boolean; citation: number | null;
@@ -410,7 +410,12 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
   if (latest) addUsedFor(latest.citation, copy.whatChanged);
   for (const change of changes) addUsedFor(page.changePanel.changes.find(item => item.changeId === change.id)?.citation, copy.whatChanged);
   for (const edition of page.timeline) addUsedFor(edition.citation, copy.amendments);
-  for (const role of data.who.roles) for (const org of role.organizations) addUsedFor(org.citation, copy.who);
+  // Name the organization on the citation itself: a reader who follows [n]
+  // should see which party it was used for, not only the generic "Who".
+  for (const role of data.who.roles) for (const org of role.organizations) {
+    const name = lang === 'fr' ? org.nameFr ?? org.nameEn : org.nameEn;
+    addUsedFor(org.citation, `${copy.who}: ${name}`);
+  }
   for (const award of data.awardHistory.awards) addUsedFor(award.citation, copy.awards);
 
   const observation = data.coverage.observation.note[lang];
@@ -470,6 +475,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     who: data.who.roles.map(role => ({
       role: role.role, label: role.label[lang], stated: role.stated, conflict: role.conflict,
       organizations: role.organizations.map(org => ({
+        id: org.id,
         name: lang === 'fr' ? org.nameFr ?? org.nameEn : org.nameEn,
         citation: citationIndex(org.citation),
       })),

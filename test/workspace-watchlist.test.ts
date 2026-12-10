@@ -9,6 +9,17 @@ const owner = { workspaceId: 'research', userId: 'owner' };
 const reader = { ...owner, userId: 'reader' };
 const other = { workspaceId: 'other', userId: 'owner' };
 const checkedAt = '2026-12-03T14:30:00Z';
+
+// The overview streams its lists and counts; this test reads every slice so the
+// existing flat-shape expectations stay one object.
+async function readOverview(...args: Parameters<typeof readWorkspaceOverview>) {
+  const overview = await readWorkspaceOverview(...args);
+  const [recentChecks, recentBriefs, recentFiles, inbox] = await Promise.all([
+    overview.deferred.checks, overview.deferred.briefs, overview.deferred.files, overview.deferred.inbox,
+  ]);
+  return { workspace: overview.workspace, gazetteAvailable: overview.gazetteAvailable, visitBaseline: overview.visitBaseline,
+    recentChecks, recentBriefs, recentFiles, ...inbox };
+}
 const recordedWindow = { since: '2026-11-26T14:30:00Z', until: checkedAt };
 const coverage = { status: 'observed-only', revision: '855cdfc6', asOf: '2026-12-01', lastRunAt: '2026-12-02T18:00:00Z' };
 const sourceUrl = 'https://laws-lois.justice.gc.ca/eng/acts/F-27/section-16.1.html';
@@ -133,7 +144,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace watchli
       VALUES ('deny-research-viewer','research','viewer','workspace.read',0)`).run();
     try {
       await expect(readWorkspaceWatchlist(db, reader)).rejects.toMatchObject({ status: 404 });
-      await expect(readWorkspaceOverview(db, reader)).rejects.toMatchObject({ status: 404 });
+      await expect(readOverview(db, reader)).rejects.toMatchObject({ status: 404 });
       expect((await readWorkspaceWatchlist(db, owner)).items).toHaveLength(8);
     } finally {
       await db.prepare("DELETE FROM workspace_feature_permission WHERE id = 'deny-research-viewer'").run();
@@ -178,7 +189,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace watchli
         .bind(JSON.stringify({ ...gazettePage, checkedAt: baseline }),
           JSON.stringify({ ...gazettePage, term: 'Private term', checkedAt: '2026-12-04T19:00:00Z' })),
     ]);
-    const overview = await readWorkspaceOverview(db, actor);
+    const overview = await readOverview(db, actor);
     expect(overview.workspace).toMatchObject({ id: actor.workspaceId, canWritePolicy: false });
     expect(overview).toMatchObject({ hasWatchedItems: true, hasSavedChecks: true, hasUnavailableChecks: true });
     expect(overview.recentChecks).toMatchObject([
@@ -194,7 +205,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace watchli
       { id: 'file-2', title: 'Water', createdAt: 20 },
     ]);
     expect(JSON.stringify(overview)).not.toMatch(/Foreign (brief|file)|Private term|Private copy text|snapshot_json|rawResult/u);
-    await expect(readWorkspaceOverview(db, { ...actor, workspaceId: 'outside' })).rejects.toMatchObject({ status: 404 });
+    await expect(readOverview(db, { ...actor, workspaceId: 'outside' })).rejects.toMatchObject({ status: 404 });
   });
 
   it('distinguishes first use, unchecked lanes and unreadable saved values without showing a result', async () => {
@@ -203,17 +214,17 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace watchli
       db.prepare("INSERT INTO workspace(id,name) VALUES ('overview-empty','Empty overview')"),
       db.prepare("INSERT INTO workspace_member(id,workspace_id,user_id,role_id) VALUES ('overview-empty-owner','overview-empty','owner','owner')"),
     ]);
-    expect(await readWorkspaceOverview(db, actor)).toMatchObject({ recentChecks: [], recentBriefs: [], recentFiles: [],
+    expect(await readOverview(db, actor)).toMatchObject({ recentChecks: [], recentBriefs: [], recentFiles: [],
       hasWatchedItems: false, hasSavedChecks: false, hasUnavailableChecks: false });
     await db.batch([
       db.prepare("INSERT INTO policy_file(workspace_id,id,title,created_by) VALUES ('overview-empty','file','Empty file','owner')"),
       db.prepare(`INSERT INTO policy_file_gazette_watch(workspace_id,file_id,language,term,version)
         VALUES ('overview-empty','file','en','Unchecked','version')`),
     ]);
-    expect(await readWorkspaceOverview(db, actor)).toMatchObject({ recentChecks: [],
+    expect(await readOverview(db, actor)).toMatchObject({ recentChecks: [],
       hasWatchedItems: true, hasSavedChecks: false, hasUnavailableChecks: false });
     await db.prepare("UPDATE policy_file_gazette_watch SET latest_page = '{', page_id = 'bad', cursor = 'cursor' WHERE workspace_id = 'overview-empty'").run();
-    expect(await readWorkspaceOverview(db, actor)).toMatchObject({ recentChecks: [],
+    expect(await readOverview(db, actor)).toMatchObject({ recentChecks: [],
       hasWatchedItems: true, hasSavedChecks: true, hasUnavailableChecks: true });
   });
 

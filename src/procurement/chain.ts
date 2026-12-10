@@ -13,9 +13,9 @@ export { PROCUREMENT_STALE_AFTER_HOURS };
  *
  * Milestone 1 rules:
  *
- * 1. Buyer, contracting authority and end user are separate. PSPC contracts
- *    for DND; the department that needs the thing is not the department that
- *    signs. They are never collapsed into one "issuer".
+ * 1. Buyer, contracting authority and end user are separate. One department
+ *    contracts for another; the department that needs the thing is not the
+ *    department that signs. They are never collapsed into one "issuer".
  * 2. Money is never summed across award notices, contract history and
  *    proactive disclosure. A chain shows one value per source, with the rule
  *    and the citation beside it. There is no portfolio total.
@@ -208,13 +208,39 @@ export const fieldCoverageSchema = z.strictObject({
 });
 export type FieldCoverage = z.infer<typeof fieldCoverageSchema>;
 
+/**
+ * What a coverage block's `sources` array is: the receipt set of the whole
+ * materialization, not the sources this chain's own records cite. A receipt
+ * cannot be attributed to one organization (a CanadaBuys CSV is
+ * whole-of-government), so the scope is stated instead of guessed.
+ */
+export const materializationSourcesProvenanceSchema = z.strictObject({
+  scope: z.literal('materialization'),
+  label: z.strictObject({ en: text, fr: text }),
+});
+export type MaterializationSourcesProvenance = z.infer<typeof materializationSourcesProvenanceSchema>;
+
+export const materializationSourcesLabel = {
+  en: 'Materialization-wide source receipts: every source observed by this import, not this chain’s own sources.',
+  fr: 'Reçus de source à l’échelle de la matérialisation : toutes les sources observées par cette importation, et non les sources propres à cette chaîne.',
+} as const;
+
 export const chainCoverageSchema = z.strictObject({
   asOf: isoDateTime,
   ageHours: z.number().nonnegative(),
   staleAfterHours: z.number().int().positive(),
   state: z.enum(['current', 'stale', 'partial']),
   cadence: z.enum(['daily', 'weekly', 'quarterly', 'unknown']),
+  /** The materialization-wide receipt set. Never this chain's own sources. */
   sources: z.array(sourceReceiptSchema).nonempty(),
+  /**
+   * The receipts this chain's own editions, awards and proactive rows cite.
+   * Optional: coverage stored before this field existed has none, and readers
+   * fall back to `sources` (which was the only list then).
+   */
+  usedSources: z.array(sourceReceiptSchema).optional(),
+  /** Says `sources` is materialization-wide, in both languages. */
+  sourcesProvenance: materializationSourcesProvenanceSchema.optional(),
   fields: z.array(fieldCoverageSchema),
   notes: z.array(z.strictObject({ en: text, fr: text })).nonempty(),
 });
@@ -363,6 +389,11 @@ export const briefSelectionSchema = z.strictObject({
 });
 export type BriefSelection = z.infer<typeof briefSelectionSchema>;
 
+export const briefOrganizationSchema = z.strictObject({
+  id: text,
+  nameEn: text,
+  nameFr: optionalText,
+});
 export const citedBriefSchema = z.strictObject({
   contract: z.literal('civicsignal.procurement.brief.v1'),
   briefId: text,
@@ -375,6 +406,12 @@ export const citedBriefSchema = z.strictObject({
   chains: z.array(z.strictObject({
     chainId: text,
     title: z.strictObject({ en: text, fr: optionalText }),
+    /**
+     * The organization this chain is read as, carried on the brief so the
+     * public page can label it without re-reading the chain. Optional so a
+     * brief stored before this field still parses.
+     */
+    organization: briefOrganizationSchema.nullable().optional(),
     action: actionVerdictSchema,
     latestChange: changeSchema.nullable(),
     citations: z.array(citationSchema).nonempty(),
@@ -1121,6 +1158,16 @@ function buildOne(group: Group, input: ChainInput, options: BuildOptions): Procu
   const state: ChainCoverage['state'] = isProcurementStale(observedAt, options.asOf) ? 'stale'
     : endUserCovered < endUserTotal || proactive.length < awards.length ? 'partial' : 'current';
 
+  // The receipts this chain's own records cite. A materialization receipt set
+  // is whole-of-government, so it cannot say which organization a chain is
+  // about; this subset can.
+  const usedSourceUrls = new Set<string>([
+    ...editions.map(edition => edition.citation.receipt.sourceUrl),
+    ...awards.map(award => award.citation.receipt.sourceUrl),
+    ...proactive.map(row => row.citation.receipt.sourceUrl),
+  ]);
+  const usedSources = input.receipts.filter(receipt => usedSourceUrls.has(receipt.sourceUrl));
+
   const coverage = chainCoverageSchema.parse({
     asOf: options.asOf,
     ageHours: age,
@@ -1128,6 +1175,8 @@ function buildOne(group: Group, input: ChainInput, options: BuildOptions): Procu
     state,
     cadence: 'daily',
     sources: input.receipts,
+    usedSources,
+    sourcesProvenance: { scope: 'materialization', label: materializationSourcesLabel },
     fields: [
       {
         field: 'end-user', covered: endUserCovered, total: endUserTotal,
@@ -1161,14 +1210,20 @@ function buildOne(group: Group, input: ChainInput, options: BuildOptions): Procu
   });
 
   const money = moneyFor(group.awards, input.receipts);
+  // The contract-history note names the organization carried by this chain
+  // (authority first, then buyer), never a fixed department.
+  const historyOrganization = organizations.find(org => org.role === 'contracting-authority')
+    ?? organizations.find(org => org.role === 'buyer') ?? organizations[0] ?? null;
+  const historyOrganizationEn = historyOrganization?.nameEn ?? 'the contracting authority';
+  const historyOrganizationFr = historyOrganization?.nameFr ?? historyOrganization?.nameEn ?? 'l’autorité contractante';
   const contractHistory = contractHistorySchema.parse({
     state: proactive.length ? 'partial' : input.contractHistoryState,
     awardNoticeCount: awards.length,
     consolidatedHistoryState: input.contractHistoryState,
     proactive,
     note: {
-      en: 'Award notices are the canonical award value for this chain. Proactive disclosure is a separate contract-level view. The consolidated contract-history export currently contains no DND contract for these award numbers.',
-      fr: 'Les avis d’attribution constituent la valeur d’attribution canonique de cette chaîne. La divulgation proactive est une vue distincte au niveau du contrat. L’export consolidé de l’historique des contrats ne contient actuellement aucun contrat du MDN pour ces numéros d’attribution.',
+      en: 'Award notices are the canonical award value for this chain. Proactive disclosure is a separate contract-level view. The consolidated contract-history export currently contains no ' + historyOrganizationEn + ' contract for these award numbers.',
+      fr: 'Les avis d’attribution constituent la valeur d’attribution canonique de cette chaîne. La divulgation proactive est une vue distincte au niveau du contrat. L’export consolidé de l’historique des contrats ne contient actuellement aucun contrat rattaché à ' + historyOrganizationFr + ' pour ces numéros d’attribution.',
     },
   });
 
@@ -1207,10 +1262,20 @@ export function buildProcurementChains(input: ChainInput, options: BuildOptions)
 /* Public page, digest, organization watch, brief                              */
 /* -------------------------------------------------------------------------- */
 
-function buyerFor(chain: ProcurementChain): OrganizationRef {
-  const buyer = chain.organizations.find(org => org.role === 'buyer')
+/**
+ * The organization a chain is read as: the buyer, else the signing authority,
+ * else the first published party. Display surfaces label with this identity
+ * instead of assuming a department.
+ */
+export function primaryOrganization(chain: ProcurementChain): OrganizationRef | null {
+  return chain.organizations.find(org => org.role === 'buyer')
     ?? chain.organizations.find(org => org.role === 'contracting-authority')
-    ?? chain.organizations[0];
+    ?? chain.organizations[0]
+    ?? null;
+}
+
+function buyerFor(chain: ProcurementChain): OrganizationRef {
+  const buyer = primaryOrganization(chain);
   if (!buyer) throw new Error('A procurement chain must have at least one organization.');
   return buyer;
 }
@@ -1266,8 +1331,12 @@ function latestObservedAt(candidates: ChainCoverage['sources']): string | null {
  * actually current through. Falls back to the stored asOf when no source
  * timestamp is usable, so the result is always a date the page can show.
  */
-export function coverageDataThrough(coverage: Pick<ChainCoverage, 'sources' | 'asOf'>): string {
-  return latestObservedAt(coverage.sources) ?? coverage.asOf;
+export function coverageDataThrough(coverage: Pick<ChainCoverage, 'sources' | 'usedSources' | 'asOf'>): string {
+  // The chain's own evidence dates the page; the materialization set is only a
+  // fallback for coverage stored before usedSources existed.
+  return latestObservedAt(coverage.usedSources ?? coverage.sources)
+    ?? latestObservedAt(coverage.sources)
+    ?? coverage.asOf;
 }
 
 /** The oldest of several data-through dates: a set is only as current as its stalest member. */
@@ -1297,15 +1366,30 @@ export function oldestDataThrough(values: readonly string[]): string | null {
  * partially covered at build surfaces as 'partial', not 'current'.
  */
 export function publicCoverageFor(coverage: ChainCoverage, now: string | Date = new Date()): ChainCoverage {
+  // FIN-16 applies to both lists: proactive disclosure is private validation
+  // and is never public, whichever list carries it.
   const sources = coverage.sources.filter(source => source.collection !== 'federal-proactive-contracts');
+  // A receipt is identified by its source URL, and the materialization list
+  // carries the current observation of each. Reconcile the used subset against
+  // it so a stored chain cannot claim fresher evidence than the receipts it
+  // actually used (and a refreshed receipt refreshes both lists).
+  const sourceByUrl = new Map(coverage.sources.map(source => [source.sourceUrl, source]));
+  const usedSources = (coverage.usedSources ?? coverage.sources)
+    .map(source => sourceByUrl.get(source.sourceUrl) ?? source)
+    .filter(source => source.collection !== 'federal-proactive-contracts');
   const fields = coverage.fields.filter(field => field.field !== 'proactive-disclosure');
-  const dataThrough = latestObservedAt(sources) ?? coverageDataThrough(coverage);
+  const dataThrough = latestObservedAt(usedSources) ?? latestObservedAt(sources) ?? coverage.asOf;
   const partiallyCovered = coverage.state === 'partial' || coverage.fields.some(field => field.covered < field.total);
   const state: ChainCoverage['state'] = isProcurementStale(dataThrough, now) ? 'stale'
     : partiallyCovered ? 'partial' : 'current';
   return chainCoverageSchema.parse({
     ...coverage,
     sources,
+    usedSources,
+    // Old coverage stored no provenance: the public boundary states what the
+    // materialization set is rather than letting it read as this chain's own.
+    sourcesProvenance: coverage.sourcesProvenance
+      ?? { scope: 'materialization', label: materializationSourcesLabel },
     fields,
     staleAfterHours: PROCUREMENT_STALE_AFTER_HOURS,
     ageHours: procurementAgeHours(dataThrough, now),
@@ -1478,7 +1562,12 @@ export function toOrganizationWatch(chains: ProcurementChain[], options: Organiz
   const limited = options.limit ? events.slice(0, options.limit) : events;
   const counts: Record<string, number> = {};
   for (const event of events) counts[event.event] = (counts[event.event] ?? 0) + 1;
-  const label = options.label ?? { en: options.organizationId.replace(/^org:/, '').toUpperCase(), fr: null };
+  // The label is the identity the chains carry. An id is not a name: with no
+  // identity in the data, say "Organization" rather than derive an acronym.
+  const identity = chains.flatMap(chain => chain.organizations).find(org => org.id === options.organizationId) ?? null;
+  const label = options.label ?? (identity
+    ? { en: identity.nameEn, fr: identity.nameFr }
+    : { en: 'Organization', fr: 'Organisation' });
   return organizationWatchFeedSchema.parse({
     contract: 'civicsignal.procurement.organization-watch.v1',
     access: 'gated',
@@ -1634,7 +1723,11 @@ export function buildCitedBrief(chains: ProcurementChain[], selection: BriefSele
   });
   const entries = chosen.map(chain => ({ chain, coverage: publicCoverageFor(chain.coverage, preparedAt) }));
   const sources = new Map<string, SourceReceipt>();
-  for (const { coverage } of entries) for (const source of coverage.sources) sources.set(source.sourceUrl, source);
+  // The brief's receipts are what its chains actually used, not the whole
+  // materialization's set: a PSPC brief must not list the DND export.
+  for (const { coverage } of entries) {
+    for (const source of coverage.usedSources ?? coverage.sources) sources.set(source.sourceUrl, source);
+  }
   // asOf is data-through, never the preparation clock: a brief about a stale
   // chain must say how old its evidence is, not imply it was checked now. The
   // oldest chain wins because the brief is only as current as its stalest part.
@@ -1648,15 +1741,19 @@ export function buildCitedBrief(chains: ProcurementChain[], selection: BriefSele
     asOf,
     access: 'public',
     url: '/en/brief/' + selection.briefId,
-    chains: entries.map(({ chain, coverage }) => ({
-      chainId: chain.chainId,
-      title: chain.title,
-      action: chain.actionVerdict,
-      latestChange: chain.latestChange,
-      citations: chain.editions.map(edition => edition.citation).concat(chain.awards.map(award => award.citation)),
-      url: canonicalPath(chain, 'en'),
-      coverage,
-    })),
+    chains: entries.map(({ chain, coverage }) => {
+      const organization = primaryOrganization(chain);
+      return {
+        chainId: chain.chainId,
+        title: chain.title,
+        organization: organization ? { id: organization.id, nameEn: organization.nameEn, nameFr: organization.nameFr } : null,
+        action: chain.actionVerdict,
+        latestChange: chain.latestChange,
+        citations: chain.editions.map(edition => edition.citation).concat(chain.awards.map(award => award.citation)),
+        url: canonicalPath(chain, 'en'),
+        coverage,
+      };
+    }),
     sources: [...sources.values()],
   });
   return brief;

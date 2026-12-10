@@ -796,16 +796,22 @@ python3 -B scripts/federal-hydrometric-data.py --output "<archive>/latest.json"
 python3 -B scripts/federal-hydrometric-data.py --verify-archive "<restored-archive>/latest.json"
 ```
 
-The default `--output` now writes the bilingual **station catalogue** only: the
-CKAN package receipt, nine national API pages per language and two exact station
-lookups per language, 8,057 records, about 33 MB and 11 s. It is hosted on the
-Publications runner (DAT-05). The collector logs each outbound URL before the
-request and the runner retains the last request marker on its acquisition timeout.
-The October 19 HYDAT release and the historical
-replay above need `--include-hydat`, which keeps the previous output schema; the
-release is now retained and served by the hosted HYDAT bulk lane below.
-Both `api.weather.gc.ca` and `api.meteo.gc.ca` serve the catalogue and the
-French pages switch host between pages, so both must stay routable.
+The default --output writes a compact bilingual **station projection**, not the
+publisher's feature collection: station number, English and French name and status,
+jurisdiction, the real-time flag and a point, for 8,057 stations. The collector still
+reads the CKAN package receipt and nine national API pages per language, about 33 MB
+and 11 s, but retains only those fields. It runs monthly on the first at 21:00 UTC
+(DAT-05). The runner compares the projection with the prior retained run and records
+station additions, removals, status changes and identity changes in the receipt's
+verification.stationChanges; the first run after the schema change records an empty
+baseline rather than a false diff. The publisher stamps every page with a per-request
+timeStamp; the collector removes it before recording the source hash, so an unchanged
+page keeps one content-addressed object instead of a fresh copy each run. The October 19
+HYDAT release and the historical replay above need --include-hydat, which keeps the
+full schema; retained schema-2 archives still replay through collect_catalogue_full.
+Full HYDAT itself is owned by the hosted bulk lane below, not by this collector.
+Both api.weather.gc.ca and api.meteo.gc.ca serve the catalogue and the French pages
+switch host between pages, so both must stay routable.
 
 ### Hosted HYDAT bulk lane (DAT-05)
 

@@ -3,6 +3,7 @@ import { index, route, type RouteConfig } from '@react-router/dev/routes';
 export default [
   route(':lang/record/:chainId', 'routes/procurement-record.tsx'),
   route(':lang/brief/:briefId', 'routes/procurement-brief-public.tsx'),
+  route(':lang/parlvu/:sessionId', 'routes/parlvu-public.tsx'),
   route('procurement', 'routes/procurement-entry.tsx'),
   route('admin', 'routes/admin-layout.tsx', [
     index('routes/admin.tsx'),
@@ -19,7 +20,9 @@ export default [
       route('sources', 'routes/workspace-sources.tsx'),
       route('briefings', 'routes/workspace-briefings.tsx'),
       route('live', 'routes/workspace-live.tsx'),
+      route('live/answer', 'routes/workspace-live-answer.ts'),
       route('members', 'routes/workspace-members.tsx'),
+      route('keys', 'routes/workspace-keys.tsx'),
       route('files', 'routes/workspace-files.tsx'),
       route('files/setup', 'routes/workspace-policy-setup.tsx'),
       route('files/:fileId', 'routes/policy-file-layout.tsx', [
@@ -27,6 +30,7 @@ export default [
         route('brief', 'routes/policy-brief.tsx'),
         route('briefs', 'routes/policy-saved-briefs.tsx'),
         route('briefs/:briefId', 'routes/policy-saved-brief.tsx'),
+        route('briefs/:briefId/edit', 'routes/policy-brief-editor.tsx'),
         route('watch', 'routes/policy-watch.tsx'),
         route('gazette', 'routes/policy-gazette.tsx'),
         route('settings', 'routes/policy-file-settings.tsx'),

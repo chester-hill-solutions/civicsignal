@@ -23,8 +23,10 @@ export default defineConfig({
 			STAGING_PUBLICATIONS: bindings.r2({ name: "civicsignal-stage-weekly" }),
 			STAGING_DAILY_REPORTS: bindings.r2({ name: "civicsignal-stage-funding" }),
 			STAGING_CONSULTATION_REPORTS: bindings.r2({ name: "civicsignal-stage-consultations" }),
+			CAPTIONS_DB: bindings.d1({ name: "civicsignal-stage-parlvu-captions", id: "5c297eb4-6750-46b1-b67f-f0bec378ca74" }),
 			CIVICSIGNAL_API: bindings.worker({ worker: "civicsignal" }),
-			PARLVU_PREVIEW: bindings.text("off"),
+			DAT_05: bindings.worker({ worker: "civicsignal-stage-dat-05" }),
+			PARLVU_PREVIEW: bindings.text("on"),
 		},
 	},
 });

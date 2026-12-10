@@ -4,6 +4,7 @@ import { readAdminOverview } from '../../../src/admin/monitoring';
 import { createStagingPublicationObserver } from '../../../src/admin/occurrence-observer';
 import { SourceHeadError, type SourceHeadErrorCode, type SourceHeadSend } from '../../../src/ingest/source-head';
 import { readStatutesSourceHead } from './admin-source-head.server';
+import { apiOrigin } from './api-docs-content';
 import type { AppEnv } from './env.server';
 
 const manifest = z.object({ coverage: z.array(z.looseObject({ corpusId: z.string() })) });
@@ -12,7 +13,7 @@ const statuteCoverage = z.object({
   asOf: z.iso.date(), lastRunAt: z.iso.datetime({ offset: true }),
 });
 
-export const manifestUrl = 'https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json';
+export const manifestUrl = `${apiOrigin}/.well-known/civicsignal.json`;
 const sourceCacheMs = 60_000;
 const fullRevision = /^[a-f0-9]{40}$/u;
 

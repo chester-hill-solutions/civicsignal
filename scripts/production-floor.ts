@@ -22,6 +22,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { QUESTIONS, UNANSWERABLE_QUESTIONS } from '../src/eval/questions';
+import { encoderEndpoint, PUBLIC_ORIGIN } from './lib/public-endpoints';
 
 const args = process.argv.slice(2);
 const arg = (flag: string, fallback: string): string => {
@@ -29,11 +30,8 @@ const arg = (flag: string, fallback: string): string => {
   return at === -1 ? fallback : (args[at + 1] ?? fallback);
 };
 
-const API = arg('--api', 'https://api.civicsignal.chesterhillsolutions.ca');
-const ENCODER = arg(
-  '--encoder',
-  'https://civicsignal-encoder.chester-hill-solutions.workers.dev/embed-query',
-);
+const API = arg('--api', PUBLIC_ORIGIN);
+const ENCODER = arg('--encoder', '') || encoderEndpoint('/embed-query');
 const floor = Number(arg('--floor', '0.62'));
 const topK = Number(arg('--top', '5'));
 const only = arg('--only', '');

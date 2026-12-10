@@ -15,6 +15,13 @@ type LiveModule = {
 // a .ts test, so import it at runtime through Vite without a static specifier.
 const live = await vi.importActual('../services/home/app/routes/workspace-live.tsx') as LiveModule;
 
+type AnswerProxyModule = {
+  loader: (args: { context: RouterContextProvider; request: Request; url: URL; params: { workspaceId: string } }) => Promise<Response>;
+};
+
+const answerProxy = await vi.importActual('../services/home/app/routes/workspace-live-answer.ts') as AnswerProxyModule;
+
+
 const config: GateConfig = { plan: 'free', disabled: false, quotaExhausted: false, killSwitch: new Set(), allowlist: {}, overrides: {} };
 const actor = { workspaceId: 'ws', role: 'owner' as const, canWritePolicy: true, canManageMembers: true };
 
@@ -97,21 +104,21 @@ describe('live route loader', () => {
     const provider = context({ PARLVU_PREVIEW: 'on' }, gate({ 'workspace.parlvu': deniedLive }));
     const result = payload(await live.loader(loaderArgs(provider)));
     expect(result.denied).toMatchObject({ allowed: false, denial: 'plan_upgrade_required' });
-    expect(result.playerUrl).toBeNull();
+    expect(result.answer).toBeNull();
+    expect(result.answerDate).toBe('today');
   });
 
-  it('renders shell data when the preview and the gate are both on', async () => {
+  it('keeps the answer unavailable rather than inventing it when the API binding is absent', async () => {
     const provider = context({ PARLVU_PREVIEW: 'on' }, gate({ 'workspace.parlvu': allowedLive }));
     const result = payload(await live.loader(loaderArgs(provider)));
-    expect(result).toMatchObject({ denied: null, workspaceId: 'ws', workspaceName: 'Workspace', playerUrl: null });
+    expect(result).toMatchObject({ denied: null, workspaceId: 'ws', workspaceName: 'Workspace',
+      answerDate: 'today', answer: null, answerEtag: null, answerUnavailable: true });
   });
 
-  it('passes a validated player link through and rejects an invalid one with 400', async () => {
+  it('passes the requested day through to the answer loader', async () => {
     const provider = context({ PARLVU_PREVIEW: 'on' }, gate({ 'workspace.parlvu': allowedLive }));
-    const valid = 'https://senparlvu.parl.gc.ca/harmony/en/powerbrowser/powerbrowserv2?fk=123&globalstreamid=7';
-    expect(payload(await live.loader(loaderArgs(provider, `?player=${encodeURIComponent(valid)}`))).playerUrl).toBe(valid);
-    await expect(live.loader(loaderArgs(provider, `?player=${encodeURIComponent('https://example.com/harmony/en/powerbrowser?fk=1')}`)))
-      .rejects.toMatchObject({ status: 400 });
+    expect(payload(await live.loader(loaderArgs(provider, '?date=yesterday'))).answerDate).toBe('yesterday');
+    expect(payload(await live.loader(loaderArgs(provider, '?date=2026-12-08'))).answerDate).toBe('2026-12-08');
   });
 });
 
@@ -135,8 +142,66 @@ function routeChains(entries: RouteEntry[], file: string, chain: string[] = []):
 }
 
 describe('live route registration', () => {
-  it('registers live only inside the workspace scope', async () => {
+  it('registers live and its answer proxy only inside the workspace scope', async () => {
     const routes = (await import('../services/home/app/routes')).default as RouteEntry[];
     expect(routeChains(routes, 'routes/workspace-live.tsx')).toEqual([['workspaces', ':workspaceId', 'live']]);
+    expect(routeChains(routes, 'routes/workspace-live-answer.ts')).toEqual([['workspaces', ':workspaceId', 'live/answer']]);
+  });
+});
+
+function proxyAnswer() {
+  return {
+    date: '2026-12-08', resolvedFrom: 'yesterday', checkedAt: Date.now(),
+    state: 'ended-awaiting-hansard', sittingNumber: 181, chamber: 'house',
+    title: 'HoC Sitting No. 181', sessions: [], hansard: null, liveEdge: null, behindSeconds: null,
+    captions: { state: 'ended', lastSegmentAt: null, stoppedAt: null, unavailable: false },
+    coverage: { track: null, transcribedMs: 0, transcribedSeconds: 0, transcribedMinutes: 0,
+      audioMs: 0, audioSeconds: 0, audioMinutes: 0, percent: 0, complete: false, partial: false,
+      transcribedToMs: null, transcribedToClock: null, audioClock: '00:00:00' },
+    highlights: [],
+    record: { authority: 'parlvu', officialUrl: null, citationUrl: null,
+      notice: { en: 'ParlVu is the only record so far.', fr: 'ParlVu est le seul compte rendu.' } },
+    notices: { en: 'ParlVu is the only record so far.', fr: 'ParlVu est le seul compte rendu.' },
+    attribution: { parlvu: { label: 'ParlVu', url: 'https://parlvu.parl.gc.ca/' },
+      hansard: { label: 'Hansard', url: 'https://www.ourcommons.ca/' },
+      notice: { en: 'Unofficial', fr: 'Non officiel' } },
+  };
+}
+
+function proxyEnv(etag = 'W/"fixture"'): Partial<AppEnv> {
+  const answer = proxyAnswer();
+  const fetch = async (request: Request): Promise<Response> => request.headers.get('if-none-match') === etag
+    ? new Response(null, { status: 304, headers: { etag } })
+    : Response.json(answer, { headers: { etag } });
+  return {
+    PARLVU_PREVIEW: 'on',
+    CIVICSIGNAL_API: { fetch } as unknown as AppEnv['CIVICSIGNAL_API'],
+    WORKSPACE_STATUTE_LOOKUP_ID: 'ws',
+    WORKSPACE_STATUTE_LOOKUP_KEY: 'test-key',
+  };
+}
+
+function proxyArgs(provider: RouterContextProvider, headers: Record<string, string> = {}) {
+  const url = new URL('http://localhost/workspaces/ws/live/answer?date=yesterday');
+  return { context: provider, request: new Request(url, { headers }), url, params: { workspaceId: 'ws' } };
+}
+
+describe('workspace sitting answer proxy', () => {
+  it('serves a 200 answer through a signed-in workspace context', async () => {
+    const provider = context(proxyEnv(), gate({ 'workspace.parlvu':
+      { allowed: true as const, source: 'allowlist' as const } }));
+    const response = await answerProxy.loader(proxyArgs(provider));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('etag')).toBe('W/"fixture"');
+    const body = await response.json() as Record<string, unknown>;
+    expect(body).toMatchObject({ date: '2026-12-08', state: 'ended-awaiting-hansard', sittingNumber: 181 });
+  });
+
+  it('passes If-None-Match through to a 304', async () => {
+    const provider = context(proxyEnv(), gate({ 'workspace.parlvu':
+      { allowed: true as const, source: 'allowlist' as const } }));
+    const response = await answerProxy.loader(proxyArgs(provider, { 'If-None-Match': 'W/"fixture"' }));
+    expect(response.status).toBe(304);
+    expect(response.headers.get('etag')).toBe('W/"fixture"');
   });
 });

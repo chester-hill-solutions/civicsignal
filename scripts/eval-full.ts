@@ -24,6 +24,7 @@ import { ENCODER_CONTRACT, queryText } from '../src/encoder';
 import { validateLabels } from '../src/eval/evaluate';
 import { QUESTIONS, UNANSWERABLE_QUESTIONS } from '../src/eval/questions';
 import { loadVectorStore, searchVectors } from '../src/eval/retrieval';
+import { encoderEndpoint } from './lib/public-endpoints';
 import {
   indexKey,
   locate,
@@ -110,7 +111,7 @@ const encoderToken =
   readFileSync(`${process.env.HOME}/.civicsignal/encoder-token`, 'utf8').trim();
 const fresh = await (async () => {
   const response = await fetch(
-    'https://civicsignal-encoder.chester-hill-solutions.workers.dev/embed',
+    encoderEndpoint('/embed'),
     {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${encoderToken}` },

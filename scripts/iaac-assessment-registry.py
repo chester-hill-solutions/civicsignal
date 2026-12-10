@@ -108,6 +108,14 @@ def normalized(value):
     return " ".join((value or "").split())
 
 
+def title_matches(index_title, detail_title):
+    # Some index editions are legacy-encoded: non-ASCII characters arrive as literal '?'. Accept
+    # an exact match, or the detail title rendered the same way (one '?' per character, never
+    # dropping any). The French index carries real UTF-8 and must still match exactly.
+    index, detail = normalized(index_title), normalized(detail_title)
+    return index == detail or index == "".join("?" if ord(char) > 127 else char for char in detail)
+
+
 def exact_page_url(value, kind):
     parts = urlsplit(value)
     pattern = PROJECT_PATH if kind == "project" else DOCUMENT_PATH
@@ -187,9 +195,10 @@ def detail_record(raw, entry, language, source_url):
     canonical = root.find(lambda node: node.tag == "link" and node.attrs.get("rel") == "canonical")
     page_url = f"{BASE}/proj/{entry['projectId']}"
     heading = root.find(lambda node: node.tag == "h1" and node.attrs.get("id") == "page-title-header-one")
-    if (metadata.get("Project ID") != entry["projectId"] or metadata.get("Project Name") != entry["title"]
+    if (metadata.get("Project ID") != entry["projectId"]
+            or not title_matches(entry["title"], metadata.get("Project Name"))
             or not canonical or canonical.attrs.get("href") != page_url
-            or normalized(heading.text() if heading else "") != entry["title"]):
+            or not title_matches(entry["title"], heading.text() if heading else "")):
         raise ValueError(f"IAAC detail page conflicts with index identity: {entry['projectId']}")
     if metadata.get("Modified Date"):
         date.fromisoformat(metadata["Modified Date"])

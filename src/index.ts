@@ -44,6 +44,7 @@ import { matchSourceFeed, parseSourceFeedRequest, readSourceFeed } from './route
 import { matchWrittenQuestionRoute, parseWrittenQuestionRequest, runWrittenQuestionRequest, writtenQuestionDatabase } from './routes/written-questions';
 import { WRITTEN_QUESTIONS_OPENAPI_PATH } from './routes/written-questions-contract';
 import { writtenQuestionOpenApi } from './routes/written-questions-openapi';
+import { CORE_OPENAPI_PATH, coreOpenApi } from './routes/core-openapi';
 
 import { prepareFunding, FUNDING_OPENAPI_PATH } from './routes/funding';
 import { fundingOpenApi } from './routes/funding-openapi';
@@ -52,7 +53,7 @@ import { prepareConsultations, CONSULTATIONS_OPENAPI_PATH } from './routes/consu
 import { consultationsOpenApi } from './routes/consultations-openapi';
 import { PARLIAMENT_OPENAPI_PATH, prepareParliamentCatalogue } from './routes/parliament-catalogue';
 import { parliamentCatalogueOpenApi } from './routes/parliament-catalogue-openapi';
-import { prepareParlvu } from './routes/parlvu';
+import { prepareParlvu, prepareParlvuSitting } from './routes/parlvu';
 
 import { claimBindingTelemetry } from './chat-claim-binding';
 import { prepareGeds } from './routes/geds';
@@ -72,7 +73,7 @@ export default {
       return publicResponse(request, url, env, origin, correlationId);
     }
     try {
-      if (['/', '/health', '/.well-known/civicsignal.json', '/llms.txt', AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_PATH, PIPELINE_INVENTORY_DOC, HANSARD_OPENAPI_PATH, GAZETTE_OPENAPI_PATH, BILL_OPENAPI_PATH, COMMITTEE_OPENAPI_PATH, FUNDING_OPENAPI_PATH, CONSULTATIONS_OPENAPI_PATH, DEPARTMENTAL_OPENAPI_PATH, PARLIAMENT_OPENAPI_PATH, GEDS_OPENAPI_PATH, WRITTEN_QUESTIONS_OPENAPI_PATH].includes(url.pathname)) {
+      if (['/', '/health', '/.well-known/civicsignal.json', '/llms.txt', AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_PATH, PIPELINE_INVENTORY_DOC, HANSARD_OPENAPI_PATH, GAZETTE_OPENAPI_PATH, BILL_OPENAPI_PATH, COMMITTEE_OPENAPI_PATH, FUNDING_OPENAPI_PATH, CONSULTATIONS_OPENAPI_PATH, DEPARTMENTAL_OPENAPI_PATH, PARLIAMENT_OPENAPI_PATH, GEDS_OPENAPI_PATH, WRITTEN_QUESTIONS_OPENAPI_PATH, CORE_OPENAPI_PATH].includes(url.pathname)) {
         return publicResponse(request, url, env, origin, correlationId);
       }
       if (url.pathname === '/mcp') {
@@ -87,14 +88,22 @@ export default {
         });
         return withSecurityHeaders(await handler.fetch(request));
       }
-      const preview = matchPreview(url);
-      const isApi = preview !== undefined || isRetrievalPath(url.pathname);
+      const sitting = prepareParlvuSitting(url);
+      const preview = sitting ? undefined : matchPreview(url);
+      const isApi = sitting !== undefined || preview !== undefined || isRetrievalPath(url.pathname);
       if (!isApi && url.pathname !== '/api/chat' && url.pathname !== '/api/match') {
         return errorResponse('NOT_FOUND', `No route for ${url.pathname}`, env, origin, correlationId, 404);
       }
       requireMethod(request, isApi ? 'GET' : 'POST');
       const identity = await authenticateRequest(env, request);
       const waitUntil = (task: Promise<unknown>) => ctx.waitUntil(task);
+      if (sitting) {
+        // Conditional and long-poll reads are cache probes, not retrieval:
+        // metering them per poll would charge a viewer for waiting. Auth is
+        // still required and the route never runs ASR.
+        const response = await sitting(env, request);
+        return withSecurityHeaders(response);
+      }
       if (preview) {
         const work = preview(env, identity.actor.workspaceId);
         const body = await runBillableRetrieval(env, identity, work, { waitUntil });
@@ -197,7 +206,9 @@ function matchPreview(url: URL): ((env: Env, workspaceId: string) => () => Promi
   if (brief) return brief;
   const source = matchSourceFeed(url.pathname);
   if (source) return (env, workspaceId) => {
-    const queryUrl = source === 'gazette' ? queryForRequestedWorkspace(url, workspaceId) : url;
+    // `workspace` is a scope assertion on every change feed, not a filter:
+    // assert it (403 on mismatch, before usage) and drop it before parsing.
+    const queryUrl = queryForRequestedWorkspace(url, workspaceId);
     const db = source === 'gazette' ? gazetteDatabase(env) : hansardDatabase(env);
     const query = parseSourceFeedRequest(source, queryUrl);
     return () => readSourceFeed(db, { source, query });
@@ -253,6 +264,7 @@ async function publicGet(url: URL, env: Env, origin: string | null, correlationI
     case HANSARD_OPENAPI_PATH: return jsonResponse(hansardOpenApi(), env, origin, correlationId);
     case GAZETTE_OPENAPI_PATH: return jsonResponse(gazetteOpenApi(), env, origin, correlationId);
     case WRITTEN_QUESTIONS_OPENAPI_PATH: return jsonResponse(writtenQuestionOpenApi(), env, origin, correlationId);
+    case CORE_OPENAPI_PATH: return jsonResponse(coreOpenApi(url.origin), env, origin, correlationId);
     default: return new Response(llmsTxt(await deploymentCapabilities(env, url.origin)), {
       headers: { 'content-type': 'text/plain; charset=UTF-8', ...corsHeaders(env, origin, correlationId) },
     });

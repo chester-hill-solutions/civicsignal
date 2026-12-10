@@ -44,7 +44,8 @@ it.skipIf(process.env.CIVICSIGNAL_WORKERD_TESTS !== '1')('serves a verified Gaze
       manifest: { mainModule: 'archive.js', modules: { 'archive.js': { type: 'esm', contents: backend } } } } }] });
   try {
     const db = await mf.getD1Database('CIVIC_DB', name);
-    const migration = await readFile('migrations/0005_workspace_auth.sql', 'utf8');
+    const migration = (await Promise.all(['migrations/0005_workspace_auth.sql', 'migrations/0019_workspace_key_lifecycle.sql']
+      .map(file => readFile(file, 'utf8')))).join('\n');
     const sql = migration.replace(/^--.*$/gmu, '').split(';').map(s => s.trim()).filter(Boolean);
     await db.batch(sql.map(statement => db.prepare(statement)));
     const key = prepareWorkspaceKey('part-three-preview', 'local fixture');

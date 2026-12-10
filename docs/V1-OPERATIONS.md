@@ -306,6 +306,18 @@ bun scripts/mint-key.ts --workspace existing_customer_id --revoke wak_existing_i
 Apply the reviewed revocation SQL. Check that the old key returns 401.
 Check that the replacement still uses the same workspace allowance.
 
+## Self-serve key management
+
+When the deployment sets `WORKSPACE_API_KEYS=on`, a workspace owner or admin manages keys in the app at Workspace → Keys. The flag is off by default, and is not set in `services/home/wrangler.jsonc`. Turning it off makes the page answer 404; existing keys keep working.
+
+- The permission is the same as member management (`manage-members`): owner and admin only. Members and viewers cannot list or change keys.
+- Limits: 10 active keys per workspace; 5 mint or rotate attempts per user per hour and 10 per workspace per day; 30 revocations per user per hour.
+- Revocation is immediate: the next API request with that key returns 401.
+- Rotation creates a replacement with the same name and expires the old key after the chosen overlap (default 24 hours, maximum 72; 0 revokes it at once). The old key keeps working until the overlap ends.
+- Temporary keys expire after 1 hour to 30 days and are rejected at their deadline.
+- Mint, rotate and revoke are recorded in `workspace_key_audit` in `AUTH_DB` for 180 days, with the actor and source IP. Operator-script actions bypass the app and are not in that audit.
+- The operator script above remains supported for provisioning and revocation. It cannot set a rotation overlap.
+
 ## Snapshot and pipeline release
 
 The snapshot Workflow pins a source commit and parser version.
@@ -410,7 +422,7 @@ Retain the previous Worker version, store backup, snapshot, and key backup for r
 Verify public discovery from an external network before announcing the release and after changing its public route. An agent starting with the API URL alone must receive HTTP 200 for the landing page, discovery manifest, and agent instructions without credentials, cookies, or an MCP session. Run this against the public hostname:
 
 ```sh
-base=https://api.civicsignal.chesterhillsolutions.ca
+base=https://civicsignal.chesterhillsolutions.ca
 for path in / /.well-known/civicsignal.json /llms.txt; do
   status=$(curl --disable --silent --show-error --max-time 15 \
     --output /dev/null --write-out '%{http_code}' "$base$path") || exit 1

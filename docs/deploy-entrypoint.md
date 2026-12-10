@@ -35,7 +35,26 @@ scripts/deploy-cf.sh --dry-run       # install + build + cf deploy --dry-run
 scripts/deploy-cf.sh --execute       # install + build + cf deploy
 scripts/deploy-cf.sh --execute --only home
 scripts/deploy-cf.sh --execute --migrate   # also: cf d1 migrations apply (pipeline-control DB only, before its deploy)
+scripts/deploy-cf.sh --execute --override-surface-verification '<reason>'
 ```
+
+## Deploy from main, from a commit
+
+The public host is deployed **only** through this script. Direct `cf deploy` or
+`wrangler deploy` against `civicsignal-home` (or the API worker it proxies) is
+forbidden; the two service `deploy` scripts call this entrypoint instead.
+
+Before building anything, the script refuses unless HEAD contains `origin/main`
+and the selected service directory (plus root `package.json` and `bun.lock`) is
+clean. Both conditions come from the 2026-12-09 regressions: a stale checkout
+deployed an older Home, and a temporary config was edited in place. The refusal
+names the two commits and the recovery commands; it does not build or upload.
+
+`--no-verify` is refused. Post-deploy surface verification for `home` and
+`api-worker` can only be skipped with `--override-surface-verification '<reason>'`,
+which requires a written reason and prints a loud warning.
+
+Other behaviour:
 
 - The account is named on every `cf` call (`CLOUDFLARE_ACCOUNT_ID`, defaulting
   to the account in the committed cf configs; override with `--account`).

@@ -1,13 +1,12 @@
 import { z } from 'zod';
-import { assemblePolicyBrief, briefSkeletonMaxBulletLength, briefSkeletonMaxBullets, briefSkeletonMaxHeadingLength, briefSkeletonMaxSections, policyBriefCheckKey, policyBriefFingerprint, policyBriefSourceKey, type BriefSkeleton } from './policy-brief';
+import { briefCheckKey, briefCheckKeySchema, briefSourceKey, briefSourceKeySchema } from './brief-citation';
+import { assemblePolicyBrief, briefSkeletonMaxBulletLength, briefSkeletonMaxBullets, briefSkeletonMaxHeadingLength, briefSkeletonMaxSections, policyBriefFingerprint, type BriefSkeleton } from './policy-brief';
 import { generateBriefSkeleton, type BriefAiRunner, type BriefSkeletonNote, type BriefSkeletonReference } from './policy-brief-skeleton.server';
 import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
 import { createPolicyGazette } from './policy-gazette.server';
 
 const language = z.enum(['en', 'fr']);
 const uuid = z.uuid();
-const sourceKey = z.tuple([z.boolean(), z.string().min(1).max(240), language]);
-const checkKey = z.tuple([uuid, z.iso.datetime()]);
 const unique = (keys: string[]) => new Set(keys).size === keys.length;
 const pageSize = 20;
 const maximumBriefBytes = 256 * 1024;
@@ -116,7 +115,7 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
     return { id, outcome: 'existing' as const };
   }
 
-  async function assembleSelection(actor: FileActor, selection: SavePolicyBriefInput, sources: z.infer<typeof sourceKey>[],
+  async function assembleSelection(actor: FileActor, selection: SavePolicyBriefInput, sources: z.infer<typeof briefSourceKeySchema>[],
     checkIds: string[]) {
     const statuteIds = sources.filter(([isGazette]) => !isGazette).map(([, id]) => id);
     const gazetteIds = sources.filter(([isGazette]) => isGazette).map(([, id]) => id);
@@ -125,10 +124,10 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
       gazetteIds.length > 0 ? gazette.references(actor, gazetteIds) : [],
       checkIds.length > 0 ? files.readSelectedCheckResults(actor, checkIds) : [],
     ]);
-    const checks = selectedRows(selection.checkKeys, checkResults, ({ watch }) => policyBriefCheckKey(watch));
+    const checks = selectedRows(selection.checkKeys, checkResults, ({ watch }) => briefCheckKey(watch));
     const brief = assemblePolicyBrief({ title: file.title, language: selection.language,
       sources: selectedRows(selection.sourceKeys, [...evidence.map(({ sourceId, language: sourceLanguage, citation, sourceUrl }) =>
-        ({ sourceId, language: sourceLanguage, citation, sourceUrl })), ...observations], policyBriefSourceKey),
+        ({ sourceId, language: sourceLanguage, citation, sourceUrl })), ...observations], briefSourceKey),
       notes: selectedRows(selection.noteIds, notes.map(({ id, author, body, sourceUrl, citation }) =>
         ({ id, author, body, sourceUrl, citation })), note => note.id),
       checks: checks.map(({ watch }) => watch), skeleton: selection.skeleton });
@@ -140,8 +139,8 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
     const input = savePolicyBriefInput.safeParse(actor);
     if (!input.success) throw new PolicyFileError('invalid');
     const selection = input.data;
-    const keys = parseKeys(selection.sourceKeys, sourceKey);
-    const checks = parseKeys(selection.checkKeys, checkKey);
+    const keys = parseKeys(selection.sourceKeys, briefSourceKeySchema);
+    const checks = parseKeys(selection.checkKeys, briefCheckKeySchema);
     if (selection.skeleton && !skeletonKeysInSelection(selection.skeleton, selection.sourceKeys)) {
       throw new PolicyFileError('invalid');
     }
@@ -194,12 +193,12 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
     const parsed = briefSkeletonRequestInput.safeParse(input);
     if (!parsed.success) throw new PolicyFileError('invalid');
     const { language, sourceKeys, noteIds } = parsed.data;
-    const keys = parseKeys(sourceKeys, sourceKey);
+    const keys = parseKeys(sourceKeys, briefSourceKeySchema);
     const stub = { operationId: crypto.randomUUID(), language, sourceKeys, noteIds,
       checkKeys: [] as string[], expectedFingerprint: '0'.repeat(64) };
     const loaded = await assembleSelection(actor, stub, keys, []);
     const references: BriefSkeletonReference[] = loaded.references.map(({ number, source }) => ({
-      number, sourceKey: policyBriefSourceKey(source), citation: source.citation,
+      number, sourceKey: briefSourceKey(source), citation: source.citation,
       sourceUrl: source.sourceUrl, gazette: Boolean(source.gazette),
     }));
     const skeletonNotes: BriefSkeletonNote[] = loaded.notes.map(({ note }) => ({ id: note.id, body: note.body, author: note.author }));

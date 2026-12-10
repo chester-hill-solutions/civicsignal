@@ -44,6 +44,19 @@ export async function withProcurementStore<T>(
   }
 }
 
+/**
+ * The organization id a URL may select, or null.
+ *
+ * Organization watch has no implicit department: without a valid parameter the
+ * workspace picks the organization the stored chains are mostly about. The
+ * shape check only keeps junk out of the view and the store query; an unknown
+ * but well-formed id simply matches nothing.
+ */
+export function procurementOrganizationParam(value: string | null): string | null {
+  const id = value?.trim() ?? '';
+  return /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(id) ? id : null;
+}
+
 export async function loadProcurementWatch(context: Parameters<typeof workspaceGate>[0], request: Request, scope: Scope) {
   const gate = workspaceGate(context);
   const url = new URL(request.url);
@@ -51,7 +64,9 @@ export async function loadProcurementWatch(context: Parameters<typeof workspaceG
     workspaceId: gate.workspaceId, userId: gate.userId,
   }, {
     scope: scope === 'organization' ? 'organization' : 'pursuit',
-    organizationId: scope === 'organization' ? 'org:dnd' : undefined,
+    organizationId: scope === 'organization'
+      ? procurementOrganizationParam(url.searchParams.get('organization')) ?? undefined
+      : undefined,
     now: new Date().toISOString(),
     unreadOnly: scope === 'alerts',
   }));

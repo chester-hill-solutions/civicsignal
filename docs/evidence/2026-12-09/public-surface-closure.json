@@ -1,0 +1,1299 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "recordedAtUtc": "2026-12-09T15:52:14Z",
+  "audit": "docs/evidence/2026-12-09/public-surface-audit.json",
+  "rule": "Exactly one public surface: https://civicsignal.chesterhillsolutions.ca (civicsignal-home). Every other CivicSignal hostname must stop answering publicly.",
+  "ownerDecision": "One public surface. Home serves discovery and the API product routes itself through the CIVICSIGNAL_API service binding, so the API needs no public hostname.",
+  "method": {
+    "order": "Home first: serve discovery and the API routes on Home, deploy and verify, then close the strays in the audit order. Each closure verified over HTTPS before the next.",
+    "reconnaissance": [
+      "GET /accounts/{id}/workers/scripts?per_page=200 (125 scripts before, 117 after)",
+      "GET /accounts/{id}/workers/scripts/{name}/subdomain for every Civicsignal script (before and after)",
+      "GET /accounts/{id}/workers/scripts/{name}/versions?per_page=1 (recorded version id, number, created_on, annotations)",
+      "GET /accounts/{id}/workers/scripts/{name}/settings (recorded config: compat, bindings, observability, annotations)",
+      "GET /accounts/{id}/workers/domains (custom domains; Civicsignal had two)",
+      "GET /zones/{zone}/workers/routes for chesterhillsolutions.ca",
+      "GET /zones/{zone}/dns_records (wildcard origin, not Civicsignal)",
+      "GraphQL workersInvocationsAdaptive over 7 days for every deletion candidate, to prove none carried recurring traffic"
+    ],
+    "mutations": [
+      "cf deploy (Home, API) via scripts/deploy-cf.sh --execute --only <target>",
+      "DELETE /accounts/{id}/workers/domains/{id} (API custom domain)",
+      "DELETE /zones/{zone}/workers/routes/{id} (six api-guides routes)",
+      "POST /accounts/{id}/workers/scripts/{name}/subdomain {enabled:false,previews_enabled:false} (encoder, pipeline)",
+      "DELETE /accounts/{id}/workers/scripts/{name}?force=true (eight Workers, after recording their version and config)"
+    ],
+    "verification": "GET only, one request per host/path, identifying User-Agent, 15-20 s timeout, no credentials, no mutation endpoint exercised. The eight deleted workers and the two disabled subdomains were probed after the change; the surviving surface was probed end to end."
+  },
+  "survivingSurface": {
+    "url": "https://civicsignal.chesterhillsolutions.ca",
+    "worker": "civicsignal-home",
+    "versionId": "65c582bb-63fa-433a-a3c1-351448d16c20",
+    "deployedOn": "2026-12-09T16:16:57.967334Z",
+    "previousVersionId": "f3c1bf59-cc6a-472a-a98d-7a984405d33d",
+    "customDomain": {
+      "hostname": "civicsignal.chesterhillsolutions.ca",
+      "id": "d530cdbc28bedfbf59fdfbf8f3481d25f1d73e35",
+      "previews_enabled": false
+    },
+    "workersDev": false,
+    "previewUrls": false,
+    "servesItself": [
+      {
+        "path": "/llms.txt",
+        "status": 200,
+        "contentType": "text/plain; charset=UTF-8",
+        "bytes": 33746,
+        "cacheControl": null,
+        "link": "</api/pipelines>; rel=\"related\"; type=\"application/json\"",
+        "note": "Served by the API Worker through the binding; content identical to the old API response after rebasing only the origin."
+      },
+      {
+        "path": "/.well-known/civicsignal.json",
+        "status": 200,
+        "contentType": "application/json; charset=UTF-8",
+        "bytes": 82620,
+        "cacheControl": null,
+        "link": "</api/pipelines>; rel=\"related\"; type=\"application/json\"",
+        "note": "Capabilities manifest, baseUrl https://civicsignal.chesterhillsolutions.ca; same keys and ordering as the API-host response."
+      },
+      {
+        "path": "/api/pipelines",
+        "status": 200,
+        "contentType": "application/json; charset=UTF-8",
+        "bytes": 14431,
+        "cacheControl": "public, max-age=300",
+        "link": "</docs/pipelines.md>; rel=\"describedby\"",
+        "note": "The API Worker pipeline inventory (asOf 2026-12-03, 113 families). The api-guides route served an older snapshot (asOf 2026-11-29); that stale copy is gone."
+      },
+      {
+        "path": "/auth.md",
+        "status": 200,
+        "contentType": "text/markdown; charset=UTF-8",
+        "bytes": 1326,
+        "cacheControl": null,
+        "link": null,
+        "note": "Agent authentication guide."
+      },
+      {
+        "path": "/docs/agents.md",
+        "status": 200,
+        "contentType": "text/markdown; charset=UTF-8",
+        "bytes": 4369,
+        "cacheControl": null,
+        "link": null,
+        "note": "Agent guide."
+      },
+      {
+        "path": "/docs/pipelines.md",
+        "status": 200,
+        "contentType": "text/markdown; charset=UTF-8",
+        "bytes": 12947,
+        "cacheControl": "public, max-age=300",
+        "link": "</api/pipelines>; rel=\"alternate\"; type=\"application/json\"",
+        "note": "Pipeline inventory documentation."
+      },
+      {
+        "path": "/docs",
+        "status": 200,
+        "contentType": "text/html",
+        "bytes": 55560,
+        "cacheControl": "private, no-store",
+        "link": null,
+        "note": "Product developer documentation page (React Router route)."
+      },
+      {
+        "path": "/api/parlvu/live",
+        "status": 401,
+        "contentType": "application/json; charset=UTF-8",
+        "bytes": 166,
+        "cacheControl": null,
+        "link": null,
+        "note": "ParlVu live route through the binding: 401 KEY_REQUIRED, byte-identical to the API-host response before closure."
+      },
+      {
+        "path": "/mcp",
+        "status": 401,
+        "contentType": "application/json; charset=UTF-8",
+        "bytes": 166,
+        "cacheControl": null,
+        "link": null,
+        "note": "MCP endpoint through the binding: 401 KEY_REQUIRED."
+      },
+      {
+        "path": "/api/statutes?act=Criminal%20Code&section=322",
+        "status": 401,
+        "contentType": "application/json; charset=UTF-8",
+        "bytes": 166,
+        "cacheControl": null,
+        "link": null,
+        "note": "Key-gated data route through the binding: 401 KEY_REQUIRED."
+      },
+      {
+        "path": "/api/hydat/station/05JA004",
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "bytes": 908,
+        "cacheControl": "public, max-age=3600, stale-while-revalidate=86400",
+        "link": null,
+        "note": "DAT-05 station lookup through the DAT_05 binding."
+      },
+      {
+        "path": "/api/hydat/series/05JA004?series=flow&year=2026",
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "bytes": 699,
+        "cacheControl": "public, max-age=300, stale-while-revalidate=600",
+        "link": null,
+        "note": "DAT-05 year-scoped daily series."
+      },
+      {
+        "path": "/workspaces",
+        "status": 302,
+        "contentType": null,
+        "bytes": 0,
+        "cacheControl": "private, no-store",
+        "link": null,
+        "note": "302 to /sign-in?continue=%2Fworkspaces."
+      },
+      {
+        "path": "/sign-in",
+        "status": 200,
+        "contentType": "text/html",
+        "bytes": 6172,
+        "cacheControl": "private, no-store",
+        "link": null,
+        "note": "200, canonical auth page."
+      },
+      {
+        "path": "/",
+        "status": 200,
+        "contentType": "text/html; charset=UTF-8",
+        "bytes": 8448,
+        "cacheControl": null,
+        "link": "<https://civicsignal.chesterhillsolutions.ca/llms.txt>; rel=\"help\"",
+        "note": "200, agent quickstart; every link points at the Home origin."
+      }
+    ],
+    "apiRoutesOnHome": {
+      "mechanism": "services/home/api-surface.ts forwards to env.CIVICSIGNAL_API with the Home-origin Request intact; HEAD is forwarded as GET and the body dropped; the Home session cookie is stripped; /api/auth/* stays local; DAT-05 is handled before the proxy.",
+      "forwarded": [
+        "/health",
+        "/llms.txt",
+        "/.well-known/civicsignal.json",
+        "/auth.md",
+        "/docs/agents.md",
+        "/docs/pipelines.md",
+        "/api/pipelines",
+        "/mcp",
+        "/api/* except /api/auth/*"
+      ]
+    },
+    "deployHistory": [
+      {
+        "versionId": "d0504976-b425-4cac-b6ab-a7d4b7a1c032",
+        "deployedOn": "2026-12-09T15:45:35.181445Z",
+        "by": "this session",
+        "note": "Discovery and API proxy on Home."
+      },
+      {
+        "versionId": "d2212799-e11d-44c2-ab38-59be7dfcfbc9",
+        "deployedOn": "2026-12-09T16:00:32.404110Z",
+        "by": "this session",
+        "note": "Adds the /api/auth root exclusion."
+      },
+      {
+        "versionId": "c4945fc4-e3a2-47ab-b4a0-db83d168aa17",
+        "deployedOn": "2026-12-09T16:09:38.600699Z",
+        "by": "this session",
+        "note": "Redeployed from main after the surface was found serving old Home."
+      },
+      {
+        "versionId": "5e146cd8-9e4e-4ee0-a1fd-054f6379418b",
+        "deployedOn": "2026-12-09T16:09:54.428655Z",
+        "by": "concurrent parlvu-captions build",
+        "note": "Latest deployment; verified to contain api-surface.ts and no old API host literal. Serves the green checks below."
+      },
+      {
+        "versionId": "65c582bb-63fa-433a-a3c1-351448d16c20",
+        "deployedOn": "2026-12-09T16:16:57.967334Z",
+        "by": "this session (merged main)",
+        "note": "Deployed from main 80e90b4 and passed the wired-in surface check inline (9/9)."
+      }
+    ],
+    "deployedBy": "this session, from merged main (80e90b4), through scripts/deploy-cf.sh --execute --only home",
+    "supersededDeployments": [
+      {
+        "versionId": "87c04fb9",
+        "deployedOn": "2026-12-09T15:54:33.095388Z",
+        "by": "parlvu-captions (pre-main)",
+        "served": "old Home (302 /llms.txt)"
+      },
+      {
+        "versionId": "51fa07a4",
+        "deployedOn": "2026-12-09T15:57:09.725240Z",
+        "by": "parlvu-captions (pre-main)",
+        "served": "old Home"
+      },
+      {
+        "versionId": "73cf91bb",
+        "deployedOn": "2026-12-09T16:02:54.151347Z",
+        "by": "parlvu-captions (pre-main)",
+        "served": "old Home - this was serving when the first report said verified"
+      },
+      {
+        "versionId": "79e59ded",
+        "deployedOn": "2026-12-09T16:06:26.766141Z",
+        "by": "parlvu-captions (pre-main)",
+        "served": "old Home"
+      }
+    ],
+    "deployedByNote": "No intervening deploy as of 16:17:10Z. The 16:09:54Z build (5e146cd8) served correctly until this redeploy; both contain api-surface.ts."
+  },
+  "discoveryEquality": {
+    "before": {
+      "host": "api.civicsignal.chesterhillsolutions.ca",
+      "path": "/llms.txt",
+      "bytes": 33766,
+      "sha256": "456d5b38811a363cb0ab2dbf9a9b977f5ee17bef692429c0a8c1eb4ce266d9d0"
+    },
+    "after": {
+      "host": "civicsignal.chesterhillsolutions.ca",
+      "path": "/llms.txt",
+      "bytes": 33746,
+      "sha256": "2ea791621c8cac767ac9b4e493981e7c80aacac004cfe5524f4d0bf6bd852e43"
+    },
+    "comparison": "Byte-identical to the API-host response after replacing https://api.civicsignal.chesterhillsolutions.ca with https://civicsignal.chesterhillsolutions.ca. The 20-byte difference is exactly the shorter hostname.",
+    "manifest": {
+      "beforeBytes": 82628,
+      "afterBytes": 82620,
+      "afterBaseUrl": "https://civicsignal.chesterhillsolutions.ca",
+      "sameKeys": true,
+      "note": "Same document with the origin rebased."
+    }
+  },
+  "closures": [
+    {
+      "order": 1,
+      "target": "api.civicsignal.chesterhillsolutions.ca (custom domain -> civicsignal)",
+      "mechanism": "Removed the routes entry from both config sources; redeployed civicsignal with cf (version e60e9270-2049-4882-ac4c-da2e3fa091ca); DELETE /accounts/{id}/workers/domains/fda36e9db96f5adf8490c57f09f4d967a1009e61.",
+      "before": {
+        "domainId": "fda36e9db96f5adf8490c57f09f4d967a1009e61",
+        "enabled": true,
+        "previews_enabled": false,
+        "version": "371bcac0-b866-45b1-b638-36a73eb97754"
+      },
+      "after": {
+        "domain": null,
+        "dns": "NXDOMAIN at the local resolver and at 1.1.1.1 - the hostname no longer resolves. The wildcard does not cover it after the custom-domain deletion.",
+        "forcedProbe": "https://api.civicsignal.chesterhillsolutions.ca/llms.txt, resolved by hand to the wildcard edge address 172.64.80.1:443 -> HTTP 530, Cloudflare error page (1016), no Civicsignal data",
+        "probesDuringPropagation": "Immediately after the route deletion the host answered Cloudflare 1016 (origin DNS error) or 522 (wildcard parking origin) depending on the edge; both are Cloudflare error pages with no Civicsignal data. The final state is NXDOMAIN.",
+        "parlvu": "https://api.civicsignal.chesterhillsolutions.ca/api/parlvu/live -> NXDOMAIN; forced to the edge, HTTP 530 with no session, attribution or media."
+      }
+    },
+    {
+      "order": 2,
+      "target": "civicsignal.chester-hill-solutions.workers.dev (+ preview URLs)",
+      "mechanism": "cf deploy with workers_dev:false / preview_urls:false (and cloudflare.config.ts workersDev:false).",
+      "before": {
+        "subdomain": {
+          "enabled": true,
+          "previews_enabled": true
+        }
+      },
+      "after": {
+        "subdomain": {
+          "enabled": false,
+          "previews_enabled": false
+        },
+        "probe": "https://civicsignal.chester-hill-solutions.workers.dev/ -> 404 error code 1042",
+        "previewProbe": "https://371bcac0-civicsignal.chester-hill-solutions.workers.dev/ -> 404 error code 1042"
+      }
+    },
+    {
+      "order": 3,
+      "target": "six civicsignal-api-guides routes on the API hostname",
+      "mechanism": "DELETE /zones/34abbaf75fe1b85fb3d0326970f8ef61/workers/routes/{id}; routes removed from services/api-guides/wrangler.jsonc.",
+      "before": {
+        "routes": {
+          "838d5f0c5268490ba3522e7c2597b037": "https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json*",
+          "b95597bbb2ef4968b81b036e2943cffd": "https://api.civicsignal.chesterhillsolutions.ca/docs/pipelines.md*",
+          "0022ecfffab8499285e51fc4c3992270": "https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md*",
+          "da869873192b402fa89fd8177332d886": "https://api.civicsignal.chesterhillsolutions.ca/api/pipelines*",
+          "34b16c11c45c4493a0b9892c650d7248": "https://api.civicsignal.chesterhillsolutions.ca/llms.txt*",
+          "cdc3bb6ce8914982bab5bc1cecd71490": "https://api.civicsignal.chesterhillsolutions.ca/auth.md*"
+        }
+      },
+      "after": {
+        "deleted": 6,
+        "remainingZoneRoutes": [
+          "www.chesterhillsolutions.ca/* (chs-site)",
+          "chesterhillsolutions.ca/* (chs-site)"
+        ],
+        "probes": {
+          "/api/pipelines": 1016,
+          "/llms.txt": 522,
+          "/.well-known/civicsignal.json": 1016,
+          "/auth.md": 1016,
+          "/docs/agents.md": 1016,
+          "/api/statutes": 1016,
+          "/mcp": 1016
+        }
+      }
+    },
+    {
+      "order": 4,
+      "target": "civicsignal-encoder.chester-hill-solutions.workers.dev",
+      "mechanism": "POST subdomain {enabled:false,previews_enabled:false}; config now declares workers_dev:false and preview_urls:false. Not redeployed: the Worker fronts a container image build that needs Docker, and the exposure is the account flag; the committed config keeps it closed on any future deploy.",
+      "before": {
+        "subdomain": {
+          "enabled": true,
+          "previews_enabled": true
+        },
+        "version": "bf1629bc-a457-4e98-98c6-4de24c2bf403"
+      },
+      "after": {
+        "subdomain": {
+          "enabled": false,
+          "previews_enabled": false
+        },
+        "probe": "https://civicsignal-encoder.chester-hill-solutions.workers.dev/embed?probe=1 -> 404 error code 1042",
+        "binding": "ENCODER_SERVICE unchanged"
+      }
+    },
+    {
+      "order": 5,
+      "target": "civicsignal-pipeline.chester-hill-solutions.workers.dev",
+      "mechanism": "POST subdomain {enabled:false,previews_enabled:false}; config now declares workers_dev:false and preview_urls:false.",
+      "before": {
+        "subdomain": {
+          "enabled": true,
+          "previews_enabled": true
+        },
+        "version": "6d7377fd-44ed-4f9c-90d5-b5e8f6f2ce5c"
+      },
+      "after": {
+        "subdomain": {
+          "enabled": false,
+          "previews_enabled": false
+        },
+        "probe": "https://civicsignal-pipeline.chester-hill-solutions.workers.dev/?probe=1 -> 404 error code 1042",
+        "cron": "preserved (23 11 * * *, unchanged)"
+      }
+    }
+  ],
+  "deletions": {
+    "reason": "No wrangler config on main for any of these; they are October v1 staging leftovers and ad-hoc previews, superseded by the Home surface. Traffic was checked first: last 7 days were bursty preview/audit activity, not recurring traffic.",
+    "rule": "Deleted only after recording name, latest version id, annotations, subdomain flags and settings config. No container ingress existed (all private network mode, no IPv4/IPv6).",
+    "workers": {
+      "civicsignal-v1-stage-api-20261022": {
+        "name": "civicsignal-v1-stage-api-20261022",
+        "latestVersionId": "6ef66daa-c20e-4915-b20c-c8de9afad6e9",
+        "latestVersionNumber": 16,
+        "latestVersionCreatedOn": "2026-12-07T13:22:21.42695Z",
+        "annotations": {
+          "workers/message": "D-01 capped rerun exact candidate 3ad4037 staging",
+          "workers/tag": "d01-3ad4037-capped-rerun",
+          "workers/triggered_by": "upload"
+        },
+        "subdomainBefore": {
+          "enabled": true,
+          "previews_enabled": true
+        },
+        "config": {
+          "compatibility_date": "2026-01-15",
+          "compatibility_flags": [
+            "nodejs_compat"
+          ],
+          "usage_model": "standard",
+          "observability": {
+            "enabled": true,
+            "head_sampling_rate": 1,
+            "redact_query_string": false,
+            "logs": {
+              "enabled": true,
+              "head_sampling_rate": 1,
+              "persist": true,
+              "invocation_logs": true
+            },
+            "traces": {
+              "enabled": false,
+              "persist": true,
+              "head_sampling_rate": 1
+            }
+          },
+          "placement": {},
+          "tags": [],
+          "bindings": [
+            {
+              "type": "ai",
+              "name": "AI"
+            },
+            {
+              "type": "durable_object_namespace",
+              "name": "API_KEY_USAGE"
+            },
+            {
+              "type": "d1",
+              "name": "AUTH_DB"
+            },
+            {
+              "type": "kv_namespace",
+              "name": "CIVIC_CACHE"
+            },
+            {
+              "type": "d1",
+              "name": "CIVIC_DB"
+            },
+            {
+              "type": "r2_bucket",
+              "name": "CORPORA"
+            },
+            {
+              "type": "plain_text",
+              "name": "CORPUS_TEXT_MODE"
+            },
+            {
+              "type": "secret_text",
+              "name": "ENCODER_TOKEN"
+            },
+            {
+              "type": "plain_text",
+              "name": "FREE_MONTHLY_ALLOWANCE"
+            },
+            {
+              "type": "plain_text",
+              "name": "HYBRID_SEARCH"
+            },
+            {
+              "type": "secret_text",
+              "name": "JEV_KEY"
+            },
+            {
+              "type": "plain_text",
+              "name": "PRODUCT_NAME"
+            },
+            {
+              "type": "plain_text",
+              "name": "PUBLIC_API_BASE_URL"
+            },
+            {
+              "type": "secret_text",
+              "name": "SEARCH_ZEN_KEY"
+            },
+            {
+              "type": "vectorize",
+              "name": "VECTORIZE"
+            }
+          ],
+          "annotations": {
+            "workers/message": "D-01 capped rerun exact candidate 3ad4037 staging",
+            "workers/tag": "d01-3ad4037-capped-rerun",
+            "workers/triggered_by": "upload"
+          }
+        },
+        "requests7d": 418,
+        "errors7d": 0,
+        "probeAfter": "404 error code 1042"
+      },
+      "civicsignal-v1-stage-encoder-20261022": {
+        "name": "civicsignal-v1-stage-encoder-20261022",
+        "latestVersionId": "0857d68d-5f44-4a64-8e0e-3aac5402f5b3",
+        "latestVersionNumber": 2,
+        "latestVersionCreatedOn": "2026-10-23T02:17:53.643764Z",
+        "annotations": {
+          "workers/triggered_by": "secret"
+        },
+        "subdomainBefore": {
+          "enabled": true,
+          "previews_enabled": true
+        },
+        "config": {
+          "compatibility_date": "2026-10-22",
+          "compatibility_flags": [
+            "nodejs_compat"
+          ],
+          "usage_model": "standard",
+          "observability": {
+            "enabled": true,
+            "head_sampling_rate": 1,
+            "redact_query_string": false,
+            "logs": {
+              "enabled": true,
+              "head_sampling_rate": 1,
+              "persist": true,
+              "invocation_logs": true
+            },
+            "traces": {
+              "enabled": false,
+              "persist": true,
+              "head_sampling_rate": 1
+            }
+          },
+          "placement": {},
+          "tags": [],
+          "bindings": [
+            {
+              "type": "durable_object_namespace",
+              "name": "ENCODER_OBJECT"
+            },
+            {
+              "type": "secret_text",
+              "name": "ENCODER_TOKEN"
+            }
+          ],
+          "annotations": {
+            "workers/triggered_by": "secret"
+          }
+        },
+        "requests7d": 1,
+        "errors7d": 0,
+        "probeAfter": "404 error code 1042"
+      },
+      "civicsignal-v1-stage-pipeline-20261022": {
+        "name": "civicsignal-v1-stage-pipeline-20261022",
+        "latestVersionId": "df06b7d4-0e97-4aab-b438-f84a082348a4",
+        "latestVersionNumber": 18,
+        "latestVersionCreatedOn": "2026-11-23T14:20:39.561306Z",
+        "annotations": {
+          "workers/message": "Temporary staging raw recall probe for fixed named-instrument refusal controls",
+          "workers/triggered_by": "version_upload"
+        },
+        "subdomainBefore": {
+          "enabled": true,
+          "previews_enabled": true
+        },
+        "config": {
+          "compatibility_date": "2026-10-22",
+          "compatibility_flags": [
+            "nodejs_compat"
+          ],
+          "usage_model": "standard",
+          "observability": {
+            "enabled": true,
+            "head_sampling_rate": 1,
+            "redact_query_string": false,
+            "logs": {
+              "enabled": true,
+              "head_sampling_rate": 1,
+              "persist": true,
+              "invocation_logs": true
+            },
+            "traces": {
+              "enabled": false,
+              "persist": true,
+              "head_sampling_rate": 1
+            }
+          },
+          "placement": {},
+          "tags": [],
+          "bindings": [
+            {
+              "type": "d1",
+              "name": "CIVIC_DB"
+            },
+            {
+              "type": "r2_bucket",
+              "name": "CORPUS"
+            },
+            {
+              "type": "plain_text",
+              "name": "CORPUS_RETAIN_D1_TEXT"
+            },
+            {
+              "type": "service",
+              "name": "ENCODER_SERVICE"
+            },
+            {
+              "type": "secret_text",
+              "name": "ENCODER_TOKEN"
+            },
+            {
+              "type": "secret_text",
+              "name": "GITHUB_TOKEN"
+            },
+            {
+              "type": "durable_object_namespace",
+              "name": "PIPELINE_COORDINATOR"
+            },
+            {
+              "type": "plain_text",
+              "name": "PIPELINE_EMBEDDING_ATTEMPT_CAP"
+            },
+            {
+              "type": "plain_text",
+              "name": "PIPELINE_PINNED_COMMIT"
+            },
+            {
+              "type": "plain_text",
+              "name": "PIPELINE_PINNED_DATE"
+            },
+            {
+              "type": "secret_text",
+              "name": "PIPELINE_SECRET"
+            },
+            {
+              "type": "vectorize",
+              "name": "VECTORIZE"
+            }
+          ],
+          "annotations": {
+            "workers/message": "Temporary staging raw recall probe for fixed named-instrument refusal controls",
+            "workers/triggered_by": "version_upload"
+          }
+        },
+        "requests7d": 1,
+        "errors7d": 0,
+        "probeAfter": "404 error code 1042"
+      },
+      "civicsignal-v1-stage-restore-20261022": {
+        "name": "civicsignal-v1-stage-restore-20261022",
+        "latestVersionId": "d3d642b6-f598-4a4e-ab1c-d411d06c79a7",
+        "latestVersionNumber": 5,
+        "latestVersionCreatedOn": "2026-10-23T04:35:36.460902Z",
+        "annotations": {
+          "workers/triggered_by": "version_upload"
+        },
+        "subdomainBefore": {
+          "enabled": true,
+          "previews_enabled": true
+        },
+        "config": {
+          "compatibility_date": "2026-10-22",
+          "compatibility_flags": [
+            "nodejs_compat"
+          ],
+          "usage_model": "standard",
+          "observability": {
+            "enabled": true,
+            "head_sampling_rate": 1,
+            "redact_query_string": false,
+            "logs": {
+              "enabled": true,
+              "head_sampling_rate": 1,
+              "persist": true,
+              "invocation_logs": true
+            },
+            "traces": {
+              "enabled": false,
+              "persist": true,
+              "head_sampling_rate": 1
+            }
+          },
+          "placement": {},
+          "tags": [],
+          "bindings": [
+            {
+              "type": "plain_text",
+              "name": "RESTORE_ACCOUNT_ID"
+            },
+            {
+              "type": "plain_text",
+              "name": "RESTORE_D1_ID"
+            },
+            {
+              "type": "d1",
+              "name": "RESTORE_DB"
+            },
+            {
+              "type": "plain_text",
+              "name": "RESTORE_ENABLED"
+            },
+            {
+              "type": "plain_text",
+              "name": "RESTORE_R2_NAME"
+            },
+            {
+              "type": "plain_text",
+              "name": "RESTORE_STAGE_ID"
+            },
+            {
+              "type": "r2_bucket",
+              "name": "RESTORE_TEXTS"
+            },
+            {
+              "type": "secret_text",
+              "name": "RESTORE_TOKEN"
+            }
+          ],
+          "annotations": {
+            "workers/triggered_by": "version_upload"
+          }
+        },
+        "requests7d": 1,
+        "errors7d": 0,
+        "probeAfter": "404 error code 1042"
+      },
+      "civicsignal-v1-stage-snapshot-20261022": {
+        "name": "civicsignal-v1-stage-snapshot-20261022",
+        "latestVersionId": "f00194fb-5062-4b0a-930b-b2aa12ded3f5",
+        "latestVersionNumber": 3,
+        "latestVersionCreatedOn": "2026-10-24T01:03:20.590159Z",
+        "annotations": {
+          "workers/triggered_by": "version_upload"
+        },
+        "subdomainBefore": {
+          "enabled": true,
+          "previews_enabled": true
+        },
+        "config": {
+          "compatibility_date": "2026-10-22",
+          "compatibility_flags": [
+            "nodejs_compat"
+          ],
+          "usage_model": "standard",
+          "observability": {
+            "enabled": true,
+            "head_sampling_rate": 1,
+            "redact_query_string": false,
+            "logs": {
+              "enabled": true,
+              "head_sampling_rate": 1,
+              "persist": true,
+              "invocation_logs": true
+            },
+            "traces": {
+              "enabled": false,
+              "persist": true,
+              "head_sampling_rate": 1
+            }
+          },
+          "placement": {},
+          "tags": [],
+          "bindings": [
+            {
+              "type": "r2_bucket",
+              "name": "CORPUS"
+            },
+            {
+              "type": "workflow",
+              "name": "SNAPSHOT"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_PINNED_COMMIT"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_PINNED_DATE"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_PROBE_CRON"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_PROBE_TIME"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_STAGE_ID"
+            }
+          ],
+          "annotations": {
+            "workers/triggered_by": "version_upload"
+          }
+        },
+        "requests7d": 1,
+        "errors7d": 0,
+        "probeAfter": "404 error code 1042"
+      },
+      "civicsignal-v1-stage-nov16-snapshot": {
+        "name": "civicsignal-v1-stage-nov16-snapshot",
+        "latestVersionId": "fbf61fcf-f894-4dd7-8b2b-c7818f167da9",
+        "latestVersionNumber": 16,
+        "latestVersionCreatedOn": "2026-12-07T12:47:32.985267Z",
+        "annotations": {
+          "workers/message": "staging module readback at origin/main 3ad4037 for MP-01 bundle pin refresh",
+          "workers/tag": "dep-staging-readback-20261207",
+          "workers/triggered_by": "version_upload"
+        },
+        "subdomainBefore": {
+          "enabled": false,
+          "previews_enabled": false
+        },
+        "config": {
+          "compatibility_date": "2026-10-22",
+          "compatibility_flags": [
+            "nodejs_compat"
+          ],
+          "usage_model": "standard",
+          "observability": {
+            "enabled": true,
+            "head_sampling_rate": 1,
+            "redact_query_string": false,
+            "logs": {
+              "enabled": true,
+              "head_sampling_rate": 1,
+              "persist": true,
+              "invocation_logs": true
+            },
+            "traces": {
+              "enabled": false,
+              "persist": true,
+              "head_sampling_rate": 1
+            }
+          },
+          "placement": {},
+          "tags": [],
+          "bindings": [
+            {
+              "type": "r2_bucket",
+              "name": "CORPUS"
+            },
+            {
+              "type": "secret_text",
+              "name": "GITHUB_TOKEN"
+            },
+            {
+              "type": "workflow",
+              "name": "SNAPSHOT"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_PINNED_COMMIT"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_PINNED_DATE"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_QUALIFICATION_CRON"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_QUALIFICATION_DEADLINE"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_QUALIFICATION_ID"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_QUALIFICATION_TIME"
+            },
+            {
+              "type": "plain_text",
+              "name": "SNAPSHOT_STAGE_ID"
+            }
+          ],
+          "annotations": {
+            "workers/message": "staging module readback at origin/main 3ad4037 for MP-01 bundle pin refresh",
+            "workers/tag": "dep-staging-readback-20261207",
+            "workers/triggered_by": "version_upload"
+          }
+        },
+        "requests7d": 6,
+        "errors7d": 3,
+        "probeAfter": "404 error code 1042"
+      },
+      "preview-home-member-gazette": {
+        "name": "preview-home-member-gazette",
+        "latestVersionId": "3e449847-3bd2-483e-ac62-d166a6880651",
+        "latestVersionNumber": 22,
+        "latestVersionCreatedOn": "2026-12-07T05:49:17.875557Z",
+        "annotations": {
+          "workers/message": "V5.3 staging password auth + PR 104 sign-in copy",
+          "workers/tag": "v53-password-auth",
+          "workers/triggered_by": "version_upload"
+        },
+        "subdomainBefore": {
+          "enabled": true,
+          "previews_enabled": true
+        },
+        "config": {
+          "compatibility_date": "2026-12-03",
+          "compatibility_flags": [
+            "nodejs_compat"
+          ],
+          "usage_model": "standard",
+          "observability": {
+            "enabled": true,
+            "head_sampling_rate": 1,
+            "redact_query_string": false,
+            "logs": {
+              "enabled": true,
+              "head_sampling_rate": 1,
+              "persist": true,
+              "invocation_logs": true
+            },
+            "traces": {
+              "enabled": false,
+              "persist": true,
+              "head_sampling_rate": 1
+            }
+          },
+          "placement": {},
+          "tags": [],
+          "bindings": [
+            {
+              "type": "ai",
+              "name": "AI"
+            },
+            {
+              "type": "d1",
+              "name": "APP_AUTH_DB"
+            },
+            {
+              "type": "secret_text",
+              "name": "APP_AUTH_SECRET"
+            },
+            {
+              "type": "secret_text",
+              "name": "APP_GOOGLE_CLIENT_ID"
+            },
+            {
+              "type": "secret_text",
+              "name": "APP_GOOGLE_CLIENT_SECRET"
+            },
+            {
+              "type": "plain_text",
+              "name": "APP_ORIGIN"
+            },
+            {
+              "type": "plain_text",
+              "name": "APP_PASSWORD_AUTH"
+            },
+            {
+              "type": "plain_text",
+              "name": "APP_STAFF_DOMAIN"
+            },
+            {
+              "type": "service",
+              "name": "CIVICSIGNAL_API"
+            },
+            {
+              "type": "d1",
+              "name": "PROCUREMENT_DB"
+            },
+            {
+              "type": "r2_bucket",
+              "name": "STAGING_CONSULTATION_REPORTS"
+            },
+            {
+              "type": "r2_bucket",
+              "name": "STAGING_DAILY_REPORTS"
+            },
+            {
+              "type": "r2_bucket",
+              "name": "STAGING_PUBLICATIONS"
+            },
+            {
+              "type": "plain_text",
+              "name": "STAGING_PUBLICATIONS_ACCOUNT_ID"
+            },
+            {
+              "type": "secret_text",
+              "name": "WORKSPACE_STATUTE_LOOKUP_ID"
+            },
+            {
+              "type": "secret_text",
+              "name": "WORKSPACE_STATUTE_LOOKUP_KEY"
+            }
+          ],
+          "annotations": {
+            "workers/message": "V5.3 staging password auth + PR 104 sign-in copy",
+            "workers/tag": "v53-password-auth",
+            "workers/triggered_by": "version_upload"
+          }
+        },
+        "requests7d": 508,
+        "errors7d": 0,
+        "probeAfter": "404 error code 1042"
+      },
+      "preview-policy-feed-semantic": {
+        "name": "preview-policy-feed-semantic",
+        "latestVersionId": "b7d3230a-b133-47a4-9485-2ca3645fcf14",
+        "latestVersionNumber": 5,
+        "latestVersionCreatedOn": "2026-12-06T00:34:14.374944Z",
+        "annotations": {
+          "workers/triggered_by": "upload"
+        },
+        "subdomainBefore": {
+          "enabled": true,
+          "previews_enabled": true
+        },
+        "config": {
+          "compatibility_date": "2026-01-15",
+          "compatibility_flags": [
+            "nodejs_compat"
+          ],
+          "usage_model": "standard",
+          "observability": {
+            "enabled": true,
+            "head_sampling_rate": 1,
+            "redact_query_string": false,
+            "logs": {
+              "enabled": true,
+              "head_sampling_rate": 1,
+              "persist": true,
+              "invocation_logs": true
+            },
+            "traces": {
+              "enabled": false,
+              "persist": true,
+              "head_sampling_rate": 1
+            }
+          },
+          "placement": {},
+          "tags": [],
+          "bindings": [
+            {
+              "type": "ai",
+              "name": "AI"
+            },
+            {
+              "type": "durable_object_namespace",
+              "name": "API_KEY_USAGE"
+            },
+            {
+              "type": "d1",
+              "name": "AUTH_DB"
+            },
+            {
+              "type": "kv_namespace",
+              "name": "CIVIC_CACHE"
+            },
+            {
+              "type": "d1",
+              "name": "CIVIC_DB"
+            },
+            {
+              "type": "plain_text",
+              "name": "COMMITTEE_CORPUS_PREVIEW"
+            },
+            {
+              "type": "d1",
+              "name": "COMMITTEE_DB"
+            },
+            {
+              "type": "r2_bucket",
+              "name": "CORPORA"
+            },
+            {
+              "type": "plain_text",
+              "name": "CORPUS_TEXT_MODE"
+            },
+            {
+              "type": "service",
+              "name": "ENCODER_SERVICE"
+            },
+            {
+              "type": "plain_text",
+              "name": "FREE_MONTHLY_ALLOWANCE"
+            },
+            {
+              "type": "d1",
+              "name": "GAZETTE_DB"
+            },
+            {
+              "type": "plain_text",
+              "name": "GAZETTE_PREVIEW"
+            },
+            {
+              "type": "d1",
+              "name": "HANSARD_DB"
+            },
+            {
+              "type": "plain_text",
+              "name": "HANSARD_PREVIEW"
+            },
+            {
+              "type": "plain_text",
+              "name": "PRODUCT_NAME"
+            },
+            {
+              "type": "plain_text",
+              "name": "PUBLIC_API_BASE_URL"
+            },
+            {
+              "type": "vectorize",
+              "name": "VECTORIZE"
+            },
+            {
+              "type": "vectorize",
+              "name": "VECTORIZE_RELATED"
+            }
+          ],
+          "annotations": {
+            "workers/triggered_by": "upload"
+          }
+        },
+        "requests7d": 166,
+        "errors7d": 0,
+        "probeAfter": "404 error code 1042"
+      }
+    }
+  },
+  "afterState": {
+    "scriptsOnAccount": 117,
+    "civicsignalScripts": 33,
+    "workersWithAnyPublicSubdomainFlag": [],
+    "civicsignalCustomDomains": [
+      {
+        "hostname": "civicsignal.chesterhillsolutions.ca",
+        "service": "civicsignal-home",
+        "previews_enabled": false
+      }
+    ],
+    "zoneRoutesForCivicsignal": [],
+    "deployed": {
+      "civicsignal-home": {
+        "versionId": "d2212799-e11d-44c2-ab38-59be7dfcfbc9",
+        "deployedOn": "2026-12-09T16:00:32.404110Z",
+        "subdomain": {
+          "enabled": false,
+          "previews_enabled": false
+        }
+      },
+      "civicsignal": {
+        "versionId": "e60e9270-2049-4882-ac4c-da2e3fa091ca",
+        "deployedOn": "2026-12-09T15:47:39.563388Z",
+        "subdomain": {
+          "enabled": false,
+          "previews_enabled": false
+        }
+      },
+      "civicsignal-api-guides": {
+        "versionId": "732165e1-f666-425d-9596-faf5d5143b4a",
+        "deployedOn": "2026-11-29T16:10:38.518039Z",
+        "subdomain": {
+          "enabled": false,
+          "previews_enabled": false
+        }
+      },
+      "civicsignal-encoder": {
+        "versionId": "bf1629bc-a457-4e98-98c6-4de24c2bf403",
+        "deployedOn": "2026-10-21T20:41:50.301849Z",
+        "subdomain": {
+          "enabled": false,
+          "previews_enabled": false
+        }
+      },
+      "civicsignal-pipeline": {
+        "versionId": "6d7377fd-44ed-4f9c-90d5-b5e8f6f2ce5c",
+        "deployedOn": "2026-12-01T00:11:59.494793Z",
+        "subdomain": {
+          "enabled": false,
+          "previews_enabled": false
+        }
+      }
+    }
+  },
+  "parlvu": {
+    "flag": "PARLVU_PREVIEW=on in all four config sites (root wrangler.jsonc, services/api-worker/cloudflare.config.ts, services/home/wrangler.jsonc, services/home/cloudflare.config.ts). Unchanged by this work.",
+    "flagOnDeployedApi": true,
+    "homePath": "https://civicsignal.chesterhillsolutions.ca/api/parlvu/live",
+    "homeResponseBeforeClosure": {
+      "status": 401,
+      "contentType": "application/json; charset=UTF-8",
+      "bytes": 166,
+      "bodyHead": "{\"error\":\"A Bearer API key is required.\",\"code\":\"KEY_REQUIRED\",...}",
+      "note": "Byte-identical status, content type and body shape to the API-host response at the same moment."
+    },
+    "homeResponseAfterClosure": {
+      "status": 401,
+      "contentType": "application/json; charset=UTF-8",
+      "bytes": 166,
+      "bodyHead": "{\"error\":\"A Bearer API key is required.\",\"code\":\"KEY_REQUIRED\",...}",
+      "note": "Unchanged by the closure: the route is served through the binding and the gate answers first."
+    },
+    "apiHostAfterClosure": {
+      "status": 522,
+      "body": "Cloudflare error page, 16 bytes",
+      "verdict": "no session, attribution or ParlVu data reachable"
+    },
+    "calendar": "The workspace calendar consumes ParlVu server-side through the CIVICSIGNAL_API binding, which is unchanged. The calendar route is auth-gated: GET /workspaces/.../calendar without a session is a 302 to sign-in (verified), and the calendar/live rendering is covered by test/calendar-live.test.ts and test/parlvu-api.test.ts, both passing.",
+    "verdict": "ParlVu keeps working through the one surface; no flag changed and no second endpoint introduced."
+  },
+  "leftOpen": {
+    "notCivicsignal": [
+      "cf-opencode",
+      "chs-site",
+      "aaronfreeman-prod",
+      "api (legacy SwaggerUI worker)"
+    ],
+    "wildcardDns": "*.chesterhillsolutions.ca is a proxied CNAME to 94950.bodis.com (a domain-parking origin), so an unclaimed subdomain normally answers a Cloudflare 1016/522 error page. api.civicsignal.chesterhillsolutions.ca is NXDOMAIN instead, so the deleted custom domain does not fall back to the wildcard. Either way no Civicsignal data is served. The wildcard is account-wide and was not changed.",
+    "apiGuidesWorker": "civicsignal-api-guides remains deployed (version 732165e1-f666-425d-9596-faf5d5143b4a) but has no workers.dev, no preview and no route. It is inert; Home now serves those paths.",
+    "encoder": "civicsignal-encoder remains deployed and is reached only through the ENCODER_SERVICE binding. Its workers.dev flags are off; it was not redeployed because its container image build requires Docker and the committed config already prevents re-opening.",
+    "snapshotRestore": "services/snapshot and services/restore had no public exposure today; their configs now declare preview_urls:false so the next deploy cannot open one."
+  },
+  "configInvariant": {
+    "test": "test/public-surface.test.ts",
+    "asserts": [
+      "every Civicsignal wrangler.jsonc/json declares workers_dev:false and preview_urls:false",
+      "no Civicsignal config carries a route or custom domain except civicsignal-home at civicsignal.chesterhillsolutions.ca",
+      "no cf cloudflare.config.ts sets workersDev:true, previews:true, custom domains or routes",
+      "no committed src/, services/, scripts/, ops/, tools/ source names the API host, the encoder workers.dev host or either preview host"
+    ],
+    "result": "81 assertions, passing",
+    "deployGuard": {
+      "script": "scripts/verify-public-surface.ts",
+      "wiredInto": "scripts/deploy-cf.sh after an --execute deploy of api-worker or home",
+      "behaviour": "fails the deploy run when the hostname does not serve the new code; retries five times, two seconds apart, through the version-rollout window"
+    }
+  },
+  "correction": {
+    "whatWasReported": "The first report said the surface was verified green (llms 200, parlvu 401) at about 16:01Z, immediately after this session's 16:00:32Z deploy.",
+    "whatWasServing": "Version 73cf91bb, deployed at 16:02:54Z by the parlvu-captions checkout. It predates 0a940fd: no services/home/api-surface.ts, so /llms.txt 302s to the closed API host and /api/pipelines, /auth.md, /docs/agents.md, /api/parlvu/live are 404.",
+    "whyItWasWrong": "The checks were true when they ran, and then a concurrent deploy replaced the code. There was no post-deploy guard and no re-check, so a stale surface was reported as verified. The deploy record said a version had been uploaded; the hostname disagreed minutes later.",
+    "whatChanged": "scripts/verify-public-surface.ts asks the hostname what it serves (nine unauthenticated GETs) and scripts/deploy-cf.sh now runs it after any api-worker or home deploy and fails the run on drift. It was run against the broken host first: 6 of 9 checks failed, matching the report exactly.",
+    "servingVersionAtCorrection": "5e146cd8-9e4e-4ee0-a1fd-054f6379418b (contains services/home/api-surface.ts; no api.civicsignal literal in the uploaded bundle)"
+  },
+  "verificationCaptured": {
+    "at": "2026-12-09T16:17:10Z",
+    "servingVersion": "65c582bb-63fa-433a-a3c1-351448d16c20 (deployment 2026-12-09T16:16:57.967334Z, 100%)",
+    "method": "curl -sS -D -, unauthenticated, identifying User-Agent, one GET per path",
+    "results": {
+      "/llms.txt": {
+        "status": 200,
+        "contentType": "text/plain; charset=UTF-8",
+        "location": null,
+        "bodyHead": "# CivicSignal",
+        "note": "NO Location header"
+      },
+      "/.well-known/civicsignal.json": {
+        "status": 200,
+        "contentType": "application/json; charset=UTF-8",
+        "location": null,
+        "baseUrl": "https://civicsignal.chesterhillsolutions.ca"
+      },
+      "/auth.md": {
+        "status": 200,
+        "contentType": "text/markdown; charset=UTF-8",
+        "location": null
+      },
+      "/docs/agents.md": {
+        "status": 200,
+        "contentType": "text/markdown; charset=UTF-8",
+        "location": null
+      },
+      "/api/pipelines": {
+        "status": 200,
+        "contentType": "application/json; charset=UTF-8",
+        "cacheControl": "public, max-age=300"
+      },
+      "/api/parlvu/live": {
+        "status": 401,
+        "contentType": "application/json; charset=UTF-8",
+        "body": ":KEY_REQUIRED"
+      },
+      "/api/hydat/station/05JA004": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "public, max-age=3600, stale-while-revalidate=86400"
+      },
+      "/workspaces": {
+        "status": 302,
+        "location": "/sign-in?continue=%2Fworkspaces"
+      },
+      "/": {
+        "status": 200,
+        "contentType": "text/html; charset=UTF-8"
+      }
+    },
+    "stability": "Earlier green rounds at 16:11:56Z, 16:12:38Z, 16:13:19Z, 16:14:01Z (9/9 each) on 5e146cd8; inline deploy check 9/9 at 16:16:57Z on 65c582bb."
+  }
+}

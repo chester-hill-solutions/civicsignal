@@ -143,10 +143,10 @@ describe('policy-file shared labels', () => {
   it('keeps one bilingual source with identical EN/FR key sets', () => {
     expect(Object.keys(policyFileTabLabels.fr).sort()).toEqual(Object.keys(policyFileTabLabels.en).sort());
     expect(policyFileTabLabels.en).toEqual({
-      file: 'File', briefs: 'Saved briefs', watch: 'Followed provisions', gazette: 'Canada Gazette', settings: 'Settings',
+      file: 'File', briefs: 'Briefs', watch: 'Followed provisions', gazette: 'Canada Gazette', settings: 'Settings',
     });
     expect(policyFileTabLabels.fr).toEqual({
-      file: 'Dossier', briefs: 'Notes de breffage enregistrées', watch: 'Dispositions suivies',
+      file: 'Dossier', briefs: 'Notes de breffage', watch: 'Dispositions suivies',
       gazette: 'Gazette du Canada', settings: 'Réglages',
     });
   });

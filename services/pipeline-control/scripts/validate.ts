@@ -253,12 +253,17 @@ export interface PublicationsRegistry { collections: Record<string, Publications
 export function cutoverProblems(publications: PublicationsRegistry, jobs: JobFile[]): string[] {
   const problems: string[] = [];
   const owned = jobs.filter(job => job.controlPlane);
-  // One moved family per owner service: a second one on the same service has
-  // no parity contract yet.
-  const byOwner = new Map<string, JobFile[]>();
-  for (const job of owned) byOwner.set(job.target.service, [...(byOwner.get(job.target.service) ?? []), job]);
-  for (const [service, group] of byOwner) {
-    if (group.length > 1) problems.push(`control plane owns ${group.length} jobs on ${service}; one family per cutover slice (${group.map(job => job.id).join(', ')})`);
+  // One moved family per owner service: a second family on the same service
+  // has no parity contract yet. Several jobs of the same family (a house and
+  // a senate collection under one trigger) are one family and one cutover.
+  const familiesByOwner = new Map<string, Map<string, JobFile[]>>();
+  for (const job of owned) {
+    const families = familiesByOwner.get(job.target.service) ?? new Map<string, JobFile[]>();
+    families.set(job.family, [...(families.get(job.family) ?? []), job]);
+    familiesByOwner.set(job.target.service, families);
+  }
+  for (const [service, families] of familiesByOwner) {
+    if (families.size > 1) problems.push(`control plane owns ${families.size} families on ${service}; one family per cutover slice (${[...families.values()].flat().map(job => job.id).join(', ')})`);
   }
   const byCollection = new Map(jobs.map(job => [job.collection, job]));
   const key = (crons: string[]) => [...new Set(crons)].sort().join(',');

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "slice": "pipeline-control batch canary: library-summaries",
+  "family": "library-summaries",
+  "job": "library-summaries.refresh",
+  "owner": {
+    "service": "civicsignal-stage-library-summaries",
+    "workflow": "civicsignal-stage-library-summaries",
+    "class": "LibrarySummariesRefresh",
+    "binding": "LIBRARY_SUMMARIES"
+  },
+  "preparatory": {
+    "controlPlane": true,
+    "cron": "30 13 * * SAT",
+    "instance": "library-summaries-{scheduledTime}",
+    "receiptKey": "weekly/library-summaries/runs/{instanceId}.json",
+    "realLastOccurrence": {
+      "id": "library-summaries-1796477400000",
+      "status": "complete",
+      "receiptStatus": "complete"
+    },
+    "shadowOccurrence": {
+      "id": "library-summaries-1796789100000",
+      "row": {
+        "status": "observed",
+        "start_result": "none",
+        "workflow_state": "unknown",
+        "reason_code": "family-starts-disabled"
+      }
+    }
+  },
+  "authority": {
+    "familyFlagFlip": {
+      "family": "library-summaries",
+      "starts_enabled": 1,
+      "kill_switch": 0
+    },
+    "globalUnchanged": {
+      "starts_enabled": "1",
+      "kill_switch": "0"
+    }
+  },
+  "realOccurrence": {
+    "id": "library-summaries-1796789400000",
+    "admitted": true,
+    "admissionNote": "Operator verification occurrence admitted at a minute-aligned time with the manual cron label because the next Saturday was days away; everything after admission is real.",
+    "expectedAtUtc": "2026-12-09T04:10:00Z",
+    "workflow": {
+      "id": "library-summaries-1796789400000",
+      "status": "complete",
+      "createdOn": "2026-12-09T04:10:30.865Z",
+      "triggerSource": "binding"
+    },
+    "start": {
+      "status": "started",
+      "start_result": "created",
+      "workflow_state_at_start": "queued",
+      "reason_code": "start-created"
+    },
+    "receipt": {
+      "key": "weekly/library-summaries/runs/library-summaries-1796789400000.json",
+      "status": "complete",
+      "reportKey": "weekly/library-summaries/reports/a499552606853e505fcf74c4249885d6d3c205bb594208af93cd60160237ca01.json"
+    },
+    "report": {
+      "complete": true,
+      "session": "45-1",
+      "verifiedEditions": 76,
+      "listedEditions": 76,
+      "sourceObjectsVerified": 94,
+      "languages": {
+        "en": 38,
+        "fr": 38
+      },
+      "documentStatuses": {
+        "verified": 76
+      },
+      "degradedSubCollections": []
+    },
+    "ledgerVerdict": {
+      "status": "complete",
+      "workflow_state": "complete",
+      "receipt_state": "verified",
+      "receipt_attempts": 2
+    }
+  },
+  "receiptDeadline": {
+    "recorded": true,
+    "behavior": "first read absent while running stayed unknown; second read verified"
+  },
+  "triggerRetirement": {
+    "before": [
+      {
+        "cron": "30 13 * * SAT"
+      }
+    ],
+    "after": [],
+    "wranglerDeclaresTriggers": false,
+    "validateAfter": {
+      "configs": 33,
+      "triggers": 22,
+      "schedulerTicks": 1,
+      "jobs": 105
+    }
+  }
+}

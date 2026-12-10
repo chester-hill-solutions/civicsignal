@@ -19,6 +19,7 @@ export const featureKeys = [
   'workspace.brief_ai',
   'workspace.usage',
   'workspace.members',
+  'workspace.api_keys',
   'workspace.parlvu',
 ] as const;
 
@@ -52,6 +53,7 @@ export const featureRegistry: Record<FeatureKey, FeatureDefinition> = {
   'workspace.brief_ai': { label: 'AI-assisted brief', access: 'write', plans: paidFeature },
   'workspace.usage': { label: 'Usage', access: 'read', plans: freeFeature },
   'workspace.members': { label: 'Members', access: 'manage', plans: freeFeature },
+  'workspace.api_keys': { label: 'API keys', access: 'manage', plans: freeFeature },
   'workspace.parlvu': { label: 'ParlVu live', access: 'read', plans: darkFeature },
 };
 

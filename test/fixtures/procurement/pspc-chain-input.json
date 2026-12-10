@@ -1,0 +1,173 @@
+{
+  "label": "Synthetic non-DND fixture: Public Services and Procurement Canada chains. Not a live acquisition.",
+  "observedAt": "2026-11-29T08:29:06.355841+00:00",
+  "receipts": [
+    {
+      "collection": "canadabuys-procurement-links",
+      "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/fixture-PSPC-TenderNotice-AvisAppelOffres.csv",
+      "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "bytes": 1024,
+      "observedAt": "2026-11-29T08:29:06.355841+00:00",
+      "cadence": "daily"
+    }
+  ],
+  "tenderNotices": [
+    {
+      "referenceNumber": "cb-fixture-P100-0001-001",
+      "amendmentNumber": "001",
+      "solicitationNumber": "P100-0001",
+      "titleEn": "Fixture notice P100-0001, amendment 001",
+      "titleFr": "Avis de test P100-0001, modification 001",
+      "publishedAt": "2026-11-10",
+      "closingAt": "2026-12-01T14:00:00",
+      "amendedAt": "2026-11-10",
+      "statusEn": "Open",
+      "statusFr": "Ouvert",
+      "authorityNameEn": "Department of Public Works and Government Services (PSPC)",
+      "authorityNameFr": "Ministère des Travaux publics et des Services gouvernementaux (SPAC)",
+      "noticeTypeEn": "Request for Proposal",
+      "noticeTypeFr": "Demande de propositions",
+      "noticeUrlEn": null,
+      "noticeUrlFr": null,
+      "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/fixture-PSPC-TenderNotice-AvisAppelOffres.csv",
+      "endUserNamesEn": [
+        "Canadian Coast Guard (CCG)"
+      ],
+      "endUserNamesFr": [
+        "Garde côtière canadienne (GCC)"
+      ]
+    },
+    {
+      "referenceNumber": "cb-fixture-P100-0001-002",
+      "amendmentNumber": "002",
+      "solicitationNumber": "P100-0001",
+      "titleEn": "Fixture notice P100-0001, amendment 002",
+      "titleFr": "Avis de test P100-0001, modification 002",
+      "publishedAt": "2026-11-25",
+      "closingAt": "2026-12-15T14:00:00",
+      "amendedAt": "2026-11-25",
+      "statusEn": "Open",
+      "statusFr": "Ouvert",
+      "authorityNameEn": "Department of Public Works and Government Services (PSPC)",
+      "authorityNameFr": "Ministère des Travaux publics et des Services gouvernementaux (SPAC)",
+      "noticeTypeEn": "Request for Proposal",
+      "noticeTypeFr": "Demande de propositions",
+      "noticeUrlEn": null,
+      "noticeUrlFr": null,
+      "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/fixture-PSPC-TenderNotice-AvisAppelOffres.csv",
+      "endUserNamesEn": [
+        "Canadian Coast Guard (CCG)"
+      ],
+      "endUserNamesFr": [
+        "Garde côtière canadienne (GCC)"
+      ]
+    },
+    {
+      "referenceNumber": "cb-fixture-P200-0002-001",
+      "amendmentNumber": "001",
+      "solicitationNumber": "P200-0002",
+      "titleEn": "Fixture notice P200-0002, amendment 001",
+      "titleFr": "Avis de test P200-0002, modification 001",
+      "publishedAt": "2026-11-12",
+      "closingAt": "2026-12-03T14:00:00",
+      "amendedAt": "2026-11-12",
+      "statusEn": "Open",
+      "statusFr": "Ouvert",
+      "authorityNameEn": "Department of Public Works and Government Services (PSPC)",
+      "authorityNameFr": "Ministère des Travaux publics et des Services gouvernementaux (SPAC)",
+      "noticeTypeEn": "Request for Proposal",
+      "noticeTypeFr": "Demande de propositions",
+      "noticeUrlEn": null,
+      "noticeUrlFr": null,
+      "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/fixture-PSPC-TenderNotice-AvisAppelOffres.csv",
+      "endUserNamesEn": [],
+      "endUserNamesFr": []
+    },
+    {
+      "referenceNumber": "cb-fixture-P200-0002-002",
+      "amendmentNumber": "002",
+      "solicitationNumber": "P200-0002",
+      "titleEn": "Fixture notice P200-0002, amendment 002",
+      "titleFr": "Avis de test P200-0002, modification 002",
+      "publishedAt": "2026-11-25",
+      "closingAt": "2026-12-18T14:00:00",
+      "amendedAt": "2026-11-25",
+      "statusEn": "Open",
+      "statusFr": "Ouvert",
+      "authorityNameEn": "Department of Public Works and Government Services (PSPC)",
+      "authorityNameFr": "Ministère des Travaux publics et des Services gouvernementaux (SPAC)",
+      "noticeTypeEn": "Request for Proposal",
+      "noticeTypeFr": "Demande de propositions",
+      "noticeUrlEn": null,
+      "noticeUrlFr": null,
+      "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/fixture-PSPC-TenderNotice-AvisAppelOffres.csv",
+      "endUserNamesEn": [],
+      "endUserNamesFr": []
+    },
+    {
+      "referenceNumber": "cb-fixture-P300-0003-001",
+      "amendmentNumber": "001",
+      "solicitationNumber": "P300-0003",
+      "titleEn": "Fixture notice P300-0003, amendment 001",
+      "titleFr": "Avis de test P300-0003, modification 001",
+      "publishedAt": "2026-11-14",
+      "closingAt": "2026-12-05T14:00:00",
+      "amendedAt": "2026-11-14",
+      "statusEn": "Open",
+      "statusFr": "Ouvert",
+      "authorityNameEn": "Department of Public Works and Government Services (PSPC)",
+      "authorityNameFr": "Ministère des Travaux publics et des Services gouvernementaux (SPAC)",
+      "noticeTypeEn": "Request for Proposal",
+      "noticeTypeFr": "Demande de propositions",
+      "noticeUrlEn": null,
+      "noticeUrlFr": null,
+      "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/fixture-PSPC-TenderNotice-AvisAppelOffres.csv",
+      "endUserNamesEn": [],
+      "endUserNamesFr": []
+    },
+    {
+      "referenceNumber": "cb-fixture-P300-0003-002",
+      "amendmentNumber": "002",
+      "solicitationNumber": "P300-0003",
+      "titleEn": "Fixture notice P300-0003, amendment 002",
+      "titleFr": "Avis de test P300-0003, modification 002",
+      "publishedAt": "2026-11-25",
+      "closingAt": "2026-12-20T14:00:00",
+      "amendedAt": "2026-11-25",
+      "statusEn": "Open",
+      "statusFr": "Ouvert",
+      "authorityNameEn": "Department of Public Works and Government Services (PSPC)",
+      "authorityNameFr": "Ministère des Travaux publics et des Services gouvernementaux (SPAC)",
+      "noticeTypeEn": "Request for Proposal",
+      "noticeTypeFr": "Demande de propositions",
+      "noticeUrlEn": null,
+      "noticeUrlFr": null,
+      "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/fixture-PSPC-TenderNotice-AvisAppelOffres.csv",
+      "endUserNamesEn": [],
+      "endUserNamesFr": []
+    }
+  ],
+  "awardNotices": [],
+  "proactiveContracts": [],
+  "contractHistoryState": "not-acquired",
+  "organizations": [
+    {
+      "id": "org:pspc",
+      "nameEn": "Department of Public Works and Government Services",
+      "nameFr": "Ministère des Travaux publics et des Services gouvernementaux",
+      "names": [
+        "Department of Public Works and Government Services (PSPC)",
+        "Ministère des Travaux publics et des Services gouvernementaux (SPAC)"
+      ]
+    },
+    {
+      "id": "org:ccg",
+      "nameEn": "Canadian Coast Guard",
+      "nameFr": "Garde côtière canadienne",
+      "names": [
+        "Canadian Coast Guard (CCG)",
+        "Garde côtière canadienne (GCC)"
+      ]
+    }
+  ]
+}

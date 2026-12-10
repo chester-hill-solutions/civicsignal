@@ -3,48 +3,113 @@
   "date": "2026-12-09",
   "method": "cf workflows instances list (trigger_source=binding, created_on<=48h) + verify-publication-occurrence.py / verify-parliament-occurrence.py / verify-institution-coverage-source.py, shell timeout 600000ms, one retry on failure/empty; receipts in docs/evidence/<UTC occurrence date>/.",
   "summary": {
-    "verifiedFamilies": 0,
-    "degradedFamilies": 0,
-    "verifiedIds": [],
+    "verifiedFamilies": 7,
+    "degradedFamilies": 2,
+    "verifiedIds": [
+      "health-canada-notices-of-compliance",
+      "cihr-funding-opportunities",
+      "canadabuys-tender-notices",
+      "health-canada-recalls",
+      "house-business-status",
+      "crtc-proceedings",
+      "parliament"
+    ],
     "pendingIds": [
-      "federal-web-archive"
+      "federal-web-archive",
+      "institution-coverage"
     ]
   },
-  "verified": [],
+  "verified": [
+    {
+      "id": "publication-health-canada-notices-of-compliance-1796826600000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-09/publication-health-canada-notices-of-compliance-1796826600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1796826600000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-09/publication-cihr-funding-opportunities-1796826600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-canadabuys-tender-notices-1796826600000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-09/publication-canadabuys-tender-notices-1796826600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-recalls-1796826600000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-09/publication-health-canada-recalls-1796826600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-house-business-status-1796826600000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-09/publication-house-business-status-1796826600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-crtc-proceedings-1796826600000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-09/publication-crtc-proceedings-1796826600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "parliament-1796785200000",
+      "kind": "parliament",
+      "collection": "parliament",
+      "receipt": "docs/evidence/2026-12-09/parliament-native-readback.json",
+      "status": "complete"
+    }
+  ],
   "pending": [
     {
-      "id": "publication-federal-web-archive-1796178600000",
-      "family": "GOV-24",
+      "id": "federal-web-archive",
+      "reason": "GOV-24: no probe window has passed; next recurring slot 2026-12-13 17:00-23:00 UTC, probe operator-scheduled and capped at one per 24h. Not forced.",
+      "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
+    },
+    {
+      "id": "institution-coverage",
+      "reason": "No binding occurrence in the 48h window. The four occurrences were api-triggered (one errored at 08:40Z before writing a receipt; the rest are replays). Next scheduled occurrence 2026-12-12T16:00Z, which will write at the registry key now that the cron-jitter fix is deployed.",
+      "lastGood": "weekly/institution-coverage/runs/institution-coverage-1796792940000.json (status degraded)"
+    }
+  ],
+  "degraded": [
+    {
+      "id": "publication-federal-announcements-1796826600000",
       "kind": "publications",
-      "collection": "federal-web-archive",
-      "latestAttempt": {
-        "collection": "federal-web-archive",
-        "scheduledTime": 1796178600000,
-        "instanceId": "publication-federal-web-archive-1796178600000",
-        "receiptKey": "weekly/publication-federal-web-archive/runs/publication-federal-web-archive-1796178600000.json",
-        "status": "degraded"
-      },
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-09/publication-federal-announcements-1796826600000.json",
+      "status": "degraded",
+      "reason": "verify: Canada.ca returned an older federal announcements feed: health-en",
       "lastGood": {
-        "receipt": "docs/evidence/2026-11-29/federal-web-archive-replay.json",
-        "archive": "data/corpus/federal-web-archive/2026-11-29/latest.json",
-        "manifestSha256": "35e28bd30f8818ac68bc480a460f70f004740d8d5dce6afd6bba0cba248f0a9b",
-        "observedAt": "2026-11-29T04:22:18.252822+00:00",
-        "coverage": {
-          "complete": true,
-          "scope": "Pinned federal web captures and exact-URL archive lookup controls",
-          "exactUrlLookups": 4,
-          "capturePagesVerified": 6,
-          "originalPdfsRecovered": 1
-        },
-        "sourcesVerified": 17
-      },
-      "nextWindow": {
-        "scheduled": null,
-        "note": "No standing GOV-24 occurrence: services/pipeline-control/jobs/publications/federal-web-archive.json starts manually only (\"No cron batch in collections.json; runs only on request.\") and the collection stays deferred from the standing Sunday batch after LAC rate limiting. The publications workflow's next recurring windows are Sunday 2026-12-13 at 17:00-23:00 UTC (the old probe slot was 22:00); a GOV-24 probe is operator-scheduled, capped at one per 24 hours per docs/LOCAL-HOSTING.md. No run was forced."
+        "instanceId": "publication-federal-announcements-1796740200000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1796740200000.json"
+      }
+    },
+    {
+      "id": "publication-parliament-business-status-1796826600000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-09/publication-parliament-business-status-1796826600000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: parliament-business-status.py [-h]\n                                     (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\n                                     [--chamber {both,senate}]\nparliament-business-status.py: error: Parliamentary business-status source failed: https://sencanada.ca/en/in-the-chamber/progress/45-1: <urlopen error [Errno 104] Connection reset by peer>",
+      "lastGood": {
+        "instanceId": "publication-parliament-business-status-1796740200000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1796740200000.json"
       }
     }
   ],
-  "degraded": [],
   "emptyFiles": [],
-  "note": "No new binding publications, parliament or institution-coverage occurrences in the 48-hour window ending 2026-12-09T02:42Z; every binding occurrence already carries a non-empty receipt (20 publications occurrences in window, 9 dated 2026-12-07 and 11 dated 2026-12-08; parliament and institution-coverage had none). One api-triggered CIHR occurrence (publication-cihr-funding-opportunities-1796658186555) is outside the binding scope and was not receipted. No verifier ran this sweep, so no empty files. Parliament's next occurrence is 2026-12-12 13:00 UTC; institution-coverage's is 2026-12-12 16:00 UTC."
+  "note": "Sweep 2026-12-09T15:30Z: 21 publications occurrences in 48h (20 binding), 1 binding parliament, 4 institution-coverage (0 binding). Verified 7 collections + parliament; degraded 2 (federal-announcements: older feed served; parliament-business-status: sencanada ced with Errno 104 reset). No empty files: every verifier wrote a non-empty receipt; the two degraded runs exited 2 by design."
 }

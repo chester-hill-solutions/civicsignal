@@ -1,5 +1,20 @@
+import { createRequire } from 'node:module';
+import type { ComponentType } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { displayStatus, houseSittingOn, liveCopy, liveState, loadCalendarLive, mapLiveResponse, type LiveSession } from '../services/home/app/calendar-live.server';
+import archivedSitting from './fixtures/parlvu/live-2026-12-08.json';
+import { displayStatus, houseSittingOn, liveCopy, liveState, loadCalendarLive, mapLiveResponse, type CalendarLive, type LiveSession } from '../services/home/app/calendar-live.server';
+import { workspaceApiRequest, workspaceLiveRequest } from '../services/home/app/workspace-api.server';
+
+// Home installs its own React tree. Render with that copy so the route's JSX
+// and this test share one renderer.
+const homeRequire = createRequire(new URL('../services/home/package.json', import.meta.url));
+const { createElement } = homeRequire('react') as typeof import('react');
+const { renderToStaticMarkup } = homeRequire('react-dom/server') as typeof import('react-dom/server');
+
+type CalendarLiveProps = { live: CalendarLive; language: 'en' | 'fr'; scheduledToday: boolean };
+const calendarRoute = await vi.importActual('../services/home/app/routes/workspace-calendar.tsx') as {
+  LiveProceedings: ComponentType<CalendarLiveProps>;
+};
 
 const workspace = 'test-parlvu-workspace';
 const fakeKey = 'test-only-parlvu-key';
@@ -52,6 +67,22 @@ describe('calendar live mapping', () => {
           status: 'adjourned', live: false, stale: true, playerUrl: adjournedPlayer, lastSeenAt: 0, hansard: null },
       ],
     });
+  });
+
+  it('maps the archived 2026-12-08 sitting body to twelve ended sessions', () => {
+    const mapped = mapLiveResponse(archivedSitting);
+    if (mapped.state !== 'ready') throw new Error('Expected the archived sitting to map.');
+    expect(mapped.sessions).toHaveLength(12);
+    expect(mapped.sessions[0]).toMatchObject({
+      id: '46265:2026-12-08', title: 'HoC Sitting No. 181', venue: 'West Block - Chamber',
+      status: 'adjourned', live: false, stale: true, hansard: null,
+    });
+    expect(mapped.sessions.map((session) => session.title)).toContain('OGGO Meeting No. 64');
+    for (const session of mapped.sessions) {
+      expect(session.playerUrl).toMatch(/^https:\/\/parlvu\.parl\.gc\.ca\/Harmony\/en\/PowerBrowser\/PowerBrowserV2\?fk=\d+$/u);
+      expect(displayStatus(session)).toBe('adjourned');
+      expect(liveState(session)).toBe('ended-awaiting-hansard');
+    }
   });
 
   it('never presents a stale live signal as live', () => {
@@ -126,7 +157,7 @@ describe('calendar live mapping', () => {
 });
 
 describe('calendar live transport', () => {
-  it('requests exactly /api/parlvu/live with the workspace bearer key', async () => {
+  it('requests exactly /api/parlvu/live with the configured feed key', async () => {
     const fetch = vi.fn(async (input: RequestInfo | URL) => {
       const request = new Request(input);
       const url = new URL(request.url);
@@ -135,19 +166,48 @@ describe('calendar live transport', () => {
       expect(request.headers.get('authorization')).toBe(`Bearer ${fakeKey}`);
       return Response.json({ fetchedAt: 1, sessions: [] });
     });
-    await expect(loadCalendarLive(envFor(fetch), workspace)).resolves.toEqual({ state: 'ready', sessions: [] });
+    await expect(loadCalendarLive(envFor(fetch))).resolves.toEqual({ state: 'ready', sessions: [] });
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('does not call the API without a usable workspace binding', async () => {
+  it('separates the workspace-scoped lookup from the public live feed', () => {
     const fetch = vi.fn();
-    await expect(loadCalendarLive({ CIVICSIGNAL_API: { fetch }, WORKSPACE_STATUTE_LOOKUP_ID: workspace }, workspace))
+    const env = { CIVICSIGNAL_API: { fetch }, WORKSPACE_STATUTE_LOOKUP_ID: 'pilot-workspace', WORKSPACE_STATUTE_LOOKUP_KEY: fakeKey };
+    // The pilot lookup stays bound to its issuing workspace.
+    expect(workspaceApiRequest(env, 'another-workspace')).toBeNull();
+    // The live feed is authenticated but not workspace-scoped; every signed-in
+    // workspace can read it with the one configured credential.
+    expect(workspaceLiveRequest(env)).not.toBeNull();
+  });
+
+  it('does not call the API without a usable feed credential', async () => {
+    const fetch = vi.fn();
+    await expect(loadCalendarLive({ CIVICSIGNAL_API: { fetch } })).resolves.toEqual({ state: 'unavailable' });
+    await expect(loadCalendarLive({ CIVICSIGNAL_API: { fetch }, WORKSPACE_STATUTE_LOOKUP_KEY: 'not a valid key' }))
       .resolves.toEqual({ state: 'unavailable' });
-    await expect(loadCalendarLive(envFor(fetch), 'another-workspace')).resolves.toEqual({ state: 'unavailable' });
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('uses CIVICSIGNAL_API_URL for local dev without a service binding', async () => {
+    const fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const request = new Request(input);
+      expect(request.url).toBe('http://127.0.0.1:8787/api/parlvu/live');
+      expect(request.headers.get('origin')).toBeNull();
+      expect(request.headers.get('authorization')).toBe(`Bearer ${fakeKey}`);
+      return Response.json({ fetchedAt: 1, sessions: [] });
+    });
+    vi.stubGlobal('fetch', fetch);
+    try {
+      await expect(loadCalendarLive({ CIVICSIGNAL_API_URL: 'http://127.0.0.1:8787', WORKSPACE_STATUTE_LOOKUP_KEY: fakeKey }))
+        .resolves.toEqual({ state: 'ready', sessions: [] });
+      expect(fetch).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it.each([
+    ['401 from the API', () => Promise.resolve(new Response(null, { status: 401 }))],
     ['501 while the preview is off', () => Promise.resolve(Response.json({ code: 'UNSUPPORTED_COVERAGE' }, { status: 501 }))],
     ['500 from the API', () => Promise.resolve(new Response(null, { status: 500 }))],
     ['429 from the API', () => Promise.resolve(new Response(null, { status: 429 }))],
@@ -155,8 +215,35 @@ describe('calendar live transport', () => {
     ['a transport timeout', () => Promise.reject(new DOMException('The operation timed out.', 'TimeoutError'))],
   ])('maps %s to unavailable', async (_name, reply) => {
     const fetch = vi.fn(reply);
-    await expect(loadCalendarLive(envFor(fetch), workspace)).resolves.toEqual({ state: 'unavailable' });
+    await expect(loadCalendarLive(envFor(fetch))).resolves.toEqual({ state: 'unavailable' });
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('calendar live panel states', () => {
+  const render = (live: CalendarLive, scheduledToday = false) =>
+    renderToStaticMarkup(createElement(calendarRoute.LiveProceedings, { live, language: 'en', scheduledToday }));
+
+  it('renders the archived sitting with status and official player links', () => {
+    const mapped = mapLiveResponse(archivedSitting);
+    const html = render(mapped);
+    expect(html.match(/class="workspace-calendar-live-item"/gu)).toHaveLength(12);
+    expect(html).toContain('HoC Sitting No. 181');
+    expect(html).toContain('Awaiting Hansard');
+    expect(html).toContain('https://parlvu.parl.gc.ca/Harmony/en/PowerBrowser/PowerBrowserV2?fk=');
+    expect(html).toContain('Watch on ParlVu');
+  });
+
+  it('renders empty as an empty day, with the scheduled variant kept distinct', () => {
+    const empty = mapLiveResponse({ fetchedAt: 1, sessions: [] });
+    expect(render(empty)).toContain('No live proceedings are listed today.');
+    expect(render(empty, true)).toContain('The House is scheduled to sit today, but no live proceedings are listed yet.');
+  });
+
+  it('renders unavailable as unavailable', () => {
+    const html = render({ state: 'unavailable' });
+    expect(html).toContain('Live information is unavailable right now.');
+    expect(html).not.toContain('No live proceedings are listed today.');
   });
 });
 

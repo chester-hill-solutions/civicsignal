@@ -82,6 +82,9 @@ describe('public agent landing page', () => {
     expect(html).not.toContain('Available HTTP sources');
     expect(html).not.toContain('/openapi.json');
     expect(html).not.toContain('<script');
+    for (const path of ['/docs', '/procurement', '/sign-in']) {
+      expect(html.split(`href="${path}"`)).toHaveLength(2);
+    }
   });
 
   it('lists the available sources and MCP tools, including sources without an OpenAPI document', async () => {
@@ -273,43 +276,37 @@ describe('public documentation Worker', () => {
 
 describe('dedicated CivicSignal homepage', () => {
   const origin = 'https://civicsignal.chesterhillsolutions.ca';
-  const apiOrigin = 'https://api.civicsignal.chesterhillsolutions.ca';
 
-  it('provides its own quickstart with working in-page links', async () => {
+  it('provides its own quickstart with every link on the one public origin', async () => {
     const response = homepage.fetch(new Request(origin));
     expect(response.status).toBe(200);
-    expect(response.headers.get('link')).toBe(`<${apiOrigin}/llms.txt>; rel="help"`);
+    expect(response.headers.get('link')).toBe(`<${origin}/llms.txt>; rel="help"`);
     const html = await response.text();
     expect(html).toContain('Canadian policy research, with sources.');
-    expect(html).toContain(`<code>${apiOrigin}/mcp</code>`);
-    expect(html).toContain(`curl "${apiOrigin}/.well-known/civicsignal.json"`);
-    expect(html).toContain(`href="${apiOrigin}/docs/agents.md"`);
-    expect(html).toContain(`href="${apiOrigin}/auth.md"`);
+    expect(html).toContain(`<code>${origin}/mcp</code>`);
+    expect(html).toContain(`curl "${origin}/.well-known/civicsignal.json"`);
+    expect(html).toContain(`href="${origin}/docs/agents.md"`);
+    expect(html).toContain(`href="${origin}/auth.md"`);
     for (const path of ['/llms.txt', '/.well-known/civicsignal.json']) {
-      expect(html).toContain(`href="${apiOrigin}${path}"`);
-      for (const method of ['GET', 'HEAD']) {
-        const redirect = homepage.fetch(new Request(origin + path, { method }));
-        expect(redirect.status).toBe(302);
-        expect(redirect.headers.get('location')).toBe(apiOrigin + path);
-        expect(redirect.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
-        expect(redirect.headers.get('X-Content-Type-Options')).toBe('nosniff');
-      }
-      expect(homepage.fetch(new Request(origin + path, { method: 'POST' })).status).toBe(405);
+      expect(html).toContain(`href="${origin}${path}"`);
     }
+    expect(html).not.toContain('api.civicsignal');
     expect(html).not.toContain('/openapi.json');
     for (const target of ['content', 'connect', 'http-example']) {
       expect(html).toContain(`id="${target}"`);
     }
   });
 
-  it('supports HEAD and does not claim API paths on the homepage host', async () => {
+  it('supports HEAD and owns no other path', async () => {
     const head = homepage.fetch(new Request(origin, { method: 'HEAD' }));
     expect(head.status).toBe(200);
     expect(head.headers.get('content-type')).toContain('text/html');
     expect(await head.text()).toBe('');
-    const missing = homepage.fetch(new Request(origin + '/api/statutes'));
-    expect(missing.status).toBe(404);
-    expect(missing.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    for (const path of ['/llms.txt', '/.well-known/civicsignal.json', '/api/statutes']) {
+      const missing = homepage.fetch(new Request(origin + path));
+      expect(missing.status).toBe(404);
+      expect(missing.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    }
     const post = homepage.fetch(new Request(origin, { method: 'POST' }));
     expect(post.status).toBe(405);
     expect(post.headers.get('allow')).toBe('GET, HEAD');
@@ -317,33 +314,95 @@ describe('dedicated CivicSignal homepage', () => {
   });
 });
 
+describe('the API on the Home surface', () => {
+  const origin = 'https://civicsignal.chesterhillsolutions.ca';
+
+  function binding(fetch: (request: Request) => Response | Promise<Response>): AppEnv {
+    return { APP_ORIGIN: origin, CIVICSIGNAL_API: { fetch } as unknown as Fetcher } as AppEnv;
+  }
+
+  it('forwards discovery to the binding with the Home origin and no session cookie', async () => {
+    const seen: Request[] = [];
+    const response = await homeAppWorker.fetch(
+      new Request(`${origin}/llms.txt`, { headers: { Cookie: 'session=secret', Authorization: 'Bearer test' } }),
+      binding((request) => {
+        seen.push(request);
+        return new Response('# CivicSignal\n', {
+          headers: { 'Content-Type': 'text/plain; charset=UTF-8', 'Cache-Control': 'public, max-age=60' },
+        });
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('# CivicSignal\n');
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=UTF-8');
+    expect(response.headers.get('link')).toBe('</api/pipelines>; rel="related"; type="application/json"');
+    // The API's cache contract survives; Home adds its security headers.
+    expect(response.headers.get('cache-control')).toBe('public, max-age=60');
+    expect(response.headers.get('strict-transport-security')).toBe('max-age=63072000; includeSubDomains');
+    expect(seen[0].url).toBe(`${origin}/llms.txt`);
+    expect(seen[0].headers.get('cookie')).toBeNull();
+    expect(seen[0].headers.get('authorization')).toBe('Bearer test');
+  });
+
+  it('forwards data routes, drops the HEAD body and keeps Home session routes local', async () => {
+    const seen: Request[] = [];
+    const api = binding((request) => {
+      seen.push(request);
+      return new Response('{"ok":true}', { headers: { 'Content-Type': 'application/json' } });
+    });
+    const head = await homeAppWorker.fetch(new Request(`${origin}/.well-known/civicsignal.json`, { method: 'HEAD' }), api);
+    expect(seen[0].method).toBe('GET');
+    expect(head.status).toBe(200);
+    expect(await head.text()).toBe('');
+
+    const statutes = await homeAppWorker.fetch(new Request(`${origin}/api/statutes?act=Criminal%20Code&section=322`), api);
+    expect(statutes.status).toBe(200);
+    expect(seen[1].url).toBe(`${origin}/api/statutes?act=Criminal%20Code&section=322`);
+
+    const auth = await homeAppWorker.fetch(new Request(`${origin}/api/auth/sign-in`), api);
+    expect(await auth.text()).toBe('home app stub');
+    expect(seen).toHaveLength(2);
+  });
+
+  it('streams a POST body to the binding unchanged', async () => {
+    const seen: Request[] = [];
+    const api = binding(async (request) => {
+      seen.push(request);
+      return Response.json({ body: await request.text() });
+    });
+    const response = await homeAppWorker.fetch(new Request(`${origin}/api/chat`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: 'session=secret' }, body: '{"question":"test"}',
+    }), api);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ body: '{"question":"test"}' });
+    expect(seen[0].method).toBe('POST');
+    expect(seen[0].headers.get('cookie')).toBeNull();
+  });
+
+  it('answers 503 rather than reaching for a public host when the binding is absent', async () => {
+    const response = await homeAppWorker.fetch(new Request(`${origin}/llms.txt`), { APP_ORIGIN: origin } as AppEnv);
+    expect(response.status).toBe(503);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.text()).toContain('temporarily unavailable');
+  });
+});
+
 describe('home app worker security headers', () => {
-  const previewOrigin = 'https://preview-home-member-gazette.chester-hill-solutions.workers.dev';
   const productionOrigin = 'https://civicsignal.chesterhillsolutions.ca';
-  const reportOnlyCsp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 
   function fetchHome(url: string, env: AppEnv) {
     return homeAppWorker.fetch(new Request(url), env);
   }
 
-  it('adds HSTS and the exact report-only CSP on non-public preview paths', async () => {
-    const response = await fetchHome(`${previewOrigin}/sign-in`, { APP_ORIGIN: previewOrigin } as AppEnv);
-    expect(response.status).toBe(200);
-    expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
-    expect(response.headers.get('Content-Security-Policy-Report-Only')).toBe(reportOnlyCsp);
-    expect(response.headers.get('Content-Security-Policy')).toBeNull();
-    expect(response.headers.get('Referrer-Policy')).toBe('same-origin');
-    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
-    expect(response.headers.get('X-Frame-Options')).toBe('DENY');
-  });
-
-  it('adds HSTS without the report-only CSP on non-public production paths', async () => {
+  it('adds HSTS and the baseline headers to non-public production paths', async () => {
     const response = await fetchHome(`${productionOrigin}/sign-in`, { APP_ORIGIN: productionOrigin } as AppEnv);
     expect(response.status).toBe(200);
     expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
     expect(response.headers.get('Content-Security-Policy-Report-Only')).toBeNull();
     expect(response.headers.get('Content-Security-Policy')).toBeNull();
     expect(response.headers.get('Referrer-Policy')).toBe('same-origin');
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(response.headers.get('X-Frame-Options')).toBe('DENY');
   });
 
   it('sends no referrer on invite and reset pages, whose URLs carry one-time tokens', async () => {
@@ -355,27 +414,12 @@ describe('home app worker security headers', () => {
     }
   });
 
-  it('fails closed when a preview host is configured with the production origin', async () => {
-    const response = await fetchHome(`${previewOrigin}/sign-in`, { APP_ORIGIN: productionOrigin } as AppEnv);
-    expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
-    expect(response.headers.get('Content-Security-Policy-Report-Only')).toBeNull();
-  });
-
-  it('adds HSTS and the preview report-only CSP to the record JSON shortcut', async () => {
-    const response = await fetchHome(`${previewOrigin}/en/record/example-chain?format=json`, { APP_ORIGIN: previewOrigin } as AppEnv);
+  it('adds HSTS to the record JSON shortcut', async () => {
+    const response = await fetchHome(`${productionOrigin}/en/record/example-chain?format=json`, { APP_ORIGIN: productionOrigin } as AppEnv);
     expect(response.status).toBe(503);
     expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
-    expect(response.headers.get('Content-Security-Policy-Report-Only')).toBe(reportOnlyCsp);
-    expect(response.headers.get('Content-Security-Policy')).toBeNull();
     expect(response.headers.get('Referrer-Policy')).toBe('same-origin');
     expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
     expect(response.headers.get('X-Frame-Options')).toBe('DENY');
-  });
-
-  it('fails closed for the record JSON shortcut when the preview host is configured with the production origin', async () => {
-    const response = await fetchHome(`${previewOrigin}/en/record/example-chain?format=json`, { APP_ORIGIN: productionOrigin } as AppEnv);
-    expect(response.status).toBe(503);
-    expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
-    expect(response.headers.get('Content-Security-Policy-Report-Only')).toBeNull();
   });
 });

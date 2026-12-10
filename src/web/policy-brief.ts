@@ -1,3 +1,4 @@
+import { briefSourceKey, numberBriefCitations } from './brief-citation';
 import type { SavedPolicyEvidence } from './policy-evidence.server';
 import type { GazetteReference } from './policy-gazette';
 import { publicationPredatesWatchWindow, type CompletedProvisionCheck } from './policy-watch';
@@ -14,14 +15,6 @@ export type BriefSkeletonBullet = { text: string; sourceKey?: string; reference?
 export type BriefSkeletonSection = { heading: string; bullets: BriefSkeletonBullet[] };
 export type BriefSkeleton = { sections: BriefSkeletonSection[] };
 type Language = 'en' | 'fr';
-
-export function policyBriefSourceKey(source: BriefReferenceSource) {
-  return JSON.stringify([Boolean(source.gazette), source.sourceId, source.language]);
-}
-
-export function policyBriefCheckKey(check: CompletedProvisionCheck) {
-  return JSON.stringify([check.id, check.lastCheck.checkedAt]);
-}
 
 export async function policyBriefFingerprint(text: string) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -103,7 +96,7 @@ export function assemblePolicyBrief({ title, language, sources, notes, checks = 
     note, reference: note.sourceUrl === null ? null : referenceByUrl.get(note.sourceUrl) ?? null,
   }));
 
-  const sourceNumberByKey = new Map(references.map(({ number, source }) => [policyBriefSourceKey(source), number]));
+  const sourceNumberByKey = numberBriefCitations(sources.map(briefSourceKey));
   const normalizedSkeleton: BriefSkeleton = { sections: (skeleton?.sections ?? []).slice(0, briefSkeletonMaxSections)
     .map(section => ({
       heading: section.heading.trim().slice(0, briefSkeletonMaxHeadingLength),

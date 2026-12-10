@@ -21,9 +21,9 @@
  *     CIVICSIGNAL_KEY=… bun scripts/diagnose-index.ts
  */
 import { readFileSync } from 'node:fs';
+import { encoderEndpoint, PUBLIC_ORIGIN } from './lib/public-endpoints';
 
-const API = 'https://api.civicsignal.chesterhillsolutions.ca';
-const ENCODER = 'https://civicsignal-encoder.chester-hill-solutions.workers.dev/embed-query';
+const API = PUBLIC_ORIGIN;
 const apiKey = process.env.CIVICSIGNAL_KEY ?? '';
 if (!apiKey) {
   console.error('set CIVICSIGNAL_KEY');
@@ -70,7 +70,7 @@ async function match(vector: number[], topK = 3): Promise<{ id: string; score: n
 }
 
 async function embedQuery(text: string): Promise<number[]> {
-  const response = await fetch(ENCODER, {
+  const response = await fetch(encoderEndpoint('/embed-query'), {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${encoderToken}` },
     body: JSON.stringify({ texts: [text] }),

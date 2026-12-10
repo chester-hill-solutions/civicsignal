@@ -10,8 +10,8 @@ Never claim AURION's ~2h freshness; only the receipt's measured age counts.
 Hosted: `civicsignal-stage-procurement-refresh` (services/procurement-refresh),
 cron `0 11 * * *` UTC = 06:00 EST / 07:00 EDT daily. It streams publisher
 CSV sources (CanadaBuys tender fiscal years + new/open, current-fiscal
-awards, DND proactive contracts), SHA-256-receipts every source over the
-exact bytes parsed, rebuilds chains with the shared builder, rewrites the
+awards, DND and PSPC proactive contracts), SHA-256-receipts every source over
+the exact bytes parsed, rebuilds chains with the shared builder, rewrites the
 procurement store, and writes the freshness receipt to R2
 `procurement/freshness/<ET-date>.json` in civicsignal-stage-weekly
 (`lane: hosted-worker`). Registry job `procurement.dnd-refresh` is a real
@@ -35,6 +35,54 @@ itself the alarm in both lanes.
 
 First hosted receipt: see the gate artifact note appended after the first
 cron/manual run (R2 key + SHA recorded in the delivery report).
+
+## Organizations covered
+
+The hosted refresh builds chains for two organizations: `org:dnd` and
+`org:pspc` (`ACCEPTED_ORG_IDS` in
+services/procurement-refresh/consolidate.ts). The CROSSWALK is the source of
+truth for their published names; an organization being resolvable does not
+enrol it. DND keeps its legacy substring match, so its selection is unchanged.
+
+| Org | Published names resolved | Sources | Cadence |
+| --- | --- | --- | --- |
+| `org:dnd` | Department of National Defence (DND) / Ministère de la Défense nationale (MDN) | CanadaBuys tender and award notices; proactive contracts (`owner_org=dnd-mdn`) | daily notices; quarterly proactive |
+| `org:pspc` | Department of Public Works and Government Services (PSPC) / Ministère des Travaux publics et des Services gouvernementaux (SPAC) | CanadaBuys tender and award notices; proactive contracts (`owner_org=pwgsc-tpsgc`) | daily notices; quarterly proactive |
+
+Publisher sources (all Open Government Licence – Canada):
+
+| Source | URL | Authority | Cadence |
+| --- | --- | --- | --- |
+| CanadaBuys tender notices | https://open.canada.ca/data/en/dataset/6abd20d4-7a1c-4b38-baa2-9525d0bb2fd2 | PSPC publishes CanadaBuys | daily |
+| CanadaBuys award notices | https://open.canada.ca/data/en/dataset/a1acb126-9ce8-40a9-b889-5da2b1dd20cb | PSPC publishes CanadaBuys | daily |
+| CanadaBuys contract history | https://open.canada.ca/data/en/dataset/4fe645a1-ffcd-40c1-9385-2c771be956a4 | PSPC is the sole issuer | monthly |
+| Proactive contracts | `PROACTIVE_URL` (open.canada.ca dataset d8f85d91-7dec-4fd1-8055-483b77225d8b) | Treasury Board of Canada Secretariat publishes the consolidated disclosure | quarterly |
+
+The worker consumes the CSVs behind these datasets from the CanadaBuys
+`/opendata/pub` export endpoints and the proactive `contracts.csv` URL. The
+proactive `owner_org` codes were read from the live CSV on 2026-12-09:
+`dnd-mdn` = "National Defence | Défense nationale" (371,741 rows) and
+`pwgsc-tpsgc` = "Public Services and Procurement Canada | Services publics et
+Approvisionnement Canada" (75,171 rows). PSPC publishes under that single
+code; `ssc-spc` (Shared Services Canada, `org:ssc`) and other portfolio
+entities are not accepted.
+
+### Coverage and known gaps
+
+- Chains are rebuilt from CanadaBuys notices for both organizations; a chain
+  exists only when a solicitation or reference is published (or an award pulls
+  a matching tender in). Proactive rows attach only by procurement identifier.
+- Contract history is not ingested (`outside-inventory`), so contract-history
+  joins remain absent for every organization. The history dataset is
+  PSPC-issued and holds no DND contracts in the retained replay; this slice
+  does not change that.
+- The operator lane (`scripts/refresh-procurement-daily.ts` and the Python
+  fixture builders) remains DND-only; PSPC coverage is hosted-worker only.
+- FIN-16 proactive rows stay private on public surfaces regardless of org.
+- If a source fails, the run never claims fresh coverage: a proactive failure
+  keeps the last materialized rows and their original receipt
+  (`sourceHealth.proactive.state = last-good` in the freshness receipt); a
+  failure in the other sources keeps the previous materialization intact.
 
 ## Daily procedure (06:00 America/Toronto)
 
@@ -77,6 +125,12 @@ unknown, never fresh-and-fine (pipeline-control invariant).
 `ageHours`, `staleAfterHours: 36`, `gate` (the V5.3 precondition verdict
 in plain words), `expected`, `counts`, `idempotent`,
 `lastGoodGeneration`, `steps[]`.
+
+The hosted receipt additionally records `sourceHealth`: per-source state,
+rows and observation time. `sourceHealth.proactive.state` is `fetched`,
+`last-good` (the source failed; the previous rows and their original receipt
+are retained) or `unavailable` (the source failed and there was nothing to
+retain). A `last-good` entry never claims a new observation time.
 
 **V5.3 gate:** session one may be scheduled only when the latest receipt
 has `state: fresh` (snapshot ≤36h at scheduling time). A stale receipt

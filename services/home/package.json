@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "cf dev",
     "build": "cf build",
-    "deploy": "cf deploy",
+    "deploy": "../../scripts/deploy-cf.sh --execute --only home",
     "typecheck": "react-router typegen && tsc -p tsconfig.json"
   },
   "dependencies": {
