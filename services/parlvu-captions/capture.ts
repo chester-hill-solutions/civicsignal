@@ -722,6 +722,19 @@ export async function captureStep(env: CaptureEnv, runId: string, options: StepO
   };
   if (result.done) return result;
 
+  // The kill switch is checked on every pass, not only at the entry points: a
+  // Workflow already running when the flag flips must stop before its next ASR
+  // call. The run stays `running` with a `last_error` so turning capture back on
+  // resumes it (the cron replaces a run with no progress after 5 minutes).
+  if (env.PARLVU_CAPTIONS !== 'on') {
+    const error = 'ParlVu caption capture is disabled (PARLVU_CAPTIONS).';
+    await env.CAPTIONS_DB.prepare('UPDATE caption_run SET last_error = ?, updated_at = ? WHERE id = ?')
+      .bind(error, now, runId).run();
+    result.error = error;
+    result.done = true;
+    return result;
+  }
+
   // Cost safety, checked before any ASR call. One ASR path, one daily
   // audio-minute budget: CAPTIONS_MAX_LIVE already bounds concurrent live runs
   // per tick, so this is not a second concurrency mechanism. A run stopped here
