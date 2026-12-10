@@ -13,6 +13,7 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import { z } from 'zod';
 import { captureDeps, captureStep, coverage, readRun, startRun, torontoLocalEpoch, type CaptureEnv, type RunMode } from './capture';
+import { pruneExpiredTranscripts } from './retention';
 import { captureOrder, fetchTodayEvents, inSittingWindow, torontoClock } from './schedule';
 
 const params = z.object({
@@ -50,12 +51,17 @@ export class CaptionCapture extends WorkflowEntrypoint<Env, Params> {
   async run(event: WorkflowEvent<Params>, step: WorkflowStep) {
     const input = params.parse(event.payload);
     const deps = captureDeps(this.env);
-    const stored = await step.do('start', async () => startRun(this.env, {
-      contentEntityId: input.eventId,
-      eventDate: input.eventDate,
-      track: input.track,
-      mode: input.mode,
-    }, deps));
+    const stored = await step.do('start', async () => {
+      // Opportunistic, bounded retention: a capture start already touches this
+      // store, so expired transcript text is pruned here too.
+      await pruneExpiredTranscripts(this.env);
+      return startRun(this.env, {
+        contentEntityId: input.eventId,
+        eventDate: input.eventDate,
+        track: input.track,
+        mode: input.mode,
+      }, deps);
+    });
 
     const closeAt = torontoLocalEpoch(`${input.eventDate}T20:45:00`);
     let published = 0;
@@ -173,6 +179,9 @@ async function trigger(env: Env, input: Params): Promise<{ id: string; created: 
 
 export default {
   async scheduled(event: ScheduledController, env: Env) {
+    // Retention is not capture: it runs on every tick, before the sitting
+    // window and the kill switch, and never throws into the cron path.
+    await pruneExpiredTranscripts(env);
     if (!captureEnabled(env)) {
       console.log(JSON.stringify({ at: 'parlvu-captions/cron', skip: 'capture-disabled' }));
       return;
