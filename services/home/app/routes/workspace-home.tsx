@@ -4,6 +4,7 @@ import { RequestInputError } from '../../../../src/http';
 import { briefCheckTime } from '../../../../src/web/policy-brief';
 import { markVisited, readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
 import { appEnv } from '../env.server';
+import { SectionHeader } from '../../components/ui/section-header';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { savedBriefCopy } from '../saved-brief-copy';
@@ -116,13 +117,6 @@ export function headers({ loaderHeaders, parentHeaders }: Route.HeadersArgs) {
 
 export function meta({ location }: Route.MetaArgs) {
   return [{ title: `${copy[languageFromParams(new URLSearchParams(location.search))].title} · CivicSignal` }];
-}
-
-function SectionHeader({ id, title, link }: { id: string; title: string; link?: { label: string; target: string } }) {
-  return <header className="workspace-home-section-header">
-    <h2 id={id}>{title}</h2>
-    {link && <Link to={link.target}>{link.label}</Link>}
-  </header>;
 }
 
 // Streaming placeholders reserve height and say what is loading; the text is polite,
@@ -245,7 +239,8 @@ function RecentWatch({ checks, inbox, gazetteAvailable, workspace, language }: {
 }) {
   const t = copy[language];
   return <section className="workspace-home-watch workspace-surface-section" aria-labelledby="home-updated">
-    <SectionHeader id="home-updated" title={t.watch} link={{ label: t.watchLink, target: localeHref(workspaceWatchlistHref(workspace.id), language) }} />
+    <SectionHeader id="home-updated" title={t.watch}
+      action={<Link to={localeHref(workspaceWatchlistHref(workspace.id), language)}>{t.watchLink}</Link>} />
     <Suspense fallback={<PanelLoading message={t.loadingWatch} />}>
       <Await resolve={inbox} errorElement={<PanelError message={t.watchUnavailable} retry={t.retry} />}>
         {activity => <>
@@ -281,7 +276,7 @@ function RecentBriefings({ briefs, inbox, workspace, language }: {
   const briefCopy = savedBriefCopy[language];
   const briefings = localeHref(workspaceBriefingsHref(workspace.id), language);
   return <section className="workspace-surface-section" aria-labelledby="home-briefings">
-    <SectionHeader id="home-briefings" title={t.briefings} link={{ label: t.briefingLink, target: briefings }} />
+    <SectionHeader id="home-briefings" title={t.briefings} action={<Link to={briefings}>{t.briefingLink}</Link>} />
     <Suspense fallback={null}>
       <Await resolve={inbox} errorElement={<PanelError message={t.briefsUnavailable} retry={t.retry} />}>
         {activity => activity.draftBriefCount > 0
@@ -316,7 +311,7 @@ function RecentFiles({ files, workspace, language }: {
   const fileList = localeHref(workspaceFilesHref(workspace.id), language);
   const formatter = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'medium', timeZone: 'America/Toronto' });
   return <section className="workspace-surface-section" aria-labelledby="home-policy-files">
-    <SectionHeader id="home-policy-files" title={t.files} link={{ label: t.fileLink, target: fileList }} />
+    <SectionHeader id="home-policy-files" title={t.files} action={<Link to={fileList}>{t.fileLink}</Link>} />
     <Suspense fallback={<PanelLoading message={t.loadingFiles} />}>
       <Await resolve={files} errorElement={<PanelError message={t.filesUnavailable} retry={t.retry} />}>
         {recentFiles => recentFiles.length ? <ul className="workspace-editorial-list" role="list">{recentFiles.map(file => <li className="workspace-editorial-row" key={file.id}>

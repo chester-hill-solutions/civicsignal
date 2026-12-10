@@ -67,7 +67,8 @@ describe('Workspace overview layout contract', () => {
   it('keeps one page h1, an h2 per section and an h3 per row', () => {
     const layout = between('export default function WorkspaceHome', '\n}');
     expect(layout.match(/<h1 /g)).toHaveLength(1);
-    expect(source).toContain('<h2 id={id}>{title}</h2>');
+    // The h2-per-section markup contract moved to test/section-header.test.ts with the shared component.
+    expect(source).toContain('<SectionHeader');
     expect(source).toContain('<h2 id="home-inbox">{t.inbox}</h2>');
     expect(source.match(/<h3 className="workspace-editorial-title">/g)?.length).toBeGreaterThanOrEqual(3);
   });
