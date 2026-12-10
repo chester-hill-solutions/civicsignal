@@ -213,6 +213,16 @@ describe('brief proposal panel contract', () => {
     expect(route).toContain('briefAiDenial: briefAi.allowed ? null : briefAi.denial');
   });
 
+  it('sends the rail selection with the generate request and explains an empty one', () => {
+    expect(editor).toContain('briefProposalSelection(rail)');
+    expect(editor).toContain('sourceKeys: JSON.stringify(selection.sourceKeys)');
+    expect(editor).toContain('noteIds: JSON.stringify(selection.noteIds)');
+    expect(editor).toContain('checkKeys: JSON.stringify(selection.checkKeys)');
+    expect(editor).not.toContain("sourceKeys: '[]'");
+    expect(editor).toContain('t.proposalSelectionEmpty');
+    expect(editor).toContain('t.proposalSelectionSummary');
+  });
+
   it('maps a quota denial to the budget copy with a 429 and other denials to locked', () => {
     expect(route).toContain("error.status === 429 ? 'quota' : 'locked'");
     expect(route).toContain('{ status: denied.status, headers }');

@@ -1,13 +1,13 @@
 import {
-  briefCheckKey, briefKeyText, briefSourceKey, parseBriefKey, type BriefCitationSnapshot,
-  type BriefLanguage,
+  briefCheckKey, briefKeyText, briefSourceKey, parseBriefKey, type BriefCheckIdentity,
+  type BriefCitationSnapshot, type BriefLanguage, type BriefSourceIdentity,
 } from '../../../src/web/brief-citation';
 import {
   briefDocumentMaxCitationsPerBlock, briefDocumentMaxRuns, briefDocumentSchema, normalizeBriefDocument,
   type BriefBlock, type BriefDocument, type BriefInline,
 } from '../../../src/web/brief-document';
 import { applyBriefProposal, briefProposalPreservesCitations, type BriefProposalOutput } from '../../../src/web/brief-proposals';
-import type { BriefProposalMode } from '../../../src/web/brief-prompts';
+import { briefPromptMaxNotes, briefPromptMaxSources, type BriefProposalMode } from '../../../src/web/brief-prompts';
 import type { CompletedProvisionCheck } from '../../../src/web/policy-watch';
 
 /**
@@ -149,6 +149,42 @@ export function briefEditorCitationKeys(document: BriefDocument): string[] {
 export function briefProposalAccess(allowed: boolean, denial: string | null | undefined): BriefProposalAccess {
   if (allowed) return 'allowed';
   return denial === 'quota_exhausted' ? 'quota' : 'locked';
+}
+
+/** The selection a generate request may carry. */
+export type BriefProposalSelection = { sourceKeys: string[]; noteIds: string[]; checkKeys: string[] };
+
+/**
+ * The repository bounds one selection to 24 sources, 20 notes and 10 checks
+ * (design 3.1.5 and 7.7, generateBriefProposalInput). The source and note
+ * bounds are the prompt owner's constants; the check bound has no other owner.
+ */
+export const briefProposalSelectionMax = {
+  sources: briefPromptMaxSources, notes: briefPromptMaxNotes, checks: 10,
+} as const;
+
+/**
+ * Every record the source rail shows, as canonical selection keys. Keys are
+ * built only by brief-citation.ts; duplicates collapse and the repository's
+ * bounds truncate in rail order, so a large file still yields a valid request.
+ * An unresolved or failed rail is an empty selection, never an error: the
+ * proposal then works from the document's existing citations.
+ */
+export function briefProposalSelection(rail: {
+  evidence: readonly BriefSourceIdentity[];
+  gazette: readonly BriefSourceIdentity[];
+  checks: readonly BriefCheckIdentity[];
+  notes: readonly { id: string }[];
+} | null): BriefProposalSelection {
+  if (!rail) return { sourceKeys: [], noteIds: [], checkKeys: [] };
+  const sourceKeys = [...new Set([...rail.evidence, ...rail.gazette].map(source => briefSourceKey(source)))];
+  const checkKeys = [...new Set(rail.checks.map(check => briefCheckKey(check)))];
+  const noteIds = [...new Set(rail.notes.map(note => note.id))];
+  return {
+    sourceKeys: sourceKeys.slice(0, briefProposalSelectionMax.sources),
+    noteIds: noteIds.slice(0, briefProposalSelectionMax.notes),
+    checkKeys: checkKeys.slice(0, briefProposalSelectionMax.checks),
+  };
 }
 
 /** The review-invalidation rule: a proposal bound to an older version cannot be applied. */

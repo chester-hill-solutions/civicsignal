@@ -18,7 +18,8 @@ import type { BriefEditorData, BriefEditorRail } from './brief-editor-loader.ser
 import { briefEditorCopy, formatBriefEditorTime, type BriefEditorCopy } from './brief-editor-copy';
 import {
   briefEditorCitationKeys, briefEditorDocumentForSave, briefEditorReducer, briefProposalAccess,
-  briefProposalRemainingIds, briefProposalStale, canAcceptAllProposal, canSaveBrief, canSaveBriefFinal,
+  briefProposalRemainingIds, briefProposalSelection, briefProposalStale, canAcceptAllProposal,
+  canSaveBrief, canSaveBriefFinal,
   citationFromCheck, citationFromSource, initialBriefEditorState, unverifiedCount,
   type BriefEditorAnnouncement, type BriefEditorEvent, type BriefEditorProposalState,
   type BriefEditorState, type BriefEditorTextTarget,
@@ -257,7 +258,7 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
       </div>
       <div className="grid min-w-0 content-start gap-4">
         {!readOnly && <ProposalPanel t={t} state={state} dispatch={dispatch}
-          targetBlockId={target?.blockId ?? null} />}
+          targetBlockId={target?.blockId ?? null} rail={deferred.rail} />}
         <EditorRail t={t} language={language} deferred={deferred} editable={!readOnly}
           onCiteSource={citeSource} onCiteCheck={citeCheck}
           onAddNote={note => dispatch({ type: 'note-added', id: crypto.randomUUID(), noteId: note.id,
@@ -307,20 +308,32 @@ function proposalFailureText(t: BriefEditorCopy, proposal: BriefEditorProposalSt
  * accepting blocks dispatches into the editor reducer, and rejecting records
  * one decision POST with an operation id that a retry replays.
  */
-function ProposalPanel({ t, state, dispatch, targetBlockId }: {
+function ProposalPanel({ t, state, dispatch, targetBlockId, rail: railPromise }: {
   t: BriefEditorCopy;
   state: BriefEditorState;
   dispatch: Dispatch;
   targetBlockId: string | null;
+  rail: Promise<BriefEditorRail>;
 }) {
   const proposalFetcher = useFetcher<BriefEditorActionResult>();
   const decisionFetcher = useFetcher<BriefEditorActionResult>();
+  const [rail, setRail] = useState<BriefEditorRail | null>(null);
   const panelRef = useRef<HTMLElement>(null);
   const modeButtons = useRef(new Map<BriefProposalMode, HTMLButtonElement>());
   const lastMode = useRef<BriefProposalMode | null>(null);
   const decisionRequest = useRef<{ key: string; operationId: string } | null>(null);
   const active = state.proposal.phase !== 'idle';
   const stale = briefProposalStale(state);
+  const selection = briefProposalSelection(rail);
+
+  // The rail is a streamed read: the panel consumes the same promise without
+  // awaiting it in the first paint. An unresolved or failed rail is an empty
+  // selection, and the proposal then works from the document's citations.
+  useEffect(() => {
+    let live = true;
+    railPromise.then(value => { if (live) setRail(value); }).catch(() => { if (live) setRail(null); });
+    return () => { live = false; };
+  }, [railPromise]);
 
   // A generation response is applied to the review it belongs to, never to a
   // newer request: the operation id is the replay identity.
@@ -371,7 +384,9 @@ function ProposalPanel({ t, state, dispatch, targetBlockId }: {
     dispatch({ type: 'proposal-started', mode, operationId });
     proposalFetcher.submit({ intent: 'proposal-generate', operationId, mode,
       blockIds: JSON.stringify(mode === 'rewrite' && targetBlockId ? [targetBlockId] : []),
-      sourceKeys: '[]', noteIds: '[]', checkKeys: '[]' }, { method: 'post' });
+      sourceKeys: JSON.stringify(selection.sourceKeys),
+      noteIds: JSON.stringify(selection.noteIds),
+      checkKeys: JSON.stringify(selection.checkKeys) }, { method: 'post' });
   }
 
   // Accepting is editor state only - no fetch, no save. Focus follows the
@@ -414,7 +429,12 @@ function ProposalPanel({ t, state, dispatch, targetBlockId }: {
       {state.proposalAccess === 'quota' ? t.proposalBudget : t.proposalLocked}
     </p>}
     {state.proposalAccess === 'allowed' && (state.proposal.phase === 'idle' || state.proposal.phase === 'failed')
-      && <ProposalModes t={t} state={state} modeButtons={modeButtons} targetBlockId={targetBlockId} onStart={start} />}
+      && <>
+        <p className="muted">{selection.sourceKeys.length + selection.noteIds.length + selection.checkKeys.length === 0
+          ? t.proposalSelectionEmpty
+          : t.proposalSelectionSummary(selection.sourceKeys.length, selection.noteIds.length, selection.checkKeys.length)}</p>
+        <ProposalModes t={t} state={state} modeButtons={modeButtons} targetBlockId={targetBlockId} onStart={start} />
+      </>}
     {state.proposal.phase === 'pending' && <p className="muted" aria-live="polite">{t.aiRunning}</p>}
     {state.proposal.phase === 'review' && state.proposal.proposal && <ProposalReview t={t} state={state}
       stale={stale} decisionPending={decisionFetcher.state !== 'idle'} onAccept={accept} onReject={reject}

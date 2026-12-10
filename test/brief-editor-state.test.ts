@@ -3,7 +3,8 @@ import type { BriefBlock, BriefDocument, BriefInline } from '../src/web/brief-do
 import { validateBriefDocument } from '../src/web/brief-document';
 import {
   addBriefBlock, addBriefNote, briefEditorDocumentForSave, briefEditorReducer, briefEditorStatuses,
-  briefProposalAccess, briefProposalRemainingIds, briefProposalStale, canAcceptAllProposal,
+  briefProposalAccess, briefProposalRemainingIds, briefProposalSelection, briefProposalSelectionMax,
+  briefProposalStale, canAcceptAllProposal,
   canSaveBrief, canSaveBriefFinal, changeBriefBlockType, citationFromCheck, citationFromSource,
   initialBriefEditorState, insertBriefCitation, lastTextTarget, moveBriefBlock, removeBriefBlock,
   removeBriefCitation, unverifiedCount, type BriefEditorEvent, type BriefEditorProposal,
@@ -252,6 +253,45 @@ describe('brief editor events stay pure', () => {
       { type: 'block-added', id: id(3), blockType: 'bullet' },
       { type: 'block-moved', blockId: id(3), direction: 'up' }], source);
     expect(JSON.stringify(source)).toBe(before);
+  });
+});
+
+
+describe('brief proposal selection', () => {
+  const rail = {
+    evidence: [{ sourceId: 'statutes-canada:act-1', language: 'en' as const },
+      { sourceId: 'statutes-canada:act-1', language: 'en' as const }],
+    gazette: [{ sourceId: 'gaz-1', language: 'fr' as const, gazette: { part: 'II' } }],
+    checks: [{ id: id(77), lastCheck: { checkedAt: '2026-12-03T18:00:05Z' } }],
+    notes: [{ id: id(12) }, { id: id(12) }],
+  };
+
+  it('builds canonical keys from every rail record and collapses duplicates', () => {
+    const selection = briefProposalSelection(rail);
+    expect(selection.sourceKeys).toEqual([
+      JSON.stringify([false, 'statutes-canada:act-1', 'en']),
+      JSON.stringify([true, 'gaz-1', 'fr']),
+    ]);
+    expect(selection.checkKeys).toEqual([JSON.stringify([id(77), '2026-12-03T18:00:05Z'])]);
+    expect(selection.noteIds).toEqual([id(12)]);
+  });
+
+  it('is empty when the rail is unresolved or failed', () => {
+    expect(briefProposalSelection(null)).toEqual({ sourceKeys: [], noteIds: [], checkKeys: [] });
+  });
+
+  it('truncates to the repository bounds in rail order', () => {
+    const many = {
+      evidence: Array.from({ length: 30 }, (_, index) => ({ sourceId: `act-${index}`, language: 'en' as const })),
+      gazette: [],
+      checks: Array.from({ length: 12 }, (_, index) => ({ id: id(100 + index), lastCheck: { checkedAt: '2026-12-03T18:00:05Z' } })),
+      notes: Array.from({ length: 25 }, (_, index) => ({ id: id(200 + index) })),
+    };
+    const selection = briefProposalSelection(many);
+    expect(selection.sourceKeys).toHaveLength(briefProposalSelectionMax.sources);
+    expect(selection.checkKeys).toHaveLength(briefProposalSelectionMax.checks);
+    expect(selection.noteIds).toHaveLength(briefProposalSelectionMax.notes);
+    expect(selection.sourceKeys[0]).toBe(JSON.stringify([false, 'act-0', 'en']));
   });
 });
 
