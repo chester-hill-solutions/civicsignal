@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useReducer, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Suspense, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { Await, Link, useFetcher, useRevalidator } from 'react-router';
 import {
   briefCitationCopy, briefCitationDisplay, briefKeyText,
@@ -49,6 +49,24 @@ export type BriefEditorActionResult =
 type CitationRun = Extract<BriefInline, { type: 'citation' }>;
 type Dispatch = (event: BriefEditorEvent) => void;
 
+/**
+ * The house narrow breakpoint: app.css already treats < 22rem (352px) as the
+ * 320px layout, so the toolbar collapses at the width the shell does.
+ */
+const narrowToolbarQuery = '(width < 22rem)';
+
+function subscribeNarrowToolbar(onChange: () => void): () => void {
+  const media = window.matchMedia(narrowToolbarQuery);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+/** True only after hydration on a narrow viewport; the server renders the wide toolbar. */
+function useNarrowToolbar(): boolean {
+  return useSyncExternalStore(subscribeNarrowToolbar,
+    () => window.matchMedia(narrowToolbarQuery).matches, () => false);
+}
+
 function announcementText(t: BriefEditorCopy, announcement: BriefEditorAnnouncement | null): string {
   if (!announcement) return '';
   switch (announcement.kind) {
@@ -96,7 +114,12 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
   const [copyFallback, setCopyFallback] = useState(false);
   const [newBlockType, setNewBlockType] = useState<BriefBlock['type']>('paragraph');
   const conflictRef = useRef<HTMLDivElement>(null);
+  const surfaceRef = useRef<HTMLElement>(null);
   const reloadRequested = useRef(false);
+  // Escape hides the banner for this conflict only: the conflict object is the
+  // identity, so the next conflict (a new object) shows it again.
+  const [dismissedConflict, setDismissedConflict] = useState<BriefEditorState['conflict']>(null);
+  const conflictDismissed = state.conflict !== null && dismissedConflict === state.conflict;
   const numbers = useMemo(() => briefCitationNumbers(state.document, state.citationResolution),
     [state.document, state.citationResolution]);
   const marks = unverifiedCount(state.document);
@@ -118,8 +141,8 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
   }, [saveFetcher.data, result]);
 
   useEffect(() => {
-    if (state.status === 'conflict') conflictRef.current?.focus();
-  }, [state.status]);
+    if (state.status === 'conflict' && !conflictDismissed) conflictRef.current?.focus();
+  }, [state.status, conflictDismissed]);
 
   // The citation resolution is a streamed read: when it settles it feeds editor
   // state, so chip statuses, reference numbers and the final-save guard all
@@ -202,6 +225,16 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
     revalidator.revalidate();
   }
 
+  // Escape hides the banner, never the text: the document and the conflict
+  // state stay untouched, so nothing typed is discarded.
+  function dismissConflict() {
+    setDismissedConflict(state.conflict);
+    requestAnimationFrame(() => {
+      const field = document.querySelector<HTMLElement>('[data-block-id] input, [data-block-id] textarea');
+      (field ?? surfaceRef.current)?.focus();
+    });
+  }
+
   function addBlock(input: { id: string; blockType: BriefBlock['type']; level?: 1 | 2 | 3; afterBlockId?: string }) {
     dispatch({ type: 'block-added', ...input });
     // Focus stays in the author's flow: the new block takes focus after render.
@@ -226,7 +259,7 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
   const remoteVersion = brief.currentVersion > state.baseVersion ? brief.currentVersion : null;
   const failureLine = failureLineFor(t, saveFetcher.data);
 
-  return <section className="workspace-surface" aria-labelledby="brief-editor-title">
+  return <section ref={surfaceRef} tabIndex={-1} className="workspace-surface" aria-labelledby="brief-editor-title">
     <header className="workspace-surface-header">
       <div className="min-w-0">
         <h2 id="brief-editor-title" className="policy-file-page-title">{t.title}</h2>
@@ -245,19 +278,25 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
     </p>
     <p className="muted">{t.briefLanguage}: {t.languages[brief.language]}</p>
 
-    {readOnly && <div className="workspace-notice" role="status">
+    {readOnly && <div className="workspace-notice">
       <p>{brief.status === 'final' ? t.readOnlyFinal : t.readOnly}</p>
     </div>}
 
-    {state.status === 'conflict' && <ConflictBanner t={t} bannerRef={conflictRef} remoteVersion={remoteVersion}
+    {state.status === 'conflict' && !conflictDismissed && <ConflictBanner t={t} bannerRef={conflictRef} remoteVersion={remoteVersion}
       copyFallback={copyFallback} documentText={briefDocumentText(state.document)} reloading={revalidator.state !== 'idle'}
-      onCopy={copyMyText} onReload={reloadSaved} />}
+      onCopy={copyMyText} onReload={reloadSaved} onDismiss={dismissConflict} />}
 
+    {/* The editor's one polite live region: save, AI and final-guard state all
+        announce here, so one change is announced once. */}
     <p className="policy-brief-save-feedback" role="status" aria-live="polite">
-      {announcementText(t, state.announcement) || (readOnly ? '' : finalBlockerText(t, state))}
+      {liveAnnouncement(t, state, readOnly)}
     </p>
-    <p className="muted" aria-live="polite">{statusLine}</p>
-    {failureLine && <p className="muted" role="alert">{failureLine}</p>}
+    <div className="flex flex-wrap items-center gap-2">
+      <p className="muted">{statusLine}</p>
+      {state.status === 'conflict' && conflictDismissed && <Button type="button" size="touch" variant="outline"
+        onPress={() => setDismissedConflict(null)}>{t.showConflict}</Button>}
+    </div>
+    {failureLine && <p className="muted">{failureLine}</p>}
 
     <div className="grid min-w-0 gap-6 lg:grid-cols-3">
       <div className="grid min-w-0 gap-6 lg:col-span-2">
@@ -287,6 +326,17 @@ function finalBlockerText(t: BriefEditorCopy, state: BriefEditorState): string {
 }
 
 /**
+ * What the one live region says. A save or AI announcement wins; while the AI
+ * is running the pending phase speaks; otherwise the final guard's reasons are
+ * read. The priorities are exclusive (`||`), so one event is one announcement.
+ */
+function liveAnnouncement(t: BriefEditorCopy, state: BriefEditorState, readOnly: boolean): string {
+  return announcementText(t, state.announcement)
+    || (state.proposal.phase === 'pending' ? t.aiRunning : '')
+    || (readOnly ? '' : finalBlockerText(t, state));
+}
+
+/**
  * The final guard's reasons for a reader: the same list SaveControls shows a
  * writer, without the save buttons. It stays visible read-only so a viewer can
  * see why a document is not finalizable, next to the reference list that
@@ -295,7 +345,7 @@ function finalBlockerText(t: BriefEditorCopy, state: BriefEditorState): string {
 function FinalGuardSummary({ t, state }: { t: BriefEditorCopy; state: BriefEditorState }) {
   const blockers = briefFinalBlockers(state.document, state.citationResolution);
   if (blockers.length === 0) return null;
-  return <div className="workspace-notice" role="status">
+  return <div className="workspace-notice">
     <p>{t.finalBlockTitle}</p>
     <ul className="grid list-disc gap-1 ps-5">
       {blockers.map(blocker => <li key={blocker}>{t.finalBlockers[blocker]}</li>)}
@@ -461,7 +511,7 @@ function ProposalPanel({ t, state, dispatch, targetBlockId, rail: railPromise }:
       <h3 id="brief-proposal-title">{t.proposalTitle}</h3>
       {active && <Button type="button" size="touch" variant="ghost" aria-label={t.proposalClose} onPress={dismiss}>×</Button>}
     </div>
-    {state.proposalAccess !== 'allowed' && <p className="muted" role="status">
+    {state.proposalAccess !== 'allowed' && <p className="muted">
       {state.proposalAccess === 'quota' ? t.proposalBudget : t.proposalLocked}
     </p>}
     {state.proposalAccess === 'allowed' && (state.proposal.phase === 'idle' || state.proposal.phase === 'failed')
@@ -471,11 +521,11 @@ function ProposalPanel({ t, state, dispatch, targetBlockId, rail: railPromise }:
           : t.proposalSelectionSummary(selection.sourceKeys.length, selection.noteIds.length, selection.checkKeys.length)}</p>
         <ProposalModes t={t} state={state} modeButtons={modeButtons} targetBlockId={targetBlockId} onStart={start} />
       </>}
-    {state.proposal.phase === 'pending' && <p className="muted" aria-live="polite">{t.aiRunning}</p>}
+    {state.proposal.phase === 'pending' && <p className="muted">{t.aiRunning}</p>}
     {state.proposal.phase === 'review' && state.proposal.proposal && <ProposalReview t={t} state={state}
       stale={stale} decisionPending={decisionFetcher.state !== 'idle'} onAccept={accept} onReject={reject}
       onRegenerate={() => { const mode = state.proposal.proposal?.mode; if (mode) start(mode); }} onDismiss={dismiss} />}
-    {state.proposal.phase === 'failed' && <p className="muted" role="status">{proposalFailureText(t, state.proposal)}</p>}
+    {state.proposal.phase === 'failed' && <p className="muted">{proposalFailureText(t, state.proposal)}</p>}
   </section>;
 }
 
@@ -606,10 +656,10 @@ function ProposalReview({ t, state, stale, decisionPending, onAccept, onReject, 
   return <>
     <h4>{t.proposalReady}</h4>
     <p className="muted">{t.proposalModeLabel(t.proposalModes[proposal.mode])}</p>
-    {proposal.generationMode === 'deterministic' && <p className="muted" role="status">
+    {proposal.generationMode === 'deterministic' && <p className="muted">
       {proposal.output.mode === 'citations' ? t.proposalCandidatesNote : t.proposalFallback}
     </p>}
-    {stale && <div className="workspace-notice" role="status">
+    {stale && <div className="workspace-notice">
       <p>{t.proposalStale}</p>
       <div className="policy-file-actions">
         <Button type="button" size="touch" variant="outline" onPress={onRegenerate}>{t.proposalRegenerate}</Button>
@@ -634,7 +684,7 @@ function ProposalReview({ t, state, stale, decisionPending, onAccept, onReject, 
   </>;
 }
 
-function ConflictBanner({ t, bannerRef, remoteVersion, copyFallback, documentText, reloading, onCopy, onReload }: {
+function ConflictBanner({ t, bannerRef, remoteVersion, copyFallback, documentText, reloading, onCopy, onReload, onDismiss }: {
   t: BriefEditorCopy;
   bannerRef: RefObject<HTMLDivElement | null>;
   remoteVersion: number | null;
@@ -643,8 +693,14 @@ function ConflictBanner({ t, bannerRef, remoteVersion, copyFallback, documentTex
   reloading: boolean;
   onCopy: () => Promise<void>;
   onReload: () => void;
+  onDismiss: () => void;
 }) {
-  return <div ref={bannerRef} tabIndex={-1} role="alert" className="workspace-notice">
+  return <div ref={bannerRef} tabIndex={-1} role="alert" className="workspace-notice policy-brief-conflict"
+    onKeyDown={event => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      onDismiss();
+    }}>
     <p>{t.conflict}</p>
     {remoteVersion !== null && <p>{t.conflictVersion(remoteVersion)}</p>}
     <div className="policy-file-actions">
@@ -742,6 +798,26 @@ function BlockList({ t, language, briefLanguage, document, readOnly, numbers, re
   </section>;
 }
 
+/**
+ * The narrow-screen overflow for a block's secondary controls. It is a native
+ * disclosure, not a custom menu: the summary is the 44px menu button, Tab
+ * reaches every control inside, and Escape closes it and returns focus.
+ */
+function ToolbarOverflow({ label, labelAt, children }: { label: string; labelAt: string; children: ReactNode }) {
+  return <details className="policy-brief-overflow" onKeyDown={event => {
+    if (event.key !== 'Escape' || !event.currentTarget.open) return;
+    event.stopPropagation();
+    event.currentTarget.open = false;
+    event.currentTarget.querySelector('summary')?.focus();
+  }}>
+    <summary aria-label={labelAt}
+      className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-border bg-card px-3 text-sm font-medium">
+      {label}
+    </summary>
+    <div className="policy-brief-overflow-menu">{children}</div>
+  </details>;
+}
+
 function BlockEditor({ block, position, total, language, briefLanguage, t, numbers, resolution, onText, onTarget,
   onEnter, onRemove, onMove, onTypeChange, onRemoveCitation }: {
   block: BriefBlock;
@@ -760,6 +836,24 @@ function BlockEditor({ block, position, total, language, briefLanguage, t, numbe
   onTypeChange: (type: BriefBlock['type'], level?: 1 | 2 | 3) => void;
   onRemoveCitation: (citationId: string) => void;
 }) {
+  const narrow = useNarrowToolbar();
+  // The same element in both layouts: inline when it fits, inside the overflow
+  // menu at 320 (design 6.5/6.6). No action is rendered twice.
+  const secondaryControls = <>
+    <NativeSelect aria-label={t.blockTypeLabelAt(position)} value={block.type} size="touch" className="max-w-40"
+      onChange={event => onTypeChange(event.currentTarget.value as BriefBlock['type'])}>
+      <option value="paragraph">{t.blockTypes.paragraph}</option>
+      <option value="heading">{t.blockTypes.heading}</option>
+      <option value="bullet">{t.blockTypes.bullet}</option>
+      <option value="note">{t.blockTypes.note}</option>
+    </NativeSelect>
+    {block.type === 'heading' && <NativeSelect aria-label={t.headingLevelAt(position)} value={String(block.level)} size="touch" className="max-w-40"
+      onChange={event => onTypeChange('heading', Number(event.currentTarget.value) as 1 | 2 | 3)}>
+      <option value="1">{t.headingLevels[1]}</option>
+      <option value="2">{t.headingLevels[2]}</option>
+      <option value="3">{t.headingLevels[3]}</option>
+    </NativeSelect>}
+  </>;
   return <div className="grid gap-2 rounded-md border border-border p-3">
     <div className="flex flex-wrap items-center gap-2">
       <span className="muted">{t.blockLabel(position, t.blockTypes[block.type])}</span>
@@ -769,19 +863,9 @@ function BlockEditor({ block, position, total, language, briefLanguage, t, numbe
         isDisabled={position === total} onPress={() => onMove('down')}>↓</Button>
       <Button type="button" size="icon-touch" variant="ghost" aria-label={t.removeBlock(position)}
         onPress={onRemove}>×</Button>
-      <NativeSelect aria-label={t.blockTypeLabelAt(position)} value={block.type} size="touch" className="max-w-40"
-        onChange={event => onTypeChange(event.currentTarget.value as BriefBlock['type'])}>
-        <option value="paragraph">{t.blockTypes.paragraph}</option>
-        <option value="heading">{t.blockTypes.heading}</option>
-        <option value="bullet">{t.blockTypes.bullet}</option>
-        <option value="note">{t.blockTypes.note}</option>
-      </NativeSelect>
-      {block.type === 'heading' && <NativeSelect aria-label={t.headingLevelAt(position)} value={String(block.level)} size="touch" className="max-w-40"
-        onChange={event => onTypeChange('heading', Number(event.currentTarget.value) as 1 | 2 | 3)}>
-        <option value="1">{t.headingLevels[1]}</option>
-        <option value="2">{t.headingLevels[2]}</option>
-        <option value="3">{t.headingLevels[3]}</option>
-      </NativeSelect>}
+      {narrow
+        ? <ToolbarOverflow label={t.moreActions} labelAt={t.moreActionsAt(position)}>{secondaryControls}</ToolbarOverflow>
+        : secondaryControls}
     </div>
     <div className="grid gap-2">
       {block.content.map((run, runIndex) => {
@@ -855,20 +939,20 @@ function EditorRail({ t, language, deferred, editable, onCiteSource, onCiteCheck
   onAddNote: (note: BriefEditorRail['notes'][number]) => void;
 }) {
   return <aside className="grid min-w-0 content-start gap-4" aria-label={t.sources}>
-    <Suspense fallback={<p className="muted" aria-live="polite">{t.railLoading}</p>}>
+    <Suspense fallback={<p className="muted">{t.railLoading}</p>}>
       <Await resolve={deferred.rail} errorElement={<p className="muted" role="alert">{t.railUnavailable}</p>}>
         {rail => <SourceRail rail={rail} language={language} t={t} editable={editable}
           onCiteSource={onCiteSource} onCiteCheck={onCiteCheck} onAddNote={onAddNote} />}
       </Await>
     </Suspense>
 
-    <Suspense fallback={<p className="muted" aria-live="polite">{t.referencesLoading}</p>}>
+    <Suspense fallback={<p className="muted">{t.referencesLoading}</p>}>
       <Await resolve={deferred.citations} errorElement={<p className="muted" role="alert">{t.referencesUnavailable}</p>}>
         {resolution => <ReferenceList resolution={resolution} language={language} t={t} />}
       </Await>
     </Suspense>
 
-    <Suspense fallback={<p className="muted" aria-live="polite">{t.versionsLoading}</p>}>
+    <Suspense fallback={<p className="muted">{t.versionsLoading}</p>}>
       <Await resolve={deferred.versions} errorElement={<p className="muted" role="alert">{t.versionsUnavailable}</p>}>
         {versions => <VersionHistory versions={versions} language={language} t={t} />}
       </Await>
