@@ -39,6 +39,8 @@ interface HarnessOptions {
   question?: string;
   routeFailure?: boolean;
   rejectDecoding?: boolean;
+  /** The provider rejects decoding parameters on evidence calls only. */
+  rejectEvidenceDecoding?: boolean;
   /** Caller limit; omitted means the caller sent none. */
   limit?: number;
   /** Rows per language in the vector arm (default 1). */
@@ -95,11 +97,12 @@ async function harness(language: Language, options: HarnessOptions) {
   const fetch = vi.fn(async (_input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
     const body = JSON.parse(String(init?.body)) as { messages: { content: string }[]; temperature?: number; seed?: number };
     requests.push({ temperature: body.temperature, seed: body.seed });
+    const user = JSON.parse(body.messages[1].content) as EvidenceInput & { passages?: EvidenceInput['passages'] };
     // An OpenAI-compatible provider rejects unknown decoding parameters with 400.
-    if (options.rejectDecoding && (body.temperature !== undefined || body.seed !== undefined)) {
+    if ((options.rejectDecoding || (options.rejectEvidenceDecoding && user.passages)) &&
+        (body.temperature !== undefined || body.seed !== undefined)) {
       return new Response(null, { status: 400 });
     }
-    const user = JSON.parse(body.messages[1].content) as EvidenceInput & { passages?: EvidenceInput['passages'] };
     const call: ProviderCall = { stage: user.passages ? 'evidence' : 'route', started: performance.now() };
     calls.push(call);
     // providerJsonOnce aborts its controller at the deadline it was given.
@@ -291,7 +294,11 @@ describe('hybrid deterministic decoding', () => {
     expect(items.map((row) => row.id)).toEqual([GOLD.en]);
     expect(fixture.requests.length).toBeGreaterThan(0);
     expect(fixture.requests.every((request) => request.temperature === 0 && typeof request.seed === 'number')).toBe(true);
-    expect(observation.hybrid?.decoding).toEqual({ temperature: 0, seed: 7 });
+    // One record per provider call, not one shared record.
+    expect(observation.hybrid?.decoding).toEqual({
+      interpretation: { temperature: 0, seed: 7 },
+      evidence: { temperature: 0, seed: 7 },
+    });
   });
 
   it('repeats once without the parameters when the provider rejects them', async () => {
@@ -299,10 +306,46 @@ describe('hybrid deterministic decoding', () => {
       evidence: () => ({ status: 'supported', candidate: 1, quote: TEXT.en }) });
     const { items, observation } = await fixture.run();
     expect(items.map((row) => row.id)).toEqual([GOLD.en]);
-    // The first attempt carries them; the repeat and every later stage do not.
+    // Each call tries the parameters once, then repeats without them. No call
+    // inherits another's fallback: every call owns its decoding record.
     expect(fixture.requests[0]).toEqual({ temperature: 0, seed: 7 });
-    expect(fixture.requests.slice(1).every((request) => request.temperature === undefined && request.seed === undefined)).toBe(true);
-    expect(observation.hybrid?.decoding).toEqual({ providerDefault: true });
+    expect(fixture.requests.filter((_, index) => index % 2 === 0)
+      .every((request) => request.temperature === 0 && typeof request.seed === 'number')).toBe(true);
+    expect(fixture.requests.filter((_, index) => index % 2 === 1)
+      .every((request) => request.temperature === undefined && request.seed === undefined)).toBe(true);
+    expect(observation.hybrid?.decoding).toEqual({
+      interpretation: { providerDefault: true },
+      evidence: { providerDefault: true },
+    });
+  });
+
+  it('keeps the interpretation record when only evidence falls back to provider defaults', async () => {
+    const fixture = await harness('en', { score: 0.9, rejectEvidenceDecoding: true,
+      evidence: () => ({ status: 'supported', candidate: 1, quote: TEXT.en }) });
+    const { items, observation } = await fixture.run();
+    expect(items.map((row) => row.id)).toEqual([GOLD.en]);
+    // The later evidence fallback cannot erase what interpretation recorded.
+    expect(observation.hybrid?.decoding).toEqual({
+      interpretation: { temperature: 0, seed: 7 },
+      evidence: { providerDefault: true },
+    });
+  });
+
+  it('gives the evidence retry its own record, distinct from every other call', async () => {
+    const fixture = await harness('en', { score: 0.9, evidence: (call) => call === 1
+      ? { status: 'supported', candidate: 1, quote: 'An invented quote cannot support this passage.' }
+      : { status: 'supported', candidate: 1, quote: TEXT.en } });
+    const { items, observation } = await fixture.run();
+    expect(items.map((row) => row.id)).toEqual([GOLD.en]);
+    expect(observation.hybrid?.evidenceRetry).toBe(true);
+    const decoding = observation.hybrid?.decoding;
+    expect(decoding).toEqual({
+      interpretation: { temperature: 0, seed: 7 },
+      evidence: { temperature: 0, seed: 7 },
+      evidenceRetry: { temperature: 0, seed: 7 },
+    });
+    // No provider call writes a record belonging to another call.
+    expect(new Set([decoding?.interpretation, decoding?.evidence, decoding?.evidenceRetry]).size).toBe(3);
   });
 });
 
