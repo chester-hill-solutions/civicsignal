@@ -269,10 +269,12 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
   </div>;
 }
 
-export function ProcurementWatchRoute({ scope }: { scope: Scope }) {
+/** The one route module serves every watch scope, so the scope comes from the loader, never a prop. */
+export function ProcurementWatchRoute() {
   const data = useLoaderData<{
     view: WatchView; lang: 'en' | 'fr'; workspaceId: string; returnTo: string | null; scope: string;
   }>();
+  const scope: Scope = data.scope === 'alerts' || data.scope === 'organization' ? data.scope : 'pursuit';
   return <ProcurementWatchPage view={data.view} lang={data.lang} workspaceId={data.workspaceId} returnTo={data.returnTo} scope={scope} />;
 }
 
