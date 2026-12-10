@@ -3,7 +3,10 @@ import { apiOrigin } from './api-docs-content';
 import type { AppEnv } from './env.server';
 
 export type WorkspaceApiEnv = Pick<AppEnv,
-  'CIVICSIGNAL_API' | 'CIVICSIGNAL_API_URL' | 'WORKSPACE_STATUTE_LOOKUP_ID' | 'WORKSPACE_STATUTE_LOOKUP_KEY'>;
+  'CIVICSIGNAL_API_URL' | 'WORKSPACE_STATUTE_LOOKUP_ID' | 'WORKSPACE_STATUTE_LOOKUP_KEY'> & {
+  /** The binding is only ever used for fetch, and test stubs provide just that. */
+  CIVICSIGNAL_API?: Pick<NonNullable<AppEnv['CIVICSIGNAL_API']>, 'fetch'>;
+};
 
 function apiBase(env: WorkspaceApiEnv) {
   const value = env.CIVICSIGNAL_API_URL?.trim();

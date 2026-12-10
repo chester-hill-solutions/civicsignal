@@ -27,7 +27,9 @@ export type WorkspaceRetrievalFailure = { state: 'unavailable' | 'quota' } | { s
 export type StatuteLookup = { state: 'found'; provision: WorkspaceStatute; attribution: string }
   | { state: 'empty' } | WorkspaceRetrievalFailure;
 
-type LookupEnv = Pick<AppEnv, 'CIVICSIGNAL_API' | 'WORKSPACE_STATUTE_LOOKUP_ID' | 'WORKSPACE_STATUTE_LOOKUP_KEY'>;
+type LookupEnv = Pick<AppEnv, 'WORKSPACE_STATUTE_LOOKUP_ID' | 'WORKSPACE_STATUTE_LOOKUP_KEY'> & {
+  CIVICSIGNAL_API?: Pick<NonNullable<AppEnv['CIVICSIGNAL_API']>, 'fetch'>;
+};
 
 export function workspaceStatuteRequest(env: LookupEnv, workspaceId: string) {
   const request = workspaceApiRequest(env, workspaceId);
