@@ -224,7 +224,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip recor
     const invalidInputs: SaveClipInput[] = [
       { ...base, operationId: crypto.randomUUID(), outMs: base.inMs },
       { ...base, operationId: crypto.randomUUID(), note: 'x'.repeat(4001) },
-      { ...base, operationId: crypto.randomUUID(), excerpts: [] },
+      { ...base, operationId: crypto.randomUUID(), transcriptAvailable: true, excerpts: [] },
       { ...base, operationId: crypto.randomUUID(), excerpts: [excerpt({ text: 'x'.repeat(4001) })] },
       { ...base, operationId: crypto.randomUUID(), excerpts: [excerpt({ startMs: 500, endMs: 500 })] },
     ];
@@ -232,6 +232,22 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip recor
       await expect(clips.saveClip({ ...writer, fileId }, input)).rejects.toMatchObject({ status: 400 });
     }
     expect(await fileClips(fileId)).toBe(0);
+  });
+
+  it('saves without excerpts when no transcript was available, but not when one was', async () => {
+    const fileId = await newFile('No transcript');
+    const saved = await clips.saveClip({ ...writer, fileId }, clipInput(crypto.randomUUID(), {
+      transcriptAvailable: false, excerpts: [],
+    }));
+    expect(saved.result).toBe('saved');
+    expect(await fileClips(fileId)).toBe(1);
+    expect(await fileExcerpts(fileId)).toBe(0);
+    const listed = await clips.listClips(writer, { fileId });
+    expect(listed.clips[0]).toMatchObject({ transcriptAvailable: false, excerpts: [] });
+    await expect(clips.saveClip({ ...writer, fileId }, clipInput(crypto.randomUUID(), {
+      transcriptAvailable: true, excerpts: [],
+    }))).rejects.toMatchObject({ status: 400 });
+    expect(await fileClips(fileId)).toBe(1);
   });
 
   it('lists clips for one file newest first with their excerpts attached', async () => {

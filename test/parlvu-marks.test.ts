@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
   ASR_OFFSET_MS,
+  EXCERPT_MAX_CHARS,
+  EXCERPT_MAX_SEGMENTS,
+  EXCERPT_SEGMENT_MAX_CHARS,
   MIN_MARK_MS,
   NOTE_MAX,
   canNudge,
   canSaveMark,
   clearMarkDraft,
+  clipClockSource,
+  excerptTrack,
   formatStreamClock,
   isEditableTarget,
   markCopy,
+  markSaveFields,
   markSessionKey,
   markShortcut,
   markStorageKey,
@@ -16,13 +22,17 @@ import {
   nudgeEdge,
   parseMarkDraft,
   readMarkDraft,
+  reduceMarkSave,
   resolveClockAnchor,
+  saveEventFor,
+  selectMarkExcerpts,
   serializeMarkDraft,
   streamNowMs,
   toggleMark,
   torontoDateKey,
   writeMarkDraft,
   type MarkDraft,
+  type MarkSaveState,
   type StorageLike,
 } from '../services/home/app/parlvu-marks';
 
@@ -287,5 +297,108 @@ describe('mark copy', () => {
   it('carries the locked incomplete-mark wording', () => {
     expect(markCopy.en.incomplete).toBe('Mark incomplete. Set a start and an end.');
     expect(markCopy.fr.incomplete).toBe('Marque incomplète. Indiquez un début et une fin.');
+  });
+});
+describe('clip save form', () => {
+  const target = { sessionId: '46229:2026-12-07', playerUrl: 'https://parlavu.parl.gc.ca/en/player?stream=floor' };
+
+  it('maps every draft clock source to the clip clock source', () => {
+    expect(clipClockSource('page')).toBe('stream');
+    expect(clipClockSource('asr')).toBe('asr');
+    expect(clipClockSource('wall')).toBe('wall');
+    expect(clipClockSource('stream')).toBe('stream');
+    expect(clipClockSource('guess')).toBeNull();
+    expect(clipClockSource(null)).toBeNull();
+  });
+
+  it('serializes a saveable draft and reuses its operation id on retry', () => {
+    const value = draft({ note: 'A moment', clockSource: 'page', asrOffsetMs: 250 });
+    const fields = markSaveFields(value, target);
+    expect(fields).toEqual({
+      operationId: 'op-1',
+      inMs: '10000',
+      outMs: '20000',
+      note: 'A moment',
+      clockSource: 'stream',
+      asrOffsetMs: '250',
+      sessionId: '46229:2026-12-07',
+      playerUrl: 'https://parlavu.parl.gc.ca/en/player?stream=floor',
+    });
+    expect(markSaveFields(value, target)?.operationId).toBe(markSaveFields(value, target)?.operationId);
+    expect(markSaveFields({ ...value, operationId: 'op-2' }, target)?.operationId).toBe('op-2');
+  });
+
+  it('has no save fields for an incomplete mark', () => {
+    expect(markSaveFields(null, target)).toBeNull();
+    expect(markSaveFields(draft({ inMs: null }), target)).toBeNull();
+    expect(markSaveFields(draft({ outMs: null }), target)).toBeNull();
+    expect(markSaveFields(draft({ inMs: 2_000, outMs: 1_000 }), target)).toBeNull();
+  });
+});
+
+describe('save state', () => {
+  const idle: MarkSaveState = { status: 'idle' };
+
+  it('moves through submitting to each settled state', () => {
+    const submitting = reduceMarkSave(idle, { type: 'submit' });
+    expect(submitting).toEqual({ status: 'submitting' });
+    expect(reduceMarkSave(submitting, { type: 'saved', fileId: 'f', fileTitle: 'Housing' }))
+      .toEqual({ status: 'saved', fileId: 'f', fileTitle: 'Housing' });
+    expect(reduceMarkSave(submitting, { type: 'duplicate', fileId: 'f', fileTitle: 'Housing', clipId: 'c' }))
+      .toEqual({ status: 'duplicate', fileId: 'f', fileTitle: 'Housing', clipId: 'c' });
+    expect(reduceMarkSave(submitting, { type: 'failed' })).toEqual({ status: 'failed' });
+    expect(reduceMarkSave(submitting, { type: 'uncertain' })).toEqual({ status: 'uncertain' });
+    expect(reduceMarkSave(submitting, { type: 'permission' })).toEqual({ status: 'permission' });
+  });
+
+  it('retries from failed or uncertain, never from permission, and resets', () => {
+    expect(reduceMarkSave({ status: 'failed' }, { type: 'submit' })).toEqual({ status: 'submitting' });
+    expect(reduceMarkSave({ status: 'uncertain' }, { type: 'submit' })).toEqual({ status: 'submitting' });
+    expect(reduceMarkSave({ status: 'permission' }, { type: 'submit' })).toEqual({ status: 'permission' });
+    expect(reduceMarkSave({ status: 'saved', fileId: 'f', fileTitle: 't' }, { type: 'reset' }))
+      .toEqual({ status: 'idle' });
+  });
+
+  it('maps action responses to reducer events', () => {
+    expect(saveEventFor({ state: 'saved', fileId: 'f', fileTitle: 't', clipId: 'c' }))
+      .toEqual({ type: 'saved', fileId: 'f', fileTitle: 't' });
+    expect(saveEventFor({ state: 'duplicate', fileId: 'f', fileTitle: 't', clipId: 'c' }))
+      .toEqual({ type: 'duplicate', fileId: 'f', fileTitle: 't', clipId: 'c' });
+    expect(saveEventFor({ state: 'permission' })).toEqual({ type: 'permission' });
+    expect(saveEventFor({ state: 'uncertain' })).toEqual({ type: 'uncertain' });
+    expect(saveEventFor({ state: 'invalid' })).toEqual({ type: 'failed' });
+    expect(saveEventFor({ state: 'failed' })).toEqual({ type: 'failed' });
+  });
+});
+
+describe('excerpt selection', () => {
+  const segment = (startMs: number, endMs: number, text = 'x'.repeat(10)) => ({ startMs, endMs, text });
+
+  it('keeps only segments overlapping the mark, excluding touching edges', () => {
+    const segments = [segment(0, 1_000), segment(1_000, 2_000), segment(2_500, 3_000), segment(5_000, 6_000)];
+    expect(selectMarkExcerpts(segments, 1_000, 5_000).map(s => s.startMs)).toEqual([1_000, 2_500]);
+    expect(selectMarkExcerpts(segments, 1_000, 5_000).map(s => s.endMs)).toEqual([2_000, 3_000]);
+  });
+
+  it('bounds the result to 20 segments and 8000 characters, 4000 per excerpt', () => {
+    const many = Array.from({ length: 40 }, (_, index) => segment(index * 1_000, index * 1_000 + 900, 'y'.repeat(300)));
+    const selected = selectMarkExcerpts(many, 0, 1_000_000);
+    expect(selected.length).toBe(EXCERPT_MAX_SEGMENTS);
+    expect(selected.reduce((sum, s) => sum + s.text.length, 0)).toBe(EXCERPT_MAX_SEGMENTS * 300);
+
+    const wide = Array.from({ length: 40 }, (_, index) => segment(index * 1_000, index * 1_000 + 900, 'y'.repeat(700)));
+    const capped = selectMarkExcerpts(wide, 0, 1_000_000);
+    expect(capped.reduce((sum, s) => sum + s.text.length, 0)).toBe(EXCERPT_MAX_CHARS);
+    expect(capped.length).toBeLessThanOrEqual(EXCERPT_MAX_SEGMENTS);
+    for (const item of capped) expect(item.text.length).toBeLessThanOrEqual(EXCERPT_SEGMENT_MAX_CHARS);
+
+    expect(selectMarkExcerpts([segment(0, 1_000, 'z'.repeat(10_000))], 0, 1_000)[0]?.text.length)
+      .toBe(EXCERPT_SEGMENT_MAX_CHARS);
+  });
+
+  it('maps the caption track to the excerpt language and track', () => {
+    expect(excerptTrack('en')).toEqual({ language: 'en', track: 'en' });
+    expect(excerptTrack('fr')).toEqual({ language: 'fr', track: 'fr' });
+    expect(excerptTrack('fl')).toEqual({ language: 'und', track: 'fl' });
   });
 });

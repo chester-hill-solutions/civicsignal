@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState, type RefObject } from 'react';
+import { Await, Link, useFetcher, type FetcherWithComponents } from 'react-router';
 import { Button } from '../components/ui/button';
+import { NativeSelect } from '../components/ui/native-select';
 import { Textarea } from '../components/ui/textarea';
+import { policyFileHref } from './workspace-paths';
 import {
   ASR_OFFSET_MS,
   NOTE_MAX,
@@ -9,12 +12,15 @@ import {
   clearMarkDraft,
   formatStreamClock,
   markCopy,
+  markSaveFields,
   markSessionKey,
   markShortcut,
   markStorageKey,
   nudgeEdge,
   readMarkDraft,
+  reduceMarkSave,
   resolveClockAnchor,
+  saveEventFor,
   streamNowMs,
   toggleMark,
   writeMarkDraft,
@@ -22,12 +28,18 @@ import {
   type MarkCopy,
   type MarkDraft,
   type MarkEdge,
+  type MarkSaveCopy,
+  type MarkSaveState,
+  type PolicyFileOptions,
+  type SaveClipResponse,
 } from './parlvu-marks';
 
 /**
- * The stream clock and unsaved moment marks on the workspace live surface.
- * Marks are a client draft in sessionStorage; saving them is the clip slice
- * (S6), so this panel deliberately has no save action.
+ * The stream clock, unsaved moment marks and the S6 save controls on the
+ * workspace live surface. Marks are a client draft in sessionStorage; saving
+ * posts the draft to this route's action, which re-reads the transcript and
+ * re-validates every field. Viewers get the permission state instead of the
+ * save controls (the action still refuses them with a 403).
  */
 export interface ParlvuMarkPanelProps {
   workspaceId: string;
@@ -39,6 +51,12 @@ export interface ParlvuMarkPanelProps {
   /** Server render time; the client keeps its own clock after hydration. */
   nowMs: number;
   uiLanguage: 'en' | 'fr';
+  /** True when the role may write policy content. */
+  canWrite: boolean;
+  /** The validated official player URL, or null when none is available. */
+  playerUrl: string | null;
+  /** The bounded policy-file list, streamed; null for viewers. */
+  files: Promise<PolicyFileOptions> | null;
 }
 
 interface Nudge {
@@ -68,11 +86,95 @@ function newOperationId(): string {
   return crypto.randomUUID();
 }
 
+const IDLE: MarkSaveState = { status: 'idle' };
+
+/** The one save status region; it takes focus after every settled result. */
+function SaveStatus({ save, workspaceId, t, statusRef }: {
+  save: MarkSaveState;
+  workspaceId: string;
+  t: MarkSaveCopy;
+  statusRef: RefObject<HTMLDivElement | null>;
+}) {
+  return <div ref={statusRef} tabIndex={-1} role="status" aria-live="polite"
+    className="parlvu-mark-save-status" data-state={save.status}>
+    {save.status === 'saved' && <p>{t.saved(save.fileTitle || t.fileFallback)}</p>}
+    {save.status === 'duplicate' && <p>
+      {t.duplicate}{' '}
+      <Link className="parlvu-mark-save-clip"
+        to={`${policyFileHref(workspaceId, save.fileId)}#clip-${save.clipId}`}>
+        {t.openClip}
+      </Link>
+    </p>}
+    {save.status === 'failed' && <p>{t.failed}</p>}
+    {save.status === 'uncertain' && <p>{t.uncertain}</p>}
+    {save.status === 'permission' && <p>{t.permission}</p>}
+  </div>;
+}
+
+/** The file selector and save button, rendered only when the read is available. */
+function SaveControls({ fetcher, fields, files, retry, t }: {
+  fetcher: FetcherWithComponents<SaveClipResponse>;
+  fields: Record<string, string> | null;
+  files: Promise<PolicyFileOptions>;
+  retry: boolean;
+  t: MarkSaveCopy;
+}) {
+  const pending = fetcher.state !== 'idle';
+  return <Suspense fallback={<span className="parlvu-mark-save-loading">{t.loadingFiles}</span>}>
+    <Await resolve={files}>
+      {(options: PolicyFileOptions) => options.state === 'unavailable'
+        ? <span className="parlvu-mark-save-error">{t.filesUnavailable}</span>
+        : <>
+            {options.files.length === 0
+              ? <span className="parlvu-mark-save-empty">{t.noFiles}</span>
+              : <label className="parlvu-mark-save-file">
+                  <span>{t.file}</span>
+                  <NativeSelect name="fileId" size="touch" aria-label={t.chooseFile} defaultValue={options.files[0]?.id}>
+                    {options.files.map(option => <option key={option.id} value={option.id}>{option.title}</option>)}
+                  </NativeSelect>
+                </label>}
+            <Button type="submit" size="touch" isDisabled={fields === null || pending || options.files.length === 0}>
+              {pending ? t.saving : retry ? t.retry : t.save}
+            </Button>
+          </>}
+    </Await>
+  </Suspense>;
+}
+
+function ClipSaveForm({ fetcher, fields, files, targetAvailable, save, workspaceId, t, statusRef, onSubmit }: {
+  fetcher: FetcherWithComponents<SaveClipResponse>;
+  fields: Record<string, string> | null;
+  files: Promise<PolicyFileOptions> | null;
+  targetAvailable: boolean;
+  save: MarkSaveState;
+  workspaceId: string;
+  t: MarkSaveCopy;
+  statusRef: RefObject<HTMLDivElement | null>;
+  onSubmit: () => void;
+}) {
+  const retry = save.status === 'failed' || save.status === 'uncertain';
+  const pending = fetcher.state !== 'idle';
+  return <fetcher.Form method="post" className="parlvu-mark-save" onSubmit={onSubmit}>
+    <input type="hidden" name="intent" value="save-clip" />
+    {fields !== null && Object.entries(fields).map(([name, value]) =>
+      <input key={name} type="hidden" name={name} value={value} />)}
+    {!targetAvailable && <p className="parlvu-mark-save-unavailable">{t.unavailable}</p>}
+    {targetAvailable && files !== null
+      && <SaveControls fetcher={fetcher} fields={fields} files={files} retry={retry} t={t} />}
+    {targetAvailable && files === null && <Button type="submit" size="touch" isDisabled>
+      {retry ? t.retry : t.save}
+    </Button>}
+    {!targetAvailable && <Button type="submit" size="touch" isDisabled>{pending ? t.saving : t.save}</Button>}
+    <SaveStatus save={save} workspaceId={workspaceId} t={t} statusRef={statusRef} />
+  </fetcher.Form>;
+}
+
 export function ParlvuMarkPanel({
-  workspaceId, sessionId, timelineStartMs, mediaStartAt, nowMs, uiLanguage,
+  workspaceId, sessionId, timelineStartMs, mediaStartAt, nowMs, uiLanguage, canWrite, playerUrl, files,
 }: ParlvuMarkPanelProps) {
   const t = markCopy[uiLanguage];
   const markRef = useRef<HTMLButtonElement>(null);
+  const saveStatusRef = useRef<HTMLDivElement>(null);
   const [clientNowMs, setClientNowMs] = useState(nowMs);
   // Resolved once per mount: the anchor must not move while the clock ticks.
   const [anchor] = useState<ClockAnchor>(() =>
@@ -80,6 +182,10 @@ export function ParlvuMarkPanel({
   const sessionKey = markSessionKey(sessionId, nowMs);
   const storageKey = markStorageKey(workspaceId, sessionKey);
   const [draft, setDraft] = useState<MarkDraft | null>(null);
+  const [save, setSave] = useState<MarkSaveState>(IDLE);
+  const fetcher = useFetcher<SaveClipResponse>();
+  const submitted = useRef(false);
+  const handled = useRef<SaveClipResponse | null>(null);
   const previousKey = useRef(storageKey);
 
   useEffect(() => {
@@ -96,6 +202,30 @@ export function ParlvuMarkPanel({
     setDraft(readMarkDraft(window.sessionStorage, storageKey));
   }, [storageKey]);
 
+  // One action response is read once: a saved or duplicate clip clears the
+  // draft (the server holds the record), while a failed or uncertain save
+  // keeps it so an explicit retry reuses the same operation id.
+  useEffect(() => {
+    if (!submitted.current || fetcher.state !== 'idle') return;
+    submitted.current = false;
+    const response = fetcher.data;
+    if (response === undefined || response === handled.current) {
+      setSave(current => reduceMarkSave(current, { type: 'uncertain' }));
+      return;
+    }
+    handled.current = response;
+    setSave(current => reduceMarkSave(current, saveEventFor(response)));
+    if (response.state === 'saved' || response.state === 'duplicate') {
+      setDraft(null);
+      clearMarkDraft(window.sessionStorage, storageKey);
+    }
+  }, [fetcher.state, fetcher.data, storageKey]);
+
+  useEffect(() => {
+    if (save.status === 'idle' || save.status === 'submitting') return;
+    saveStatusRef.current?.focus();
+  }, [save]);
+
   const update = (next: MarkDraft | null) => {
     setDraft(next);
     if (next === null) clearMarkDraft(window.sessionStorage, storageKey);
@@ -104,6 +234,8 @@ export function ParlvuMarkPanel({
 
   const streamMs = streamNowMs(anchor, clientNowMs);
   const canSave = canSaveMark(draft);
+  const target = sessionId === null || playerUrl === null ? null : { sessionId, playerUrl };
+  const fields = target === null ? null : markSaveFields(draft, target);
 
   const mark = () => {
     const next = toggleMark(draft, streamMs, {
@@ -111,11 +243,15 @@ export function ParlvuMarkPanel({
       asrOffsetMs: ASR_OFFSET_MS,
       operationId: draft?.operationId ?? newOperationId(),
     });
-    if (next !== draft) update(next);
+    if (next === draft) return;
+    // A fresh mark starts a fresh save status; completing an edge does not.
+    if (draft === null || draft.inMs === null) setSave(current => reduceMarkSave(current, { type: 'reset' }));
+    update(next);
   };
 
   const cancel = () => {
     update(null);
+    setSave(current => reduceMarkSave(current, { type: 'reset' }));
     markRef.current?.focus();
   };
 
@@ -193,6 +329,14 @@ export function ParlvuMarkPanel({
     <p className="parlvu-mark-status" role="status" aria-live="polite" data-state={canSave ? 'ready' : 'incomplete'}>
       {draft === null ? '' : canSave ? t.ready : t.incomplete}
     </p>
+    {canWrite
+      ? <ClipSaveForm fetcher={fetcher} fields={fields} files={files} targetAvailable={target !== null}
+          save={save} workspaceId={workspaceId} t={t.save} statusRef={saveStatusRef}
+          onSubmit={() => {
+            submitted.current = true;
+            setSave(current => reduceMarkSave(current, { type: 'submit' }));
+          }} />
+      : <p className="parlvu-mark-permission">{t.save.permission}</p>}
     <p className="parlvu-mark-hint">{t.hint}</p>
   </section>;
 }

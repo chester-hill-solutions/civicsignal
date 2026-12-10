@@ -9,7 +9,7 @@
  *
  * All state transitions are pure so the UI and the tests share one definition.
  */
-import { torontoWallClockMs } from '../../../src/parlvu/captions';
+import { torontoWallClockMs, type ParlvuCaptionLanguage } from '../../../src/parlvu/captions';
 
 /** The clock the in/out edges were recorded against. */
 export type MarkClockSource = 'asr' | 'page' | 'wall';
@@ -316,6 +316,176 @@ export function clearMarkDraft(storage: StorageLike, key: string): boolean {
   }
 }
 
+/**
+ * The save half of a mark (S6): the form the draft submits, the bounded
+ * excerpt selection, and the pure state machine behind the save status. All of
+ * it is client-side so the panel and the tests share one definition; the
+ * server re-reads the transcript and re-validates every field.
+ */
+
+/** A policy file the writer can save into; the loader provides a bounded list. */
+export interface PolicyFileOption {
+  id: string;
+  title: string;
+}
+
+/** The streamed selector read: an empty list is not the same as an unavailable one. */
+export type PolicyFileOptions = { state: 'ok'; files: PolicyFileOption[] } | { state: 'unavailable' };
+
+/** The clock source stored on a clip: the mark's 'page' clock is the stream clock. */
+export type ClipClockSource = 'stream' | 'asr' | 'wall';
+
+/** Map a mark clock source (or an already-mapped clip one) to the clip column value. */
+export function clipClockSource(source: unknown): ClipClockSource | null {
+  if (source === 'asr' || source === 'wall' || source === 'stream') return source;
+  if (source === 'page') return 'stream';
+  return null;
+}
+
+/** What the save needs from the surface besides the draft itself. */
+export interface MarkSaveTarget {
+  /** The live session the mark belongs to; also the clip session key. */
+  sessionId: string;
+  /** The validated official ParlVu player URL. */
+  playerUrl: string;
+}
+
+/**
+ * The hidden form fields for a save, or null while the mark is incomplete.
+ * `operationId` is the draft's own id, so an explicit retry after a failure
+ * reuses it and the server replays instead of inserting a second clip.
+ */
+export function markSaveFields(draft: MarkDraft | null, target: MarkSaveTarget): Record<string, string> | null {
+  if (draft === null || !canSaveMark(draft) || draft.inMs === null || draft.outMs === null) return null;
+  const clockSource = clipClockSource(draft.clockSource);
+  if (clockSource === null) return null;
+  return {
+    operationId: draft.operationId,
+    inMs: String(draft.inMs),
+    outMs: String(draft.outMs),
+    note: draft.note,
+    clockSource,
+    asrOffsetMs: String(draft.asrOffsetMs),
+    sessionId: target.sessionId,
+    playerUrl: target.playerUrl,
+  };
+}
+
+export interface TranscriptSegmentLike {
+  startMs: number;
+  endMs: number;
+  text: string;
+}
+
+/** Bounds for one clip's excerpts, matching the excerpt columns and the design. */
+export const EXCERPT_MAX_SEGMENTS = 20;
+export const EXCERPT_MAX_CHARS = 8_000;
+export const EXCERPT_SEGMENT_MAX_CHARS = 4_000;
+
+/**
+ * The transcript segments overlapping [inMs, outMs), in order, bounded to
+ * 20 segments and 8000 characters total with at most 4000 per excerpt. A
+ * segment that merely touches an edge is not an overlap (same predicate as the
+ * server's duplicate query). A text that would overflow the budget is cut, not
+ * dropped, so the last excerpt still ends where the budget does.
+ */
+export function selectMarkExcerpts(
+  segments: readonly TranscriptSegmentLike[],
+  inMs: number,
+  outMs: number,
+): TranscriptSegmentLike[] {
+  const selected: TranscriptSegmentLike[] = [];
+  let total = 0;
+  for (const segment of segments) {
+    if (selected.length >= EXCERPT_MAX_SEGMENTS || total >= EXCERPT_MAX_CHARS) break;
+    if (segment.startMs >= outMs || segment.endMs <= inMs) continue;
+    const text = segment.text.slice(0, Math.min(EXCERPT_SEGMENT_MAX_CHARS, EXCERPT_MAX_CHARS - total));
+    if (text.length === 0) continue;
+    selected.push({ startMs: segment.startMs, endMs: segment.endMs, text });
+    total += text.length;
+  }
+  return selected;
+}
+
+/** The excerpt language/track pair for a caption track. 'fl' is the floor feed, so its spoken language is undetermined. */
+export function excerptTrack(track: ParlvuCaptionLanguage): { language: 'en' | 'fr' | 'und'; track: 'fl' | 'en' | 'fr' } {
+  return { language: track === 'fl' ? 'und' : track, track };
+}
+
+export type SaveClipResponse =
+  | { state: 'saved'; fileId: string; fileTitle: string; clipId: string }
+  | { state: 'duplicate'; fileId: string; fileTitle: string; clipId: string }
+  | { state: 'invalid' }
+  | { state: 'failed' }
+  | { state: 'uncertain' }
+  | { state: 'permission' };
+
+export type MarkSaveState =
+  | { status: 'idle' }
+  | { status: 'submitting' }
+  | { status: 'saved'; fileId: string; fileTitle: string }
+  | { status: 'duplicate'; fileId: string; fileTitle: string; clipId: string }
+  | { status: 'failed' }
+  | { status: 'uncertain' }
+  | { status: 'permission' };
+
+export type MarkSaveEvent =
+  | { type: 'submit' }
+  | { type: 'saved'; fileId: string; fileTitle: string }
+  | { type: 'duplicate'; fileId: string; fileTitle: string; clipId: string }
+  | { type: 'failed' }
+  | { type: 'uncertain' }
+  | { type: 'permission' }
+  | { type: 'reset' };
+
+/**
+ * The save status machine. A permission state never turns into a submission;
+ * a new submission is allowed from any other settled state (an explicit retry
+ * keeps the draft, and with it the operation id).
+ */
+export function reduceMarkSave(state: MarkSaveState, event: MarkSaveEvent): MarkSaveState {
+  if (event.type === 'reset') return { status: 'idle' };
+  if (event.type === 'submit') return state.status === 'permission' ? state : { status: 'submitting' };
+  if (event.type === 'saved') return { status: 'saved', fileId: event.fileId, fileTitle: event.fileTitle };
+  if (event.type === 'duplicate') {
+    return { status: 'duplicate', fileId: event.fileId, fileTitle: event.fileTitle, clipId: event.clipId };
+  }
+  if (event.type === 'failed') return { status: 'failed' };
+  if (event.type === 'uncertain') return { status: 'uncertain' };
+  if (event.type === 'permission') return { status: 'permission' };
+  return state;
+}
+
+/** The reducer event for one action response. An invalid form is a failed save. */
+export function saveEventFor(response: SaveClipResponse): MarkSaveEvent {
+  if (response.state === 'saved') return { type: 'saved', fileId: response.fileId, fileTitle: response.fileTitle };
+  if (response.state === 'duplicate') {
+    return { type: 'duplicate', fileId: response.fileId, fileTitle: response.fileTitle, clipId: response.clipId };
+  }
+  if (response.state === 'permission') return { type: 'permission' };
+  if (response.state === 'uncertain') return { type: 'uncertain' };
+  return { type: 'failed' };
+}
+
+export interface MarkSaveCopy {
+  file: string;
+  chooseFile: string;
+  loadingFiles: string;
+  filesUnavailable: string;
+  noFiles: string;
+  save: string;
+  saving: string;
+  retry: string;
+  saved: (file: string) => string;
+  duplicate: string;
+  openClip: string;
+  failed: string;
+  uncertain: string;
+  permission: string;
+  unavailable: string;
+  fileFallback: string;
+}
+
 export interface MarkCopy {
   heading: string;
   clock: string;
@@ -347,6 +517,7 @@ export interface MarkCopy {
   incomplete: string;
   ready: string;
   hint: string;
+  save: MarkSaveCopy;
 }
 
 /** EN/FR copy; the two objects have identical keys (checked by the tests). */
@@ -382,6 +553,24 @@ export const markCopy: { en: MarkCopy; fr: MarkCopy } = {
     incomplete: 'Mark incomplete. Set a start and an end.',
     ready: 'Mark ready.',
     hint: 'M starts or ends a mark outside text fields. Escape cancels.',
+    save: {
+      file: 'Policy file',
+      chooseFile: 'Choose a policy file',
+      loadingFiles: 'Loading policy files…',
+      filesUnavailable: 'Policy files could not load.',
+      noFiles: 'No policy file yet. Create one in Files first.',
+      save: 'Save moment',
+      saving: 'Saving…',
+      retry: 'Try again',
+      saved: (file) => `Saved to ${file}.`,
+      duplicate: 'This moment is already saved. Opening the existing clip.',
+      openClip: 'Open the saved clip',
+      failed: 'Couldn’t save. Your mark is kept.',
+      uncertain: 'No confirmation received. Check the clip list before trying again.',
+      permission: 'You can view this file but not add clips.',
+      unavailable: 'Saving needs a detected session and a validated ParlVu link.',
+      fileFallback: 'the policy file',
+    },
   },
   fr: {
     heading: 'Marquer un moment',
@@ -414,5 +603,23 @@ export const markCopy: { en: MarkCopy; fr: MarkCopy } = {
     incomplete: 'Marque incomplète. Indiquez un début et une fin.',
     ready: 'Marque prête.',
     hint: 'M commence ou termine une marque hors des champs de texte. Échap annule.',
+    save: {
+      file: 'Dossier',
+      chooseFile: 'Choisir un dossier',
+      loadingFiles: 'Chargement des dossiers…',
+      filesUnavailable: 'Les dossiers n’ont pas pu être chargés.',
+      noFiles: 'Aucun dossier pour le moment. Créez-en un dans Dossiers.',
+      save: 'Enregistrer le moment',
+      saving: 'Enregistrement…',
+      retry: 'Réessayer',
+      saved: (file) => `Enregistré dans ${file}.`,
+      duplicate: 'Ce moment est déjà enregistré. Ouverture de l’extrait existant.',
+      openClip: 'Ouvrir l’extrait enregistré',
+      failed: 'Échec de l’enregistrement. Votre marque est conservée.',
+      uncertain: 'Aucune confirmation reçue. Vérifiez la liste des extraits avant de réessayer.',
+      permission: 'Vous pouvez consulter ce dossier, mais pas y ajouter d’extraits.',
+      unavailable: 'L’enregistrement nécessite une séance détectée et un lien ParlVu validé.',
+      fileFallback: 'le dossier',
+    },
   },
 };
