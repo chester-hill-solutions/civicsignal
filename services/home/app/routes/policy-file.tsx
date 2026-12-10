@@ -3,6 +3,7 @@ import { validateFormData, validateFormDataWithFieldErrors } from '@chester-hill
 import { data, useFetcher, type FetcherWithComponents, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, maxEvidenceProofLength, PolicyFileError, policyNoteForm } from '../../../../src/web/policy-files.server';
+import { createPolicyClips } from '../../../../src/web/policy-clips.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
 import { gazetteLiveSaveForm } from '../../../../src/web/policy-gazette';
 import { createPolicyFileDismissals, createPolicyFileFlags, createPolicyFileReviewState, feedDismissalInput, feedFlagInput, type FeedDismissalReason, type FeedFlag } from '../../../../src/web/policy-file-flags.server';
@@ -18,6 +19,7 @@ import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, featureState, requireFeature, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { PolicyFileFeed } from '../policy-file-feed';
+import { PolicyFileClips, type ClipListState } from '../policy-file-clips';
 import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyFileHref, policyFileSettingsHref } from '../workspace-paths';
@@ -88,6 +90,15 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
   const lookupAvailable = record.workspace.canWritePolicy && Boolean(workspaceStatuteLookup(env, params.workspaceId));
   try {
     const actor = { ...params, userId };
+    // The clip list is secondary: it streams beside the awaited file reads, and a
+    // failed read resolves to unavailable rather than pretending the list is empty.
+    const clipsEnabled = featureState(context, 'workspace.parlvu').allowed && env.PARLVU_PREVIEW === 'on';
+    const clips = clipsEnabled
+      ? createPolicyClips(database)
+        .listClips({ userId, workspaceId: params.workspaceId }, { fileId: params.fileId }, resolved)
+        .then((result): ClipListState => ({ state: 'ok', clips: result.clips }))
+        .catch((): ClipListState => ({ state: 'unavailable' }))
+      : null;
     const [setup, gazette] = await Promise.all([
       createPolicySetups(database).readFileSetup(actor, resolved),
       createPolicyGazette(database).read(actor, resolved),
@@ -96,7 +107,7 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
     const committeeRequest = workspaceApiRequest(env, params.workspaceId);
     const feed = await readPolicyFileFeed(database, actor, { committeeRequest: committeeRequest ?? undefined,
       language: languageFromParams(url.searchParams), resolved });
-    return data({ ...record, setup, lookupAvailable, briefReady, feed,
+    return data({ ...record, setup, lookupAvailable, briefReady, feed, clips,
       feedEnabled: featureState(context, 'workspace.file_feed').allowed,
       readerEnabled: featureState(context, 'workspace.reader').allowed,
       flagsEnabled: featureState(context, 'workspace.flags').allowed,
@@ -443,7 +454,7 @@ function PolicyNotes({ language, notes, canWrite, open, onOpen, draft, bodyRef, 
 }
 
 function PolicyFileContent({ workspace, file, notes, evidence, setup, lookupAvailable, briefReady,
-  feed, feedEnabled, readerEnabled, flagsEnabled, operationId }: PolicyFileData) {
+  feed, feedEnabled, readerEnabled, flagsEnabled, operationId, clips }: PolicyFileData) {
   const language = useAppLanguage();
   const noteFetcher = useFetcher<NoteResult>();
   const [draft, setDraft] = useState<{ operationId: string; prefill: NotePrefill | null }>({ operationId, prefill: null });
@@ -483,6 +494,7 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lookupAvai
       <PolicyNotes language={language} notes={notes} canWrite={workspace.canWritePolicy} open={noteOpen}
         onOpen={openNote} draft={draft} bodyRef={bodyRef} fetcher={noteFetcher} destination={destination} time={time} />
     </div>
+    {clips && <PolicyFileClips language={language} clips={clips} canWrite={workspace.canWritePolicy} />}
   </>;
 }
 

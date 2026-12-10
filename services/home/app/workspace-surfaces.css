@@ -454,3 +454,115 @@
     border-color: LinkText;
   }
 }
+
+/* Policy file clips (S7): file-scoped list, hash target and copy action. */
+.policy-clips-section {
+  min-inline-size: 0;
+}
+
+.workspace-list.policy-clips > li.policy-clip {
+  display: grid;
+  justify-content: stretch;
+  gap: .45rem;
+  scroll-margin-block-start: 4.5rem;
+}
+
+.policy-clip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.policy-clip-target {
+  background: var(--aqua-pale);
+  box-shadow: inset .2rem 0 0 var(--ring);
+}
+
+.policy-clip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .2rem .75rem;
+}
+
+.policy-clip-head > * { min-inline-size: 0; }
+
+.policy-clip-range {
+  font-family: var(--style-font-mono);
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.policy-clip-linked, .policy-clip-label {
+  color: var(--muted-foreground);
+  font-size: .78rem;
+  font-weight: 650;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.policy-clip-note { overflow-wrap: anywhere; }
+
+.policy-clip-excerpts > summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+  font-size: .85rem;
+  font-weight: 650;
+}
+
+.policy-clip-excerpts > div + div { margin-block-start: .5rem; }
+
+.policy-clip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .9rem;
+}
+
+.policy-clip-actions > a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-block-size: 2.75rem;
+}
+
+.policy-clip-copy {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: .3rem;
+  min-inline-size: 0;
+}
+
+.policy-clip-copy > button {
+  justify-self: start;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+.policy-clip-copy-status {
+  min-block-size: 1.1rem;
+  color: var(--muted-foreground);
+  font-size: .8rem;
+}
+
+.policy-clip-copy-fallback {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: .5rem;
+  border: 1px solid var(--input);
+  border-radius: .45rem;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: .85rem;
+}
+
+@media (forced-colors: active) {
+  .policy-clip-target {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
