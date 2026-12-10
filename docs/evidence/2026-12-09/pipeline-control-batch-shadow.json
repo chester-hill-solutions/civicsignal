@@ -20,8 +20,8 @@
       },
       "senateReason": "acquire: -B exited 2: usage: parliament-senate-agenda.py [-h] [--session SESSION] [--issue ISSUE]\\n                                   --output OUTPUT\\nparliament-senate-agenda.py: error: Conflicting Senate order item orders:other:senate-public-bills-second-reading:1 at https://sencanada.ca/en/content/sen/chamber/451/orderpaper/110op_2026-12-03-e#orders",
       "shadowRow": "observed/none/family-starts-disabled",
-      "cutOver": false,
-      "why": "senate native receipt is degraded (complete:false, phase acquire)"
+      "cutOver": true,
+      "why": "senate parser fixed: the publisher reuses order numbers; both receipts complete and both triggers retired - see chamber-agenda-cutover.json"
     },
     {
       "family": "hansard",
