@@ -15,7 +15,7 @@ import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
 import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, featureState, requireFeature, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, featureState, requireFeature, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { briefContentCopy, PolicyBriefBody } from '../policy-brief-body';
 import { policyBriefCopy as copy, type PolicyBriefCopy } from '../policy-brief-copy';
 import { briefEditorDocumentForSave } from '../brief-editor-state';
@@ -90,16 +90,19 @@ function parseSelection(form: FormData): unknown {
   }
 }
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, url, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.brief');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
   const env = context.get(appEnv);
-  const { record, headers, database, userId } = await readWorkspacePolicyFile(env, request, url, params);
+  const resolved = resolvedWorkspace(gate);
+  const { record, headers, database, userId } = await readWorkspacePolicyFile(
+    { database: gate.database, userId: gate.userId, headers: gate.headers }, params, resolved);
   if (!record.workspace.canWritePolicy) throw new Response(null, { status: 403, headers });
   try {
     const actor = { userId, workspaceId: record.workspace.id, fileId: record.file.id };
     const [gazette, { watches }] = await Promise.all([
-      createPolicyGazette(database).references(actor), createPolicyFiles(database).readWatches(actor),
+      createPolicyGazette(database).references(actor), createPolicyFiles(database).readWatches(actor, resolved),
     ]);
     const initial = assemblePolicyBrief({ title: record.file.title, language: languageFromParams(url.searchParams),
       sources: record.evidence, notes: [] });

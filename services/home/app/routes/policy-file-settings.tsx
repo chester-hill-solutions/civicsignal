@@ -12,13 +12,13 @@ import { Button, buttonVariants } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, featureState, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, featureState, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { runPolicyFileSettingsIntent, type LinkResult, type LinkSearchResult, type ShareResult } from '../policy-file-intents.server';
 import { PolicySetupSummary } from '../policy-setup-summary';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyFileSettingsHref, policySetupHref } from '../workspace-paths';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
-import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
+import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/policy-file-settings';
 
 export const middleware: Route.MiddlewareFunction[] = [
@@ -57,16 +57,19 @@ const copy = {
 
 type Language = keyof typeof copy;
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.policy_files');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
   const env = context.get(appEnv);
-  const { record, headers, database, userId } = await readWorkspacePolicyFile(env, request, url, params);
+  const resolved = resolvedWorkspace(gate);
+  const { record, headers, database, userId } = await readWorkspacePolicyFile(
+    { database: gate.database, userId: gate.userId, headers: gate.headers }, params, resolved);
   try {
     const actor = { ...params, userId };
     const [setup, gazette, linkResult, shares] = await Promise.all([
-      createPolicySetups(database).readFileSetup(actor),
-      createPolicyGazette(database).read(actor),
+      createPolicySetups(database).readFileSetup(actor, resolved),
+      createPolicyGazette(database).read(actor, resolved),
       // Links are additive: a load failure surfaces as linksUnavailable in
       // the section instead of taking the whole settings page down.
       createPolicyFileStructuralLinks(database).list(actor)
@@ -86,11 +89,12 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   }
 }
 
-export async function action({ context, request, url, params }: Route.ActionArgs) {
+export async function action({ context, request, params }: Route.ActionArgs) {
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
-  const { user, headers, database } = await workspaceRequest(env, request, url);
-  const actor = { userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId };
+  const gate = workspaceGate(context);
+  const { headers, database } = gate;
+  const actor = { userId: gate.userId, workspaceId: params.workspaceId, fileId: params.fileId };
   let form: FormData;
   try { form = await readWorkspaceForm(request); }
   catch (error) {

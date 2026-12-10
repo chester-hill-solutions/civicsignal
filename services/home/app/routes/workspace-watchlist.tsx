@@ -17,28 +17,31 @@ import { workspaceStatuteRequest } from '../workspace-statute.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyFileHref, policyGazetteHref, policyWatchHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-paths';
 import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
-import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import { workspaceReadError } from '../workspace.server';
+import { resolvedWorkspace, workspaceGate } from '../middleware.server';
 import type { Route } from './+types/workspace-watchlist';
 
 type Language = keyof typeof workspaceWatchCopy;
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, url }: Route.LoaderArgs) {
   const env = context.get(appEnv);
-  const { user, database, headers } = await workspaceRequest(env, request, url);
+  const gate = workspaceGate(context);
+  const { userId, workspaceId, database, headers } = gate;
+  const resolved = resolvedWorkspace(gate);
   const after = url.searchParams.get('after') ?? undefined;
   const filters = parseWorkspaceWatchlistFilters(url.searchParams);
   try {
-    const actor = { userId: user.id, workspaceId: params.workspaceId };
-    const gazetteAvailable = Boolean(workspaceGazetteRequest(env, params.workspaceId));
-    const statuteAvailable = Boolean(workspaceStatuteRequest(env, params.workspaceId));
-    const result = await readWorkspaceWatchlist(database, actor, { after, filters });
+    const actor = { userId, workspaceId };
+    const gazetteAvailable = Boolean(workspaceGazetteRequest(env, workspaceId));
+    const statuteAvailable = Boolean(workspaceStatuteRequest(env, workspaceId));
+    const result = await readWorkspaceWatchlist(database, actor, { after, filters }, resolved);
     // The state filter above matched the stored state. When a capability is
     // unavailable the displayed state is still downgraded, as before.
     const items = result.items.map(item => {
       const canCheck = item.kind === 'provision' ? statuteAvailable : gazetteAvailable;
       return !canCheck && item.state === 'watching' ? { ...item, state: 'saved-not-watching' as const } : item;
     });
-    const files = (await createPolicyFiles(database).list(actor)).files;
+    const files = (await createPolicyFiles(database).list(actor, resolved)).files;
     return data({ ...result, items, files, after, filters, gazetteAvailable, statuteAvailable }, { headers });
   } catch (error) {
     if (error instanceof RequestInputError) throw new Response(null, { status: error.status, headers });

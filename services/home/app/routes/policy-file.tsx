@@ -16,7 +16,7 @@ import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
 import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, featureState, requireFeature, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, featureState, requireFeature, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { PolicyFileFeed } from '../policy-file-feed';
 import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
@@ -24,7 +24,7 @@ import { policyFileHref, policyFileSettingsHref } from '../workspace-paths';
 import { citationLabel, WorkspaceStatuteLookup, type CitationFields, type EvidenceSaveResponse, type LookupResponse } from '../workspace-statute-lookup';
 import { workspaceApiRequest } from '../workspace-api.server';
 import { statuteLookupForm, workspaceStatuteLookup } from '../workspace-statute.server';
-import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
+import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/policy-file';
 
 export const middleware: Route.MiddlewareFunction[] = [
@@ -77,22 +77,25 @@ type NoteResult = { outcome: 'saved'; operationId: string; nextOperationId: stri
 type NotePrefill = { key: string; fields: CitationFields };
 type Actor = { userId: string; workspaceId: string; fileId: string };
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, url, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.policy_files');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
   const env = context.get(appEnv);
-  const { record, headers, database, userId } = await readWorkspacePolicyFile(env, request, url, params);
+  const resolved = resolvedWorkspace(gate);
+  const { record, headers, database, userId } = await readWorkspacePolicyFile(
+    { database: gate.database, userId: gate.userId, headers: gate.headers }, params, resolved);
   const lookupAvailable = record.workspace.canWritePolicy && Boolean(workspaceStatuteLookup(env, params.workspaceId));
   try {
     const actor = { ...params, userId };
     const [setup, gazette] = await Promise.all([
-      createPolicySetups(database).readFileSetup(actor),
-      createPolicyGazette(database).read(actor),
+      createPolicySetups(database).readFileSetup(actor, resolved),
+      createPolicyGazette(database).read(actor, resolved),
     ]);
     const briefReady = record.evidence.length > 0 || gazette.savedKeys.length > 0;
     const committeeRequest = workspaceApiRequest(env, params.workspaceId);
     const feed = await readPolicyFileFeed(database, actor, { committeeRequest: committeeRequest ?? undefined,
-      language: languageFromParams(url.searchParams) });
+      language: languageFromParams(url.searchParams), resolved });
     return data({ ...record, setup, lookupAvailable, briefReady, feed,
       feedEnabled: featureState(context, 'workspace.file_feed').allowed,
       readerEnabled: featureState(context, 'workspace.reader').allowed,
@@ -320,8 +323,9 @@ async function submitFeedIntent(options: {
 export async function action({ context, request, url, params }: Route.ActionArgs) {
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
-  const { user, headers, database } = await workspaceRequest(env, request, url);
-  const actor = { userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId };
+  const gate = workspaceGate(context);
+  const { headers, database } = gate;
+  const actor = { userId: gate.userId, workspaceId: params.workspaceId, fileId: params.fileId };
   const files = createPolicyFiles(database, { evidenceSecret: env.APP_AUTH_SECRET });
   let form: FormData;
   try { form = await readWorkspaceForm(request); }

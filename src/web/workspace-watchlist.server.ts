@@ -5,7 +5,7 @@ import { gazettePage } from './policy-gazette';
 import { policySetupDraftSchema } from './policy-setup';
 import { derivePolicyWatchStates, type PolicyWatchLane, type PolicyWatchState, type PolicyWatchStateKind } from './policy-watch-state';
 import { publicationPredatesWatchWindow, sameWatchScope, savedWatchCheck } from './policy-watch';
-import { createWorkspaceAccess } from './workspace-access.server';
+import { authorizeWorkspace, createWorkspaceAccess, type ResolvedWorkspace } from './workspace-access.server';
 import { watchUnion } from './workspace-watch-sql';
 import {
   parseWorkspaceWatchlistFilters, workspaceWatchCheckStates,
@@ -114,8 +114,8 @@ async function loadSetupStates(database: D1Database, actor: WorkspaceActor, file
   return { rows: rows.results, statesByFile };
 }
 
-export async function readSavedWatchStates(database: D1Database, actor: WorkspaceActor) {
-  await createWorkspaceAccess(database).requireWorkspace(actor);
+export async function readSavedWatchStates(database: D1Database, actor: WorkspaceActor, resolved?: ResolvedWorkspace) {
+  await authorizeWorkspace(createWorkspaceAccess(database), actor, resolved);
   const { rows, statesByFile } = await loadSetupStates(database, actor);
   return rows.flatMap(row => {
     const states = (statesByFile.get(row.fileId) ?? []).filter(state =>
@@ -166,8 +166,9 @@ async function summarizeRows(database: D1Database, actor: WorkspaceActor, rows: 
 }
 
 export async function readWorkspaceWatchlist(database: D1Database, actor: WorkspaceActor,
-  { after, limit = pageSize, filters = {} }: { after?: string; limit?: 3 | 30; filters?: WorkspaceWatchlistFilters } = {}) {
-  const workspace = await createWorkspaceAccess(database).requireWorkspace(actor);
+  { after, limit = pageSize, filters = {} }: { after?: string; limit?: 3 | 30; filters?: WorkspaceWatchlistFilters } = {},
+  resolved?: ResolvedWorkspace) {
+  const workspace = await authorizeWorkspace(createWorkspaceAccess(database), actor, resolved);
   let cursor: readonly (string | null)[] = parseCursor(after);
   const matches: { item: WorkspaceWatch; key: string }[] = [];
   let more = true;

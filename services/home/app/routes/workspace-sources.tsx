@@ -13,7 +13,8 @@ import { policyFileHref, workspaceFilesHref, workspaceSourcesHref } from '../wor
 import { WorkspaceLibraryPagination } from '../workspace-library';
 import { readWorkspaceSourceRecordsPanel, submitWorkspaceSourceRecords } from '../workspace-source-records.server';
 import { WorkspaceSourceRecordsLookup, workspaceSourceRecordsCopy } from './workspace-source-records';
-import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import { workspaceReadError } from '../workspace.server';
+import { resolvedWorkspace, workspaceGate } from '../middleware.server';
 import type { Route } from './+types/workspace-sources';
 
 const maxQueryLength = 160;
@@ -40,11 +41,11 @@ const copy = {
   },
 };
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, url }: Route.LoaderArgs) {
   const env = context.get(appEnv);
-  const { user, headers, database } = await workspaceRequest(env, request, url);
-  const workspaceId = params.workspaceId;
-  if (!workspaceId) throw new Response(null, { status: 404, headers });
+  const gate = workspaceGate(context);
+  const { userId, workspaceId, database, headers } = gate;
+  const resolved = resolvedWorkspace(gate);
   const query = getStringParam(url.searchParams, 'q').slice(0, maxQueryLength);
   const type = getStringParam(url.searchParams, 'type');
   const kind = type === 'gazette' || type === 'provision' ? type : null;
@@ -52,8 +53,8 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   const filters = { query, kind, page } satisfies Parameters<typeof readWorkspaceSources>[2];
   try {
     const [library, panel] = await Promise.all([
-      readWorkspaceSources(database, { userId: user.id, workspaceId }, filters),
-      readWorkspaceSourceRecordsPanel({ env, database, userId: user.id, workspaceId, url }),
+      readWorkspaceSources(database, { userId, workspaceId }, filters, resolved),
+      readWorkspaceSourceRecordsPanel({ env, database, userId, workspaceId, url, resolved }),
     ]);
     return data({ ...library, ...panel, ...filters, start: (page - 1) * workspaceLibraryPageSize + 1 }, { headers });
   } catch (error) {

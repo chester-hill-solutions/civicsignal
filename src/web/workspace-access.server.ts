@@ -9,6 +9,15 @@ export type WorkspaceMember = { membershipId: string; userId: string; name: stri
 
 type WorkspaceActor = { userId: string; workspaceId: string };
 type WorkspacePermission = keyof typeof featureIds;
+
+/**
+ * A workspace the request middleware already authorized, in the exact shape
+ * requireWorkspace returns. Readers accept it as an optional last argument so a
+ * route that resolved the gate once does not query membership again.
+ */
+export type ResolvedWorkspace = {
+  id: string; name: string; role: WorkspaceRole; canManageMembers: boolean; canWritePolicy: boolean;
+};
 const featureIds = {
   read: 'workspace.read',
   'write-policy': 'workspace.policy.write',
@@ -96,8 +105,9 @@ export function createWorkspaceAccess(binding: D1Database) {
     return { ...workspace, canManageMembers, canWritePolicy };
   }
 
-  async function listMembers(actor: WorkspaceActor): Promise<WorkspaceMember[]> {
-    await requireWorkspace(actor, 'manage-members');
+  async function listMembers(actor: WorkspaceActor, resolved?: ResolvedWorkspace): Promise<WorkspaceMember[]> {
+    if (resolved) checkResolvedWorkspace(resolved, actor, 'manage-members');
+    else await requireWorkspace(actor, 'manage-members');
     const { results } = await readDatabase(binding.prepare(`${actingManager}
       SELECT member.id AS membershipId, member.user_id AS userId, account.name, account.email, member.role_id AS role
       FROM manager CROSS JOIN workspace_member AS member
@@ -178,4 +188,24 @@ export function createWorkspaceAccess(binding: D1Database) {
   }
 
   return { listWorkspaces, requireWorkspace, listMembers, addMember, changeMemberRole, removeMember };
+}
+
+/** Keep requireWorkspace's permission gate and workspace identity without its queries. */
+function checkResolvedWorkspace(resolved: ResolvedWorkspace, actor: WorkspaceActor, permission: WorkspacePermission) {
+  if (resolved.id !== actor.workspaceId) throw new WorkspaceAccessError('not-found');
+  if (permission === 'manage-members' && !resolved.canManageMembers) throw new WorkspaceAccessError('forbidden');
+  if (permission === 'write-policy' && !resolved.canWritePolicy) throw new WorkspaceAccessError('forbidden');
+  return resolved;
+}
+
+/**
+ * The workspace for an actor: the request's already-resolved gate when the
+ * caller has one, otherwise a fresh requireWorkspace. The per-statement SQL
+ * predicates stay the in-query authorization either way; this only skips the
+ * JavaScript pre-check.
+ */
+export async function authorizeWorkspace(access: ReturnType<typeof createWorkspaceAccess>,
+  actor: WorkspaceActor, resolved?: ResolvedWorkspace, permission: WorkspacePermission = 'read'): Promise<ResolvedWorkspace> {
+  if (!resolved) return access.requireWorkspace(actor, permission);
+  return checkResolvedWorkspace(resolved, actor, permission);
 }

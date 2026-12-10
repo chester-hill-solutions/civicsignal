@@ -1,6 +1,6 @@
 import { normalizeForSearch } from '../text';
 import { allowedWorkspaceMember } from './workspace-permissions';
-import { createWorkspaceAccess } from './workspace-access.server';
+import { authorizeWorkspace, createWorkspaceAccess, type ResolvedWorkspace } from './workspace-access.server';
 
 type Actor = { userId: string; workspaceId: string };
 type SourceKind = 'provision' | 'gazette';
@@ -44,8 +44,8 @@ function pageRows<T>(rows: T[]) {
 
 export async function readWorkspaceSources(database: D1Database, actor: Actor, filters: {
   query: string; kind: SourceKind | null; page: number;
-}) {
-  const { canWritePolicy } = await createWorkspaceAccess(database).requireWorkspace(actor);
+}, resolved?: ResolvedWorkspace) {
+  const { canWritePolicy } = await authorizeWorkspace(createWorkspaceAccess(database), actor, resolved);
   const { results } = await database.prepare(`${savedSources}
   SELECT ${sourceColumns} FROM saved_sources
   WHERE ?4 = '' OR instr(${searchColumn}, ?4) > 0
@@ -55,8 +55,8 @@ export async function readWorkspaceSources(database: D1Database, actor: Actor, f
   return { ...pageRows(results), canWritePolicy };
 }
 
-export async function readWorkspaceSetupSources(database: D1Database, actor: Actor) {
-  await createWorkspaceAccess(database).requireWorkspace(actor, 'write-policy');
+export async function readWorkspaceSetupSources(database: D1Database, actor: Actor, resolved?: ResolvedWorkspace) {
+  await authorizeWorkspace(createWorkspaceAccess(database), actor, resolved, 'write-policy');
   const { results } = await database.prepare(`${savedSources}
     SELECT ${sourceColumns}, excerpt FROM saved_sources ${sourceOrder} LIMIT ?4`)
     .bind(actor.workspaceId, actor.userId, null, workspaceLibraryPageSize + 1).all<WorkspaceSetupSource>();
@@ -79,8 +79,8 @@ export function workspaceBriefingsQuery(database: D1Database, actor: Actor, { li
     .bind(actor.workspaceId, actor.userId, limit, offset);
 }
 
-export async function readWorkspaceBriefings(database: D1Database, actor: Actor, page: number) {
-  await createWorkspaceAccess(database).requireWorkspace(actor);
+export async function readWorkspaceBriefings(database: D1Database, actor: Actor, page: number, resolved?: ResolvedWorkspace) {
+  await authorizeWorkspace(createWorkspaceAccess(database), actor, resolved);
   const { results } = await workspaceBriefingsQuery(database, actor, {
     limit: workspaceLibraryPageSize + 1, offset: (page - 1) * workspaceLibraryPageSize,
   }).all<WorkspaceBriefEntry>();
