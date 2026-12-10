@@ -398,6 +398,7 @@ then `PARLVU_PREVIEW=off`). Capture: `PARLVU_CAPTIONS=off` on the captions Worke
 | ASR audio minutes per Toronto day | `CAPTIONS_DAILY_MINUTES` | 240 | `capture.ts:128-133,742-753` |
 | Segments per backfill pass | `BACKFILL_BATCH` | 120 | `worker.ts:34,77` |
 | Segments per live pass | - | 40 | `worker.ts:77` |
+| Transcript text TTL | `PARLVU_TRANSCRIPT_TTL_HOURS` | 72 h | `services/parlvu-captions/retention.ts` (`ttlMs`) |
 | Segment concurrency | - | 5 | `worker.ts:78` |
 | Workflow slices per run | - | 90 | `worker.ts:64` |
 | Step timeout / retries | - | 10 minutes / 2 | `worker.ts:68-71` |
@@ -426,19 +427,20 @@ There is no metrics binding and no alert sink for this Worker. `observability`
 is enabled (`services/parlvu-captions/wrangler.jsonc:10`), so Worker logs are
 the only telemetry.
 
-- The only `console.*` calls in `services/parlvu-captions` or `src/parlvu` are
-  four lines in the cron handler (`worker.ts:177,182,194,196`). They log the
-  marker, a skip reason, the scheduled time, the Toronto date, the discovery
-  source and per-event trigger states - ids and counts only. Workflow step
-  results carry counts (`worker.ts:90`) and the final return is coverage
-  numbers (`worker.ts:102-114`).
+- The `console.*` calls in `services/parlvu-captions` are the cron handler's
+  lines in `worker.ts` and one retention summary line in `retention.ts`. The
+  cron lines log the marker, a skip reason, the scheduled time, the Toronto
+  date, the discovery source and per-event trigger states; the retention line
+  logs counts (runs, segments, ASR objects, claims, VTT objects, errors) and a
+  run id on error. All of them are ids and counts only. Workflow step results
+  carry counts and the final return is coverage numbers.
 - `caption_run.last_error` stores error messages (HTTP status, "Audio fetch
   failed: ...", the daily-cap message, provider error text); no code path
   writes transcript text there. Transcript text exists only in
   `caption_segment.text`, the R2 ASR JSON and the VTT - product stores, not
   logs.
-- A grep for `console.` over both directories on `origin/main` returns exactly
-  those four calls.
+- A grep for `console.` over both directories returns the cron lines plus the
+  retention summary; none logs transcript text.
 - No automated alert exists. The daily check is the failed runs with their
   error, and the day's audio minutes against the cap:
 
@@ -476,25 +478,39 @@ end of every `/api/parlvu/live` request: supersede, prune, redact
 - It is opportunistic: nothing is pruned while nobody calls the route
   (section 5).
 
-**Caption capture store (`CAPTIONS_DB`) and R2 `parlvu-captions/v1/*`.** There
-is no purge job in this repository for `caption_run`, `caption_segment`,
-`caption_observed`, `caption_asr_claim`, or the R2 audio, ASR, VTT and manifest
-objects; a search for deletes or lifecycle rules finds none, and the only
-retention index is `idx_caption_run_date`
-(`services/parlvu-captions/migrations/0001_captions.sql:39`). Transcript text
-and audio segments are therefore retained indefinitely, and any D1 or R2
-lifecycle configured outside the repo is **unverified**. This is an open gap
-against the S10 item "purge deletes only expired segments" for the caption
-store; it is not described here as done. The 72-hour transcript TTL in [04]
-section 4.4 belonged to the Durable Object design that was not delivered.
+**Caption capture store (`CAPTIONS_DB`) and R2 `parlvu-captions/v1/*`.**
+Transcript text expires 72 hours after a run's retention point
+(`ended_at ?? updated_at`) via `services/parlvu-captions/retention.ts` (O3):
+
+- `caption_segment` rows are deleted in bounded batches (500 per run per
+  invocation), the run's VTT object is deleted and `caption_run.vtt_key` set to
+  NULL, and an ASR JSON object is deleted only when no surviving segment
+  references the same `audio_sha256` + model - the matching
+  `caption_asr_claim` row goes first so a claim never points at deleted text.
+- Kept: `caption_run` metadata and coverage, manifests, `caption_observed`
+  latency rows, and every audio object (publisher bytes stay under the storage
+  contract in [08-capture.md](08-capture.md) section 3).
+- The TTL is `TRANSCRIPT_TTL_HOURS = 72`, overridable with
+  `PARLVU_TRANSCRIPT_TTL_HOURS`; an invalid value falls back to 72. It runs at
+  the top of every cron tick (before the sitting window and the kill switch)
+  and at capture start, and never throws into the cron path.
+- `test/parlvu-captions-retention.test.ts` covers old vs recent runs, shared
+  ASR objects, idempotency, the batch bound, the TTL override and fallback,
+  cross-database clip survival, and the read-side state (a pruned run reads as
+  unavailable, never as pending or an empty transcript).
+
+Audio objects still have no expiry; keeping the publisher bytes is the storage
+contract, and whether they may be kept at all is the open rights question
+([08-capture.md](08-capture.md) section 7). Any D1 or R2 lifecycle configured
+outside the repo is **unverified**.
 
 **What survives a purge.** Clips, excerpts and evidence are rows in the Home
 auth database (`policy_file_clip`, `policy_file_clip_excerpt`,
-`policy_file_evidence`); the prune touches only `parlvu_live_session` and
-unreferenced archive objects, so it cannot delete them. A caption run and its
-segments also survive, because they live in the other database. No delivered
-test asserts clip survival across a purge: [04] section 11.1 lists it as an
-integration test, but `test/parlvu*.ts` has none.
+`policy_file_evidence`). The metadata prune touches only
+`parlvu_live_session` and unreferenced archive objects; the caption prune opens
+only `CAPTIONS_DB` and the `parlvu-captions/v1/` R2 area. Neither can delete
+them. `test/parlvu-captions-retention.test.ts` asserts a clip and its excerpt
+survive a caption prune in a separate auth database.
 
 ### 9.6 Shared secrets
 
@@ -536,6 +552,7 @@ surface stays link-out only. The capture rights note is in
 | Discovery cache is 30 s | `src/parlvu/discovery.server.ts:20-21` |
 | The metadata surface stores and serves no media: public streams have no URL | `src/parlvu/store.server.ts:177,384` |
 | Capture stores audio bytes in R2 - the exception, rights-gated, no expiry | `services/parlvu-captions/capture.ts:153,496,499` |
+| Transcript text is pruned 72 h after a run's retention point; audio, manifests and run metadata are kept | `services/parlvu-captions/retention.ts`; `test/parlvu-captions-retention.test.ts` |
 | One ASR path: one provider seam and one kill switch | `services/parlvu-captions/provider.ts:50`; `capture.ts:53`; `worker.ts:41-46` |
 | Official URL allowlist (host, player path and key; canonical event page checked against event id and date) | `src/parlvu/official-url.ts:16,41-43,65-66` |
 | The cron fires only on weekdays and is re-checked against the Toronto sitting band | `services/parlvu-captions/wrangler.jsonc:39`; `schedule.ts:39-46` |
@@ -547,7 +564,7 @@ surface stays link-out only. The capture rights note is in
 - [ ] `PARLVU_PREVIEW=on` only on the Workers that serve the pilot; `off` is the rollback.
 - [ ] If ASR is part of the pilot: `PARLVU_CAPTIONS=on`, with `CAPTIONS_DAILY_MINUTES` and `CAPTIONS_MAX_LIVE` set deliberately (`CAPTIONS_DAILY_MINUTES` is not in the repo).
 - [ ] `CAPTIONS_TRIGGER` set as a secret, or the ops endpoints left unusable (403).
-- [ ] Caption-store retention decided and implemented (9.5 gap) - otherwise the pilot keeps audio and transcript with no expiry.
+- [ ] Caption-store retention decided: transcript text now expires after 72 h (9.5), but the rights decision on keeping audio is still open.
 - [ ] A named person checks `caption_run` failures and the day's audio minutes daily (no alert sink exists).
 - [ ] The read surface labels the transcript machine and unofficial and links the official player ([06-captions.md](06-captions.md) section 6).
 - [ ] Rollback rehearsed: `PARLVU_CAPTIONS=off`, `PARLVU_PREVIEW=off`, `WORKSPACE_GATE_KILL=workspace.parlvu`.

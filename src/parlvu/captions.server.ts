@@ -216,6 +216,12 @@ export async function loadParlvuCaptions(options: {
     return { read: { state: 'degraded', tracks, reason: 'storage', language: run.track }, toggle };
   }
   if (segments.length === 0) {
+    // The run recorded published segments but none are stored: the transcript
+    // text was pruned by the retention window. It reads as unavailable, never
+    // as an in-progress or empty transcript.
+    if (run.segments > 0) {
+      return { read: { state: 'degraded', tracks, reason: 'empty', language: run.track }, toggle };
+    }
     if (run.status === 'failed') return { read: { state: 'failed', tracks, language: run.track, track }, toggle };
     if (run.status === 'pending' || run.status === 'running') {
       return { read: { state: 'pending', tracks, language: run.track, track }, toggle };

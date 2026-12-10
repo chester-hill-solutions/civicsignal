@@ -95,6 +95,28 @@ content-addressed resource: the same bytes are transcribed once per model, even
 across events or a re-run. A `claimed` row is a 120 s lease; a stale lease is
 taken over, so a crash cannot lose audio.
 
+### Retention of transcript text
+
+Machine transcript text is kept for **72 hours** after a run's retention point
+and then pruned by `services/parlvu-captions/retention.ts`. The window is the
+constant `TRANSCRIPT_TTL_HOURS = 72`, overridable with
+`PARLVU_TRANSCRIPT_TTL_HOURS`; the value is read once per invocation, never
+inside a query.
+
+| Kept | Pruned after 72 h |
+| --- | --- |
+| `caption_run` rows (metadata, coverage, cost) | `caption_segment` rows, in bounded batches |
+| `parlvu-captions/v1/audio/<sha256>.aac` (publisher bytes) | `parlvu-captions/v1/asr/<model>/<sha256>.json` once no surviving segment references that audio hash + model |
+| `parlvu-captions/v1/manifest/<eventId>/<track>.json` | `parlvu-captions/v1/vtt/<eventId>/<track>.vtt`; the run's `vtt_key` is set to NULL |
+| `caption_observed` latency rows | the `caption_asr_claim` row for a pruned ASR object |
+
+The retention point is `ended_at ?? updated_at`: 72 h after the sitting ended,
+or 72 h after its last update for a run that never recorded an end. The prune is
+idempotent and bounded (one batch per run per invocation), runs at the top of
+every cron tick and at capture start, and never throws into the cron path. Clip
+excerpts, clip metadata and citations live in the Home auth database, so the
+prune cannot reach them.
+
 ### WebVTT
 
 ```
@@ -177,8 +199,9 @@ Assumption relied on for this staged capture: public proceedings, internal
 workspace use, attribution to the House of Commons with a link to the official
 player, marked unofficial, no redistribution beyond the workspace, and deleted
 with the retention window. **Unresolved:** written authorization for automated
-ingest and transcription, the commercial-purpose classification, transcript
-retention, and whether stored audio may be kept at all. The surface must not
+ingest and transcription, the commercial-purpose classification, whether the
+72-hour transcript window (section 3) is the right one, and whether stored audio
+may be kept at all. The surface must not
 ship until those are decided. This is not a legal conclusion.
 
 ## 8. Provider comparison (STT)
