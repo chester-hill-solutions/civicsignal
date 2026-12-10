@@ -1,49 +1,15 @@
 import { data, redirect } from 'react-router';
-import { appEnv } from '../env.server';
 import { languageFromParams } from '../root';
 import { safeProcurementReturnTo } from '../../../../src/procurement/gate';
 import {
-  markReviewed, procurementStoreMessages, procurementStoreStateFromError, readProcurementWatchHome,
-  unwatchChain, watchChain, type ProcurementWorkspaceActor,
+  markReviewed, readProcurementWatchHome, unwatchChain, watchChain, type ProcurementWorkspaceActor,
 } from '../../../../src/procurement/workspace';
-import type { ProcurementDatabase } from '../../../../src/procurement/store';
+import { withProcurementStore } from '../procurement-env.server';
 import { workspaceGate } from '../middleware.server';
 import { readWorkspaceForm } from '../workspace.server';
 
 /** The three procurement watch surfaces. One route module serves all of them. */
 export type ProcurementWatchScope = 'pursuit' | 'alerts' | 'organization';
-
-/** The procurement D1 binding, or an explicit not-connected error the route boundary can name. */
-export function procurementStore(context: Parameters<typeof workspaceGate>[0]): ProcurementDatabase {
-  const db = (context.get(appEnv) as { PROCUREMENT_DB?: D1Database }).PROCUREMENT_DB;
-  if (!db) throw new Error(procurementStoreMessages.notConnected);
-  return db;
-}
-
-/**
- * Run a procurement workspace read or write, normalising store failures.
- *
- * A missing binding stays "not connected"; D1's "no such table" becomes
- * "not migrated" so the surface can say which fact is true instead of showing
- * a raw 503 or a generic workspace error. The failure is thrown as a 503
- * Response (the route ErrorBoundary renders the surface); redirects and
- * unknown errors pass through untouched.
- */
-export async function withProcurementStore<T>(
-  context: Parameters<typeof workspaceGate>[0],
-  run: (db: ProcurementDatabase) => Promise<T>,
-): Promise<T> {
-  try {
-    return await run(procurementStore(context));
-  } catch (error) {
-    const state = procurementStoreStateFromError(error);
-    if (!state) throw error;
-    throw new Response(state === 'not-migrated' ? procurementStoreMessages.notMigrated : procurementStoreMessages.notConnected, {
-      status: 503,
-      headers: { 'Content-Type': 'text/plain; charset=UTF-8', 'Cache-Control': 'private, no-store' },
-    });
-  }
-}
 
 /**
  * The organization id a URL may select, or null.

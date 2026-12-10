@@ -1,9 +1,11 @@
-import { appEnv, type AppEnv } from '../env.server';
-import { readBrief } from '../../../../src/procurement/workspace';
+import type { RouterContextProvider } from 'react-router';
+import { procurementStoreMessages, readBrief } from '../../../../src/procurement/workspace';
 import { readProcurementMaterialization, type ProcurementDatabase, type ProcurementMaterializationPointer } from '../../../../src/procurement/store';
 import type { CitedBrief } from '../../../../src/procurement/chain';
+import { appEnv } from '../env.server';
+import { optionalProcurementStore } from '../procurement-env.server';
 
-type LoaderContext = { get(context: typeof appEnv): AppEnv };
+type LoaderContext = Pick<RouterContextProvider, 'get'>;
 
 export type PublicBriefData = {
   brief: CitedBrief;
@@ -35,8 +37,8 @@ export async function loadProcurementBrief(args: {
 }, deps: ProcurementBriefDeps = {}): Promise<PublicBriefData> {
   const lang = args.params.lang === 'fr' ? 'fr' : args.params.lang === 'en' ? 'en' : null;
   if (!lang || !args.params.briefId) throw new Response(null, { status: 404 });
-  const db = args.context.get(appEnv).PROCUREMENT_DB;
-  if (!db) throw new Response('Procurement store is not connected.', { status: 503 });
+  const db = optionalProcurementStore(args.context.get(appEnv));
+  if (!db) throw new Response(procurementStoreMessages.notConnected, { status: 503 });
   let briefId: string;
   try {
     briefId = decodeURIComponent(args.params.briefId);
