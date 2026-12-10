@@ -121,7 +121,7 @@ describe('Workspace overview streaming', () => {
     expect(loader).not.toMatch(/Promise\.all\(\[\s*overview\.deferred/u);
     expect(loader).not.toMatch(/await\s+[^;\n]*deferred/u);
     expect(loader).toContain('visitBaseline: overview.visitBaseline');
-    expect(loader).toContain('deferred: overview.deferred');
+    expect(loader).toContain('deferred: { ...overview.deferred, live }');
   });
 
   it('streams each secondary panel with a Suspense fallback and real error UI', () => {
