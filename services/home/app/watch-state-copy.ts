@@ -72,3 +72,25 @@ export const watchResultCopy: Record<WatchLanguage, Record<WatchResultKind, stri
 export function watchResultMessage(language: WatchLanguage, kind: WatchResultKind): string {
   return watchResultCopy[language][kind];
 }
+
+/**
+ * The one way a watch surface displays a time. Display only: it formats a
+ * value the surface already has and never changes a stored value, an API
+ * payload or a submitted form field.
+ *
+ * Toronto is the product's display zone (the Watchlist's hill-climbed
+ * format). Date-only strings are calendar dates, not instants: Intl parses
+ * '2026-12-09' as UTC midnight, so formatting it in Toronto would shift it back
+ * a day (December 9 would render as December 8). A date-only value therefore
+ * keeps its calendar date by formatting in UTC with date-only options.
+ * Timestamps (full ISO strings or epoch milliseconds) are real instants and
+ * convert to Toronto.
+ */
+export function watchTime(value: string | number, language: WatchLanguage): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return typeof value === 'string' ? value : '';
+  const dateOnly = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  return new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', dateOnly
+    ? { dateStyle: 'medium', timeZone: 'UTC' }
+    : { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto' }).format(date);
+}

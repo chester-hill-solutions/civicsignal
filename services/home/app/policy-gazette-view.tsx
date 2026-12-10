@@ -4,7 +4,8 @@ import type { GazettePage, GazetteWatch } from '../../../src/web/policy-gazette'
 import type { PolicyWatchState, PolicyWatchStateKind } from '../../../src/web/policy-watch-state';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { WatchStateBadge, watchCheckedTime } from './watch-presentation';
+import { WatchStateBadge } from './watch-presentation';
+import { watchTime } from './watch-state-copy';
 import type { WorkspaceRetrievalFailure } from './workspace-statute.server';
 
 const copy = {
@@ -169,16 +170,16 @@ function GazetteResults({ watch, page, language, canSave, savedKeys, destination
 }) {
   const t = copy[language];
   return <div className="gazette-results">
-    <p>{t.checkedAt} <time dateTime={page.checkedAt}>{watchCheckedTime(page.checkedAt, language)}</time></p>
+    <p>{t.checkedAt} <time dateTime={page.checkedAt}>{watchTime(page.checkedAt, language)}</time></p>
     {page.baseline && <p>{t.baseline}</p>}
     {page.hasMore && <p>{t.partial}</p>}
     <dl className="gazette-coverage" aria-label={t.coverage}>{page.editions.map(edition => <div key={edition.part}>
-      <dt>{t.part} {edition.part}</dt><dd>{edition.editionCount} {edition.editionCount === 1 ? t.edition : t.editions} · {t.latest} <time dateTime={edition.latest}>{watchCheckedTime(edition.latest, language)}</time></dd>
+      <dt>{t.part} {edition.part}</dt><dd>{edition.editionCount} {edition.editionCount === 1 ? t.edition : t.editions} · {t.latest} <time dateTime={edition.latest}>{watchTime(edition.latest, language)}</time></dd>
     </div>)}</dl>
     {page.events.length ? <ul className="watch-events">{page.events.map(event => <li key={event.eventKey}>
       <p><strong>{page.baseline && event.kind === 'added' ? t.firstObserved : t[event.kind]}</strong> · {t.part} {event.part}</p>
       <p lang={page.language}><a href={event.citationUrl} target="_blank" rel="noopener noreferrer">{event.label}</a></p>
-      <p>{t.published} <time dateTime={event.publicationDate}>{watchCheckedTime(event.publicationDate, language)}</time> · {t.observed} <time dateTime={event.observedAt}>{watchCheckedTime(event.observedAt, language)}</time></p>
+      <p>{t.published} <time dateTime={event.publicationDate}>{watchTime(event.publicationDate, language)}</time> · {t.observed} <time dateTime={event.observedAt}>{watchTime(event.observedAt, language)}</time></p>
       <p>{t.why} · {event.matches.before ? event.matches.after ? t.both : t.previous : t.matched} <q lang={watch.language}>{watch.term}</q>.
         {event.kind === 'corrected' && event.matches.before && !event.matches.after && ` ${t.lost}`}</p>
       {canSave && <SaveReference destination={destination} watch={watch} eventKey={event.eventKey} language={language} saved={savedKeys.includes(event.eventKey)} />}

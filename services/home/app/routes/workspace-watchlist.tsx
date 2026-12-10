@@ -15,6 +15,7 @@ import { workspaceStatuteRequest } from '../workspace-statute.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyFileHref, policyGazetteHref, policyWatchHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-paths';
 import { WatchStateBadge } from '../watch-presentation';
+import { watchTime } from '../watch-state-copy';
 import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
 import { workspaceReadError } from '../workspace.server';
 import { resolvedWorkspace, workspaceGate } from '../middleware.server';
@@ -65,14 +66,6 @@ function watchlistHref(path: string, language: Language, filters: WorkspaceWatch
   return query ? `${path}?${query}` : path;
 }
 
-function formatTime(value: string | number, language: Language) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
-    dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
-  }).format(date);
-}
-
 function WatchlistFilters({ path, language, filters, files }: {
   path: string; language: Language; filters: WorkspaceWatchlistFilters; files: { id: string; title: string }[];
 }) {
@@ -117,8 +110,8 @@ function WatchlistRow({ entry, language, workspaceId, canCheck }: {
   const fileHref = policyFileHref(workspaceId, entry.file.id);
   const detailHref = entry.kind === 'provision' ? policyWatchHref(workspaceId, entry.file.id) : policyGazetteHref(workspaceId, entry.file.id);
   const checkedAt = 'checkedAt' in entry.result ? entry.result.checkedAt : null;
-  const checked = checkedAt ? formatTime(checkedAt, language) : null;
-  const followed = entry.followedAt === null ? null : formatTime(entry.followedAt, language);
+  const checked = checkedAt ? watchTime(checkedAt, language) : null;
+  const followed = entry.followedAt === null ? null : watchTime(entry.followedAt, language);
   return <TableRow>
     <TableCell data-label={t.columns.term}>
       <div className="workspace-watchlist-term">
