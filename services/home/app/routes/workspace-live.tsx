@@ -12,6 +12,7 @@ import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
 import { optionalProcurementStore } from '../procurement-env.server';
+import { ParlvuMarkPanel } from '../parlvu-marks-panel';
 import { TranscriptPanel, type TranscriptSession } from '../parlvu-transcript';
 import { liveCopy, liveState } from '../calendar-live';
 import { loadSittingAnswer } from '../parlvu-answer.server';
@@ -200,6 +201,19 @@ function stripState(session: ParlvuPublicSession | null, language: Language): st
   return liveCopy[language].state.unknown;
 }
 
+/** Keeps the session-to-mark prop mapping out of the page component's complexity budget. */
+function LiveMarkMoment({ workspaceId, session, timelineStartMs, nowMs, language }: {
+  workspaceId: string;
+  session: ParlvuPublicSession | null;
+  timelineStartMs: number | null;
+  nowMs: number;
+  language: Language;
+}) {
+  return <ParlvuMarkPanel workspaceId={workspaceId} sessionId={session?.id ?? null}
+    timelineStartMs={timelineStartMs} mediaStartAt={session?.mediaStartAt ?? null}
+    nowMs={nowMs} uiLanguage={language} />;
+}
+
 export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
   const t = copy[language];
@@ -252,6 +266,8 @@ export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
       </dl>
       {session === null && <p className="muted">{t.discoveryNote}</p>}
     </section>
+    <LiveMarkMoment workspaceId={loaderData.workspaceId} session={session}
+      timelineStartMs={loaderData.timelineStartMs} nowMs={loaderData.nowMs} language={language} />
     <section className="workspace-section" aria-labelledby="parlvu-transcript-section-title">
       <h2 id="parlvu-transcript-section-title">{t.transcript}</h2>
       {session === null && <p className="muted">{t.noSession}</p>}
