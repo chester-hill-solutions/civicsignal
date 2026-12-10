@@ -5,6 +5,8 @@ import { briefCheckTime } from '../../../../src/web/policy-brief';
 import { markVisited, readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
 import { appEnv } from '../env.server';
 import { SectionHeader } from '../../components/ui/section-header';
+import { StatusBadge } from '../../components/ui/status-badge';
+import { WorkspaceEmpty, watchStateTone } from '../../components/ui/workspace-empty';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { savedBriefCopy } from '../saved-brief-copy';
@@ -226,7 +228,7 @@ function RecentWatchRow({ entry, language, workspaceId, gazetteAvailable }: {
     <div className="workspace-home-watch-result">
       <p>{summarizeWorkspaceWatch(entry.result, t, { state: entry.state, canCheck: gazetteAvailable })}</p>
       <p className="workspace-editorial-meta">
-        <span className="watch-state" data-state={entry.state}>{stateLabel}</span>{' · '}
+        <StatusBadge tone={watchStateTone[entry.state]}>{stateLabel}</StatusBadge>{' · '}
         {t.checked}{' '}
         <time dateTime={entry.result.checkedAt}>{briefCheckTime(entry.result.checkedAt, language)}</time>
       </p>
@@ -257,7 +259,7 @@ function RecentWatch({ checks, inbox, gazetteAvailable, workspace, language }: {
                   {recentChecks.length ? <ul className="workspace-editorial-list" role="list">
                     {recentChecks.map(entry => <RecentWatchRow key={JSON.stringify([entry.kind, entry.file.id, entry.id])}
                       entry={entry} language={language} workspaceId={workspace.id} gazetteAvailable={gazetteAvailable} />)}
-                  </ul> : empty && <p className="workspace-surface-empty">{t[empty]}</p>}
+                  </ul> : empty && <WorkspaceEmpty title={t[empty]} />}
                   {recentWatchShowsPartial(signals) && <p className="workspace-editorial-meta">{t.partial}</p>}
                 </>;
               }}
@@ -298,7 +300,7 @@ function RecentBriefings({ briefs, inbox, workspace, language }: {
               <p className="workspace-editorial-meta">{briefCopy.counts(brief.sourceCount, brief.noteCount)} · {date}</p>
             </div>
           </li>;
-        })}</ul> : <p className="workspace-surface-empty">{t.noBriefs}</p>}
+        })}</ul> : <WorkspaceEmpty title={t.noBriefs} />}
       </Await>
     </Suspense>
   </section>;
@@ -321,10 +323,8 @@ function RecentFiles({ files, workspace, language }: {
               <time dateTime={new Date(file.createdAt).toISOString()}>{formatter.format(file.createdAt)}</time>
             </p>
           </div>
-        </li>)}</ul> : <div className="workspace-surface-empty">
-          <p>{t.noFiles}</p>
-          {workspace.canWritePolicy && <Link to={`${fileList}#create-policy-file`}>{t.create}</Link>}
-        </div>}
+        </li>)}</ul> : <WorkspaceEmpty title={t.noFiles}
+          action={workspace.canWritePolicy ? <Link to={`${fileList}#create-policy-file`}>{t.create}</Link> : undefined} />}
       </Await>
     </Suspense>
   </section>;

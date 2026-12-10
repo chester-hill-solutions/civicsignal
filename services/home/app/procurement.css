@@ -286,9 +286,6 @@
 .proc-watch-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-block-start: 8px; }
 .proc-watch-nav a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--link); font-size: 12px; font-weight: 600; text-decoration: none; }
 .proc-watch-nav a:hover { text-decoration: underline; }
-.proc-watch-empty { margin-block-start: 10px; padding: 14px 0; color: var(--muted-foreground); font-size: 13px; }
-.proc-watch-empty p { margin: 0; }
-.proc-watch-empty p + p { margin-block-start: 4px; }
 .proc-watch-unavailable { max-inline-size: 860px; }
 .proc-store-panel { max-inline-size: 76ch; padding: 22px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); }
 .proc-store-panel h1 { margin: 4px 0 0; }

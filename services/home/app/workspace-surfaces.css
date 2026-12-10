@@ -316,6 +316,15 @@
   padding-block: .85rem;
 }
 
+/* WorkspaceEmpty keeps the 44px link target the inline empties had. */
+.workspace-empty :is([data-slot='empty-content'], [data-slot='empty-description']) a:not([data-slot='button']) {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+}
+
 .workspace-editorial-actions, .workspace-surface-controls, .workspace-source-form {
   display: flex;
   flex-wrap: wrap;

@@ -1,5 +1,7 @@
 import { derivePolicyWatchStates, type PolicyWatchLane } from '../../../src/web/policy-watch-state';
 import type { PolicySetupDraft } from '../../../src/web/policy-setup';
+import { StatusBadge } from '../components/ui/status-badge';
+import { watchStateTone } from '../components/ui/workspace-empty';
 import { setupCopy, type SetupLanguage } from './policy-setup-copy';
 
 const languages = ['en', 'fr'] as const;
@@ -36,7 +38,7 @@ export function PolicySetupSummary({ draft, language, state }: { draft: PolicySe
         <dd>
           <div className="policy-setup-watch-line">
             <span className="policy-setup-term" lang={locale}>{term}</span>
-            {watch && <span className="watch-state" data-state={watch.kind}>{t.watchStates[watch.kind]}</span>}
+            {watch && <StatusBadge tone={watchStateTone[watch.kind]}>{t.watchStates[watch.kind]}</StatusBadge>}
           </div>
           {exclusions.length > 0 && <p className="policy-setup-exclusions-line muted">
             {t.exclusions}: <span lang={locale}>{exclusions.join(', ')}</span>

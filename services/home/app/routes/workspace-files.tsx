@@ -6,6 +6,7 @@ import { createPolicySetups } from '../../../../src/web/policy-setup.server';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { featureMiddleware, featureState, requireFeature, workspaceGate } from '../middleware.server';
 import { Input } from '../../components/ui/input';
+import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
 import { setupCopy } from '../policy-setup-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyFileHref, policySetupHref, workspaceFilesHref } from '../workspace-copy';
@@ -158,7 +159,7 @@ export default function WorkspaceFiles({ loaderData }: Route.ComponentProps) {
         <Link className="workspace-editorial-title workspace-file-list-link" to={localeHref(policyFileHref(workspace.id, file.id), language)}>
           {file.title}<ArrowRight aria-hidden="true" size={16} />
         </Link>
-      </li>)}</ul> : <p className="workspace-surface-empty">{t.empty}</p>}
+      </li>)}</ul> : <WorkspaceEmpty title={t.empty} />}
       {workspace.canWritePolicy && <aside>
         <CreateFileForm operationId={operationId} language={language} destination={localeHref(path, language)} />
       </aside>}
