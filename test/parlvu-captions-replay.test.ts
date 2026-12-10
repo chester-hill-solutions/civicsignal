@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parsePlayerPage } from '../src/parlvu/parse';
-import { parseMediaPlaylist, resolvePlaylistUri, variantPlaylistUri } from '../src/parlvu/captions';
+import { parseMediaPlaylist, resolvePlaylistUri, variantPlaylistUri } from '../src/parlvu/caption-geometry';
 import { captureStep, startRun, torontoLocalEpoch, type CaptureDeps, type CaptureEnv } from '../services/parlvu-captions/capture';
 import { base64, type AsrProvider } from '../services/parlvu-captions/provider';
 import { testD1 } from './helpers/d1';
