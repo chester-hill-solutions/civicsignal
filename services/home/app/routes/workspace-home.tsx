@@ -13,9 +13,11 @@ import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { savedBriefCopy } from '../saved-brief-copy';
 import { policyFileHref, policyGazetteHref, policyWatchHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-paths';
 import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
+import { liveOverviewCopy, liveNowSession, workspaceLiveHref } from '../workspace-copy';
+import { loadCalendarLive } from '../calendar-live.server';
 
 import { readWorkspaceForm, workspaceReadError } from '../workspace.server';
-import { resolvedWorkspace, workspaceGate } from '../middleware.server';
+import { featureState, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import type { Route } from './+types/workspace-home';
 
 const copy = {
@@ -82,14 +84,21 @@ export async function loader({ context }: Route.LoaderArgs) {
   const gate = workspaceGate(context);
   const { headers } = gate;
   try {
-    const gazetteAvailable = Boolean(workspaceGazetteRequest(context.get(appEnv), gate.workspaceId));
+    const env = context.get(appEnv);
+    const gazetteAvailable = Boolean(workspaceGazetteRequest(env, gate.workspaceId));
     // Workspace access and the visit baseline are awaited; every list and count
     // streams from the shared batch so a slow secondary read cannot block first paint.
     const overview = await readWorkspaceOverview(gate.database, { userId: gate.userId, workspaceId: gate.workspaceId },
       { gazetteAvailable }, resolvedWorkspace(gate));
+    // The "Live now" entry is a positive affordance only: it streams beside the
+    // overview batch, and a denied gate, preview off, unavailable feed or stale
+    // signal all resolve to unavailable, which renders nothing.
+    const live = featureState(context, 'workspace.parlvu').allowed && env.PARLVU_PREVIEW === 'on'
+      ? loadCalendarLive(env)
+      : Promise.resolve({ state: 'unavailable' } as const);
     return data({
       workspace: overview.workspace, gazetteAvailable: overview.gazetteAvailable,
-      visitBaseline: overview.visitBaseline, deferred: overview.deferred,
+      visitBaseline: overview.visitBaseline, deferred: { ...overview.deferred, live },
     }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
@@ -143,6 +152,29 @@ function PanelError({ message, retry }: { message: string; retry: string }) {
     <p>{message}</p>
     <a href={`${location.pathname}${location.search}`}>{retry}</a>
   </div>;
+}
+
+// The live read is secondary, so it streams: the entry appears only after the
+// API confirms a fresh live session, and nothing renders for offline, stale or
+// unavailable reads. The polite fallback reserves no space and says what it is
+// checking.
+function LiveNow({ live, workspace, language }: {
+  live: Deferred['live']; workspace: Workspace; language: Language;
+}) {
+  const t = liveOverviewCopy[language];
+  return <Suspense fallback={<p className="workspace-home-live-loading" aria-live="polite">{t.loading}</p>}>
+    <Await resolve={live} errorElement={null}>
+      {status => {
+        const session = liveNowSession(status);
+        return session ? <section className="workspace-home-live" aria-labelledby="home-live">
+          <h2 id="home-live">{t.liveNow}</h2>
+          <p className="workspace-home-live-title">{session.title}</p>
+          <p className="workspace-home-live-detail">{t.detail}</p>
+          <Link className="workspace-home-live-link" to={workspaceLiveHref(workspace.id, session.id, language)}>{t.watch}</Link>
+        </section> : null;
+      }}
+    </Await>
+  </Suspense>;
 }
 
 function InboxStrip({ inbox, visitBaseline, workspace, language }: {
@@ -345,6 +377,7 @@ export default function WorkspaceHome({ loaderData }: Route.ComponentProps) {
       <h1 id="workspace-home-title">{t.title}</h1>
       <p className="workspace-surface-description">{t.description}</p>
     </div></header>
+    <LiveNow live={deferred.live} workspace={workspace} language={language} />
     <InboxStrip inbox={deferred.inbox} visitBaseline={visitBaseline} workspace={workspace} language={language} />
     <div className="workspace-home-layout">
       <RecentFiles files={deferred.files} workspace={workspace} language={language} />
