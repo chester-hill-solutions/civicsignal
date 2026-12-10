@@ -7,15 +7,14 @@ import { parseWorkspaceWatchlistFilters, workspaceWatchCheckStates, type Workspa
 import { readWorkspaceWatchlist } from '../../../../src/web/workspace-watchlist.server';
 import { Button } from '../../components/ui/button';
 import { NativeSelect } from '../../components/ui/native-select';
-import { StatusBadge } from '../../components/ui/status-badge';
 import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
-import { watchStateTone } from '../workspace-state';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { appEnv } from '../env.server';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { workspaceStatuteRequest } from '../workspace-statute.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyFileHref, policyGazetteHref, policyWatchHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-paths';
+import { WatchStateBadge } from '../watch-presentation';
 import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
 import { workspaceReadError } from '../workspace.server';
 import { resolvedWorkspace, workspaceGate } from '../middleware.server';
@@ -117,7 +116,6 @@ function WatchlistRow({ entry, language, workspaceId, canCheck }: {
   const id = useId();
   const fileHref = policyFileHref(workspaceId, entry.file.id);
   const detailHref = entry.kind === 'provision' ? policyWatchHref(workspaceId, entry.file.id) : policyGazetteHref(workspaceId, entry.file.id);
-  const stateLabel = entry.state === 'not-watching-exclusions' ? t.excluded : t.states[entry.state];
   const checkedAt = 'checkedAt' in entry.result ? entry.result.checkedAt : null;
   const checked = checkedAt ? formatTime(checkedAt, language) : null;
   const followed = entry.followedAt === null ? null : formatTime(entry.followedAt, language);
@@ -141,7 +139,7 @@ function WatchlistRow({ entry, language, workspaceId, canCheck }: {
     </TableCell>
     <TableCell data-label={t.columns.type}>{t[entry.kind]}</TableCell>
     <TableCell data-label={t.columns.language}>{t[entry.language]}</TableCell>
-    <TableCell data-label={t.columns.state}><StatusBadge tone={watchStateTone[entry.state]}>{stateLabel}</StatusBadge></TableCell>
+    <TableCell data-label={t.columns.state}><WatchStateBadge state={entry.state} language={language} /></TableCell>
     <TableCell data-label={t.columns.checked}>
       {checkedAt && checked
         ? <time dateTime={checkedAt}>{checked}</time>
