@@ -60,8 +60,8 @@ export function createPolicySetups(database: D1Database) {
       : database.prepare(`${select} AND setup.id = ?3`).bind(...actorKeys(actor), draftId).first<SetupRow>();
   }
 
-  async function read(actor: Actor, draftId?: string) {
-    await access.requireWorkspace(actor, 'write-policy');
+  async function read(actor: Actor, draftId?: string, resolved?: ResolvedWorkspace) {
+    await authorizeWorkspace(access, actor, resolved, 'write-policy');
     if (draftId !== undefined && !uuid.safeParse(draftId).success) throw new PolicyFileError('not-found');
     const row = await ownRow(actor, draftId);
     if (row) return decode(row);

@@ -1,14 +1,16 @@
 import { createSearchParams, getOptionalStringParam } from '@chester-hill-solutions/search-params';
 import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 import { data, Link } from 'react-router';
+import { authorizeWorkspace } from '../../../../src/web/workspace-access.server';
 import { readWorkspaceCalendar, type CalendarWeek } from '../../../../src/web/workspace-calendar';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { houseSittingOn, liveCopy, liveState, type CalendarLive, type LiveSession } from '../calendar-live';
 import { loadCalendarLive } from '../calendar-live.server';
 import { appEnv } from '../env.server';
+import { resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { languageFromParams, useAppLanguage } from '../root';
 import { workspaceCalendarHref } from '../workspace-paths';
-import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import { workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/workspace-calendar';
 
 const copy = {
@@ -40,15 +42,16 @@ const copy = {
 
 type Language = keyof typeof copy;
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, url }: Route.LoaderArgs) {
   const env = context.get(appEnv);
-  const { user, headers, access } = await workspaceRequest(env, request, url);
+  const gate = workspaceGate(context);
+  const { headers, access } = gate;
   try {
-    await access.requireWorkspace({ userId: user.id, workspaceId: params.workspaceId });
+    await authorizeWorkspace(access, { userId: gate.userId, workspaceId: gate.workspaceId }, resolvedWorkspace(gate));
     const language = languageFromParams(url.searchParams);
     const week = readWorkspaceCalendar({ week: getOptionalStringParam(url.searchParams, 'week'), language });
     const live = await loadCalendarLive(env);
-    return data({ week, workspaceId: params.workspaceId, live }, { headers });
+    return data({ week, workspaceId: gate.workspaceId, live }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }

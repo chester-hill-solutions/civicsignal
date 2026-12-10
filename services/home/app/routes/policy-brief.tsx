@@ -23,7 +23,7 @@ import { seedBriefDocument } from '../brief-seed';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { briefEditorHref, policyBriefHref, policyFileHref, savedBriefHref } from '../workspace-paths';
 import { workspaceStatuteLookup } from '../workspace-statute.server';
-import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
+import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/policy-brief';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.brief')];
@@ -148,12 +148,13 @@ async function skeletonAction({ context, env, database, actor, form, headers }: 
   }
 }
 
-export async function action({ context, request, url, params }: Route.ActionArgs) {
+export async function action({ context, request, params }: Route.ActionArgs) {
   requireFeature(context, 'workspace.brief');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
-  const { user, database, headers } = await workspaceRequest(env, request, url);
-  const actor = { ...params, userId: user.id };
+  const gate = workspaceGate(context);
+  const { database, headers } = gate;
+  const actor = { ...params, userId: gate.userId };
   const form = await readWorkspaceForm(request);
   if (form.get('intent') === 'start-authored') return startAuthoredAction({ database, actor, form, headers });
   if (form.get('intent') === 'skeleton') return skeletonAction({ context, env, database, actor, form, headers });

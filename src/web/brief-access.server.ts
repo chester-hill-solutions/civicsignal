@@ -1,5 +1,5 @@
 import { createPolicyFiles, PolicyFileError } from './policy-files.server';
-import { WorkspaceAccessError, type WorkspaceSummary } from './workspace-access.server';
+import { WorkspaceAccessError, type ResolvedWorkspace, type WorkspaceSummary } from './workspace-access.server';
 
 /** The file-scoped actor every brief route and repository method passes in. */
 export type BriefActor = { workspaceId: string; userId: string; fileId: string };
@@ -27,11 +27,11 @@ export type BriefAccess = {
 export function createBriefAccess(database: D1Database) {
   const files = createPolicyFiles(database);
 
-  async function access(actor: BriefActor): Promise<BriefAccess> {
-    const { workspace, file } = await files.readFile(actor);
+  async function access(actor: BriefActor, resolved?: ResolvedWorkspace): Promise<BriefAccess> {
+    const { workspace, file } = await files.readFile(actor, resolved);
     let canWrite = false;
     try {
-      await files.requireLookupAccess(actor);
+      await files.requireLookupAccess(actor, resolved);
       canWrite = true;
     } catch (error) {
       const lacksWrite = (error instanceof WorkspaceAccessError && error.code === 'forbidden')
@@ -41,8 +41,8 @@ export function createBriefAccess(database: D1Database) {
     return { workspace, file, canRead: true, canWrite, canReadDrafts: canWrite, canReadFinalOnly: !canWrite };
   }
 
-  async function requireBriefWrite(actor: BriefActor): Promise<BriefAccess> {
-    const result = await access(actor);
+  async function requireBriefWrite(actor: BriefActor, resolved?: ResolvedWorkspace): Promise<BriefAccess> {
+    const result = await access(actor, resolved);
     if (!result.canWrite) throw new WorkspaceAccessError('forbidden');
     return result;
   }

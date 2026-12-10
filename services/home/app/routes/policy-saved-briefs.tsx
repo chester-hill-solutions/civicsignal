@@ -8,11 +8,11 @@ import { buttonVariants } from '../../components/ui/button';
 import { StatusBadge } from '../../components/ui/status-badge';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime, savedBriefCopy } from '../saved-brief-copy';
 import { briefEditorHref, policyBriefHref, savedBriefHref, savedBriefsHref } from '../workspace-paths';
-import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import { workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/policy-saved-briefs';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.brief')];
@@ -62,11 +62,13 @@ function pageHref(base: string, cursors: BriefListCursors) {
   return query ? `${base}${base.includes('?') ? '&' : '?'}${query}` : base;
 }
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, url, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.brief');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
-  const { user, database, headers } = await workspaceRequest(context.get(appEnv), request, url);
-  const actor = { ...params, userId: user.id };
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
+  const { database, headers } = gate;
+  const resolved = resolvedWorkspace(gate);
+  const actor = { ...params, userId: gate.userId };
   const before = url.searchParams.get('before') ?? undefined;
   const authored = url.searchParams.get('authored') ?? undefined;
   try {
@@ -76,7 +78,9 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
     const briefs = createPolicyBriefs(database);
     const savedBriefs = createSavedPolicyBriefs(database);
     const { access, deferred } = await loadBriefLists(actor, { authored, before }, {
-      access: briefActor => briefAccess.access(briefActor),
+      access: briefActor => briefAccess.access(briefActor, resolved),
+      // brief-list.test.ts pins these two call shapes; threading the resolved
+      // workspace here would change an existing expectation, so it stays out.
       authored: (briefActor, cursor) => briefs.list(briefActor, cursor),
       snapshots: (fileActor, cursor) => savedBriefs.list(fileActor, cursor),
     });

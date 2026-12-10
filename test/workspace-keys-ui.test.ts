@@ -89,7 +89,9 @@ function gate(f: Fixture, overrides: Partial<WorkspaceGate> = {}): WorkspaceGate
     workspaceId: 'ws-a', workspaceName: 'Alpha', userId: 'owner', role: 'owner',
     canWritePolicy: true, canManageMembers: true, plan: 'free',
     headers: new Headers({ 'Cache-Control': 'private, no-store' }),
-    database: f.home.db, access: {} as WorkspaceGate['access'],
+    // The route keeps its own manage-members gate for the key write; it reads
+    // that from the gate's access now instead of re-authenticating the request.
+    database: f.home.db, access: createWorkspaceAccess(f.home.db),
     features: { 'workspace.api_keys': { allowed: true, source: 'plan' } } as WorkspaceGate['features'],
     ...overrides,
   };

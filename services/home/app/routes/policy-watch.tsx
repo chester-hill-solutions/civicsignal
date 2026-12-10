@@ -9,13 +9,13 @@ import { Button } from '../../components/ui/button';
 import { NativeSelect } from '../../components/ui/native-select';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, requireFeature, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { policyFileTabLabels } from '../policy-file-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyWatchHref } from '../workspace-paths';
 import { workspaceStatuteRequest, type WorkspaceRetrievalFailure } from '../workspace-statute.server';
 import { checkWatchedProvision } from '../workspace-watch.server';
-import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';
+import { readWorkspaceForm, workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/policy-watch';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.provision_watch')];
@@ -59,13 +59,15 @@ type Language = keyof typeof copy;
 type CheckResponse = { state: 'complete' | 'invalid' | 'unrecorded' } | { state: 'partial'; check: SavedWatchCheck }
   | WorkspaceRetrievalFailure;
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.provision_watch');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
   const env = context.get(appEnv);
-  const { user, database, headers } = await workspaceRequest(env, request, url);
+  const { database, headers } = gate;
   try {
-    const page = await createPolicyFiles(database).readWatches({ userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId });
+    const page = await createPolicyFiles(database).readWatches(
+      { userId: gate.userId, workspaceId: gate.workspaceId, fileId: params.fileId }, resolvedWorkspace(gate));
     return data({ ...page, canCheck: page.workspace.canWritePolicy && Boolean(workspaceStatuteRequest(env, params.workspaceId)),
       denied: null }, { headers });
   } catch (error) {
@@ -74,17 +76,18 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   }
 }
 
-export async function action({ context, request, url, params }: Route.ActionArgs) {
+export async function action({ context, request, params }: Route.ActionArgs) {
   requireFeature(context, 'workspace.provision_watch');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
-  const { user, database, headers } = await workspaceRequest(env, request, url);
+  const gate = workspaceGate(context);
+  const { database, headers } = gate;
   const files = createPolicyFiles(database);
   try {
     const parsed = await validateFormData(watchCheckForm, await readWorkspaceForm(request));
     if (!parsed.success) return data<CheckResponse>({ state: 'invalid' }, { status: 400, headers });
     const { watchId, days } = parsed.data;
-    const actor = { userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId, watchId };
+    const actor = { userId: gate.userId, workspaceId: gate.workspaceId, fileId: params.fileId, watchId };
     const scope = await files.watchForCheck(actor);
     const fetchChanges = workspaceStatuteRequest(env, actor.workspaceId);
     if (!fetchChanges) return data<CheckResponse>({ state: 'unavailable' }, { status: 503, headers });

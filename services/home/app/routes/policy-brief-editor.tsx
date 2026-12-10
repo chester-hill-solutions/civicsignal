@@ -37,9 +37,9 @@ import { briefEditorCopy } from '../brief-editor-copy';
 import { loadBriefEditor } from '../brief-editor-loader.server';
 import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, featureState, requireFeature, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, featureState, requireFeature, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { languageFromParams, useAppLanguage } from '../root';
-import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';
+import { readWorkspaceForm, workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/policy-brief-editor';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.brief')];
@@ -59,25 +59,27 @@ function finalSaveBlocked(error: PolicyFileError): boolean {
   return error.status === 409 && code === 'final-blocked';
 }
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.brief');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
   const env = context.get(appEnv);
-  const { user, database, headers } = await workspaceRequest(env, request, url);
-  const actor = { workspaceId: params.workspaceId, fileId: params.fileId, userId: user.id };
+  const { database, headers } = gate;
+  const resolved = resolvedWorkspace(gate);
+  const actor = { workspaceId: gate.workspaceId, fileId: params.fileId, userId: gate.userId };
   try {
     const briefs = createPolicyBriefs(database);
     const files = createPolicyFiles(database);
     const gazette = createPolicyGazette(database);
     const briefAccess = createBriefAccess(database);
     const editor = await loadBriefEditor(actor, params.briefId, {
-      access: accessActor => briefAccess.access(accessActor),
-      brief: (briefActor, briefId) => briefs.read(briefActor, briefId),
-      versions: (briefActor, briefId) => briefs.versions(briefActor, briefId),
-      citations: (briefActor, document) => briefs.resolveCitations(briefActor, document),
+      access: accessActor => briefAccess.access(accessActor, resolved),
+      brief: (briefActor, briefId) => briefs.read(briefActor, briefId, resolved),
+      versions: (briefActor, briefId) => briefs.versions(briefActor, briefId, resolved),
+      citations: (briefActor, document) => briefs.resolveCitations(briefActor, document, resolved),
       rail: async briefActor => {
         const [record, references, { watches }] = await Promise.all([
-          files.read(briefActor), gazette.references(briefActor), files.readWatches(briefActor),
+          files.read(briefActor, undefined, resolved), gazette.references(briefActor), files.readWatches(briefActor, resolved),
         ]);
         return { evidence: record.evidence, notes: record.notes, gazette: references,
           checks: watches.filter(isCompletedProvisionCheck) };
@@ -186,12 +188,13 @@ async function proposalAction({ context, env, database, actor, form, intent, hea
   }
 }
 
-export async function action({ context, request, url, params }: Route.ActionArgs) {
+export async function action({ context, request, params }: Route.ActionArgs) {
   requireFeature(context, 'workspace.brief');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
-  const { user, database, headers } = await workspaceRequest(env, request, url);
-  const actor = { workspaceId: params.workspaceId, fileId: params.fileId, userId: user.id };
+  const gate = workspaceGate(context);
+  const { database, headers } = gate;
+  const actor = { workspaceId: gate.workspaceId, fileId: params.fileId, userId: gate.userId };
   const form = await readWorkspaceForm(request);
   const intent = form.get('intent');
   if (intent === 'proposal-generate' || intent === 'proposal-decide') {

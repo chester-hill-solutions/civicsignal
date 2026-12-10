@@ -8,13 +8,13 @@ import { derivePolicyWatchStates, laneWatchStates } from '../../../../src/web/po
 import { gazetteSaveForm, gazetteTermsForm, gazetteWatchForm } from '../../../../src/web/policy-gazette';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, requireFeature, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { GazetteLanes, GazetteTerms, type GazetteResponse } from '../policy-gazette-view';
 import { policyFileTabLabels } from '../policy-file-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyGazetteHref } from '../workspace-paths';
 import { checkGazetteLane, workspaceGazetteRequest } from '../workspace-gazette.server';
-import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';
+import { readWorkspaceForm, workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/policy-gazette';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.gazette_watch')];
@@ -26,16 +26,18 @@ const copy = {
     inactive: 'Les vérifications de la Gazette sont indisponibles dans cet espace. Les termes enregistrés ne sont pas en veille.' },
 };
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.gazette_watch');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
   const env = context.get(appEnv);
-  const { user, database, headers } = await workspaceRequest(env, request, url);
+  const { database, headers } = gate;
+  const resolved = resolvedWorkspace(gate);
   try {
-    const actor = { userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId };
+    const actor = { userId: gate.userId, workspaceId: gate.workspaceId, fileId: params.fileId };
     const [page, setup] = await Promise.all([
-      createPolicyGazette(database).read(actor),
-      createPolicySetups(database).readFileSetup(actor),
+      createPolicyGazette(database).read(actor, resolved),
+      createPolicySetups(database).readFileSetup(actor, resolved),
     ]);
     const states = setup
       ? derivePolicyWatchStates(setup.draft, setup.confirmation.createdLocales, page.watches)
@@ -65,12 +67,13 @@ async function runCheck(gazette: ReturnType<typeof createPolicyGazette>, actor: 
   }
 }
 
-export async function action({ context, request, url, params }: Route.ActionArgs) {
+export async function action({ context, request, params }: Route.ActionArgs) {
   requireFeature(context, 'workspace.gazette_watch');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
-  const { user, database, headers } = await workspaceRequest(env, request, url);
-  const actor = { userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId };
+  const gate = workspaceGate(context);
+  const { database, headers } = gate;
+  const actor = { userId: gate.userId, workspaceId: gate.workspaceId, fileId: params.fileId };
   const gazette = createPolicyGazette(database);
   try {
     await createPolicyFiles(database).requireLookupAccess(actor);

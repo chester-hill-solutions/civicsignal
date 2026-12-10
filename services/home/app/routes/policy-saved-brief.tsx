@@ -6,24 +6,26 @@ import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { PolicyBriefBody } from '../policy-brief-body';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime, savedBriefCopy } from '../saved-brief-copy';
 import { savedBriefsHref } from '../workspace-paths';
-import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import { workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/policy-saved-brief';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.brief')];
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.brief');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
-  const { user, database, headers } = await workspaceRequest(context.get(appEnv), request, url);
-  const actor = { ...params, userId: user.id };
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
+  const { database, headers } = gate;
+  const resolved = resolvedWorkspace(gate);
+  const actor = { ...params, userId: gate.userId };
   try {
-    const { workspace, file } = await createPolicyFiles(database).readFile(actor);
-    const brief = await createSavedPolicyBriefs(database).read(actor);
+    const { workspace, file } = await createPolicyFiles(database).readFile(actor, resolved);
+    const brief = await createSavedPolicyBriefs(database).read(actor, resolved);
     return data({ workspaceId: workspace.id, file, brief, denied: null }, { headers });
   } catch (error) {
     if (error instanceof PolicyFileError) throw new Response(null, { status: error.status, headers });

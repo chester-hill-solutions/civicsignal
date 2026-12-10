@@ -106,8 +106,8 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     return { workspace, file };
   }
 
-  async function requireLookupAccess(actor: Actor & { fileId: string }) {
-    await access.requireWorkspace(actor, 'write-policy');
+  async function requireLookupAccess(actor: Actor & { fileId: string }, resolved?: ResolvedWorkspace) {
+    await authorizeWorkspace(access, actor, resolved, 'write-policy');
     const file = await database.prepare(`SELECT id FROM policy_file WHERE workspace_id = ?1 AND id = ?3
       AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}`)
       .bind(actor.workspaceId, actor.userId, actor.fileId).first<{ id: string }>();
@@ -225,8 +225,8 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     return { workspace, file, watches: rows.map(readWatchResult) };
   }
 
-  async function readSelectedCheckResults(actor: FileActor, watchIds: readonly string[]) {
-    const { rows } = await readWatchRows(actor, watchIds);
+  async function readSelectedCheckResults(actor: FileActor, watchIds: readonly string[], resolved?: ResolvedWorkspace) {
+    const { rows } = await readWatchRows(actor, watchIds, resolved);
     return rows.flatMap(row => {
       const watch = readWatchResult(row);
       return row.lastResult !== null && isCompletedProvisionCheck(watch) ? [{ watch, storedResult: row.lastResult }] : [];

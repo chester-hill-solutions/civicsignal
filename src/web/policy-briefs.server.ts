@@ -22,6 +22,7 @@ import {
 import { createPolicyGazette } from './policy-gazette.server';
 import { deterministicBriefSkeleton, type BriefAiRunner } from './policy-brief-skeleton.server';
 import { createPolicyFiles, PolicyFileError } from './policy-files.server';
+import type { ResolvedWorkspace } from './workspace-access.server';
 import { allowedWorkspaceMember } from './workspace-permissions';
 
 /**
@@ -256,6 +257,7 @@ async function loadBriefSourceCitations(
   database: D1Database,
   actor: BriefActor,
   keys: readonly BriefSourceKey[],
+  resolved?: ResolvedWorkspace,
 ): Promise<readonly BriefCitationSourceRecord[]> {
   if (keys.length === 0) return [];
   const files = createPolicyFiles(database);
@@ -266,7 +268,7 @@ async function loadBriefSourceCitations(
   const gazetteKeys = keys.filter(([isGazette]) => isGazette);
   const [evidence, saved] = await Promise.all([
     evidenceKeys.length
-      ? files.read(actor, { sourceIds: evidenceKeys.map(([, sourceId]) => sourceId), noteIds: [] })
+      ? files.read(actor, { sourceIds: evidenceKeys.map(([, sourceId]) => sourceId), noteIds: [] }, resolved)
         .then(({ evidence: rows }) => rows)
       : Promise.resolve([]),
     gazetteKeys.length
@@ -293,11 +295,12 @@ async function loadBriefCheckCitations(
   database: D1Database,
   actor: BriefActor,
   keys: readonly BriefCheckKey[],
+  resolved?: ResolvedWorkspace,
 ): Promise<readonly BriefCheckCitation[]> {
   if (keys.length === 0) return [];
   const files = createPolicyFiles(database);
   const watchIds = [...new Set(keys.map(([watchId]) => watchId))];
-  const completed = await files.readSelectedCheckResults(actor, watchIds);
+  const completed = await files.readSelectedCheckResults(actor, watchIds, resolved);
   const live = new Map(completed.map(({ watch }) => [watch.id, watch]));
   return keys.flatMap(([watchId]) => {
     const watch = live.get(watchId);
@@ -314,10 +317,11 @@ async function resolveBriefCitationsFor(
   database: D1Database,
   actor: BriefActor,
   document: BriefDocument,
+  resolved?: ResolvedWorkspace,
 ): Promise<BriefCitationResolution> {
   const loader: BriefCitationLoader = {
-    sources: keys => loadBriefSourceCitations(database, actor, keys),
-    checks: keys => loadBriefCheckCitations(database, actor, keys),
+    sources: keys => loadBriefSourceCitations(database, actor, keys, resolved),
+    checks: keys => loadBriefCheckCitations(database, actor, keys, resolved),
   };
   return resolveBriefCitations(document, loader);
 }
@@ -731,8 +735,8 @@ export function createPolicyBriefs(database: D1Database, options?: { ai?: { run:
   }
 
   /** Head plus the current version's document, migrated on read, never silently. */
-  async function read(actor: BriefActor, briefId: string): Promise<PolicyBrief> {
-    const { canReadFinalOnly } = await briefAccess.access(actor);
+  async function read(actor: BriefActor, briefId: string, resolved?: ResolvedWorkspace): Promise<PolicyBrief> {
+    const { canReadFinalOnly } = await briefAccess.access(actor, resolved);
     if (!z.uuid().safeParse(briefId).success) throw new PolicyFileError('not-found');
     const row = await database.prepare(`SELECT head.id, head.title, head.language, head.status,
         author.name AS author, head.created_at AS createdAt, head.updated_at AS updatedAt,
@@ -759,8 +763,8 @@ export function createPolicyBriefs(database: D1Database, options?: { ai?: { run:
   }
 
   /** Heads, newest first; viewers resolve finals only (the access helper decides). */
-  async function list(actor: BriefActor, cursor?: string) {
-    const { canReadFinalOnly } = await briefAccess.access(actor);
+  async function list(actor: BriefActor, cursor?: string, resolved?: ResolvedWorkspace) {
+    const { canReadFinalOnly } = await briefAccess.access(actor, resolved);
     if (cursor !== undefined && !z.uuid().safeParse(cursor).success) throw new PolicyFileError('invalid');
     const { results } = await database.prepare(`SELECT head.id, head.title, head.language, head.status,
         author.name AS author, head.updated_at AS updatedAt, head.current_version AS currentVersion
@@ -778,8 +782,8 @@ export function createPolicyBriefs(database: D1Database, options?: { ai?: { run:
   }
 
   /** Immutable version summaries, newest first; no document content. */
-  async function versions(actor: BriefActor, briefId: string): Promise<PolicyBriefVersionSummary[]> {
-    const { canReadFinalOnly } = await briefAccess.access(actor);
+  async function versions(actor: BriefActor, briefId: string, resolved?: ResolvedWorkspace): Promise<PolicyBriefVersionSummary[]> {
+    const { canReadFinalOnly } = await briefAccess.access(actor, resolved);
     if (!z.uuid().safeParse(briefId).success) throw new PolicyFileError('not-found');
     const head = await database.prepare(`SELECT head.id FROM policy_file_brief AS head
       WHERE head.workspace_id = ?1 AND head.file_id = ?3 AND head.id = ?4 AND ${readable}
@@ -797,8 +801,8 @@ export function createPolicyBriefs(database: D1Database, options?: { ai?: { run:
   }
 
   /** One batched read per citation kind; the mapping lives in brief-citation.ts. */
-  async function resolveCitations(actor: BriefActor, document: BriefDocument) {
-    return resolveBriefCitationsFor(database, actor, document);
+  async function resolveCitations(actor: BriefActor, document: BriefDocument, resolved?: ResolvedWorkspace) {
+    return resolveBriefCitationsFor(database, actor, document, resolved);
   }
 
   /** Deletes draft heads (versions cascade) older than the retention period. Finals are kept forever (D6). */

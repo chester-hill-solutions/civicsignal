@@ -18,7 +18,7 @@ import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
 import { localeHref, useAppLanguage } from '../root';
 import { workspaceHref } from '../workspace-paths';
-import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import { workspaceReadError } from '../workspace.server';
 import {
   DEFAULT_ROTATE_OVERLAP_HOURS, KeyStoreError, listWorkspaceKeys, MAX_ROTATE_OVERLAP_HOURS,
   mintWorkspaceKey, revokeWorkspaceKey, rotateWorkspaceKey, type KeyErrorCode, type KeyReveal, type KeySummary,
@@ -139,16 +139,17 @@ function validationError(errors: Record<string, string[]>): KeyResultError {
   return 'invalid-name';
 }
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context }: Route.LoaderArgs) {
   const env = context.get(appEnv);
   // Rollout flag first: off means 404 before authentication or any store read.
   if (env.WORKSPACE_API_KEYS !== 'on') throw new Response(null, { status: 404 });
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.api_keys');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
-  const { user, headers, database, access } = await workspaceRequest(env, request, url);
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
+  const { headers, database, access } = gate;
   let workspace;
   try {
-    workspace = await access.requireWorkspace({ userId: user.id, workspaceId: params.workspaceId }, 'manage-members');
+    workspace = await access.requireWorkspace({ userId: gate.userId, workspaceId: gate.workspaceId }, 'manage-members');
   } catch (error) {
     return workspaceReadError(error, headers);
   }
@@ -163,17 +164,18 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   }
 }
 
-export async function action({ context, params, request, url }: Route.ActionArgs) {
+export async function action({ context, request }: Route.ActionArgs) {
   const env = context.get(appEnv);
   if (env.WORKSPACE_API_KEYS !== 'on') throw new Response(null, { status: 404 });
   requireFeature(context, 'workspace.api_keys');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
-  const { user, headers, database, access } = await workspaceRequest(env, request, url);
+  const gate = workspaceGate(context);
+  const { headers, database, access } = gate;
   const store = storeFor(env, database);
   if (!store) return data<KeyResult>({ error: 'unavailable' }, { status: 503, headers });
   let workspace;
   try {
-    workspace = await access.requireWorkspace({ userId: user.id, workspaceId: params.workspaceId }, 'manage-members');
+    workspace = await access.requireWorkspace({ userId: gate.userId, workspaceId: gate.workspaceId }, 'manage-members');
   } catch (error) {
     if (error instanceof WorkspaceAccessError) {
       const code: KeyResultError = error.code === 'forbidden' || error.code === 'not-found' ? error.code : 'unavailable';
@@ -184,7 +186,7 @@ export async function action({ context, params, request, url }: Route.ActionArgs
   try {
     const parsed = await validateFormDataWithFieldErrors(keyForm, await request.formData());
     if (!parsed.success) return data<KeyResult>({ error: validationError(parsed.errors) }, { status: 400, headers });
-    const actor = { workspaceId: workspace.id, actorUserId: user.id, sourceIp: request.headers.get('cf-connecting-ip') ?? null };
+    const actor = { workspaceId: workspace.id, actorUserId: gate.userId, sourceIp: request.headers.get('cf-connecting-ip') ?? null };
     if (parsed.data.intent === 'mint') {
       const key = await mintWorkspaceKey(store, { ...actor, name: parsed.data.name, kind: parsed.data.kind, expiresAt: parsed.data.expiresAt ?? null });
       return data<KeyResult>({ outcome: 'minted', key }, { headers });

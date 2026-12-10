@@ -6,14 +6,14 @@ import { PolicyFileError } from '../../../src/web/policy-files.server';
 import { previewPolicySetup } from '../../../src/web/policy-setup-preview';
 import { createPolicySetups, PolicySetupAvailabilityError } from '../../../src/web/policy-setup.server';
 import { policySetupDraftSchema, readyPolicySetupDraftSchema, type PolicySetupDraft } from '../../../src/web/policy-setup';
-import { WorkspaceAccessError } from '../../../src/web/workspace-access.server';
+import { WorkspaceAccessError, type ResolvedWorkspace } from '../../../src/web/workspace-access.server';
 import { readWorkspaceSetupSources } from '../../../src/web/workspace-library.server';
 import { appEnv } from './env.server';
-import { featureDenial, requireFeature } from './middleware.server';
+import { featureDenial, requireFeature, resolvedWorkspace, workspaceGate } from './middleware.server';
 import { languageFromParams, localeHref } from './root';
 import { policyFileHref, policySetupHref } from './workspace-paths';
 import { workspaceGazetteRequest } from './workspace-gazette.server';
-import { readWorkspaceForm, workspaceReadError, workspaceRequest } from './workspace.server';
+import { readWorkspaceForm, workspaceReadError } from './workspace.server';
 
 type SetupStage = 'edit' | 'review';
 type EditFields = Record<keyof PolicySetupDraft, string>;
@@ -42,22 +42,24 @@ function setupLocation(workspaceId: string, language: 'en' | 'fr', draftId: stri
   return `${policySetupHref(workspaceId)}?${query}`;
 }
 
-export async function loadPolicySetup({ context, params, request, url }: LoaderFunctionArgs) {
+export async function loadPolicySetup({ context, url }: LoaderFunctionArgs) {
   const env = context.get(appEnv);
-  const { user, headers, database } = await workspaceRequest(env, request, url);
-  const workspaceId = params.workspaceId;
+  const gate = workspaceGate(context);
+  const { headers, database } = gate;
+  const workspaceId = gate.workspaceId;
   const draftId = getOptionalStringParam(url.searchParams, 'draft');
   if (!workspaceId || (draftId && !idSchema.safeParse(draftId).success)) throw new Response(null, { status: 404, headers });
-  const actor = { workspaceId, userId: user.id };
+  const actor = { workspaceId, userId: gate.userId };
   const language = languageFromParams(url.searchParams);
+  const resolved = resolvedWorkspace(gate);
   try {
     const startNew = url.searchParams.get('new') === '1';
-    const saved = startNew ? null : await createPolicySetups(database).read(actor, draftId ?? undefined);
+    const saved = startNew ? null : await createPolicySetups(database).read(actor, draftId ?? undefined, resolved);
     if (saved?.confirmation) return redirect(localeHref(policyFileHref(workspaceId, saved.confirmation.fileId), language), { headers });
     const wantsReview = url.searchParams.get('step') === 'review';
     const stage: SetupStage = wantsReview && readyPolicySetupDraftSchema.safeParse(saved?.draft).success ? 'review' : 'edit';
     const gazetteAvailable = Boolean(workspaceGazetteRequest(env, workspaceId));
-    const preview = stage === 'review' && saved ? await reviewPolicySetup(database, actor, saved.draft) : null;
+    const preview = stage === 'review' && saved ? await reviewPolicySetup(database, actor, saved.draft, resolved) : null;
     const denied = featureDenial(context, 'workspace.setup');
     if (denied) return data({ denied, workspaceId }, { headers });
     return data({ workspaceId, stage, draftId: saved?.id ?? crypto.randomUUID(), saved, preview, gazetteAvailable, startNew,
@@ -68,9 +70,10 @@ export async function loadPolicySetup({ context, params, request, url }: LoaderF
   }
 }
 
-async function reviewPolicySetup(database: D1Database, actor: { workspaceId: string; userId: string }, draft: PolicySetupDraft) {
+async function reviewPolicySetup(database: D1Database, actor: { workspaceId: string; userId: string },
+  draft: PolicySetupDraft, resolved?: ResolvedWorkspace) {
   if (!draft.termEn && !draft.termFr) return null;
-  const page = await readWorkspaceSetupSources(database, actor);
+  const page = await readWorkspaceSetupSources(database, actor, resolved);
   return previewPolicySetup(draft, page.items, page.hasNext);
 }
 
@@ -94,17 +97,21 @@ function submitError(error: unknown, fields: EditFields | undefined, headers: He
   return data<SetupResponse>({ error: kind, fields }, { status, headers });
 }
 
-export async function submitPolicySetup({ context, params, request, url }: ActionFunctionArgs) {
+export async function submitPolicySetup({ context, request, url }: ActionFunctionArgs) {
   requireFeature(context, 'workspace.setup');
   const env = context.get(appEnv);
-  const { user, headers, database, access } = await workspaceRequest(env, request, url);
+  const gate = workspaceGate(context);
+  // A copy: this action sets Allow on the 405, and revalidation loaders in the
+  // same request share the gate headers.
+  const headers = new Headers(gate.headers);
+  const database = gate.database;
+  const access = gate.access;
   if (request.method !== 'POST') {
     headers.set('Allow', 'POST');
     throw new Response(null, { status: 405, headers });
   }
-  const workspaceId = params.workspaceId;
-  if (!workspaceId) throw new Response(null, { status: 404, headers });
-  const actor = { workspaceId, userId: user.id };
+  const workspaceId = gate.workspaceId;
+  const actor = { workspaceId, userId: gate.userId };
   const language = languageFromParams(url.searchParams);
   let fields: EditFields | undefined;
   try {
