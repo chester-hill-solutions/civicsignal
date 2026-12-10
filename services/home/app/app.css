@@ -631,6 +631,22 @@ time { white-space: nowrap; }
 .policy-brief-preview-head { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; }
 .policy-brief-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
 .policy-brief-save-feedback:empty { position: absolute; }
+/* Brief editor narrow layout (design 6.5-6.7). At 320 the conflict banner
+   sticks under the app header instead of scrolling away, and the block
+   toolbar's secondary controls collapse into a native disclosure. */
+.policy-brief-overflow { min-inline-size: 0; }
+.policy-brief-overflow > summary { list-style: none; }
+.policy-brief-overflow > summary::-webkit-details-marker { display: none; }
+.policy-brief-overflow[open] > summary { background: var(--muted); }
+.policy-brief-overflow-menu { display: grid; gap: .5rem; min-inline-size: 0; padding-block-start: .5rem; }
+@media (width < 22rem) {
+  .policy-brief-conflict {
+    position: sticky;
+    inset-block-start: 3.5rem; /* the app shell header is h-14 */
+    z-index: 30;
+    background: var(--card);
+  }
+}
 .policy-brief-note, .policy-brief-references, .policy-brief-checks { padding-block-start: .75rem; border-block-start: 1px solid var(--border); }
 .policy-brief-references :is(h3, h4), .policy-brief-checks :is(h3, h4, h5) { font-weight: 650; }
 .policy-brief-checks { display: grid; gap: .65rem; overflow-wrap: anywhere; }
