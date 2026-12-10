@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { briefEditorCopy } from '../services/home/app/brief-editor-copy';
 import { loadBriefEditor, type BriefEditorRail, type BriefEditorReads } from '../services/home/app/brief-editor-loader.server';
 import type { BriefAccess } from '../src/web/brief-access.server';
-import type { BriefCitationResolution } from '../src/web/brief-citation';
+import { briefCitationCopy, type BriefCitationResolution } from '../src/web/brief-citation';
 import { validateBriefDocument } from '../src/web/brief-document';
 import type { PolicyBrief, PolicyBriefVersionSummary } from '../src/web/policy-briefs.server';
 
@@ -34,6 +34,102 @@ describe('brief editor copy', () => {
     const french = copyStrings(briefEditorCopy.fr);
     expect(french).toHaveLength(english.length);
     for (const text of [...english, ...french]) expect(text.trim().length).toBeGreaterThan(0);
+  });
+
+  it('fails when a key exists in one language only', () => {
+    const keys = (value: unknown, prefix = ''): string[] => {
+      if (!value || typeof value !== 'object') return [prefix];
+      return Object.entries(value).flatMap(([key, nested]) => keys(nested, prefix ? `${prefix}.${key}` : key));
+    };
+    expect(keys(briefEditorCopy.fr).sort()).toEqual(keys(briefEditorCopy.en).sort());
+  });
+
+  it('translates every plain string: identical EN/FR only for words both languages spell the same', () => {
+    // Words that are genuinely identical in English and French.
+    const shared = new Set(['Note', 'Sources', 'Sections', 'Citations']);
+    const leaves = (value: unknown, prefix = ''): Array<[string, unknown]> => {
+      if (!value || typeof value !== 'object') return [[prefix, value]];
+      return Object.entries(value).flatMap(([key, nested]) => leaves(nested, prefix ? `${prefix}.${key}` : key));
+    };
+    const french = new Map(leaves(briefEditorCopy.fr));
+    for (const [key, value] of leaves(briefEditorCopy.en)) {
+      if (typeof value !== 'string') continue;
+      if (value === french.get(key)) expect(shared.has(value), `${key} is not translated`).toBe(true);
+    }
+  });
+
+  it('leaves no English-only words in the French table', () => {
+    const englishOnly = /\b(the|your|this|and|with|nothing|save|draft|reload|changes|before|while|editing)\b/i;
+    for (const text of copyStrings(briefEditorCopy.fr)) expect(text, text).not.toMatch(englishOnly);
+  });
+});
+
+describe('brief editor Section 11 copy audit', () => {
+  // The design's approved table (docs/design/2026-12-07-brief-authoring-surface.md
+  // Section 11), row by row, for every state this editor implements.
+  it('implements the approved EN/FR copy verbatim', () => {
+    const rows: Array<[state: string, actual: string, approved: string]> = [
+      ['empty editor EN', briefEditorCopy.en.empty, 'This brief is empty. Add a heading, or ask AI to draft from your sources.'],
+      ['empty editor FR', briefEditorCopy.fr.empty, 'Cette note de breffage est vide. Ajoutez un titre ou demandez à l’IA de préparer un brouillon à partir de vos sources.'],
+      ['drafting EN', briefEditorCopy.en.drafting, 'Unsaved changes.'],
+      ['drafting FR', briefEditorCopy.fr.drafting, 'Modifications non enregistrées.'],
+      ['saving EN', briefEditorCopy.en.saving, 'Saving…'],
+      ['saving FR', briefEditorCopy.fr.saving, 'Enregistrement…'],
+      ['saved draft EN', briefEditorCopy.en.savedDraft, 'Draft saved.'],
+      ['saved draft FR', briefEditorCopy.fr.savedDraft, 'Brouillon enregistré.'],
+      ['saved final EN', briefEditorCopy.en.savedFinal, 'Brief saved as final.'],
+      ['saved final FR', briefEditorCopy.fr.savedFinal, 'Note de breffage enregistrée comme finale.'],
+      ['AI running EN', briefEditorCopy.en.aiRunning, 'AI is drafting a proposal…'],
+      ['AI running FR', briefEditorCopy.fr.aiRunning, 'L’IA prépare une proposition…'],
+      ['AI proposal ready EN', briefEditorCopy.en.proposalReady, 'AI proposal ready. Review each block.'],
+      ['AI proposal ready FR', briefEditorCopy.fr.proposalReady, 'Proposition de l’IA prête. Vérifiez chaque bloc.'],
+      ['conflict EN', briefEditorCopy.en.conflict, 'This brief changed while you were editing. Your text is still here. Copy it, or reload the saved version.'],
+      ['conflict FR', briefEditorCopy.fr.conflict, 'Cette note a changé pendant votre rédaction. Votre texte est conservé. Copiez-le ou rechargez la version enregistrée.'],
+      ['conflict action copy EN', briefEditorCopy.en.copyMine, 'Copy my text'],
+      ['conflict action copy FR', briefEditorCopy.fr.copyMine, 'Copier mon texte'],
+      ['conflict action reload EN', briefEditorCopy.en.reloadSaved, 'Reload saved version'],
+      ['conflict action reload FR', briefEditorCopy.fr.reloadSaved, 'Recharger la version enregistrée'],
+      ['unverified marker EN', briefEditorCopy.en.unverified, 'Unverified - no source yet.'],
+      ['unverified marker FR', briefEditorCopy.fr.unverified, 'Non vérifié - aucune source pour l’instant.'],
+      ['broken citation chip EN', briefEditorCopy.en.brokenChip, 'Source unavailable'],
+      ['broken citation chip FR', briefEditorCopy.fr.brokenChip, 'Source indisponible'],
+      ['broken citation detail EN', briefEditorCopy.en.brokenDetail, 'This citation no longer resolves. Remove it or relink it before saving as final.'],
+      ['broken citation detail FR', briefEditorCopy.fr.brokenDetail, 'Cette citation ne se résout plus. Retirez-la ou reliez-la avant d’enregistrer comme finale.'],
+      ['drift EN', briefEditorCopy.en.drift, 'The source has changed since this was cited.'],
+      ['drift FR', briefEditorCopy.fr.drift, 'La source a changé depuis cette citation.'],
+      ['read-only EN', briefEditorCopy.en.readOnly, 'Only authors and editors can edit this brief.'],
+      ['read-only FR', briefEditorCopy.fr.readOnly, 'Seuls les auteurs et les réviseurs peuvent modifier cette note.'],
+      ['accept EN', briefEditorCopy.en.proposalAccept, 'Accept'],
+      ['accept FR', briefEditorCopy.fr.proposalAccept, 'Accepter'],
+      ['reject EN', briefEditorCopy.en.proposalReject, 'Reject'],
+      ['reject FR', briefEditorCopy.fr.proposalReject, 'Rejeter'],
+      ['accept all EN', briefEditorCopy.en.proposalAcceptAll, 'Accept all'],
+      ['accept all FR', briefEditorCopy.fr.proposalAcceptAll, 'Tout accepter'],
+      ['cite EN', briefEditorCopy.en.cite, 'Cite'],
+      ['cite FR', briefEditorCopy.fr.cite, 'Citer'],
+      ['add note EN', briefEditorCopy.en.addNote, 'Add note'],
+      ['add note FR', briefEditorCopy.fr.addNote, 'Ajouter une note'],
+      ['stale proposal EN', briefEditorCopy.en.proposalStale, 'This proposal was made from an older version. It can’t be applied; regenerate it.'],
+      ['stale proposal FR', briefEditorCopy.fr.proposalStale, 'Cette proposition provient d’une version antérieure. Elle ne peut pas être appliquée ; générez-la de nouveau.'],
+      ['AI unavailable fallback EN', briefEditorCopy.en.proposalFallback, 'AI is unavailable right now. A grouped outline is shown instead.'],
+      ['AI unavailable fallback FR', briefEditorCopy.fr.proposalFallback, 'L’IA est indisponible pour le moment. Une structure regroupée est affichée à la place.'],
+      ['official source link EN', briefEditorCopy.en.openOfficial, 'Open official source'],
+      ['official source link FR', briefEditorCopy.fr.openOfficial, 'Ouvrir la source officielle'],
+      ['unofficial transcript caveat EN', briefCitationCopy.en['unofficial-transcript'], 'Unofficial transcript - the official record is authoritative.'],
+      ['unofficial transcript caveat FR', briefCitationCopy.fr['unofficial-transcript'], 'Transcription non officielle - le compte rendu officiel fait foi.'],
+    ];
+    for (const [state, actual, approved] of rows) expect(actual, state).toBe(approved);
+  });
+
+  it('records the reviewed deviations instead of silently drifting', () => {
+    // D12 (CoS ruling 2026-12-07) also blocks a final save on unverified
+    // markers, so the approved sentence is extended, never replaced.
+    expect(briefEditorCopy.en.finalBlocked.startsWith('Can’t save as final while a citation is broken')).toBe(true);
+    expect(briefEditorCopy.fr.finalBlocked.startsWith('Impossible d’enregistrer comme finale tant qu’une citation est brisée')).toBe(true);
+    // "Add source" has no v1 control: a source already saved to the file is
+    // attached with Cite from the rail; Add note is the only separate action.
+    expect(briefEditorCopy.en.cite).toBe('Cite');
+    expect(briefEditorCopy.en.addNote).toBe('Add note');
   });
 });
 
@@ -127,6 +223,34 @@ describe('brief editor UI contract', () => {
   it('renders read-only when the access helper denies write or the head is final', () => {
     expect(editor).toContain("const readOnly = !access.canWrite || brief.status === 'final';");
     expect(editor).toContain('readOnly');
+  });
+
+  it('renders a viewer no write controls: no save, proposal modes, block edits or note add', () => {
+    expect(editor).toContain('{!readOnly && <SaveControls');
+    expect(editor).toContain('{!readOnly && <ProposalPanel');
+    expect(editor).toContain('readOnly={readOnly}');
+    expect(editor).toContain('editable={!readOnly}');
+    expect(editor).toContain('if (readOnly || saveFetcher.state');
+    // The read branch renders ReadBlock only: no editor inputs, no add/move/remove.
+    const readBranch = editor.slice(editor.indexOf('? <div className="grid gap-3" lang={briefLanguage}>'),
+      editor.indexOf(': <ol className="grid gap-3">'));
+    expect(readBranch).toContain('<ReadBlock');
+    for (const writeControl of ['BlockEditor', 'onRemove', 'onMove', 'onTypeChange', 'addBlock', 'citation-removed']) {
+      expect(readBranch).not.toContain(writeControl);
+    }
+  });
+
+  it('keeps the read surfaces a viewer needs: status chips, references, unverified markers and final-guard reasons', () => {
+    expect(editor).toContain('<ReferenceList');
+    expect(editor).toContain('<FinalGuardSummary');
+    expect(editor).toContain('editable={false}');
+    expect(editor).toContain('data-unverified-run');
+    expect(editor).toContain('{t.unverified} {run.text}');
+    expect(editor).toContain('t.citationStatus[status]');
+    expect(editor).toContain('t.openOfficial');
+    expect(editor).toContain('briefCitationCopy[language][display.caveat]');
+    // Removing a citation is the chip's only control, and it is writer-only.
+    expect(editor).toMatch(/{editable && onRemove && <Button[^>]*onPress={onRemove}/);
   });
 
   it('renders citations through the canonical display module and numbering owner', () => {

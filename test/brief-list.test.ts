@@ -1,8 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+// The route is a .tsx module; the tooling tsconfig has no JSX setting, so the
+// import is untyped here even though vitest compiles it. The streaming contract
+// is asserted behaviourally below, not by the compiler.
+// @ts-expect-error -- .tsx route imported from a .ts test file.
+import { loadBriefLists } from '../services/home/app/routes/policy-saved-briefs';
+import type { BriefAccess, BriefActor } from '../src/web/brief-access.server';
 import { briefSourceKey } from '../src/web/brief-citation';
 import { briefDocumentFingerprint, validateBriefDocument } from '../src/web/brief-document';
-import { createPolicyBriefs } from '../src/web/policy-briefs.server';
+import { createPolicyBriefs, type PolicyBriefSummary } from '../src/web/policy-briefs.server';
+import type { SavedPolicyBriefSummary } from '../src/web/policy-saved-briefs.server';
 import { briefEditorDocumentForSave } from '../services/home/app/brief-editor-state';
 import { seedBriefDocument } from '../services/home/app/brief-seed';
 import { policyBriefCopy } from '../services/home/app/policy-brief-copy';
@@ -30,6 +37,22 @@ describe('brief copy', () => {
   it('keeps EN and FR in parity for the list and the prepare surface: same keys, types and function arity', () => {
     expect(copyShape(savedBriefCopy.fr)).toEqual(copyShape(savedBriefCopy.en));
     expect(copyShape(policyBriefCopy.fr)).toEqual(copyShape(policyBriefCopy.en));
+  });
+
+  it('fails on a key that exists in one language only', () => {
+    const keys = (value: unknown, prefix = ''): string[] => {
+      if (!value || typeof value !== 'object') return [prefix];
+      return Object.entries(value).flatMap(([key, nested]) => keys(nested, prefix ? `${prefix}.${key}` : key));
+    };
+    expect(keys(savedBriefCopy.fr).sort()).toEqual(keys(savedBriefCopy.en).sort());
+    expect(keys(policyBriefCopy.fr).sort()).toEqual(keys(policyBriefCopy.en).sort());
+  });
+
+  it('leaves no English-only words in the French tables', () => {
+    const englishOnly = /\b(the|your|this|and|with|nothing|save|draft|reload|changes|before|while|editing)\b/i;
+    for (const table of [savedBriefCopy, policyBriefCopy]) {
+      for (const text of copyStrings(table.fr)) expect(text, text).not.toMatch(englishOnly);
+    }
   });
 
   it('has a non-empty string for every leaf in both languages', () => {
@@ -135,8 +158,9 @@ describe('authored brief list route contract', () => {
     expect(list).toMatch(/<h3 id="authored-briefs-title">/);
     expect(list).toMatch(/<h3 id="saved-snapshots-title">/);
     expect(list.indexOf('id="authored-briefs-title"')).toBeLessThan(list.indexOf('id="saved-snapshots-title"'));
-    expect(list).toContain('createPolicyBriefs(database).list(actor, authored)');
-    expect(list).toContain('createSavedPolicyBriefs(database).list(actor, before)');
+    expect(list).toContain('loadBriefLists(actor, { authored, before }');
+    expect(list).toContain('briefs.list(briefActor, cursor)');
+    expect(list).toContain('savedBriefs.list(fileActor, cursor)');
   });
 
   it('shows each authored brief with status, language, version, updated time and author', () => {
@@ -147,7 +171,7 @@ describe('authored brief list route contract', () => {
   });
 
   it('offers New brief only with write capability and leaves the row filter to the repositories', () => {
-    expect(list).toContain('const { workspace, file, canWrite } = await createBriefAccess(database).access(actor);');
+    expect(list).toContain('const { workspace, file, canWrite } = access;');
     expect(list).toContain('{canWrite && <div className="policy-file-header-actions">');
     for (const forbidden of ['role_id', 'canWritePolicy', "status = 'final'", 'requireWorkspaceRole']) {
       expect(list).not.toContain(forbidden);
@@ -157,8 +181,8 @@ describe('authored brief list route contract', () => {
   it('keeps one cursor per group and preserves the other group’s cursor', () => {
     expect(list).toContain("url.searchParams.get('authored')");
     expect(list).toContain("url.searchParams.get('before')");
-    expect(list).toContain('pageHref(listHref, { authored: authoredNextCursor, before })');
-    expect(list).toContain('pageHref(listHref, { authored, before: nextCursor })');
+    expect(list).toContain('pageHref(listHref, { authored: page.nextCursor, before })');
+    expect(list).toContain('pageHref(listHref, { authored, before: page.nextCursor })');
   });
 
   it('opens an authored brief in the editor route, so a viewer lands on the same read-only page', () => {
@@ -166,10 +190,99 @@ describe('authored brief list route contract', () => {
     expect(workspaceCopy).toContain('savedBriefHref(workspaceId, fileId, briefId)}/edit');
   });
 
+  it('has no hardcoded English text nodes: every label comes from the copy tables', () => {
+    for (const file of [list, source('brief-editor.tsx')]) {
+      expect(file).not.toMatch(/>[A-Z][a-z]+( [a-z]+)+[^<{]*</);
+    }
+  });
+
+  it('streams both group lists through Suspense and Await, each with a fallback and an error UI', () => {
+    expect(list.match(/<Suspense/g) ?? []).toHaveLength(2);
+    expect(list.match(/fallback=/g) ?? []).toHaveLength(2);
+    expect(list.match(/errorElement=/g) ?? []).toHaveLength(2);
+    expect(list).toContain('<Await resolve={deferred.authored}');
+    expect(list).toContain('<Await resolve={deferred.snapshots}');
+  });
+
   it('has 44px targets on the new controls', () => {
     expect(list).toContain("buttonVariants({ size: 'touch' })");
     expect(list).toContain('min-h-11');
     expect(prepare).toContain('size="touch" variant="outline"');
+  });
+});
+
+describe('brief list loader streaming', () => {
+  // Mirrors the route's BriefListReads so the fakes are checked against a shape
+  // even though the .tsx import itself is untyped in this project.
+  type AuthoredPage = { briefs: PolicyBriefSummary[]; nextCursor: string | null };
+  type SnapshotPage = { briefs: SavedPolicyBriefSummary[]; nextCursor: string | null };
+  type ListReads = {
+    access: (actor: BriefActor) => Promise<BriefAccess>;
+    authored: (actor: BriefActor, cursor?: string) => Promise<AuthoredPage>;
+    snapshots: (actor: BriefActor, cursor?: string) => Promise<SnapshotPage>;
+  };
+  const access: BriefAccess = { workspace: { id: 'ws', name: 'Workspace', role: 'member' },
+    file: { id: 'file', title: 'File' }, canRead: true, canWrite: true, canReadDrafts: true, canReadFinalOnly: false };
+  const actor = { workspaceId: 'ws', fileId: 'file', userId: 'user' };
+
+  function pending<T>() {
+    let resolve: (value: T) => void = () => {};
+    const promise = new Promise<T>(done => { resolve = done; });
+    return { promise, resolve };
+  }
+
+  it('first paint: awaits access only and returns both list pages pending with their own cursor', async () => {
+    const authored = pending<AuthoredPage>();
+    const snapshots = pending<SnapshotPage>();
+    let accessLoaded = false;
+    const reads: ListReads = {
+      access: async () => { accessLoaded = true; return access; },
+      authored: (_actor, cursor) => { expect(accessLoaded).toBe(true); expect(cursor).toBe('authored-cursor'); return authored.promise; },
+      snapshots: (_actor, cursor) => { expect(accessLoaded).toBe(true); expect(cursor).toBe('before-cursor'); return snapshots.promise; },
+    };
+    const result = await loadBriefLists(actor, { authored: 'authored-cursor', before: 'before-cursor' }, reads);
+    expect(result.access).toBe(access);
+    expect(result.deferred.authored).toBe(authored.promise);
+    expect(result.deferred.snapshots).toBe(snapshots.promise);
+    let settled = false;
+    void result.deferred.snapshots.then(() => { settled = true; });
+    await Promise.resolve();
+    expect(settled).toBe(false);
+    snapshots.resolve({ briefs: [], nextCursor: null });
+    await expect(result.deferred.snapshots).resolves.toEqual({ briefs: [], nextCursor: null });
+  });
+
+  it('passes an absent cursor as undefined, so each repository pages from the start', async () => {
+    const cursors: (string | undefined)[] = [];
+    await loadBriefLists(actor, {}, {
+      access: async () => access,
+      authored: (_actor: BriefActor, cursor?: string) => { cursors.push(cursor); return Promise.resolve({ briefs: [], nextCursor: null }); },
+      snapshots: (_actor: BriefActor, cursor?: string) => { cursors.push(cursor); return Promise.resolve({ briefs: [], nextCursor: null }); },
+    });
+    expect(cursors).toEqual([undefined, undefined]);
+  });
+
+  it('does not resolve while the access read is pending', async () => {
+    const never = new Promise<BriefAccess>(() => {});
+    const load = loadBriefLists(actor, {}, {
+      access: () => never,
+      authored: async () => { throw new Error('must not start'); },
+      snapshots: async () => { throw new Error('must not start'); },
+    });
+    let done = false;
+    void load.then(() => { done = true; });
+    await Promise.resolve();
+    expect(done).toBe(false);
+  });
+
+  it('leaves a rejected list read to its own Await boundary instead of failing the loader', async () => {
+    const result = await loadBriefLists(actor, {}, {
+      access: async () => access,
+      authored: async () => { throw new Error('authored failed'); },
+      snapshots: async () => ({ briefs: [], nextCursor: null }),
+    });
+    await expect(result.deferred.authored).rejects.toThrow('authored failed');
+    await expect(result.deferred.snapshots).resolves.toEqual({ briefs: [], nextCursor: null });
   });
 });
 

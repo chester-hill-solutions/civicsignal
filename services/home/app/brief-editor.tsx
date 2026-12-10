@@ -254,7 +254,7 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
       onCopy={copyMyText} onReload={reloadSaved} />}
 
     <p className="policy-brief-save-feedback" role="status" aria-live="polite">
-      {announcementText(t, state.announcement) || finalBlockerText(t, state)}
+      {announcementText(t, state.announcement) || (readOnly ? '' : finalBlockerText(t, state))}
     </p>
     <p className="muted" aria-live="polite">{statusLine}</p>
     {failureLine && <p className="muted" role="alert">{failureLine}</p>}
@@ -262,6 +262,7 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
     <div className="grid min-w-0 gap-6 lg:grid-cols-3">
       <div className="grid min-w-0 gap-6 lg:col-span-2">
         {!readOnly && <SaveControls t={t} state={state} hint={saveHint} onSave={save} />}
+        {readOnly && <FinalGuardSummary t={t} state={state} />}
         <BlockList t={t} language={language} briefLanguage={brief.language} document={state.document}
           readOnly={readOnly} numbers={numbers} resolution={state.citationResolution} dispatch={dispatch} addBlock={addBlock}
           newBlockType={newBlockType} onNewBlockType={setNewBlockType} onTarget={setTarget} />
@@ -283,6 +284,24 @@ function finalBlockerText(t: BriefEditorCopy, state: BriefEditorState): string {
   const blockers = briefFinalBlockers(state.document, state.citationResolution);
   if (blockers.length === 0) return '';
   return `${t.finalBlockTitle} ${blockers.map(blocker => t.finalBlockers[blocker]).join(' ')}`;
+}
+
+/**
+ * The final guard's reasons for a reader: the same list SaveControls shows a
+ * writer, without the save buttons. It stays visible read-only so a viewer can
+ * see why a document is not finalizable, next to the reference list that
+ * resolves the citations.
+ */
+function FinalGuardSummary({ t, state }: { t: BriefEditorCopy; state: BriefEditorState }) {
+  const blockers = briefFinalBlockers(state.document, state.citationResolution);
+  if (blockers.length === 0) return null;
+  return <div className="workspace-notice" role="status">
+    <p>{t.finalBlockTitle}</p>
+    <ul className="grid list-disc gap-1 ps-5">
+      {blockers.map(blocker => <li key={blocker}>{t.finalBlockers[blocker]}</li>)}
+    </ul>
+    <p className="muted">{t.finalBlocked}</p>
+  </div>;
 }
 
 function saveHintFor(t: BriefEditorCopy, state: BriefEditorState, notice: 'empty' | 'invalid' | null, marks: number): string {
