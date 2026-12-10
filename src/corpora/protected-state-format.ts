@@ -38,18 +38,20 @@ export class ProtectedStateError extends Error {
 }
 function assert(value: unknown, code: string): asserts value { if (!value) throw new ProtectedStateError(code); }
 
+/** Validate sealed auth-row columns; extracted from rowValues so its complexity stays bounded. */
+function assertAuthRow(row: Record<string, unknown>): void {
+  assert(typeof row['key_hash'] === 'string' && digestPattern.test(row['key_hash']) && ['active','revoked'].includes(String(row['status'])), 'INVALID_AUTH_ROW');
+  assert(row['expires_at'] === undefined || row['expires_at'] === null || Number.isSafeInteger(row['expires_at']), 'INVALID_AUTH_ROW');
+  let caps: unknown; try { caps = JSON.parse(String(row['capabilities'])); } catch { throw new ProtectedStateError('INVALID_AUTH_ROW'); }
+  assert(Array.isArray(caps) && caps.every(value => typeof value === 'string'), 'INVALID_AUTH_ROW');
+}
 function rowValues(table: Table, row: Record<string, unknown>, format: ProtectedFormat = PROTECTED_FORMAT): Scalar[] {
   const values = tableFormats[format][table].map(name => row[name]);
   assert(values.every(value => value === null || typeof value === 'string' || typeof value === 'number' && Number.isSafeInteger(value)), 'INVALID_PROTECTED_VALUE');
   if(table!=='corpus_runs'&&table!=='corpus_changes'&&table!=='sqlite_sequence')assert(typeof values[0]==='string'&&values[0].length>0,'INVALID_PROTECTED_ID');
   if ('corpus_id' in row) assert(row['corpus_id'] === corpus, 'UNSUPPORTED_CORPUS_IDENTITY');
   if (table === 'corpus_mutations') assert(row['payload'] === null && typeof row['completed_at'] === 'string', 'PENDING_OUTBOX');
-  if (table === 'workspace_api_key') {
-    assert(typeof row['key_hash'] === 'string' && digestPattern.test(row['key_hash']) && ['active','revoked'].includes(String(row['status'])), 'INVALID_AUTH_ROW');
-    assert(row['expires_at'] === undefined || row['expires_at'] === null || Number.isSafeInteger(row['expires_at']), 'INVALID_AUTH_ROW');
-    let caps: unknown; try { caps = JSON.parse(String(row['capabilities'])); } catch { throw new ProtectedStateError('INVALID_AUTH_ROW'); }
-    assert(Array.isArray(caps) && caps.every(value => typeof value === 'string'), 'INVALID_AUTH_ROW');
-  }
+  if (table === 'workspace_api_key') assertAuthRow(row);
   if (table === 'corpus_runs' || table === 'corpus_changes') assert(typeof row['id'] === 'number' && row['id'] > 0, 'INVALID_HISTORY_ID');
   if (table === 'sqlite_sequence') assert(history.includes(row['name'] as typeof history[number]) && typeof row['seq'] === 'number' && row['seq'] >= 0, 'INVALID_SEQUENCE');
   return values as Scalar[];
