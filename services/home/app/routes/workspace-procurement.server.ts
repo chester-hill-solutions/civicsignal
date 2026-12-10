@@ -10,7 +10,8 @@ import type { ProcurementDatabase } from '../../../../src/procurement/store';
 import { workspaceGate } from '../middleware.server';
 import { readWorkspaceForm } from '../workspace.server';
 
-type Scope = 'pursuit' | 'alerts' | 'organization';
+/** The three procurement watch surfaces. One route module serves all of them. */
+export type ProcurementWatchScope = 'pursuit' | 'alerts' | 'organization';
 
 /** The procurement D1 binding, or an explicit not-connected error the route boundary can name. */
 export function procurementStore(context: Parameters<typeof workspaceGate>[0]): ProcurementDatabase {
@@ -57,7 +58,7 @@ export function procurementOrganizationParam(value: string | null): string | nul
   return /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(id) ? id : null;
 }
 
-export async function loadProcurementWatch(context: Parameters<typeof workspaceGate>[0], request: Request, scope: Scope) {
+export async function loadProcurementWatch(context: Parameters<typeof workspaceGate>[0], request: Request, scope: ProcurementWatchScope) {
   const gate = workspaceGate(context);
   const url = new URL(request.url);
   const view = await withProcurementStore(context, db => readProcurementWatchHome(db, {

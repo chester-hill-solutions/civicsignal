@@ -1,9 +1,17 @@
 import { ProcurementRouteErrorBoundary, ProcurementWatchRoute } from '../workspace-procurement';
-import { loadProcurementWatch, procurementWatchAction } from './workspace-procurement.server';
+import { loadProcurementWatch, procurementWatchAction, type ProcurementWatchScope } from './workspace-procurement.server';
 import type { Route } from './+types/workspace-procurement';
 
+/** The watch scope a workspace URL selects: alerts and organization are suffixes of the pursuit surface. */
+function scopeFromPath(pathname: string): ProcurementWatchScope {
+  const path = pathname.replace(/\/+$/, '');
+  if (path.endsWith('/alerts')) return 'alerts';
+  if (path.endsWith('/organization')) return 'organization';
+  return 'pursuit';
+}
+
 export async function loader({ context, request }: Route.LoaderArgs) {
-  return loadProcurementWatch(context, request, 'pursuit');
+  return loadProcurementWatch(context, request, scopeFromPath(new URL(request.url).pathname));
 }
 
 export async function action({ context, request }: Route.ActionArgs) {
@@ -13,7 +21,7 @@ export async function action({ context, request }: Route.ActionArgs) {
 export function headers({ loaderHeaders }: Route.HeadersArgs) { return loaderHeaders; }
 
 export default function Route() {
-  return <ProcurementWatchRoute scope="pursuit" />;
+  return <ProcurementWatchRoute />;
 }
 
 export function ErrorBoundary() {
