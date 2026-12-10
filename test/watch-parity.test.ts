@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { PolicyWatchStateKind } from '../src/web/policy-watch-state';
-import { watchResultCopy, watchResultMessage, watchStateLabels, watchStateReasons, type WatchResultKind } from '../services/home/app/watch-state-copy';
+import { watchResultCopy, watchResultMessage, watchStateLabels, watchStateReasons, watchTime, type WatchResultKind } from '../services/home/app/watch-state-copy';
 
 // Import the TSX component through vi.importActual: this test lives in the
 // shared .ts program, which has no JSX setting (the pattern
@@ -140,7 +140,9 @@ describe('watch vocabulary domains', () => {
 
   it('Procurement watch keeps its own domain and adopts no policy watch string', () => {
     const file = source('services/home/app/workspace-procurement.tsx');
-    expect(file).not.toContain('watch-state-copy');
+    // Procurement shares the time helper (the vocabulary ruling below), never a label.
+    expect(file).not.toContain('watchStateLabels');
+    expect(file).not.toContain('watchResultCopy');
     for (const language of languages) {
       for (const state of states) expect(file).not.toContain(watchStateLabels[language][state]);
       for (const state of resultStates) expect(file).not.toContain(watchResultCopy[language][state]);
@@ -148,5 +150,57 @@ describe('watch vocabulary domains', () => {
     for (const event of ['new', 'changed', 'planned', 'acan', 'awarded']) {
       expect(file).toContain(`${event}:`);
     }
+  });
+});
+
+/**
+ * Time display parity.
+ *
+ * One voice per surface used to mean one date format per surface: the
+ * Watchlist already rendered Toronto, while the Followed provisions tab, the
+ * Canada Gazette tab and Procurement rendered UTC (Procurement even appended a
+ * literal ' UTC'). The product ruling is America/Toronto everywhere, so all
+ * four now delegate to watchTime.
+ */
+describe('watch time parity', () => {
+  const instant = '2026-12-03T14:30:00Z';
+  const timeSurfaces = [
+    ['workspace watchlist', 'services/home/app/routes/workspace-watchlist.tsx'],
+    ['Followed provisions tab', 'services/home/app/routes/policy-watch.tsx'],
+    ['Canada Gazette tab', 'services/home/app/policy-gazette-view.tsx'],
+    ['Procurement watch', 'services/home/app/workspace-procurement.tsx'],
+  ] as const;
+
+  for (const language of languages) {
+    it(`${language}: one instant reads the same on all four surfaces`, () => {
+      const expected = watchTime(instant, language);
+      // Same words from the same helper, whether it got an ISO string or epoch ms.
+      expect(watchTime(instant, language)).toBe(expected);
+      expect(watchTime(Date.parse(instant), language)).toBe(expected);
+      // Toronto, not UTC: 14:30Z is 09:30 in December.
+      expect(expected).toContain(language === 'fr' ? '09 h 30' : '9:30');
+      for (const [name, sourcePath] of timeSurfaces) {
+        const file = source(sourcePath);
+        expect(file, name).toContain('watchTime');
+        // No surface keeps a private formatter beside the shared one.
+        expect(file, name).not.toContain('Intl.DateTimeFormat');
+      }
+    });
+  }
+
+  it('renders the DST boundary at Toronto wall-clock hours (EST then EDT)', () => {
+    // 2026-03-08: 02:00 EST becomes 03:00 EDT.
+    expect(watchTime('2026-03-08T06:59:00Z', 'en')).toContain('1:59 a.m.');
+    expect(watchTime('2026-03-08T07:00:00Z', 'en')).toContain('3:00 a.m.');
+    expect(watchTime('2026-03-08T06:59:00Z', 'fr')).toContain('01 h 59');
+    expect(watchTime('2026-03-08T07:00:00Z', 'fr')).toContain('03 h 00');
+  });
+
+  it('keeps a date-only value on its calendar date in both languages', () => {
+    // Intl reads '2026-12-09' as UTC midnight; Toronto would render December 8.
+    expect(watchTime('2026-12-09', 'en')).toBe('Dec 9, 2026');
+    expect(watchTime('2026-12-09', 'fr')).toBe('9 déc. 2026');
+    expect(watchTime('2026-12-09T00:00:00Z', 'en')).toContain('Dec 8');
+    expect(watchTime('2026-12-09T00:00:00Z', 'fr')).toContain('8 déc.');
   });
 });

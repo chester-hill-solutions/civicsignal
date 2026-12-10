@@ -8,6 +8,7 @@ import { procurementStoreStateFromError, unreadWatchItems, watchEmptyState } fro
 import { SectionHeader } from '../components/ui/section-header';
 import { WorkspaceEmpty } from '../components/ui/workspace-empty';
 import { useAppLanguage } from './root';
+import { watchTime } from './watch-state-copy';
 import './procurement.css';
 
 const copy = {
@@ -122,24 +123,6 @@ const copy = {
 type Scope = 'pursuit' | 'alerts' | 'organization';
 type Copy = typeof copy.en | typeof copy.fr;
 
-function fmtDate(value: string | null | undefined, lang: 'en' | 'fr') {
-  if (!value) return '';
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return value;
-  return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-CA' : 'en-CA', {
-    year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
-  }).format(date);
-}
-
-function fmtDateTime(value: string | null | undefined, lang: 'en' | 'fr') {
-  if (!value) return '';
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return value;
-  return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-CA' : 'en-CA', {
-    year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
-  }).format(date) + ' UTC';
-}
-
 function isToday(item: WatchViewItem) {
   return item.action.verdict === 'yes' || item.action.verdict === 'caution';
 }
@@ -174,7 +157,7 @@ function WatchRow({ item, lang, t, canUnwatch }: {
       </form>}
     </div>
     {display.deadline && <div className="proc-watch-side">
-      <span className="proc-watch-act">{t.actBy} {fmtDate(display.deadline, lang)}</span>
+      <span className="proc-watch-act">{t.actBy} {watchTime(display.deadline, lang)}</span>
       {display.daysLeft != null && <span className={'proc-watch-days ' + (display.daysLeft <= 7 ? 'is-warn' : '')}>{display.daysLeft} {lang === 'fr' ? 'jours' : 'days'}</span>}
     </div>}
   </article>;
@@ -209,7 +192,7 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
   });
   const today = scope === 'pursuit' ? items.filter(isToday) : [];
   const week = scope === 'pursuit' ? items.filter(item => !isToday(item)) : items;
-  const reviewed = view.reviewedAt ? fmtDateTime(view.reviewedAt, lang) : null;
+  const reviewed = view.reviewedAt ? watchTime(view.reviewedAt, lang) : null;
   const canUnwatch = scope !== 'organization';
   // returnTo is also '/', a workspace path or an anchor; "Back to the record"
   // only makes sense when it really is a record. The other view links keep it.
@@ -223,7 +206,7 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
             <p className="proc-watch-sub">
               <strong className="proc-watch-count">{view.unreadCount}</strong> {t.unread}
               <span aria-hidden="true">·</span>
-              <span>{t.since} {fmtDateTime(view.since, lang)}</span>
+              <span>{t.since} {watchTime(view.since, lang)}</span>
               {reviewed && <><span aria-hidden="true">·</span><span>{t.reviewedAt} {reviewed}</span></>}
             </p>
           </div>
@@ -253,7 +236,7 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
         <div className="proc-watch-card proc-watch-card--first">
           <h2>{t.scope}</h2>
           <div className="proc-watch-item"><span className="proc-name">{scope === 'organization' ? t.organizationScope : t.pursuitScope}</span><span className="proc-state">{scope === 'organization' ? organizationLabel : `${view.watchedCount} ${t.watched}`}</span></div>
-          <div className="proc-watch-item"><span className="proc-name">{t.since}</span><span className="proc-state">{fmtDateTime(view.since, lang)}</span></div>
+          <div className="proc-watch-item"><span className="proc-name">{t.since}</span><span className="proc-state">{watchTime(view.since, lang)}</span></div>
           <div className="proc-watch-item"><span className="proc-name">{t.lastReviewed}</span><span className="proc-state">{reviewed ?? '—'}</span></div>
         </div>
         <div className="proc-watch-card">

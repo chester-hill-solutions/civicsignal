@@ -12,6 +12,7 @@ import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { policyFileTabLabels } from '../policy-file-copy';
 import { WatchResultText } from '../watch-presentation';
+import { watchTime } from '../watch-state-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyWatchHref } from '../workspace-paths';
 import { workspaceStatuteRequest, type WorkspaceRetrievalFailure } from '../workspace-statute.server';
@@ -113,17 +114,9 @@ export function meta({ location }: Route.MetaArgs) {
   return [{ title: `${copy[languageFromParams(new URLSearchParams(location.search))].title} · CivicSignal` }];
 }
 
-function useUtcFormat(language: Language) {
-  const format = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
-    month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short',
-  });
-  const date = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'medium', timeZone: 'UTC' });
-  return (value: string) => <time dateTime={value}>{(value.length === 10 ? date : format).format(new Date(value))}</time>;
-}
-
 function ChangeCheck({ check, language }: { check: SavedWatchCheck; language: Language }) {
   const t = copy[language];
-  const time = useUtcFormat(language);
+  const time = (value: string) => <time dateTime={value}>{watchTime(value, language)}</time>;
   return <div className="watch-check-result">
     <p className="muted">{t.checkedAt} {time(check.checkedAt)}</p>
     <p>{t.window} {time(check.recordedWindow.since)} – {time(check.recordedWindow.until)}</p>
