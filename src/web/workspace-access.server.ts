@@ -2,6 +2,7 @@ import { canAccessWorkspaceFeature, getWorkspaceMemberRoleId, getWorkspacesForUs
 import { EmailSchema } from '@chester-hill-solutions/validation';
 import { drizzle } from 'drizzle-orm/d1';
 import { assignableWorkspaceRoles, workspaceRoles, type WorkspaceRole } from './workspace-role-policy';
+import { workspacePermissionPredicate, workspaceRoleList } from './workspace-permissions';
 
 export type WorkspaceSummary = { id: string; name: string; role: WorkspaceRole };
 export type WorkspaceMember = { membershipId: string; userId: string; name: string; email: string; role: WorkspaceRole };
@@ -49,25 +50,15 @@ async function readDatabase<T>(operation: Promise<T>): Promise<T> {
   return operation.catch(() => { throw new WorkspaceAccessError('unavailable'); });
 }
 
-// As in the CHS feature check, a workspace rule takes priority over the global default.
-function managerPermission(feature: typeof featureIds.read | typeof featureIds['manage-members']) {
-  return `COALESCE((
-    SELECT permission.allowed FROM workspace_feature_permission AS permission
-    WHERE permission.role_id = role.id AND permission.feature_id = '${feature}'
-      AND (permission.workspace_id = membership.workspace_id OR permission.workspace_id IS NULL)
-    ORDER BY permission.workspace_id IS NULL LIMIT 1
-  ), 0) = 1`;
-}
-
 // Resolve the acting role and both permissions in the same statement as the directory read or write.
 const actingManager = `WITH manager AS (
   SELECT membership.user_id, role.rank
   FROM workspace_member AS membership
   JOIN workspace_role AS role ON role.id = membership.role_id
   WHERE membership.workspace_id = ?1 AND membership.user_id = ?2
-    AND role.workspace_id IS NULL AND role.id IN ('owner', 'admin')
-    AND ${managerPermission(featureIds.read)}
-    AND ${managerPermission(featureIds['manage-members'])}
+    AND role.workspace_id IS NULL AND role.id IN (${workspaceRoleList('workspace.members.manage')})
+    AND ${workspacePermissionPredicate(featureIds.read, 'role.id', 'membership.workspace_id')}
+    AND ${workspacePermissionPredicate(featureIds['manage-members'], 'role.id', 'membership.workspace_id')}
 )`;
 
 const manageableTarget = `current.workspace_id IS NULL AND current.id IN ('admin', 'member', 'viewer')

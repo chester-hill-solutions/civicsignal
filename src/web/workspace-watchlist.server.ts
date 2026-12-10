@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { RequestInputError } from '../http';
-import { allowedPolicyFileMember } from './policy-files.server';
+import { allowedWorkspaceMember } from './workspace-permissions';
 import { gazettePage } from './policy-gazette';
 import { policySetupDraftSchema } from './policy-setup';
 import { derivePolicyWatchStates, type PolicyWatchLane, type PolicyWatchState, type PolicyWatchStateKind } from './policy-watch-state';
@@ -34,7 +34,7 @@ function matchesCheckState(result: WorkspaceWatchResult, state: WorkspaceWatchCh
 
 const cursorSchema = z.tuple([z.string().min(1).max(160), z.string().min(1).max(240), z.enum(['provision', 'gazette']), z.string().min(1).max(240)]);
 const pageSize = 30;
-const readable = allowedPolicyFileMember('workspace.read');
+const readable = allowedWorkspaceMember('workspace.read');
 const watchKeys = watchUnion('?1', {
   provision: { select: "watch.file_id AS fileId, 'provision' AS kind, watch.id" },
   gazette: { select: "watch.file_id AS fileId, 'gazette' AS kind, watch.language AS id" },

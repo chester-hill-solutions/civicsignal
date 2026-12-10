@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { briefCheckKey, briefCheckKeySchema, briefSourceKey, briefSourceKeySchema } from './brief-citation';
 import { assemblePolicyBrief, briefSkeletonMaxBulletLength, briefSkeletonMaxBullets, briefSkeletonMaxHeadingLength, briefSkeletonMaxSections, policyBriefFingerprint, type BriefSkeleton } from './policy-brief';
 import { generateBriefSkeleton, type BriefAiRunner, type BriefSkeletonNote, type BriefSkeletonReference } from './policy-brief-skeleton.server';
-import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { allowedWorkspaceMember } from './workspace-permissions';
 import { createPolicyGazette } from './policy-gazette.server';
 
 const language = z.enum(['en', 'fr']);
@@ -47,8 +48,8 @@ export type SavedPolicyBrief = SavedPolicyBriefSummary & {
 };
 type BriefRow = SavedPolicyBriefSummary & { text: string; snapshotJson: string };
 
-const readable = allowedPolicyFileMember('workspace.read');
-const writable = `${readable} AND ${allowedPolicyFileMember('workspace.policy.write')}`;
+const readable = allowedWorkspaceMember('workspace.read');
+const writable = `${readable} AND ${allowedWorkspaceMember('workspace.policy.write')}`;
 const summaryColumns = `id, title, language, author_name AS author, saved_at AS savedAt,
   COALESCE(NULLIF(json_extract(snapshot_json, '$.references[0].source.citation'), ''),
     NULLIF(substr(json_extract(snapshot_json, '$.notes[0].note.body'), 1, 140), ''), title) AS firstLine,

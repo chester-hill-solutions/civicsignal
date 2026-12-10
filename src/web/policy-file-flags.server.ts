@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { allowedWorkspaceMember } from './workspace-permissions';
 import { normalizeForSearch } from '../text';
 
 export const feedFlagKeys = ['priority', 'review', 'follow-up', 'irrelevant'] as const;
@@ -22,8 +23,8 @@ export type PolicyFileFeedDismissal = { recordKey: string; term: string; reason:
   createdBy: string; createdAt: number };
 
 type FileActor = { workspaceId: string; userId: string; fileId: string };
-const readable = allowedPolicyFileMember('workspace.read');
-const writable = `${readable} AND ${allowedPolicyFileMember('workspace.policy.write')}`;
+const readable = allowedWorkspaceMember('workspace.read');
+const writable = `${readable} AND ${allowedWorkspaceMember('workspace.policy.write')}`;
 const actorArgs = ({ workspaceId, userId, fileId }: FileActor) => [workspaceId, userId, fileId] as const;
 
 

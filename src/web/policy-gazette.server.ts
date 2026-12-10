@@ -1,4 +1,5 @@
-import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { allowedWorkspaceMember } from './workspace-permissions';
 import { textSha256 } from '../corpora/text-store';
 import { parseGazetteRecordId } from '../corpora/gazette';
 import { gazetteLanguages, gazetteLiveSaveForm, gazettePage, isOfficialGazetteUrl, type GazetteLanguage, type GazettePage, type GazetteReference, type GazetteWatch } from './policy-gazette';
@@ -8,8 +9,8 @@ type LaneActor = FileActor & { language: GazetteLanguage; version: string };
 type LaneRow = Omit<GazetteWatch, 'page'> & { latestPage: string | null };
 type ReferenceRow = Omit<GazetteReference, 'gazette'> & GazetteReference['gazette'];
 type Lease = LaneActor & { leaseId: string };
-const readable = allowedPolicyFileMember('workspace.read');
-const writable = `${readable} AND ${allowedPolicyFileMember('workspace.policy.write')}`;
+const readable = allowedWorkspaceMember('workspace.read');
+const writable = `${readable} AND ${allowedWorkspaceMember('workspace.policy.write')}`;
 const actorArgs = ({ workspaceId, userId, fileId }: FileActor) => [workspaceId, userId, fileId] as const;
 
 function readPage(raw: string | null, row: Pick<LaneRow, 'term' | 'language'>) {

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { createEvidenceProofs, type EvidenceProofOptions, type SavedPolicyEvidence } from './policy-evidence.server';
 import { canFollowProvision, isCompletedProvisionCheck, sameWatchScope, savedWatchCheck, type SavedWatchCheck, type WatchedProvision } from './policy-watch';
 import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
+import { allowedWorkspaceMember } from './workspace-permissions';
 
 export { maxEvidenceProofLength, type PolicySourceEvidence, type SavedPolicyEvidence } from './policy-evidence.server';
 
@@ -25,18 +26,7 @@ export class PolicyFileError extends Error {
 }
 
 // Resolve capabilities again inside each storage statement so concurrent role changes take effect before writing.
-export const allowedPolicyFileMember = (feature: 'workspace.read' | 'workspace.policy.write') => `EXISTS (
-  SELECT 1 FROM workspace_member AS member
-  WHERE member.workspace_id = ?1 AND member.user_id = ?2
-    AND member.role_id IN ('owner', 'admin', 'member'${feature === 'workspace.read' ? ", 'viewer'" : ''}) AND COALESCE((
-    SELECT permission.allowed FROM workspace_feature_permission AS permission
-    WHERE permission.feature_id = '${feature}' AND permission.role_id = member.role_id
-      AND (permission.workspace_id = member.workspace_id OR permission.workspace_id IS NULL)
-    ORDER BY permission.workspace_id IS NULL LIMIT 1
-  ), 0) = 1
-)`;
-
-const allowedMember = allowedPolicyFileMember;
+const allowedMember = allowedWorkspaceMember;
 
 export const createPolicyFileForm = z.object({ operationId: z.uuid(), title: z.string().trim().min(1).max(160) });
 export const policyNoteForm = z.object({ operationId: z.uuid(), body: z.string().trim().min(1).max(4000),
