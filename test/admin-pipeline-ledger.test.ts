@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  HEARTBEAT_QUERY, LEDGER_PHASES, LEDGER_QUERY, LEDGER_WINDOW_MS, NEXT_ACTION_RUNBOOK, nextAction, phaseReading,
-  readHeartbeat, readPipelineLedger, summarizeLedger, type LedgerDatabase, type LedgerRunRow,
+  HEARTBEAT_QUERY, LEDGER_PHASES, LEDGER_QUERY, LEDGER_WINDOW_MS, NEXT_ACTION_RUNBOOK, nextAction, operationalFamilies,
+  phaseReading, readHeartbeat, readPipelineLedger, summarizeLedger, type LedgerDatabase, type LedgerRunRow,
 } from '../src/admin/pipeline-ledger';
 import { testD1 } from './helpers/d1';
 
@@ -405,5 +405,73 @@ describe('Admin run-ledger join', () => {
     expect(calls[0]).toMatchObject({ query: HEARTBEAT_QUERY, values: [], all: 1 });
     expect(HEARTBEAT_QUERY).toMatch(/^\s*SELECT\b/iu);
     expect(HEARTBEAT_QUERY).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|ATTACH|PRAGMA|REPLACE|CREATE)\b/iu);
+  });
+});
+
+describe('Operational ledger families', () => {
+  const inventory = ['PAR-01', 'FIN-07'];
+  // The shape Admin reads: one public family and one internal operational one.
+  const families = () => summarizeLedger([
+    row({ family: 'PAR-01', collection: 'public', expected_at: at('2026-12-05T14:30:00Z'), status: 'complete' }),
+    row({
+      family: 'parlvu-captions', job: 'parlvu-captions.capture', collection: 'capture',
+      expected_at: at('2026-12-06T18:05:00Z'), status: 'failed', verdict: 'failed', workflow_state: 'errored',
+      family_degraded: 1,
+    }),
+  ]);
+
+  it('includes a ledger family absent from the public inventory with its attempts', () => {
+    const extra = operationalFamilies(families(), inventory);
+    expect(extra.map(entry => entry.id)).toEqual(['parlvu-captions']);
+    expect(extra[0]?.family.allAttempts).toHaveLength(1);
+    expect(extra[0]?.family.latestAttempt).toMatchObject({
+      job: 'parlvu-captions.capture', collection: 'capture', outcome: 'failed',
+    });
+  });
+
+  it('does not duplicate a family present in both the inventory and the ledger', () => {
+    expect(operationalFamilies(families(), [...inventory, 'parlvu-captions'])).toEqual([]);
+  });
+
+  it('returns nothing when every ledger family is in the inventory, so the group is not rendered', () => {
+    const onlyInventory = summarizeLedger([row({ family: 'PAR-01' })]);
+    expect(operationalFamilies(onlyInventory, inventory)).toEqual([]);
+  });
+
+  it('flags a degraded operational family', () => {
+    const [entry] = operationalFamilies(families(), inventory);
+    expect(entry?.family.familyDegraded).toBe(true);
+    expect(entry?.family.latestAttempt?.degradedPhases).toContain('workflow');
+  });
+
+  it('applies search to the family, job and collection, and no inventory filters', () => {
+    const view = families();
+    for (const needle of ['parlvu', 'capture', 'PARLVU-CAPTIONS.CAPTURE']) {
+      expect(operationalFamilies(view, inventory, needle).map(entry => entry.id)).toEqual(['parlvu-captions']);
+    }
+    expect(operationalFamilies(view, inventory, 'no-such-family')).toEqual([]);
+  });
+
+  it('assembles a ledger-only family from the real query as an extra row', async () => {
+    const { db } = open();
+    await insert(db, {
+      family: 'parlvu-captions', job: 'parlvu-captions.capture', collection: 'capture',
+      expected_at: at('2026-12-06T18:05:00Z'), status: 'failed', verdict: 'failed', workflow_state: 'errored',
+    });
+    await insert(db, { family: 'PAR-01', collection: 'public', expected_at: at('2026-12-05T14:30:00Z'), status: 'complete' });
+
+    const ledger = await readPipelineLedger(db, NOW);
+    const extra = operationalFamilies(ledger.families, ['PAR-01']);
+    expect(extra.map(entry => entry.id)).toEqual(['parlvu-captions']);
+    expect(extra[0]?.family.allAttempts).toHaveLength(1);
+    expect(extra[0]?.family.familyDegraded).toBe(true);
+  });
+
+  it('orders a degraded operational family first', () => {
+    const view = summarizeLedger([
+      row({ family: 'aaa-operational', job: 'aaa.job', collection: 'aaa', expected_at: at('2026-12-05T14:30:00Z') }),
+      row({ family: 'zzz-operational', job: 'zzz.job', collection: 'zzz', expected_at: at('2026-12-05T15:30:00Z'), status: 'failed', family_degraded: 1 }),
+    ]);
+    expect(operationalFamilies(view, []).map(entry => entry.id)).toEqual(['zzz-operational', 'aaa-operational']);
   });
 });

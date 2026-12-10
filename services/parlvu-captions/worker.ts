@@ -13,6 +13,7 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import { z } from 'zod';
 import { captureDeps, captureStep, coverage, readRun, startRun, torontoLocalEpoch, type CaptureEnv, type RunMode } from './capture';
+import { expectedAtFor, recordCaptureHeartbeat, type CaptureHeartbeatOutcome } from './heartbeat';
 import { pruneExpiredTranscripts } from './retention';
 import { captureOrder, fetchTodayEvents, inSittingWindow, torontoClock } from './schedule';
 
@@ -28,6 +29,8 @@ interface Env extends CaptureEnv {
   CAPTURE: Workflow<Params>;
   CAPTIONS_TRIGGER?: string;
   CAPTIONS_MAX_LIVE?: string;
+  /** pipeline-control ledger (outcome rows only; pipeline_heartbeats is not written here). */
+  PIPELINE_LEDGER_DB?: D1Database;
 }
 
 const LIVE_STEP_MS = 4 * 60_000;
@@ -179,16 +182,20 @@ async function trigger(env: Env, input: Params): Promise<{ id: string; created: 
 
 export default {
   async scheduled(event: ScheduledController, env: Env) {
+    // The ledger identity is the 5-minute cron bucket, not the dispatch time.
+    const expectedAt = expectedAtFor(event.scheduledTime);
     // Retention is not capture: it runs on every tick, before the sitting
     // window and the kill switch, and never throws into the cron path.
     await pruneExpiredTranscripts(env);
     if (!captureEnabled(env)) {
       console.log(JSON.stringify({ at: 'parlvu-captions/cron', skip: 'capture-disabled' }));
+      await recordCaptureHeartbeat(env.PIPELINE_LEDGER_DB, { expectedAt, outcome: 'skipped', reason: 'capture-disabled' });
       return;
     }
     const now = Date.now();
     if (!inSittingWindow(now)) {
       console.log(JSON.stringify({ at: 'parlvu-captions/cron', skip: 'outside-sitting-window' }));
+      await recordCaptureHeartbeat(env.PIPELINE_LEDGER_DB, { expectedAt, outcome: 'skipped', reason: 'outside-sitting-window' });
       return;
     }
     const date = torontoClock(now).date;
@@ -200,8 +207,22 @@ export default {
       for (const event of ordered.slice(0, max)) {
         started.push({ event: event.id, ...(await trigger(env, { eventId: event.id, eventDate: date, track: 'fl', mode: 'live' } satisfies Params)) });
       }
+      // A tick with events and no failed trigger really ran; a tick with no
+      // events did no work. Partial trigger failure is degraded, never complete.
+      const failures = started.filter((entry) => entry.state === 'failed' || entry.state.startsWith('create-failed'));
+      const outcome: CaptureHeartbeatOutcome = events.length === 0 ? 'skipped'
+        : failures.length === started.length ? 'failed'
+          : failures.length > 0 ? 'degraded' : 'complete';
+      const reason = events.length === 0 ? 'no-events'
+        : outcome === 'failed' ? 'capture-failed'
+          : outcome === 'degraded' ? 'capture-partial' : undefined;
+      await recordCaptureHeartbeat(env.PIPELINE_LEDGER_DB, { expectedAt, outcome, reason });
       console.log(JSON.stringify({ at: 'parlvu-captions/cron', scheduledTime: event.scheduledTime, date, source, started }));
     } catch (error) {
+      await recordCaptureHeartbeat(env.PIPELINE_LEDGER_DB, {
+        expectedAt, outcome: 'failed', reason: 'capture-error',
+        detail: error instanceof Error ? error.message : 'failed',
+      });
       console.error(JSON.stringify({ at: 'parlvu-captions/cron', date, error: error instanceof Error ? error.message : 'failed' }));
       throw error;
     }

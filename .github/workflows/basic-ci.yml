@@ -33,6 +33,6 @@ jobs:
       - name: Check the public inventory matches its source document
         run: bun run check:pipeline-inventory
       - name: Run API discovery and MCP smoke tests
-        run: bun run test test/agent-landing.test.ts test/coverage.test.ts test/mcp-surface.test.ts test/parlvu-workspace.test.ts test/parlvu-parse.test.ts test/parlvu-api.test.ts test/calendar-live.test.ts test/parlvu-live-overview.test.ts test/parlvu-marks.test.ts test/workspace-home-overview.test.ts test/parlvu-transcript-announcements.test.ts test/policy-file-clips.test.ts test/policy-file-citation.test.ts test/parlvu-three-hour.test.ts test/parlvu-copy-parity.test.ts test/parlvu-captions-retention.test.ts
+        run: bun run test test/agent-landing.test.ts test/coverage.test.ts test/mcp-surface.test.ts test/parlvu-workspace.test.ts test/parlvu-parse.test.ts test/parlvu-api.test.ts test/calendar-live.test.ts test/parlvu-live-overview.test.ts test/parlvu-marks.test.ts test/workspace-home-overview.test.ts test/parlvu-transcript-announcements.test.ts test/policy-file-clips.test.ts test/policy-file-citation.test.ts test/parlvu-three-hour.test.ts test/parlvu-copy-parity.test.ts test/parlvu-captions-retention.test.ts test/parlvu-captions-heartbeat.test.ts
       - name: Run workerd-backed suites
         run: bun run test:workerd

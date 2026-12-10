@@ -422,6 +422,45 @@ export function summarizeLedger(rows: readonly LedgerRunRow[]): Partial<Record<s
   return families;
 }
 
+/** One ledger family that has no row in the public publication inventory. */
+export interface OperationalFamily {
+  /** Ledger family id (pipeline_runs.family / occurrence inventory_id). */
+  id: string;
+  family: FamilyLedger;
+}
+
+/**
+ * Ledger families that are absent from the public inventory.
+ *
+ * The public inventory is a publication catalogue, so an internal operational
+ * family (for example parlvu-captions) must not be forced into it. This view
+ * keeps that work visible beside the catalogue instead, using the same family
+ * summary as an inventory row: attempts, phases, verdict and family_degraded.
+ *
+ * Search matches the family id, a job id or a collection; priority and
+ * inventory status are public-catalogue filters and do not apply here. The
+ * caller renders the group only when this list is non-empty.
+ */
+export function operationalFamilies(
+  families: Partial<Record<string, FamilyLedger>>,
+  inventoryIds: Iterable<string>,
+  needle = '',
+): OperationalFamily[] {
+  const known = new Set(inventoryIds);
+  const search = needle.trim().toLowerCase();
+  const extra: OperationalFamily[] = [];
+  for (const [id, family] of Object.entries(families)) {
+    if (!family || known.has(id)) continue;
+    if (search && !id.toLowerCase().includes(search)
+      && !family.allAttempts.some(attempt => attempt.job.toLowerCase().includes(search)
+        || attempt.collection.toLowerCase().includes(search))) continue;
+    extra.push({ id, family });
+  }
+  // A degraded family is the first thing an operator should see; stable by id.
+  return extra.sort((left, right) =>
+    Number(right.family.familyDegraded) - Number(left.family.familyDegraded) || left.id.localeCompare(right.id));
+}
+
 /** Never throws: a missing binding or an unreadable ledger is unavailable, which
  * is not the same as a family with no ledger row. `now` is the caller's clock:
  * the query itself never reads one. */
