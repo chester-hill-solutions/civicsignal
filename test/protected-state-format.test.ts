@@ -122,6 +122,11 @@ describe('shared protected format-1 codec',()=>{
 });
 
 const cleanup:(()=>Promise<unknown>)[]=[];
+function firstOutput(result:{outputFiles?:{text:string}[]}):{text:string} {
+  const file=result.outputFiles?.[0];
+  if(!file)throw new Error('esbuild produced no output');
+  return file;
+}
 afterEach(async()=>{for(const close of cleanup.splice(0).reverse())await close();});
 describe.skipIf(process.env['CIVICSIGNAL_WORKERD_TESTS']!=='1')('shared protected format in actual local workerd',()=>{
   it('imports without Node compatibility and validates the same hashes with platform WebCrypto',async()=>{
@@ -145,7 +150,7 @@ describe.skipIf(process.env['CIVICSIGNAL_WORKERD_TESTS']!=='1')('shared protecte
     expect(Object.keys(result.metafile!.inputs).filter(name=>name!=='<stdin>')).toEqual(['src/corpora/protected-state-format.ts']);
     const root=await mkdtemp(join(tmpdir(),'protected-format-workerd-'));cleanup.push(()=>rm(root,{recursive:true,force:true}));
     const mf=new Miniflare({telemetry:{enabled:false},unsafeDevRegistryPath:join(root,'registry'),resourcePersistencePath:join(root,'persistence'),workers:[{
-      config:{name:'protected-format-local',compatibilityDate:'2026-10-22',manifest:{mainModule:'worker.js',modules:{'worker.js':{type:'esm',contents:result.outputFiles[0]!.text}}}},
+      config:{name:'protected-format-local',compatibilityDate:'2026-10-22',manifest:{mainModule:'worker.js',modules:{'worker.js':{type:'esm',contents:firstOutput(result).text}}}},
       dev:{outboundService:{type:'fetcher',handler:async()=>{throw Error('External networking forbidden.');}}},
     }]});cleanup.push(()=>mf.dispose());
     const response=await mf.dispatchFetch('https://local.invalid/validate');expect(response.status).toBe(200);

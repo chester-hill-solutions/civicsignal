@@ -4,7 +4,7 @@
 |---|---|
 | Status | Read-only consumer of the capture service's own store. The capture team owns the writer and schema. |
 | Store | `CAPTIONS_DB` = `civicsignal-stage-parlvu-captions` (D1), tables `caption_run` / `caption_segment` |
-| Writer | `services/parlvu-captions` (capture branch, 2026-12-09): `migrations/0001_captions.sql`, `0002_utterances.sql` |
+| Writer | `services/parlvu-captions` (capture branch, 2026-12-09): `migrations/0001_captions.sql`, `0002_utterances.sql`, `0003_live_end.sql`; writer contract in [08-capture.md](08-capture.md) |
 | Read implementation | `src/parlvu/captions.server.ts`, `services/home/app/routes/parlvu-public.server.ts` |
 | Surface | `/{en\|fr}/parlvu/{contentEntityId}:{eventDate}`, its `transcript.vtt` and `transcript.json` |
 | Retired | `migrations/0017_parlvu_captions.sql`'s tables and the `civicsignal-parlvu-captions` R2 bucket |

@@ -385,7 +385,9 @@ export async function applyProtectedState(options:{directory:string;manifestSha2
       });
       options.afterCommit?.(page.page);
     }
-    transaction(db,()=>{assert(count(db!,'protected_state_pages')===m.pages,'PAGE_COUNT');verifyFinal(db!,m);db!.exec('UPDATE protected_state_restore SET complete=1 WHERE id=1');});
+    const active=db;
+    if(!active)throw new ProtectedStateError('TARGET_UNAVAILABLE');
+    transaction(active,()=>{assert(count(db!,'protected_state_pages')===m.pages,'PAGE_COUNT');verifyFinal(active,m);active.exec('UPDATE protected_state_restore SET complete=1 WHERE id=1');});
     return {manifestSha256:options.manifestSha256,verified:true,appliedPages:applied,skippedPages:skipped,tableRows:Object.fromEntries(order.map(t=>[t,m.tables[t].rows]))};
   }catch(error){safeError(error);}finally{db?.close();}
 }
