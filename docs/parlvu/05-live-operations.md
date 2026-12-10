@@ -571,3 +571,56 @@ surface stays link-out only. The capture rights note is in
 - [ ] **No production deploy until the rights decision.**
 
 S10 itself deploys nothing: no Worker version, no flag change, no migration.
+
+### 9.10 Pipeline ledger heartbeat
+
+Caption capture writes one outcome row per cron tick into the existing
+pipeline-control ledger. It adds no alerting product, no table and no second
+heartbeat.
+
+- The job is `parlvu-captions.capture`
+  (`services/pipeline-control/jobs/parlvu-captions.capture.json`). The
+  occurrence spine (`pipeline_occurrences`) is admitted by the pipeline-control
+  tick; the outcome is the `pipeline_runs` row joined on
+  `(job, expected_at)`.
+- `services/parlvu-captions/heartbeat.ts` records
+  `expectedAt = floor(scheduledTime / 5 min)`. The cron minute field is
+  `*/5`, so the tick's occurrence is exactly a 5-minute boundary even when
+  the dispatch time carries seconds. The UPDATE is guarded: a scheduler-owned
+  `starting`/`started` claim is never overwritten.
+- Outcomes: **complete** (discovery answered and every event got a trigger;
+  workflow, receipt, coverage and serving phases OK), **degraded** (some
+  triggers failed; coverage partial), **failed** (capture exception or every
+  trigger failed; verdict `failed`, reason code `capture-error`, next action
+  "check owner service logs; backfill allowed"), **skipped** (outside the
+  sitting window, no events, or capture disabled; the reason code says which).
+- The Worker carries a `PIPELINE_LEDGER_DB` D1 binding for
+  `civicsignal-stage-pipeline-control`. This is config only: no schema change,
+  no new table. `pipeline_heartbeats` is the scheduler's single row and is
+  never written by captions.
+- **Admin screen:** Home app → Admin → Pipelines (`/admin/pipelines`), the
+  `parlvu-captions` family row, **Run ledger** column. A failed or degraded
+  outcome shows `Family degraded: Yes`, the phase badges, verdict, reason code
+  and next action. Admin renders ledger families for pipelines in its
+  inventory, so `parlvu-captions` must be registered there for the row to
+  appear.
+- **Dead cron:** a stopped cron writes nothing, so the newest occurrence stays
+  pending with unknown phases. Admin shows "Pending", not "degraded", and the
+  separate "Scheduler heartbeat" line is the dead-man signal for
+  pipeline-control itself. Do not add a second heartbeat for this.
+
+Manual check:
+
+```sh
+cf d1 query 5e5fc4d7-2e83-4059-b163-69698e2b5af4 --sql "
+SELECT o.expected_at, r.status, r.verdict, r.reason_code,
+       r.workflow_state, r.receipt_state, r.coverage, r.serving, r.updated_at
+FROM pipeline_occurrences o
+LEFT JOIN pipeline_runs r ON r.job = o.job AND r.expected_at = o.expected_at
+WHERE o.job = 'parlvu-captions.capture'
+ORDER BY o.expected_at DESC LIMIT 12"
+```
+
+A row with a NULL `status` is a pending occurrence with no outcome yet: a
+stale newest occurrence that never gains an outcome means the cron is not
+writing.
