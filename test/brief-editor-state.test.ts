@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { BriefCitationResolution } from '../src/web/brief-citation';
 import type { BriefBlock, BriefDocument, BriefInline } from '../src/web/brief-document';
 import { validateBriefDocument } from '../src/web/brief-document';
 import {
-  addBriefBlock, addBriefNote, briefEditorDocumentForSave, briefEditorReducer, briefEditorStatuses,
+  addBriefBlock, addBriefNote, briefCitationNumbers, briefEditorDocumentForSave, briefEditorReducer,
+  briefEditorStatuses, briefFinalBlockers,
   briefProposalAccess, briefProposalRemainingIds, briefProposalSelection, briefProposalSelectionMax,
   briefProposalStale, canAcceptAllProposal,
   canSaveBrief, canSaveBriefFinal, changeBriefBlockType, citationFromCheck, citationFromSource,
@@ -141,6 +143,90 @@ describe('brief editor state machine', () => {
     expect(unverifiedCount(drafting.document)).toBe(1);
     expect(canSaveBrief(drafting)).toBe(true);
     expect(canSaveBriefFinal(drafting)).toBe(false);
+  });
+});
+
+describe('brief final-save guard', () => {
+  const sourceKey = (source: number) => `[false,"source-${source}","en"]`;
+
+  function resolution(...entries: [number, 'ok' | 'drift' | 'broken'][]): BriefCitationResolution {
+    const references = entries.map(([source, status]) => ({
+      key: sourceKey(source), sourceKey: [false, `source-${source}`, 'en'] as [boolean, string, 'en'],
+      number: source, status, display: null, checkKeys: [],
+    }));
+    return { references, byKey: new Map(references.map(reference => [reference.key, reference])), checks: [] };
+  }
+
+  function citationRun(inlineId: number, source: number): Extract<BriefInline, { type: 'citation' }> {
+    return { type: 'citation', id: id(inlineId), sourceKey: [false, `source-${source}`, 'en'],
+      snapshot: { citation: `Source ${source}`, sourceUrl: `https://example.test/source/${source}`,
+        language: 'en', origin: 'official' } };
+  }
+
+  function citedDocument(): BriefDocument {
+    return document([{ type: 'paragraph', id: id(1), content: [
+      { type: 'text', text: 'Claim ' }, citationRun(5, 1), citationRun(6, 2),
+    ] }]);
+  }
+
+  it('is clean when every citation resolves and no marker remains', () => {
+    expect(briefFinalBlockers(citedDocument(), resolution([1, 'ok'], [2, 'drift']))).toEqual([]);
+    // An unresolved key is not called broken: the server re-resolves at save.
+    expect(briefFinalBlockers(citedDocument(), null)).toEqual([]);
+  });
+
+  it('lists a broken citation and an unverified marker', () => {
+    expect(briefFinalBlockers(citedDocument(), resolution([1, 'ok'], [2, 'broken']))).toEqual(['broken-citation']);
+    const marked = document([{ type: 'paragraph', id: id(1), content: [
+      { type: 'text', text: 'Claim ' }, citationRun(5, 1), { type: 'unverified', id: id(7), text: 'No source.' },
+    ] }]);
+    expect(briefFinalBlockers(marked, resolution([1, 'broken']))).toEqual(['broken-citation', 'unverified']);
+    expect(briefFinalBlockers(marked, resolution([1, 'ok']))).toEqual(['unverified']);
+  });
+
+  it('feeds the streamed resolution into state and gates the final save', () => {
+    const drafting = briefEditorReducer(state(citedDocument()),
+      { type: 'text-changed', blockId: id(1), runIndex: 0, text: 'Edited.' });
+    expect(canSaveBriefFinal(drafting)).toBe(true);
+    const resolved = briefEditorReducer(drafting,
+      { type: 'citations-resolved', resolution: resolution([1, 'ok'], [2, 'broken']) });
+    expect(resolved.citationResolution).not.toBeNull();
+    expect(canSaveBriefFinal(resolved)).toBe(false);
+    expect(canSaveBrief(resolved)).toBe(true);
+  });
+
+  it('drops a stale resolution when the winning version is reloaded', () => {
+    const resolved = briefEditorReducer(state(), { type: 'citations-resolved', resolution: resolution() });
+    const reloaded = briefEditorReducer(resolved,
+      { type: 'reloaded', document: twoBlocks(), version: 9, status: 'draft', savedAt: 1 });
+    expect(reloaded.citationResolution).toBeNull();
+  });
+
+  it('keeps a broken reference’s number stable and continues after it', () => {
+    const numbers = briefCitationNumbers(citedDocument(), resolution([1, 'ok'], [2, 'broken']));
+    expect(numbers.get(sourceKey(1))).toBe(1);
+    expect(numbers.get(sourceKey(2))).toBe(2);
+    // A citation inserted after resolution continues the sequence; the
+    // broken entry keeps the number it was rendered with.
+    const extended = insertBriefCitation(citedDocument(), citationRun(7, 3),
+      { blockId: id(1), runIndex: 0, caret: 0 });
+    const later = briefCitationNumbers(extended, resolution([1, 'ok'], [2, 'broken']));
+    expect(later.get(sourceKey(1))).toBe(1);
+    expect(later.get(sourceKey(2))).toBe(2);
+    expect(later.get(sourceKey(3))).toBe(3);
+  });
+
+  it('maps a refused final save back to drafting without losing the text', () => {
+    const drafting = briefEditorReducer(state(citedDocument()),
+      { type: 'text-changed', blockId: id(1), runIndex: 0, text: 'Edited.' });
+    const operationId = crypto.randomUUID();
+    const saving = briefEditorReducer(drafting, { type: 'save-started', operationId, version: 2,
+      saveStatus: 'final', documentJson: JSON.stringify(drafting.document) });
+    const blocked = briefEditorReducer(saving, { type: 'save-blocked', operationId });
+    expect(blocked).toMatchObject({ status: 'drafting', pending: null, dirty: true,
+      announcement: { kind: 'final-blocked' } });
+    expect(blocked.document).toEqual(drafting.document);
+    expect(briefEditorReducer(saving, { type: 'save-blocked', operationId: 'other' })).toBe(saving);
   });
 });
 

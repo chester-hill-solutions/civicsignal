@@ -49,6 +49,16 @@ function parseJsonField(value: FormDataEntryValue | null): unknown {
   try { return JSON.parse(value); } catch { return undefined; }
 }
 
+/**
+ * The final-save guard's refusal (409). The error kind is owned by src/web;
+ * it is compared by value so this route compiles before and after that kind
+ * lands, and a stale expectedVersion stays a plain conflict.
+ */
+function finalSaveBlocked(error: PolicyFileError): boolean {
+  const code: string = error.code;
+  return error.status === 409 && code === 'final-blocked';
+}
+
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
   const denied = featureDenial(context, 'workspace.brief');
   if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
@@ -213,7 +223,9 @@ export async function action({ context, request, url, params }: Route.ActionArgs
       return data<BriefEditorActionResult>({ intent: 'save', state: 'forbidden', operationId }, { status: 403, headers });
     }
     if (error instanceof PolicyFileError || error instanceof RequestInputError) {
-      const state = error instanceof PolicyFileError && error.status === 409 ? 'conflict' as const : 'invalid' as const;
+      const state = error instanceof PolicyFileError
+        ? finalSaveBlocked(error) ? 'final-blocked' as const : error.status === 409 ? 'conflict' as const : 'invalid' as const
+        : 'invalid' as const;
       return data<BriefEditorActionResult>({ intent: 'save', state, operationId }, { status: error.status, headers });
     }
     return data<BriefEditorActionResult>({ intent: 'save', state: 'unavailable', operationId }, { status: 503, headers });

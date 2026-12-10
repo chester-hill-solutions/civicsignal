@@ -670,6 +670,16 @@ export function createPolicyBriefs(database: D1Database, options?: { ai?: { run:
     assertStoredSize(documentJson, text);
     const fingerprint = await briefDocumentFingerprint(document, { title: head.title, language: head.language });
     if (fingerprint !== expectedFingerprint) throw new PolicyFileError('already-submitted');
+    // Design 4.4 + D12: a final brief may not carry a broken citation or an
+    // unresolved unverified marker; drafts always save. The guard runs before
+    // the write, so a blocked final appends no version and leaves the head as is.
+    if (status === 'final') {
+      const resolution = await resolveBriefCitationsFor(database, actor, document);
+      if (resolution.references.some(reference => reference.status === 'broken')
+        || document.blocks.some(block => block.content.some(run => run.type === 'unverified'))) {
+        throw new PolicyFileError('final-blocked');
+      }
+    }
     const request = await requestFingerprint([expectedVersion, expectedFingerprint, status, fingerprint]);
     const now = Date.now();
     const nextVersion = expectedVersion + 1;
