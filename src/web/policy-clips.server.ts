@@ -42,8 +42,11 @@ export const saveClipForm = z.object({
   confidenceFlag: confidence.optional(),
   transcriptAvailable: z.boolean(),
   officialRecordUrl: z.string().trim().max(1500).optional(),
-  excerpts: z.array(clipExcerptForm).min(1),
-}).refine(clip => clip.outMs > clip.inMs, { path: ['outMs'], message: 'out-after-in' });
+  // A clip saved without a transcript has no excerpts; with one, at least one is required.
+  excerpts: z.array(clipExcerptForm),
+}).refine(clip => clip.outMs > clip.inMs, { path: ['outMs'], message: 'out-after-in' })
+  .refine(clip => !clip.transcriptAvailable || clip.excerpts.length > 0,
+    { path: ['excerpts'], message: 'excerpts-required' });
 
 export type ClipExcerptInput = z.input<typeof clipExcerptForm>;
 export type SaveClipInput = z.input<typeof saveClipForm>;
@@ -188,6 +191,8 @@ export function createPolicyClips(database: D1Database, options: { now?: () => n
   }
 
   async function insertExcerpts(clipId: string, clip: NormalizedClip, createdAt: number) {
+    // D1 refuses an empty batch, and a clip saved without a transcript has no excerpts.
+    if (clip.excerpts.length === 0) return;
     const statements = clip.excerpts.map(excerpt => database.prepare(`INSERT INTO policy_file_clip_excerpt(
         id, clip_id, language, track, start_ms, end_ms, text, asr_model, asr_version, confidence_flag, created_at)
       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`)
