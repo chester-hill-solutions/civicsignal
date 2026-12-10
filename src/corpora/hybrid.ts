@@ -3,7 +3,7 @@ import { OPENCODE_ZEN_DEEPSEEK_MODEL, PROVIDERS } from '../byok';
 import { detectLanguage } from '../language';
 import { ProviderJsonError, providerJsonOnce } from '../provider-json';
 import { fuseRankings, readLexicalCatalog, resolveInstruments, SEARCH_DEPTH, searchScoped, titlePhrase } from './hybrid-lexical';
-import { retrievalTrace, type DecodingObservation, type RetrievalObservation } from './retrieval-observation';
+import { retrievalTrace, type DecodingObservation, type DecodingStageObservation, type RetrievalObservation } from './retrieval-observation';
 import { resolveLimit, type CorpusContext, type CorpusQuery } from './types';
 
 export interface HybridSearch {
@@ -71,7 +71,7 @@ function shouldClarifyPrior(routeClarify: boolean, hasNamed: boolean, explicitFe
 const DECODING_SEED = 7;
 
 async function ask<T>(ctx: CorpusContext, key: string,
-  request: { prompt: string; input: object; parse: (value: unknown) => T; deadline: number; timeoutMs?: number; requestBytes?: number; decoding?: DecodingObservation }): Promise<T> {
+  request: { prompt: string; input: object; parse: (value: unknown) => T; deadline: number; timeoutMs?: number; requestBytes?: number; decoding?: DecodingStageObservation }): Promise<T> {
   const { prompt, input, parse, deadline, timeoutMs, requestBytes = 80_000, decoding } = request;
   const deterministic = decoding?.providerDefault !== true;
   const exchange = (useDeterministic: boolean, limitMs: number) => providerJsonOnce({
@@ -125,10 +125,14 @@ async function decideEvidence(request: {
 }): Promise<{ decision: EvidenceDecision } | { timedOut: true }> {
   const { ctx, key, input, candidates, matches, decoding, stages, timed, deadline } = request;
   const parse = evidenceSchema(candidates).parse;
+  // Each provider call owns one record; the retry is a separate call, so it
+  // cannot inherit or overwrite the first call's parameters.
+  const evidenceDecoding: DecodingStageObservation = {};
+  decoding.evidence = evidenceDecoding;
   try {
     const decision = await timed(async () => {
       const started = performance.now();
-      const initial = await ask(ctx, key, { prompt: EVIDENCE, input, parse, decoding, deadline,
+      const initial = await ask(ctx, key, { prompt: EVIDENCE, input, parse, decoding: evidenceDecoding, deadline,
         requestBytes: evidenceRequestBytes(candidates) });
       stages.evidence = true;
       if (initial.status !== 'supported' || matches(initial.candidate, initial.quote)) return initial;
@@ -140,7 +144,9 @@ async function decideEvidence(request: {
         Math.ceil(deadline - performance.now()));
       if (remaining <= 0) throw new ProviderJsonError('timeout');
       stages.evidenceRetry = true;
-      return ask(ctx, key, { prompt: EVIDENCE_RETRY, input, parse, decoding, deadline, timeoutMs: remaining,
+      const retryDecoding: DecodingStageObservation = {};
+      decoding.evidenceRetry = retryDecoding;
+      return ask(ctx, key, { prompt: EVIDENCE_RETRY, input, parse, decoding: retryDecoding, deadline, timeoutMs: remaining,
         requestBytes: evidenceRequestBytes(candidates) });
     });
     return { decision };
@@ -172,7 +178,9 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
   const stages: NonNullable<typeof observation.hybrid> = { interpretation: false, lexical: false, evidence: false, scope: 'insufficient' };
   const timings: NonNullable<typeof stages.timingsMs> = {};
   stages.timingsMs = timings;
-  // Shared by both JSON stages; ask() fills in what the provider actually accepted.
+  // One record per provider call, keyed by role: ask() fills in what that call
+  // actually used, so a later provider-default fallback cannot erase an earlier
+  // stage's temperature/seed.
   const decoding: DecodingObservation = {};
   stages.decoding = decoding;
   observation.hybrid = stages;
@@ -200,9 +208,11 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
         observation.scoredAt = score === undefined ? null : new Date().toISOString();
         return results;
       });
+    const interpretationDecoding: DecodingStageObservation = {};
+    decoding.interpretation = interpretationDecoding;
     const [catalogResult, routeResult, vectorResult] = await Promise.allSettled([
       readLexicalCatalog(bucket, trace.revisionKey),
-      timed('interpretation', () => ask(ctx, hybridKey, { prompt: ROUTE, input: { question, language }, parse: routeSchema.parse, decoding, deadline })),
+      timed('interpretation', () => ask(ctx, hybridKey, { prompt: ROUTE, input: { question, language }, parse: routeSchema.parse, decoding: interpretationDecoding, deadline })),
       matches,
     ]);
     if (catalogResult.status === 'rejected') throw catalogResult.reason;

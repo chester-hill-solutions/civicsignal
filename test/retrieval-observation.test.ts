@@ -196,6 +196,31 @@ describe('safe serving retrieval observations', () => {
 });
 
 
+describe('per-call decoding observations', () => {
+  const hybrid = { interpretation: true, lexical: false, evidence: true, scope: 'supported' as const };
+  const base = { version: 1 as const, corpusId: 'statutes-canada' as const, backend: 'vectorize' as const, revision: 'r1', parserVersion: null,
+    policy: 'vectorize:hybrid-scope-evidence-v2', encoderModel: 'test-encoder', mode: 'hybrid' as const, decision: 'answer' as const,
+    languageFilter: 'en', preRefusalTopScore: 0.9, scoreSource: 'computed' as const, scoredAt: null, vectorFloor: 0.62,
+    candidateCount: 1, resultCount: 1, cache: 'bypass' as const, fallback: false,
+    providers: { encoder: 'ok' as const, vector: 'ok' as const, reranker: 'disabled' as const, rows: 'ok' as const }, elapsedMs: 1 };
+  it('accepts one record per provider call and keeps stages independent', () => {
+    const parsed = retrievalObservationSchema.safeParse({ ...base, hybrid: { ...hybrid, decoding: {
+      interpretation: { temperature: 0, seed: 7 }, evidence: { providerDefault: true } } } });
+    expect(parsed.success).toBe(true);
+    expect(parsed.success && parsed.data.hybrid?.decoding).toEqual({
+      interpretation: { temperature: 0, seed: 7 }, evidence: { providerDefault: true } });
+  });
+  it.each([
+    { name: 'an unknown call key', decoding: { reranker: { temperature: 0 } } },
+    { name: 'a flat legacy record', decoding: { temperature: 0, seed: 7 } },
+    { name: 'an unknown field in a call record', decoding: { evidence: { temperature: 0, topP: 1 } } },
+    { name: 'a non-integer seed', decoding: { evidence: { seed: 0.5 } } },
+    { name: 'a false providerDefault', decoding: { evidence: { providerDefault: false } } },
+  ])('rejects $name', ({ decoding }) => {
+    expect(retrievalObservationSchema.safeParse({ ...base, hybrid: { ...hybrid, decoding } }).success).toBe(false);
+  });
+});
+
 describe('bounded optional reranker failure observations', () => {
   it.each([
     {phase:'unexpected'}, {phase:'transport',upstreamStatus:99}, {phase:'transport',upstreamStatus:600},
