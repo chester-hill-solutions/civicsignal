@@ -96,7 +96,21 @@ export interface CorpusQuery extends BaseCorpusQuery {
 }
 
 export const DEFAULT_LIMIT = 25;
+
+/**
+ * The corpus-wide ceiling, and the cap the internal retrieval honours.
+ *
+ * A surface may advertise less. Every cap lives here so a surface parses with
+ * a named constant rather than a bare literal, and the three values stay
+ * comparable in one place.
+ */
 export const MAX_LIMIT = 100;
+
+/** The HTTP retrieval surfaces (statutes and brief) cap a request at 50. */
+export const HTTP_RETRIEVAL_LIMIT_MAX = 50;
+
+/** The MCP retrieval tools cap a request at the corpus-wide 100. */
+export const MCP_LIMIT_MAX = MAX_LIMIT;
 
 export function resolveLimit(limit: number | undefined): number {
   if (limit === undefined) return DEFAULT_LIMIT;

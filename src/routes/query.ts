@@ -5,7 +5,7 @@
  * the request handler: a lens that one surface honours and another ignores is
  * a lens that behaves differently depending on who asked.
  */
-import type { CorpusQuery } from '../corpora/types';
+import { HTTP_RETRIEVAL_LIMIT_MAX, type CorpusQuery } from '../corpora/types';
 import { parseScope } from '../corpora/scope';
 import { languageFor } from '../language';
 import { RequestInputError } from '../http';
@@ -43,8 +43,8 @@ export function parseQuery(url: URL): CorpusQuery {
   const until = url.searchParams.get('until') ?? undefined;
   const limitRaw = url.searchParams.get('limit');
   const limit = limitRaw === null ? undefined : Number(limitRaw);
-  if (limit !== undefined && (!/^\d+$/.test(limitRaw!) || !Number.isSafeInteger(limit) || limit < 1 || limit > 50)) {
-    throw new RequestInputError('limit must be an integer between 1 and 50.');
+  if (limit !== undefined && (!/^\d+$/.test(limitRaw!) || !Number.isSafeInteger(limit) || limit < 1 || limit > HTTP_RETRIEVAL_LIMIT_MAX)) {
+    throw new RequestInputError(`limit must be an integer between 1 and ${HTTP_RETRIEVAL_LIMIT_MAX}.`);
   }
   const requestedLanguage = bounded('language', 20);
   if (requestedLanguage && !/^(?:en|fr)(?:-[a-z]{2})?$/i.test(requestedLanguage)) {

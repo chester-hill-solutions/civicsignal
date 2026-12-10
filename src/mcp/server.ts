@@ -12,7 +12,7 @@ import { MCP_TOOL_DESCRIPTIONS } from './tool-descriptions';
 import { listPublicationPipelines, publicationPipelineInput, publicationPipelineOutput } from './publication-pipelines';
 import { procurementChainInput, readProcurementChainTool } from './procurement';
 import { advertisedMcpTools, retrievalCapabilities } from '../routes/capabilities';
-import type { CorpusContext } from '../corpora/types';
+import { MCP_LIMIT_MAX, HTTP_RETRIEVAL_LIMIT_MAX, type CorpusContext } from '../corpora/types';
 import type { Env } from '../types';
 import { observeRetrievalContext, type RetrievalObservation } from '../corpora/retrieval-observation';
 
@@ -130,7 +130,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
         description: MCP_TOOL_DESCRIPTIONS.brief_topic,
         inputSchema: z.object({ topic, keywords, language: searchLanguage,
           jurisdiction: federalJurisdiction,
-          limit: z.number().int().min(1).max(100).optional().describe('Maximum number of provisions. Defaults to 25.'),
+          limit: z.number().int().min(1).max(MCP_LIMIT_MAX).optional().describe('Maximum number of provisions. Defaults to 25.'),
         }).strict(),
         outputSchema, annotations,
       }, async (args) => runTool(options, async (context, retrieval) => {
@@ -143,7 +143,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
         description: MCP_TOOL_DESCRIPTIONS.statute_lookup,
         inputSchema: z.object({ topic, keywords, language: searchLanguage,
           jurisdiction: federalJurisdiction,
-          limit: z.number().int().min(1).max(50).optional().describe('Maximum number of matches. Defaults to 25.'),
+          limit: z.number().int().min(1).max(HTTP_RETRIEVAL_LIMIT_MAX).optional().describe('Maximum number of matches. Defaults to 25.'),
         }).strict(),
         outputSchema, annotations,
       }, async (args) => runTool(options, async (context, retrieval) => {

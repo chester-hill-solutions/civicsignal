@@ -52,7 +52,7 @@ entry) fails that test.
 | --- | --- | --- | --- | --- | --- | --- |
 | Discovery and health documents | `GET /health` | single object | none | ok, product | Public metadata documents are single objects; there is no list to page. | stable |
 | Federal statutes | `GET /api/statutes` | items | none | items, attribution | One capped query (limit 1-50); the D1 corpus could offset-page, but the route exposes no offset today. | could unify later |
-| Brief | `GET /api/brief` | named array | none | news, debate, legislation, bills, citation, sentiment | A brief is a document with named sections, each capped by its own limit, not a page. | stable |
+| Brief | `GET /api/brief` | named array | none | news, debate, legislation, bills, citation, sentiment | A brief is a document with named sections, not a page; its limit is 1-50, the same HTTP retrieval cap as statutes (`HTTP_RETRIEVAL_LIMIT_MAX`). | stable |
 | Statute changes | `GET /api/changes` | items | nextAfter+hasMore | items, nextAfter, hasMore, after, count, window, provenance | Monotonic change log keyed by change id; `after` resumes without gaps as the log grows. | stable |
 | Semantic match | `POST /api/match` | matches | topK | matches, count, corpus | A ranked answer with a caller-selected topK (1-50); there is no page beyond the top K. | stable |
 | Chat | `POST /api/chat` | single object | none | answer, provider, model, cited, scope, generation?, refusal? | A generation result, not a collection. | stable |
