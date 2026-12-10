@@ -695,13 +695,16 @@ function ConflictBanner({ t, bannerRef, remoteVersion, copyFallback, documentTex
   onReload: () => void;
   onDismiss: () => void;
 }) {
-  return <div ref={bannerRef} tabIndex={-1} role="alert" className="workspace-notice policy-brief-conflict"
+  // A focusable region, not an alert: the editor's one polite live region
+  // already announces the conflict, and focus here reads the banner once.
+  return <div ref={bannerRef} tabIndex={-1} role="region" aria-labelledby="brief-conflict-title"
+    className="workspace-notice policy-brief-conflict"
     onKeyDown={event => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
       onDismiss();
     }}>
-    <p>{t.conflict}</p>
+    <p id="brief-conflict-title">{t.conflict}</p>
     {remoteVersion !== null && <p>{t.conflictVersion(remoteVersion)}</p>}
     <div className="policy-file-actions">
       <Button type="button" size="touch" variant="outline" onPress={onCopy}>{t.copyMine}</Button>

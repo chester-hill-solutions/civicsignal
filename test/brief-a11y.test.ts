@@ -72,7 +72,7 @@ describe('brief editor keyboard contract', () => {
     expect(editor).not.toContain('tabIndex={0}');
     expect(editor).not.toMatch(/tabIndex=\{[1-9]/);
     expect(editor).toMatch(/<section ref=\{panelRef\} tabIndex=\{-1\} aria-labelledby="brief-proposal-title"/);
-    expect(editor).toMatch(/<div ref=\{bannerRef\} tabIndex=\{-1\} role="alert"/);
+    expect(editor).toMatch(/<div ref=\{bannerRef\} tabIndex=\{-1\} role="region"/);
     // The editor surface is the fallback landing point when Escape hides the conflict banner.
     expect(editor).toMatch(/<section ref=\{surfaceRef\} tabIndex=\{-1\} className="workspace-surface"/);
   });
@@ -195,9 +195,16 @@ describe('brief editor live regions', () => {
     expect(editor).toContain('<p className="muted">{statusLine}</p>');
   });
 
-  it('announces a conflict in an alert banner and a final block in the status region', () => {
-    expect(editor).toMatch(/<div ref=\{bannerRef\} tabIndex=\{-1\} role="alert"/);
-    expect(editor).toContain("case 'conflict': return t.announcements.conflict;");
+  it('announces a conflict exactly once: the polite region speaks, the banner is a focusable region', () => {
+    // The banner is not a second (assertive) announcement path; focus reads it.
+    expect(editor).toMatch(/<div ref=\{bannerRef\} tabIndex=\{-1\} role="region" aria-labelledby="brief-conflict-title"/);
+    expect(editor).not.toMatch(/<div ref=\{bannerRef\}[^>]*role="alert"/);
+    expect(editor).toContain('<p id="brief-conflict-title">{t.conflict}</p>');
+    // The one polite region keeps the conflict announcement, exactly once.
+    const announcer = editor.slice(editor.indexOf('function announcementText'), editor.indexOf('export function BriefEditor'));
+    expect(announcer.match(/case 'conflict':/g) ?? []).toHaveLength(1);
+    expect(announcer).toContain("case 'conflict': return t.announcements.conflict;");
+    // The final guard announces through the same region.
     expect(editor).toContain("case 'final-blocked': return t.announcements.finalBlocked;");
     expect(editor).toContain('finalBlockerText(t, state)');
   });
