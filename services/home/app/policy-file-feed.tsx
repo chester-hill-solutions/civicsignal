@@ -2,7 +2,8 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Form, useFetcher, useSearchParams } from 'react-router';
 import { readFeedFilters, relevanceFor, type FeedCoverage, type FeedRecord, type FeedSource, type FeedFlag, type FeedWeekChange } from '../../../src/web/policy-file-feed';
 import { Button } from '../components/ui/button';
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../components/ui/empty';
+import { SectionHeader } from '../components/ui/section-header';
+import { WorkspaceEmpty } from '../components/ui/workspace-empty';
 import { copy, formatDate, deadlineLineFor, readerDeadlineFor, weekChangeCopyFor, weekChangeStatusSegment, type WeekChangeStripView } from './policy-file-feed-copy';
 import { normalizeForSearch } from '../../../src/text';
 import type { ReaderRecord } from '../../../src/web/policy-reader';
@@ -355,7 +356,7 @@ function SemanticStatus({ response, language, empty, unavailable, saveHint }: {
     {response?.state === 'unavailable' && <p className="muted" role="alert">{unavailable}</p>}
     {resultsEmpty && (coverageUnavailable
       ? <p className="muted" role="alert">{unavailable}</p>
-      : <p className="workspace-surface-empty">{empty}</p>)}
+      : <WorkspaceEmpty title={empty} />)}
     {coverageSummary && <p className="muted">{coverageSummary}</p>}
     {hasResults && <p className="muted">{saveHint}</p>}
   </>;
@@ -402,9 +403,13 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
       {results.map(result => {
         const record = recordFor(result);
         return <li key={result.recordKey}>
-          <button type="button" className="feed-row-open" onClick={event => open(record, event.currentTarget)}>
-            <strong>{result.title}</strong>
-          </button>
+          {readerEnabled
+            ? <button type="button" className="feed-row-open" onClick={event => open(record, event.currentTarget)}>
+              <strong>{result.title}</strong>
+            </button>
+            : result.citationUrl
+              ? <a href={result.citationUrl} target="_blank" rel="noopener noreferrer"><strong>{result.title}</strong></a>
+              : <strong>{result.title}</strong>}
           <p className="muted">{sourceLabels[language][result.source]} · {result.kind}
             {result.date ? ' · ' + result.date : ''} · {result.method === 'lexical' ? t.termMatch
               : result.score === null ? result.label : t.relatedScore(result.score)}</p>
@@ -432,6 +437,13 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
 
 function weekChangeStripVisible(feed: FeedData) {
   return feed.hasCriteria && feed.rows.length > 0;
+}
+
+// The counts region mounts only when it announces something: the #226
+// convention removes idle live regions instead of leaving them empty.
+function FeedStatusRegion({ counts, week, total }: { counts: string; week: string; total: number }) {
+  if (total === 0 && !week) return null;
+  return <p className="sr-only" role="status" aria-live="polite">{counts}{week}</p>;
 }
 
 export function WeekChangeStripView({ view, language, reviewFailed, children }: {
@@ -476,21 +488,16 @@ function NewFileEmpty({ language, canWrite, briefReady }: {
 }) {
   const t = copy[language];
   // No actions here: the header owns the one primary action for this state.
-  return <div className="policy-file-empty">
-  <Empty>
-    <EmptyHeader>
-      <EmptyTitle>{t.newFileTitle}</EmptyTitle>
-      <EmptyDescription>{t.newFileDescription}</EmptyDescription>
-    </EmptyHeader>
-    <ol className="policy-setup-progress" aria-label={t.setupSteps}>
-      <li aria-current="step">{t.stepWatch}</li>
-      <li>{t.stepEvidence}</li>
-      <li>{t.stepBrief}</li>
-    </ol>
-    <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
-    {!canWrite && <p className="muted">{t.ownerNeedsTerms}</p>}
-  </Empty>
-  </div>;
+  return <WorkspaceEmpty title={t.newFileTitle} description={t.newFileDescription}
+    action={<>
+      <ol className="policy-setup-progress" aria-label={t.setupSteps}>
+        <li aria-current="step">{t.stepWatch}</li>
+        <li>{t.stepEvidence}</li>
+        <li>{t.stepBrief}</li>
+      </ol>
+      <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
+      {!canWrite && <p className="muted">{t.ownerNeedsTerms}</p>}
+    </>} />;
 }
 
 export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, settingsHref, canWrite, briefReady }: {
@@ -563,7 +570,9 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
       <div><h2 id="policy-file-feed-title">{t.heading} <span className="feed-count-badge">{visible.length}</span></h2>
         <p className="muted">{feed.checkedAt
           ? t.statusLine(visible.length, formatDate(feed.checkedAt, language)) : t.statusUnchecked(visible.length)}</p></div>
-      <p className="sr-only" role="status" aria-live="polite">{t.status(likelyAll.length, passing.length, dismissed.length)}{weekChangeStatusSegment(feed.weekChange, language)}</p>
+      <FeedStatusRegion counts={t.status(likelyAll.length, passing.length, dismissed.length)}
+        week={weekChangeStatusSegment(feed.weekChange, language)}
+        total={likelyAll.length + passing.length + dismissed.length} />
     </header>
     {!feed.hasCriteria ? <NewFileEmpty language={language} canWrite={canWrite} briefReady={briefReady} />
       : <>
@@ -603,15 +612,16 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     </div>
     {weekChangeStripVisible(feed) && <WeekChangeStrip change={feed.weekChange} language={language} />}
     {visible.length === 0 ? <div className="feed-relevance-empty">
-        <p className="workspace-surface-empty">{filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all'
-          ? t.filtersOnly : covered ? (feed.checkedAt ? t.nothingNew(checkedSources, formatDate(feed.checkedAt, language)) : t.noMatches(range)) : t.notChecked}</p>
+        <WorkspaceEmpty title={filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all'
+          ? t.filtersOnly : covered ? (feed.checkedAt ? t.nothingNew(checkedSources, formatDate(feed.checkedAt, language)) : t.noMatches(range)) : t.notChecked} />
         {!covered && unavailableNote && <p className="muted">{unavailableNote}</p>}
         <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
         <div className="feed-empty-actions"><button type="button" className="feed-show-all" onClick={onAdjustTerms}>{t.adjustTerms}</button></div>
       </div>
         : <FeedResults likely={likely} likelyAll={likelyAll} passing={passing} dismissed={dismissed} visible={visible}
           showAllLikely={showAllLikely} onShowAll={() => setShowAllLikely(true)} criteria={criteria} language={language}
-          readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader} onAdjustTerms={onAdjustTerms} />}
+          readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} readerEnabled={readerEnabled}
+          onOpen={openReader} onAdjustTerms={onAdjustTerms} />}
     <SemanticRelated criteria={criteria} language={language} readerEnabled={readerEnabled} />
       </>}
     <PolicyReaderSheet open={Boolean(reader)} record={reader} onClose={closeReader} returnFocus={returnFocus} />
@@ -619,18 +629,18 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
 }
 
 function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLikely, onShowAll, criteria, language,
-  readerKey, flagsEnabled, range, onOpen, onAdjustTerms }: {
+  readerKey, flagsEnabled, range, readerEnabled, onOpen, onAdjustTerms }: {
   likely: FeedRecord[]; likelyAll: FeedRecord[];
   passing: Array<{ record: FeedRecord; term: string; dismissal?: Dismissal; relevance: 'likely' | 'passing' }>;
   dismissed: Array<{ record: FeedRecord; term: string; dismissal: Dismissal; relevance: 'likely' | 'passing' }>;
   visible: FeedRecord[]; showAllLikely: boolean; onShowAll: () => void; criteria: Criteria; language: Language;
-  readerKey: string | null; flagsEnabled: boolean; range: string; onOpen: (record: FeedRecord, element: HTMLButtonElement) => void;
-  onAdjustTerms: () => void;
+  readerKey: string | null; flagsEnabled: boolean; range: string; readerEnabled: boolean;
+  onOpen: (record: FeedRecord, element: HTMLButtonElement) => void; onAdjustTerms: () => void;
 }) {
   const t = copy[language];
   return <>
     {likelyAll.length === 0 && <div className="feed-relevance-empty">
-      <p className="workspace-surface-empty">{t.noRelevant(visible.length, range)}</p>
+      <WorkspaceEmpty title={t.noRelevant(visible.length, range)} />
       <div className="feed-empty-actions">
         {passing.length > 0 && <a href="#feed-passing" onClick={() => {
           const details = document.getElementById('feed-passing');
@@ -640,13 +650,11 @@ function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLi
       </div>
     </div>}
     {likely.length > 0 && <section className="feed-group" aria-labelledby="feed-group-likely">
-      <div className="feed-group-head">
-        <h3 id="feed-group-likely">{t.likely}</h3>
-        <span className="feed-count-badge">{likelyAll.length}</span>
-      </div>
+      <SectionHeader id="feed-group-likely" title={t.likely} level="h3"
+        count={<span className="feed-count-badge">{likelyAll.length}</span>} />
       <ul>{likely.map(record => <FeedRow key={`likely-${record.recordKey}`} record={record} criteria={criteria}
         language={language} selected={readerKey === record.recordKey} flagsEnabled={flagsEnabled}
-        term={recordTerm(record, criteria, language)} relevance="likely"
+        term={recordTerm(record, criteria, language)} relevance="likely" readerEnabled={readerEnabled}
         onOpen={element => onOpen(record, element)} />)}</ul>
       {likelyAll.length > likely.length && <button type="button" className="feed-show-all" onClick={onShowAll}>
         {t.showAll(likelyAll.length)}
@@ -658,7 +666,7 @@ function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLi
       <p className="feed-passing-note">{t.passingRule}</p>
       <ul>{passing.map(item => <FeedRow key={`passing-${item.record.recordKey}`} record={item.record} criteria={criteria}
         language={language} selected={readerKey === item.record.recordKey} flagsEnabled={flagsEnabled}
-        term={item.term} relevance="passing" onOpen={element => onOpen(item.record, element)} />)}</ul>
+        term={item.term} relevance="passing" readerEnabled={readerEnabled} onOpen={element => onOpen(item.record, element)} />)}</ul>
     </details>}
     {dismissed.length > 0 && <details className="feed-dismissed">
       <summary>{t.dismissed} <span className="feed-count-badge">{dismissed.length}</span></summary>
@@ -669,7 +677,7 @@ function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLi
       <summary>{t.allMatchesAudit} <span className="feed-count-badge">{visible.length}</span></summary>
       <ul>{visible.map(record => <FeedRow key={`all-${record.recordKey}`} record={record} criteria={criteria}
         language={language} selected={readerKey === record.recordKey} flagsEnabled={flagsEnabled}
-        term={recordTerm(record, criteria, language)} onOpen={element => onOpen(record, element)} />)}</ul>
+        term={recordTerm(record, criteria, language)} readerEnabled={readerEnabled} onOpen={element => onOpen(record, element)} />)}</ul>
     </details>
   </>;
 }
@@ -721,9 +729,9 @@ function GazetteSaveControl({ record, language }: { record: FeedRecord; language
   </save.Form>;
 }
 
-function FeedRow({ record, criteria, language, selected, flagsEnabled, term, relevance, onOpen }: {
+function FeedRow({ record, criteria, language, selected, flagsEnabled, term, relevance, readerEnabled, onOpen }: {
   record: FeedRecord; criteria: Criteria; language: Language; selected: boolean; flagsEnabled: boolean;
-  term: string; relevance?: 'likely' | 'passing'; onOpen: (element: HTMLButtonElement) => void;
+  term: string; relevance?: 'likely' | 'passing'; readerEnabled: boolean; onOpen: (element: HTMLButtonElement) => void;
 }) {
   const t = copy[language];
   const segments = metaSegments(record, language);
@@ -733,16 +741,24 @@ function FeedRow({ record, criteria, language, selected, flagsEnabled, term, rel
   const marker = record.meta.language?.toUpperCase();
   const flagged = record.flags.length > 0;
   const tag = relevance === 'passing' ? (record.matchReasons.includes('term') ? t.tagTermOnly : t.tagOneMention) : null;
+  // The headline is a button only when the reader can open it. Without the
+  // reader the row stays readable: the official record link if there is one,
+  // otherwise plain text - never a button that does nothing.
+  const headline = <>
+    <span className="feed-row-title">{record.title}</span>
+    <span className="feed-row-meta">
+      <span className="feed-meta-full">{metaParts(segments)}</span>
+      <span className="feed-meta-short">{metaParts(mobileSegments)}</span>
+    </span>
+  </>;
   return <li className="feed-row" data-selected={selected || undefined} data-flagged={flagged || undefined}>
     {flagged && <span className="feed-flag-dot" aria-hidden="true" />}
     <div className="feed-row-main">
-      <button type="button" className="feed-row-open" onClick={event => onOpen(event.currentTarget)}>
-        <span className="feed-row-title">{record.title}</span>
-        <span className="feed-row-meta">
-          <span className="feed-meta-full">{metaParts(segments)}</span>
-          <span className="feed-meta-short">{metaParts(mobileSegments)}</span>
-        </span>
-      </button>
+      {readerEnabled
+        ? <button type="button" className="feed-row-open" onClick={event => onOpen(event.currentTarget)}>{headline}</button>
+        : record.meta.officialUrl
+          ? <a className="feed-row-open" href={record.meta.officialUrl} target="_blank" rel="noopener noreferrer">{headline}</a>
+          : <div className="feed-row-open">{headline}</div>}
       {relevance === 'passing' ? <details className="feed-passing-why">
         <summary>{tag}</summary>
         <p>{t.passingWhy}</p>

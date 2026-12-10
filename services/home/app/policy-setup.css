@@ -337,40 +337,4 @@
   cursor: pointer;
 }
 
-.policy-file-empty {
-  padding: 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: .45rem;
-  background: var(--card);
-}
-
-.policy-file-empty [data-slot='empty'] {
-  align-items: stretch;
-  justify-content: start;
-  gap: 1rem;
-  padding: 0;
-  border: 0;
-  text-align: start;
-}
-
-.policy-file-empty [data-slot='empty-header'] {
-  align-items: start;
-  max-inline-size: 62ch;
-}
-
-.policy-file-empty [data-slot='empty-title'] {
-  font-family: var(--style-font-heading);
-  font-size: 1.15rem;
-  font-weight: 650;
-}
-
-.policy-file-empty [data-slot='empty-description'] { max-inline-size: 62ch; }
-.policy-file-empty .policy-setup-progress { margin: 0; }
-
-.policy-file-empty-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5rem 1rem;
-}
 

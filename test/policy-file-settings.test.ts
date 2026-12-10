@@ -85,7 +85,8 @@ describe('policy-file settings IA contract', () => {
     expect(layoutSource).toContain('if (!setup) return <Link');
     expect(layoutSource).toContain('if (briefReady) return <Link');
     expect(layoutSource).toContain('if (!isIndex) return null;');
-    expect(feedSource).toMatch(/function NewFileEmpty[\s\S]*?No actions here[\s\S]*?<\/Empty>/);
+    // State vocabulary unified 2026-12-10: NewFileEmpty composes WorkspaceEmpty.
+    expect(feedSource).toMatch(/function NewFileEmpty[\s\S]*?No actions here[\s\S]*?<WorkspaceEmpty/);
     expect(feedSource).not.toContain('policy-file-empty-actions');
     expect(feedSource).not.toContain('openProvisionFinder');
     expect(feedSource).not.toContain('requestNoteForm');

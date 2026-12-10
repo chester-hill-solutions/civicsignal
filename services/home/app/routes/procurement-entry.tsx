@@ -3,6 +3,7 @@ import { Await } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { NativeSelect } from '../../components/ui/native-select';
+import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
 import { CivicSignalShell, languageFromParams } from '../root';
 import { formatProcurementDateTime, formatProcurementObserved } from '../../../../src/procurement/format';
 import { procurementLabels } from '../../../../src/procurement/labels';
@@ -208,7 +209,7 @@ export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
         </p>
 
         {items.length === 0
-          ? <p className="workspace-surface-empty">{t.empty}</p>
+          ? <WorkspaceEmpty title={t.empty} />
           : <ul className="workspace-editorial-list">
             {items.map(item => {
               const closing = formatProcurementDateTime(item.closingAt, lang);

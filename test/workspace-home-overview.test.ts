@@ -198,7 +198,8 @@ describe('Workspace overview recent checks', () => {
       '<Link to={localeHref(policyFileHref(workspaceId, entry.file.id), language)}>{entry.file.title}</Link>',
       '<span>{t[entry.kind]} · {t[entry.language]}</span>',
       'summarizeWorkspaceWatch(entry.result, t, { state: entry.state, canCheck: gazetteAvailable })',
-      '<span className="watch-state" data-state={entry.state}>{stateLabel}</span>',
+      // State vocabulary unified 2026-12-10: the state renders as the shared StatusBadge.
+      '<StatusBadge tone={watchStateTone[entry.state]}>{stateLabel}</StatusBadge>',
       '<time dateTime={entry.result.checkedAt}>{briefCheckTime(entry.result.checkedAt, language)}</time>',
     ]) expect(row).toContain(kept);
     expect(row).toContain('policyWatchHref(workspaceId, entry.file.id)');
@@ -208,7 +209,8 @@ describe('Workspace overview recent checks', () => {
   it('shows the partial notice next to the list, never instead of it', () => {
     const watch = between('function RecentWatch(', 'function RecentBriefings(');
     expect(watch).toContain('{recentWatchShowsPartial(signals) && <p className="workspace-editorial-meta">{t.partial}</p>}');
-    expect(watch).toContain(': empty && <p className="workspace-surface-empty">{t[empty]}</p>}');
+    // State vocabulary unified 2026-12-10: the empty message renders through WorkspaceEmpty.
+    expect(watch).toContain(': empty && <WorkspaceEmpty title={t[empty]} />}');
   });
 
   const emptyState = sourceFunction('recentWatchEmptyState');

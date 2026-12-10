@@ -6,6 +6,7 @@ import {
 } from '../../../src/procurement/gate';
 import { procurementStoreStateFromError, unreadWatchItems, watchEmptyState } from '../../../src/procurement/workspace';
 import { SectionHeader } from '../components/ui/section-header';
+import { WorkspaceEmpty } from '../components/ui/workspace-empty';
 import { useAppLanguage } from './root';
 import './procurement.css';
 
@@ -236,9 +237,9 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
             <WatchGroup id="proc-watch-today" title={scope === 'pursuit' ? t.needsActionToday : scope === 'alerts' ? t.alertsTitle : t.thisWeek} items={scope === 'pursuit' ? today : week} lang={lang} t={t} canUnwatch={canUnwatch} />
             {scope === 'pursuit' && <WatchGroup id="proc-watch-week" title={t.thisWeek} items={week} lang={lang} t={t} canUnwatch={canUnwatch} />}
           </>
-          : <div className="proc-watch-empty" data-watch-empty-state={emptyState}>
-            <p>{emptyMessage(emptyState, scope, t)}</p>
-            {emptyState === 'nothing-watched' && <p className="proc-watch-railnote">{t.nothingWatchedNote}</p>}
+          : <div data-watch-empty-state={emptyState}>
+            <WorkspaceEmpty title={emptyMessage(emptyState, scope, t)}
+              description={emptyState === 'nothing-watched' ? t.nothingWatchedNote : undefined} />
           </div>}
         <nav className="proc-watch-nav" aria-label="Procurement watch views">
           <a href={href('alerts')}>{t.alerts}</a>

@@ -5,6 +5,7 @@ import { readWorkspaceSources, workspaceLibraryMaxPage, workspaceLibraryPageSize
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { NativeSelect } from '../../components/ui/native-select';
+import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
 import { appEnv } from '../env.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime } from '../saved-brief-copy';
@@ -146,9 +147,9 @@ export default function WorkspaceSources({ loaderData }: Route.ComponentProps) {
     <section id="workspace-library" className="workspace-surface-section workspace-source-library" aria-labelledby="workspace-library-title">
       <h2 id="workspace-library-title">{t.library}</h2>
       <SourcesSearch path={path} language={language} query={query} kind={kind} />
-      <p className={items.length ? 'workspace-editorial-meta' : 'workspace-surface-empty'} role="status">
-        {items.length ? t.range(start, start + items.length - 1) : emptyMessage}
-      </p>
+      {items.length
+        ? <p className="workspace-editorial-meta" role="status">{t.range(start, start + items.length - 1)}</p>
+        : <div role="status"><WorkspaceEmpty title={emptyMessage} /></div>}
       {!items.length && page === 1 && <Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{t.files}</Link>}
       {items.length > 0 && <SourceList items={items} language={language} workspaceId={workspaceId} />}
       <WorkspaceLibraryPagination path={path} language={language} page={page} hasNext={hasNext} filters={{ q: query || null, type: kind }} />

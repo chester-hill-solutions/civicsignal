@@ -242,7 +242,7 @@
   color: var(--muted-foreground);
 }
 
-.workspace-editorial-meta, .workspace-surface-empty {
+.workspace-editorial-meta {
   color: var(--muted-foreground);
   font-size: .84rem;
   line-height: 1.5;
@@ -311,9 +311,13 @@
   .workspace-watchlist-result { display: block; min-inline-size: 0; }
 }
 
-.workspace-surface-empty {
-  border-block-start: 1px solid var(--border);
-  padding-block: .85rem;
+/* WorkspaceEmpty keeps the 44px link target the inline empties had. */
+.workspace-empty :is([data-slot='empty-content'], [data-slot='empty-description']) a:not([data-slot='button']) {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
 }
 
 .workspace-editorial-actions, .workspace-surface-controls, .workspace-source-form {
@@ -323,7 +327,7 @@
   gap: .4rem .75rem;
 }
 
-:is(.workspace-editorial-actions, .workspace-surface-controls, .workspace-source-form, .workspace-surface-empty) > a:not([data-slot='button']) {
+:is(.workspace-editorial-actions, .workspace-surface-controls, .workspace-source-form) > a:not([data-slot='button']) {
   display: inline-flex;
   align-items: center;
   gap: .35rem;

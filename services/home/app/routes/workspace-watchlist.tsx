@@ -7,6 +7,9 @@ import { parseWorkspaceWatchlistFilters, workspaceWatchCheckStates, type Workspa
 import { readWorkspaceWatchlist } from '../../../../src/web/workspace-watchlist.server';
 import { Button } from '../../components/ui/button';
 import { NativeSelect } from '../../components/ui/native-select';
+import { StatusBadge } from '../../components/ui/status-badge';
+import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
+import { watchStateTone } from '../workspace-state';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { appEnv } from '../env.server';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
@@ -135,7 +138,7 @@ function WatchlistRow({ entry, language, workspaceId, canCheck }: {
     </TableCell>
     <TableCell data-label={t.columns.type}>{t[entry.kind]}</TableCell>
     <TableCell data-label={t.columns.language}>{t[entry.language]}</TableCell>
-    <TableCell data-label={t.columns.state}><span className="watch-state" data-state={entry.state}>{stateLabel}</span></TableCell>
+    <TableCell data-label={t.columns.state}><StatusBadge tone={watchStateTone[entry.state]}>{stateLabel}</StatusBadge></TableCell>
     <TableCell data-label={t.columns.checked}>
       {checkedAt && checked
         ? <time dateTime={checkedAt}>{checked}</time>
@@ -182,11 +185,9 @@ export default function WorkspaceWatchlist({ loaderData: { workspace, items, fil
           entry={entry} language={language} workspaceId={workspace.id}
           canCheck={entry.kind === 'provision' ? statuteAvailable : gazetteAvailable} />)}
       </TableBody>
-    </Table></div> : <div className="workspace-surface-empty">
-      <p>{filtered ? t.emptyFiltered : after ? t.emptyPage : t.empty}</p>
-      {filtered ? <Link to={localeHref(path, language)}>{t.reset}</Link>
-        : <Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.files}</Link>}
-    </div>}
+    </Table></div> : <WorkspaceEmpty title={filtered ? t.emptyFiltered : after ? t.emptyPage : t.empty}
+      action={filtered ? <Link to={localeHref(path, language)}>{t.reset}</Link>
+        : <Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.files}</Link>} />}
     {workspace.canWritePolicy && <section className="workspace-section" aria-labelledby="watch-add-title">
       <h2 id="watch-add-title">{t.addTitle}</h2>
       <p className="muted">{t.addDescription}</p>
@@ -200,8 +201,8 @@ export default function WorkspaceWatchlist({ loaderData: { workspace, items, fil
             <Link to={localeHref(policyGazetteHref(workspace.id, file.id), language)}>{t.addGazette}</Link>
           </div>
         </li>)}
-      </ul> : <p className="workspace-surface-empty">{t.addNoFiles}{' '}
-        <Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.createFile}</Link></p>}
+      </ul> : <WorkspaceEmpty title={t.addNoFiles}
+        action={<Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.createFile}</Link>} />}
     </section>}
     {(after || next) && <nav className="workspace-surface-controls" aria-label={t.pages}>
       {after && <Link to={watchlistHref(path, language, filters)}>{t.first}</Link>}

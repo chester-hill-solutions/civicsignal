@@ -251,7 +251,8 @@ describe('Policy file feed visual hierarchy contracts', () => {
   });
 
   it('makes group headers sentence-case labels, not uppercase footnotes', () => {
-    const groupHead = cssRule(css, '.policy-file-feed .feed-group-head h3');
+    // State vocabulary unified 2026-12-10: the group head is the shared SectionHeader.
+    const groupHead = cssRule(css, ".policy-file-feed [data-slot='section-header'] h3");
     expect(groupHead).toContain('font-size: .8125rem');
     expect(groupHead).toContain('font-weight: 600');
     expect(groupHead).toContain('color: var(--foreground)');

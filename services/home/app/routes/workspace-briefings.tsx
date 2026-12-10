@@ -1,6 +1,7 @@
 import { getIntParam } from '@chester-hill-solutions/search-params';
 import { data, Link } from 'react-router';
 import { readWorkspaceBriefings, workspaceLibraryMaxPage } from '../../../../src/web/workspace-library.server';
+import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
@@ -78,10 +79,9 @@ export default function WorkspaceBriefings({ loaderData }: Route.ComponentProps)
       <h1 id="workspace-briefings-title">{t.title}</h1>
       <p className="workspace-surface-description">{t.description}</p>
     </div></header>
-    {items.length ? <BriefingList items={items} language={language} workspaceId={workspaceId} /> : <div className="workspace-surface-empty">
-      <p>{page === 1 ? t.empty : t.emptyPage}</p>
-      {page === 1 && <Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{t.files}</Link>}
-    </div>}
+    {items.length ? <BriefingList items={items} language={language} workspaceId={workspaceId} /> : <WorkspaceEmpty
+      title={page === 1 ? t.empty : t.emptyPage}
+      action={page === 1 ? <Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{t.files}</Link> : undefined} />}
     <WorkspaceLibraryPagination path={workspaceBriefingsHref(workspaceId)} language={language} page={page} hasNext={hasNext} />
   </section>;
 }
