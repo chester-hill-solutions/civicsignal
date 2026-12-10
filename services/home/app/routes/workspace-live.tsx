@@ -5,6 +5,8 @@ import type { CaptionReadState } from '../../../../src/parlvu/captions.server';
 import { isoDate, torontoDate } from '../../../../src/parlvu/discovery.server';
 import { officialPlayerUrl } from '../../../../src/parlvu/official-url';
 import { readParlvuLiveSessions } from '../../../../src/parlvu/store.server';
+import { readWorkspaceCalendar } from '../../../../src/web/workspace-calendar';
+import { nextSittingDate } from '../workspace-copy';
 import { loadParlvuPublic, type ParlvuPublicSession } from './parlvu-public.server';
 import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
@@ -33,6 +35,10 @@ export const copy = {
     date: 'Date',
     status: 'Status',
     notDiscovered: 'Not discovered yet',
+    offline: 'Offline',
+    offlineBody: 'No sitting is live right now.',
+    nextSitting: (date: string) => `Next sitting: ${date}.`,
+    nextSittingUnknown: 'The next sitting date is not available.',
     discoveryNote: 'The session, channel and date appear here once a live session is discovered. An empty live list does not mean the House is not sitting.',
     transcript: 'Session transcript',
     noSession: 'No live session is indexed right now. The transcript panel still reports its own state instead of claiming there were no proceedings.',
@@ -50,6 +56,10 @@ export const copy = {
     date: 'Date',
     status: 'Statut',
     notDiscovered: 'Pas encore détecté',
+    offline: 'Hors ligne',
+    offlineBody: 'Aucune séance n’est en direct pour le moment.',
+    nextSitting: (date: string) => `Prochaine séance : ${date}.`,
+    nextSittingUnknown: 'La date de la prochaine séance n’est pas disponible.',
     discoveryNote: 'La séance, le canal et la date apparaîtront ici dès qu’une séance en direct sera détectée. Une liste vide ne signifie pas que la Chambre ne siège pas.',
     transcript: 'Transcription de la séance',
     noSession: 'Aucune séance en direct n’est indexée pour le moment. Le panneau de transcription indique son propre état au lieu d’affirmer qu’il n’y a pas eu de délibérations.',
@@ -74,6 +84,8 @@ interface LiveShellData {
   answerEtag: string | null;
   answerUnavailable: boolean;
   answerDate: string;
+  /** The next published House sitting date, or null when the calendar has none. */
+  nextSitting: string | null;
 }
 
 function emptyRead(): { read: CaptionReadState; toggle: ParlvuCaptionLanguage[] } {
@@ -131,6 +143,7 @@ async function liveShellData(
   const answerDate = url.searchParams.get('date') ?? 'today';
   const { answer, answerEtag, answerUnavailable } = await loadAnswer(env, workspaceId, answerDate);
   const now = Date.now();
+  const nextSitting = nextSittingDate(week => readWorkspaceCalendar({ week, now: new Date(now) }));
   const sessionId = await resolveSessionId(optionalProcurementStore(env), requestedSession, now);
   const surface = sessionId === null
     ? null
@@ -150,7 +163,7 @@ async function liveShellData(
     activeTrack: surface?.activeTrack ?? null,
     timelineStartMs: surface?.timelineStartMs ?? null,
     nowMs: now,
-    answer, answerEtag, answerUnavailable, answerDate,
+    answer, answerEtag, answerUnavailable, answerDate, nextSitting,
   };
 }
 
@@ -164,7 +177,7 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
     return data({
       denied, workspaceId: params.workspaceId, workspaceName: gate.workspaceName, playerUrl: null,
       session: null, ...emptyRead(), activeTrack: null, timelineStartMs: null, nowMs: Date.now(),
-      answer: null, answerEtag: null, answerUnavailable: false, answerDate,
+      answer: null, answerEtag: null, answerUnavailable: false, answerDate, nextSitting: null,
     } satisfies LiveShellData, { headers: gate.headers });
   }
   return data(await liveShellData(env, gate, params.workspaceId, url), { headers: gate.headers });
@@ -201,6 +214,12 @@ export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
   const date = session === null ? null : new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
     dateStyle: 'medium', timeZone: 'America/Toronto',
   }).format(new Date(`${session.eventDate}T12:00:00Z`));
+  // No realtime transport exists on this surface yet, so a stale or absent
+  // signal is Offline, not a fabricated Reconnecting state.
+  const isLive = session !== null && liveState(session) === 'live';
+  const nextSitting = loaderData.nextSitting === null ? null : new Intl.DateTimeFormat(
+    language === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'long', timeZone: 'America/Toronto' },
+  ).format(new Date(`${loaderData.nextSitting}T12:00:00Z`));
   const identityRows = [
     { key: 'session', label: t.session, value: session?.title ?? t.notDiscovered },
     { key: 'channel', label: t.channel, value: session === null ? t.notDiscovered : t.channels[session.channelKind] },
@@ -212,6 +231,11 @@ export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
       <h1 id="parlvu-live-title">{t.title}</h1>
       <p className="workspace-surface-description">{t.description}</p>
     </div></header>
+    {!isLive && <section className="workspace-live-offline" aria-labelledby="parlvu-offline-title">
+      <h2 id="parlvu-offline-title">{t.offline}</h2>
+      <p>{t.offlineBody}</p>
+      <p className="workspace-live-next-sitting">{nextSitting ? t.nextSitting(nextSitting) : t.nextSittingUnknown}</p>
+    </section>}
     <SittingAnswerPanel initial={loaderData.answer} initialEtag={loaderData.answerEtag}
       workspaceId={loaderData.workspaceId} date={loaderData.answerDate}
       language={language} unavailable={loaderData.answerUnavailable} />

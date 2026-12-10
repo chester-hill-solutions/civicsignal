@@ -98,6 +98,60 @@
   }
 }
 
+/* The Overview live entry is a positive affordance: it only exists while the
+   API confirms a fresh live session, so it never needs an empty state. */
+.workspace-home-live {
+  display: grid;
+  gap: .15rem;
+  margin-block-end: 1rem;
+  padding: .7rem 1rem;
+  border: 1px solid var(--ui-success-text);
+  border-radius: .5rem;
+  background: color-mix(in oklab, var(--ui-success-text) 8%, var(--card));
+}
+
+.workspace-home-live h2 {
+  margin: 0;
+  color: var(--ui-success-text);
+  font-size: .8rem;
+  font-weight: 750;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.workspace-home-live-title {
+  margin: 0;
+  font-size: .95rem;
+  font-weight: 650;
+}
+
+.workspace-home-live-detail {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
+.workspace-home-live-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--primary);
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.workspace-home-live-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.workspace-home-live-loading {
+  margin: 0 0 .6rem;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
 .workspace-home-inbox {
   display: grid;
   gap: .5rem;

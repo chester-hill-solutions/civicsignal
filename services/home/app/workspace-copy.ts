@@ -1,3 +1,5 @@
+import type { CalendarWeek } from '../../../src/web/workspace-calendar';
+import type { CalendarLive, LiveSession } from './calendar-live';
 import { localeHref } from './language-path';
 import { policyFileHref, policyFileSettingsHref, policyWatchHref, policyGazetteHref, savedBriefsHref,
   workspaceBriefingsHref, workspaceCalendarHref, workspaceFilesHref, workspaceHref, workspaceKeysHref,
@@ -78,4 +80,60 @@ export function policyFileTabActive(pathname: string, tab: { key: PolicyFileTabK
   if (tab.key === 'file') return pathname === href;
   if (tab.key === 'briefs') return pathname === href || pathname.startsWith(`${href}/`) || isBriefPath(pathname, href);
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * The Live surface href. The session id is a query value, so URLSearchParams
+ * encodes it exactly once; the workspace id goes through workspaceHref.
+ */
+export function workspaceLiveHref(workspaceId: string, sessionId?: string, language: 'en' | 'fr' = 'en') {
+  const query = new URLSearchParams();
+  if (sessionId) query.set('session', sessionId);
+  if (language === 'fr') query.set('lang', 'fr');
+  const search = query.toString();
+  return `${workspaceHref(workspaceId)}/live${search ? `?${search}` : ''}`;
+}
+
+/**
+ * The first session the Overview "Live now" entry may link to. The API's
+ * `live` flag already means a fresh page signal, so a stale or adjourned row
+ * never matches; an unavailable read is never turned into an empty list.
+ */
+export function liveNowSession(live: CalendarLive): LiveSession | null {
+  return live.state === 'ready' ? live.sessions.find(session => session.live) ?? null : null;
+}
+
+/** Bilingual copy for the Overview live entry; hidden whenever no session is live. */
+export const liveOverviewCopy = {
+  en: {
+    liveNow: 'Live now',
+    detail: 'A sitting is in progress. Follow it in the live surface.',
+    watch: 'Watch the live proceedings',
+    loading: 'Checking for live proceedings…',
+  },
+  fr: {
+    liveNow: 'En direct',
+    detail: 'Une séance est en cours. Suivez-la dans la surface en direct.',
+    watch: 'Regarder la séance en direct',
+    loading: 'Vérification des séances en direct…',
+  },
+} as const;
+
+/**
+ * The next date the published House calendar marks as sitting, scanning week
+ * by week from the week containing today and bounded to `weeks` so a quiet or
+ * unsupported year returns null instead of scanning forever. The reader is
+ * injected because this module is shared with the client shell and must not
+ * pull the calendar data into every page.
+ */
+export function nextSittingDate(read: (week?: string) => CalendarWeek, weeks = 26): string | null {
+  let calendar = read();
+  const { today } = calendar;
+  for (let scanned = 0; scanned < weeks; scanned += 1) {
+    const day = calendar.days.find(entry => entry.date >= today && entry.house === 'scheduled');
+    if (day) return day.date;
+    if (!calendar.next) return null;
+    calendar = read(calendar.next);
+  }
+  return null;
 }
