@@ -80,8 +80,8 @@ describe('brief editor route contract', () => {
 describe('brief editor UI contract', () => {
   const editor = source('brief-editor.tsx');
 
-  it('saves explicitly: one submit path and no autosave trigger', () => {
-    expect(editor.match(/fetcher\.submit/g)).toHaveLength(1);
+  it('saves explicitly: one save submit path and no autosave trigger', () => {
+    expect(editor.match(/saveFetcher\.submit/g)).toHaveLength(1);
     for (const forbidden of ['setInterval', 'setTimeout', 'onBlur=', 'debounce']) {
       expect(editor).not.toContain(forbidden);
     }
@@ -95,10 +95,13 @@ describe('brief editor UI contract', () => {
     expect(editor).toMatch(/function warn\(event: BeforeUnloadEvent\) \{ event\.preventDefault\(\); \}/);
   });
 
-  it('has no AI trigger in S2: the aiRunning state is not dispatched from the UI', () => {
-    expect(editor).not.toContain("type: 'ai-started'");
-    expect(editor).not.toContain('brief_ai');
-    expect(editor).not.toMatch(/Draft with AI|AI draft/i);
+  it('wires the proposal panel into the aiRunning seam with every review event', () => {
+    for (const event of ['proposal-started', 'proposal-received', 'proposal-failed',
+      'proposal-block-accepted', 'proposal-block-rejected', 'proposal-dismissed']) {
+      expect(editor).toContain(`'${event}'`);
+    }
+    expect(editor).toContain('<ProposalPanel');
+    expect(editor).toContain('briefProposalStale');
   });
 
   it('streams every secondary read through Suspense and Await with a fallback and an error UI', () => {
@@ -191,5 +194,92 @@ describe('brief editor loader streaming', () => {
     void load.then(() => { done = true; });
     await Promise.resolve();
     expect(done).toBe(false);
+  });
+});
+
+describe('brief proposal panel contract', () => {
+  const editor = source('brief-editor.tsx');
+  const state = source('brief-editor-state.ts');
+  const route = source('routes/policy-brief-editor.tsx');
+
+  it('renders mode buttons only for a writer whose AI gate allows them', () => {
+    expect(editor).toContain("state.proposalAccess === 'allowed'");
+    expect(editor).toContain('briefProposalModes.map');
+    expect(editor).toContain('t.proposalModes[mode]');
+    // Both denial surfaces are rendered, and the route exposes the gate decision.
+    expect(editor).toContain('t.proposalLocked');
+    expect(editor).toContain('t.proposalBudget');
+    expect(route).toContain("featureState(context, 'workspace.brief_ai')");
+    expect(route).toContain('briefAiDenial: briefAi.allowed ? null : briefAi.denial');
+  });
+
+  it('sends the rail selection with the generate request and explains an empty one', () => {
+    expect(editor).toContain('briefProposalSelection(rail)');
+    expect(editor).toContain('sourceKeys: JSON.stringify(selection.sourceKeys)');
+    expect(editor).toContain('noteIds: JSON.stringify(selection.noteIds)');
+    expect(editor).toContain('checkKeys: JSON.stringify(selection.checkKeys)');
+    expect(editor).not.toContain("sourceKeys: '[]'");
+    expect(editor).toContain('t.proposalSelectionEmpty');
+    expect(editor).toContain('t.proposalSelectionSummary');
+  });
+
+  it('maps a quota denial to the budget copy with a 429 and other denials to locked', () => {
+    expect(route).toContain("error.status === 429 ? 'quota' : 'locked'");
+    expect(route).toContain('{ status: denied.status, headers }');
+    expect(briefEditorCopy.en.proposalBudget).toMatch(/budget/i);
+    expect(briefEditorCopy.fr.proposalBudget).toMatch(/budget/i);
+  });
+
+  it('keeps the AI budget amount out of code and copy (D8)', () => {
+    for (const text of [briefEditorCopy.en.proposalBudget, briefEditorCopy.fr.proposalBudget,
+      briefEditorCopy.en.proposalLocked, briefEditorCopy.fr.proposalLocked]) {
+      expect(text).not.toMatch(/[$€£]|\d/);
+    }
+  });
+
+  it('applies accepted blocks to editor state only: no submit in the accept path', () => {
+    const acceptPath = editor.slice(editor.indexOf('function accept('), editor.indexOf('function reject('));
+    expect(acceptPath).toContain("type: 'proposal-block-accepted'");
+    expect(acceptPath).not.toContain('submit');
+    // The module that performs the merge is pure: no fetcher, no fetch, no I/O.
+    expect(state).not.toMatch(/fetcher|\.submit\(|fetch\(/);
+  });
+
+  it('sends one reject decision with an operation id and replays it', () => {
+    expect(editor).toContain('decisionRequest.current');
+    expect(editor).toContain("intent: 'proposal-decide'");
+    expect(editor.match(/proposalFetcher\.submit/g)).toHaveLength(1);
+    expect(editor.match(/decisionFetcher\.submit/g)).toHaveLength(1);
+  });
+
+  it('shows a stale proposal read-only with a regenerate action', () => {
+    expect(editor).toContain('{stale &&');
+    expect(editor).toContain('t.proposalRegenerate');
+    expect(editor).toContain('isDisabled={stale');
+  });
+
+  it('labels a deterministic generation with the AI-unavailable pattern and a typed rewrite message', () => {
+    expect(editor).toContain("proposal.generationMode === 'deterministic'");
+    expect(editor).toContain('t.proposalFallback');
+    expect(editor).toContain("proposal.mode === 'rewrite' ? t.proposalRewriteUnavailable");
+  });
+
+  it('is a labelled, focus-managed, keyboard-reachable sheet with 44px targets', () => {
+    expect(editor).toContain('aria-labelledby="brief-proposal-title"');
+    expect(editor).toContain('<h3 id="brief-proposal-title">');
+    expect(editor).toContain('tabIndex={-1}');
+    expect(editor).toContain("event.key === 'Escape'");
+    expect(editor).toContain('modeButtons.current.get(mode)?.focus()');
+    expect(editor).toContain('fixed inset-0 z-50');
+    expect(editor).toContain('lg:static');
+    expect(editor).toContain('size="touch"');
+  });
+
+  it('calls the merged repository methods for both proposal intents', () => {
+    expect(route).toContain("intent === 'proposal-generate' || intent === 'proposal-decide'");
+    expect(route).toContain('createPolicyBriefs(database, { ai: env.AI }).generate(actor, parsed.data)');
+    expect(route).toContain('createPolicyBriefs(database).decide(actor, parsed.data)');
+    expect(route).toContain("requireFeature(context, 'workspace.brief_ai')");
+    expect(route.match(/\.save\(/g) ?? []).toHaveLength(1);
   });
 });

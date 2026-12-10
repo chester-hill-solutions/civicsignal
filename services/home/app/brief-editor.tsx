@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useReducer, useRef, useState, type RefObject } from 'react';
+import { Suspense, useEffect, useMemo, useReducer, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Await, Link, useFetcher, useRevalidator } from 'react-router';
 import {
   briefCitationCopy, briefCitationDisplay, briefKeyText, numberBriefCitations,
@@ -7,6 +7,8 @@ import {
 import {
   briefDocumentFingerprint, briefDocumentText, type BriefBlock, type BriefDocument, type BriefInline,
 } from '../../../src/web/brief-document';
+import { briefProposalModes, type BriefProposalMode } from '../../../src/web/brief-prompts';
+import type { BriefProposalRecord } from '../../../src/web/policy-briefs.server';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { NativeSelect } from '../components/ui/native-select';
@@ -15,18 +17,34 @@ import { Textarea } from '../components/ui/textarea';
 import type { BriefEditorData, BriefEditorRail } from './brief-editor-loader.server';
 import { briefEditorCopy, formatBriefEditorTime, type BriefEditorCopy } from './brief-editor-copy';
 import {
-  briefEditorCitationKeys, briefEditorDocumentForSave, briefEditorReducer, canSaveBrief, canSaveBriefFinal,
+  briefEditorCitationKeys, briefEditorDocumentForSave, briefEditorReducer, briefProposalAccess,
+  briefProposalRemainingIds, briefProposalSelection, briefProposalStale, canAcceptAllProposal,
+  canSaveBrief, canSaveBriefFinal,
   citationFromCheck, citationFromSource, initialBriefEditorState, unverifiedCount,
-  type BriefEditorAnnouncement, type BriefEditorEvent, type BriefEditorState, type BriefEditorTextTarget,
+  type BriefEditorAnnouncement, type BriefEditorEvent, type BriefEditorProposalState,
+  type BriefEditorState, type BriefEditorTextTarget,
 } from './brief-editor-state';
+import type { DenialState } from './gates';
 import { localeHref } from './language-path';
 import { useAppLanguage } from './root';
 import { savedBriefsHref } from './workspace-copy';
 
-/** What the editor's save action returns; the route maps repository errors onto it. */
+/**
+ * What the editor's actions return; the route maps repository errors onto
+ * it. `intent` keeps the three fetchers apart, so a proposal response can
+ * never be mistaken for a save.
+ */
 export type BriefEditorActionResult =
-  | { state: 'saved'; operationId: string; version: number }
-  | { state: 'conflict' | 'invalid' | 'forbidden' | 'unavailable'; operationId?: string };
+  | { intent: 'save'; state: 'saved'; operationId: string; version: number }
+  | { intent: 'save'; state: 'conflict' | 'invalid' | 'forbidden' | 'unavailable'; operationId?: string }
+  | { intent: 'proposal-generate'; state: 'proposed'; operationId: string; proposal: BriefProposalRecord }
+  | { intent: 'proposal-generate'; state: 'unavailable'; operationId: string; mode: 'rewrite' }
+  | { intent: 'proposal-generate' | 'proposal-decide'; state: 'denied'; denial: 'quota' | 'locked'; operationId?: string }
+  | { intent: 'proposal-generate'; state: 'conflict' | 'invalid' | 'forbidden' | 'unavailable'; operationId?: string }
+  | { intent: 'proposal-decide'; state: 'decided'; operationId: string; proposalId: string;
+      decision: 'accept' | 'reject'; status: 'accepted' | 'rejected'; blockIds: string[];
+      document?: BriefDocument }
+  | { intent: 'proposal-decide'; state: 'conflict' | 'invalid' | 'forbidden' | 'unavailable'; operationId?: string };
 
 type CitationRun = Extract<BriefInline, { type: 'citation' }>;
 type Dispatch = (event: BriefEditorEvent) => void;
@@ -40,6 +58,11 @@ function announcementText(t: BriefEditorCopy, announcement: BriefEditorAnnouncem
     case 'save-failed': return t.announcements.saveFailed;
     case 'copied': return t.announcements.copied;
     case 'reloaded': return t.announcements.reloaded(announcement.version);
+    case 'proposal-ready': return t.announcements.proposalReady(t.proposalModes[announcement.mode]);
+    case 'proposal-failed': return t.announcements.proposalFailed;
+    case 'proposal-accepted': return t.announcements.proposalAccepted(announcement.count);
+    case 'proposal-rejected': return t.announcements.proposalRejected;
+    case 'proposal-dismissed': return t.announcements.proposalDismissed;
   }
 }
 
@@ -52,23 +75,24 @@ function citationNumbers(document: BriefDocument) {
  *
  * Editing is explicit-save only: nothing here saves on blur, on a timer, on
  * unload or on navigation. The one unload behaviour is a warning that text is
- * unsaved. The S3 proposal panel plugs in at the `aiRunning` branch of the
- * state machine; no S2 control dispatches `ai-started`.
+ * unsaved. The proposal panel dispatches into the `aiRunning` branch of the
+ * state machine and applies accepted blocks to editor state only.
  */
 export function BriefEditor({ workspaceId, fileId, data, result }: {
   workspaceId: string;
   fileId: string;
-  data: BriefEditorData;
+  data: BriefEditorData & { briefAiAllowed: boolean; briefAiDenial: DenialState | null };
   result?: BriefEditorActionResult;
 }) {
   const language = useAppLanguage();
   const t = briefEditorCopy[language];
   const { access, brief, deferred } = data;
   const readOnly = !access.canWrite || brief.status === 'final';
+  const proposalAccess = briefProposalAccess(data.briefAiAllowed, data.briefAiDenial);
   const [state, dispatch] = useReducer(briefEditorReducer, undefined,
     () => initialBriefEditorState({ currentVersion: brief.currentVersion, status: brief.status,
-      updatedAt: brief.updatedAt, document: brief.version.document }));
-  const fetcher = useFetcher<BriefEditorActionResult>();
+      updatedAt: brief.updatedAt, document: brief.version.document, proposalAccess }));
+  const saveFetcher = useFetcher<BriefEditorActionResult>();
   const revalidator = useRevalidator();
   const [target, setTarget] = useState<BriefEditorTextTarget | null>(null);
   const [notice, setNotice] = useState<'empty' | 'invalid' | null>(null);
@@ -82,8 +106,8 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
   // The save result is applied only when its operation id matches the save in
   // flight, so a replayed or stale response can never overwrite newer text.
   useEffect(() => {
-    const response = fetcher.data ?? result;
-    if (!response?.operationId) return;
+    const response = saveFetcher.data ?? result;
+    if (!response || response.intent !== 'save' || !response.operationId) return;
     if (response.state === 'saved') {
       dispatch({ type: 'save-succeeded', operationId: response.operationId, version: response.version, savedAt: Date.now() });
     } else if (response.state === 'conflict') {
@@ -91,7 +115,7 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
     } else {
       dispatch({ type: 'save-failed', operationId: response.operationId });
     }
-  }, [fetcher.data, result]);
+  }, [saveFetcher.data, result]);
 
   useEffect(() => {
     if (state.status === 'conflict') conflictRef.current?.focus();
@@ -115,7 +139,7 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
   }, [state.dirty]);
 
   async function save(saveStatus: 'draft' | 'final') {
-    if (readOnly || fetcher.state !== 'idle' || state.pending) return;
+    if (readOnly || saveFetcher.state !== 'idle' || state.pending) return;
     const prepared = briefEditorDocumentForSave(state.document);
     if (!prepared.ok) { setNotice(prepared.reason); return; }
     if (saveStatus === 'final' && unverifiedCount(prepared.document) > 0) return;
@@ -131,7 +155,7 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
     const documentJson = JSON.stringify(prepared.document);
     dispatch({ type: 'save-started', operationId, version: state.baseVersion, saveStatus, documentJson });
     try {
-      fetcher.submit({ intent: 'save', expectedVersion: String(state.baseVersion), expectedFingerprint: fingerprint,
+      saveFetcher.submit({ intent: 'save', expectedVersion: String(state.baseVersion), expectedFingerprint: fingerprint,
         operationId, status: saveStatus, document: documentJson }, { method: 'post' });
     } catch {
       dispatch({ type: 'save-failed', operationId });
@@ -190,7 +214,7 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
   const saveHint = saveHintFor(t, state, notice, marks);
   const statusLine = statusLineFor(t, state, language);
   const remoteVersion = brief.currentVersion > state.baseVersion ? brief.currentVersion : null;
-  const failureLine = failureLineFor(t, fetcher.data);
+  const failureLine = failureLineFor(t, saveFetcher.data);
 
   return <section className="workspace-surface" aria-labelledby="brief-editor-title">
     <header className="workspace-surface-header">
@@ -232,10 +256,14 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
           readOnly={readOnly} numbers={numbers} dispatch={dispatch} addBlock={addBlock}
           newBlockType={newBlockType} onNewBlockType={setNewBlockType} onTarget={setTarget} />
       </div>
-      <EditorRail t={t} language={language} deferred={deferred} editable={!readOnly}
-        onCiteSource={citeSource} onCiteCheck={citeCheck}
-        onAddNote={note => dispatch({ type: 'note-added', id: crypto.randomUUID(), noteId: note.id,
-          author: note.author, text: note.body })} />
+      <div className="grid min-w-0 content-start gap-4">
+        {!readOnly && <ProposalPanel t={t} state={state} dispatch={dispatch}
+          targetBlockId={target?.blockId ?? null} rail={deferred.rail} />}
+        <EditorRail t={t} language={language} deferred={deferred} editable={!readOnly}
+          onCiteSource={citeSource} onCiteCheck={citeCheck}
+          onAddNote={note => dispatch({ type: 'note-added', id: crypto.randomUUID(), noteId: note.id,
+            author: note.author, text: note.body })} />
+      </div>
     </div>
   </section>;
 }
@@ -257,10 +285,315 @@ function statusLineFor(t: BriefEditorCopy, state: BriefEditorState, language: 'e
 }
 
 function failureLineFor(t: BriefEditorCopy, response: BriefEditorActionResult | undefined): string {
-  if (response?.state === 'forbidden') return t.forbidden;
-  if (response?.state === 'unavailable') return t.unavailable;
-  if (response?.state === 'invalid') return t.invalid;
+  if (response?.intent !== 'save') return '';
+  if (response.state === 'forbidden') return t.forbidden;
+  if (response.state === 'unavailable') return t.unavailable;
+  if (response.state === 'invalid') return t.invalid;
   return '';
+}
+
+function proposalFailureText(t: BriefEditorCopy, proposal: BriefEditorProposalState): string {
+  switch (proposal.failure) {
+    // The gate copy above the panel already explains these two.
+    case 'quota':
+    case 'locked': return '';
+    case 'conflict': return t.proposalStale;
+    case 'unavailable': return proposal.mode === 'rewrite' ? t.proposalRewriteUnavailable : t.proposalFailed;
+    default: return t.proposalFailed;
+  }
+}
+
+/**
+ * The proposal surface. It owns its two request fetchers but never a save:
+ * accepting blocks dispatches into the editor reducer, and rejecting records
+ * one decision POST with an operation id that a retry replays.
+ */
+function ProposalPanel({ t, state, dispatch, targetBlockId, rail: railPromise }: {
+  t: BriefEditorCopy;
+  state: BriefEditorState;
+  dispatch: Dispatch;
+  targetBlockId: string | null;
+  rail: Promise<BriefEditorRail>;
+}) {
+  const proposalFetcher = useFetcher<BriefEditorActionResult>();
+  const decisionFetcher = useFetcher<BriefEditorActionResult>();
+  const [rail, setRail] = useState<BriefEditorRail | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const modeButtons = useRef(new Map<BriefProposalMode, HTMLButtonElement>());
+  const lastMode = useRef<BriefProposalMode | null>(null);
+  const decisionRequest = useRef<{ key: string; operationId: string } | null>(null);
+  const active = state.proposal.phase !== 'idle';
+  const stale = briefProposalStale(state);
+  const selection = briefProposalSelection(rail);
+
+  // The rail is a streamed read: the panel consumes the same promise without
+  // awaiting it in the first paint. An unresolved or failed rail is an empty
+  // selection, and the proposal then works from the document's citations.
+  useEffect(() => {
+    let live = true;
+    railPromise.then(value => { if (live) setRail(value); }).catch(() => { if (live) setRail(null); });
+    return () => { live = false; };
+  }, [railPromise]);
+
+  // A generation response is applied to the review it belongs to, never to a
+  // newer request: the operation id is the replay identity.
+  useEffect(() => {
+    const result = proposalFetcher.data;
+    if (result?.intent !== 'proposal-generate') return;
+    if (result.state === 'proposed') {
+      const { proposal } = result;
+      dispatch({ type: 'proposal-received', proposal: { id: proposal.id, mode: proposal.mode,
+        operationId: proposal.operationId, inputVersion: proposal.inputVersion,
+        generationMode: proposal.generationMode, output: proposal.output } });
+    } else if (result.state === 'unavailable') {
+      dispatch({ type: 'proposal-failed', reason: 'unavailable', operationId: result.operationId });
+    } else if (result.state === 'denied') {
+      dispatch({ type: 'proposal-failed', reason: result.denial, operationId: result.operationId });
+    } else {
+      dispatch({ type: 'proposal-failed', reason: result.state === 'conflict' ? 'conflict' : 'unavailable',
+        operationId: result.operationId });
+    }
+  }, [proposalFetcher.data, dispatch]);
+
+  // The single decision POST: replaying the same block set reuses its operation id.
+  useEffect(() => {
+    const result = decisionFetcher.data;
+    if (result?.intent !== 'proposal-decide') return;
+    if (result.state === 'decided') {
+      decisionRequest.current = null;
+      dispatch({ type: 'proposal-block-rejected', blockIds: result.blockIds, recorded: true });
+    } else if (result.state === 'denied') {
+      dispatch({ type: 'proposal-failed', reason: result.denial });
+    } else {
+      dispatch({ type: 'proposal-failed', reason: result.state === 'conflict' ? 'conflict' : 'unavailable' });
+    }
+  }, [decisionFetcher.data, dispatch]);
+
+  // Focus enters the panel when it opens and returns to the mode that opened it.
+  useEffect(() => {
+    if (active) { panelRef.current?.focus(); return; }
+    const mode = lastMode.current;
+    if (mode) modeButtons.current.get(mode)?.focus();
+  }, [active]);
+
+  function start(mode: BriefProposalMode) {
+    if (state.proposalAccess !== 'allowed' || state.pending !== null || proposalFetcher.state !== 'idle') return;
+    if (mode === 'rewrite' && !targetBlockId) return;
+    lastMode.current = mode;
+    const operationId = crypto.randomUUID();
+    dispatch({ type: 'proposal-started', mode, operationId });
+    proposalFetcher.submit({ intent: 'proposal-generate', operationId, mode,
+      blockIds: JSON.stringify(mode === 'rewrite' && targetBlockId ? [targetBlockId] : []),
+      sourceKeys: JSON.stringify(selection.sourceKeys),
+      noteIds: JSON.stringify(selection.noteIds),
+      checkKeys: JSON.stringify(selection.checkKeys) }, { method: 'post' });
+  }
+
+  // Accepting is editor state only - no fetch, no save. Focus follows the
+  // first accepted block when it exists in the document.
+  function accept(blockIds: string[]) {
+    dispatch({ type: 'proposal-block-accepted', blockIds });
+    requestAnimationFrame(() => {
+      for (const id of blockIds) {
+        const element = document.querySelector<HTMLElement>(`[data-block-id="${id}"] input, [data-block-id="${id}"] textarea`);
+        if (element) { element.focus(); return; }
+      }
+      panelRef.current?.focus();
+    });
+  }
+
+  function reject(blockIds: string[]) {
+    const proposal = state.proposal.proposal;
+    if (!proposal || stale || decisionFetcher.state !== 'idle') return;
+    const key = [...blockIds].sort().join('|');
+    if (decisionRequest.current?.key !== key) decisionRequest.current = { key, operationId: crypto.randomUUID() };
+    decisionFetcher.submit({ intent: 'proposal-decide', proposalId: proposal.id,
+      operationId: decisionRequest.current.operationId, decision: 'reject',
+      blockIds: JSON.stringify([...blockIds].sort()) }, { method: 'post' });
+  }
+
+  function dismiss() {
+    dispatch({ type: 'proposal-dismissed' });
+  }
+
+  return <section ref={panelRef} tabIndex={-1} aria-labelledby="brief-proposal-title"
+    onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); dismiss(); } }}
+    className={active
+      ? 'workspace-section fixed inset-0 z-50 overflow-auto bg-background p-4 lg:static lg:z-auto lg:overflow-visible lg:bg-transparent lg:p-0'
+      : 'workspace-section'}>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 id="brief-proposal-title">{t.proposalTitle}</h3>
+      {active && <Button type="button" size="touch" variant="ghost" aria-label={t.proposalClose} onPress={dismiss}>×</Button>}
+    </div>
+    {state.proposalAccess !== 'allowed' && <p className="muted" role="status">
+      {state.proposalAccess === 'quota' ? t.proposalBudget : t.proposalLocked}
+    </p>}
+    {state.proposalAccess === 'allowed' && (state.proposal.phase === 'idle' || state.proposal.phase === 'failed')
+      && <>
+        <p className="muted">{selection.sourceKeys.length + selection.noteIds.length + selection.checkKeys.length === 0
+          ? t.proposalSelectionEmpty
+          : t.proposalSelectionSummary(selection.sourceKeys.length, selection.noteIds.length, selection.checkKeys.length)}</p>
+        <ProposalModes t={t} state={state} modeButtons={modeButtons} targetBlockId={targetBlockId} onStart={start} />
+      </>}
+    {state.proposal.phase === 'pending' && <p className="muted" aria-live="polite">{t.aiRunning}</p>}
+    {state.proposal.phase === 'review' && state.proposal.proposal && <ProposalReview t={t} state={state}
+      stale={stale} decisionPending={decisionFetcher.state !== 'idle'} onAccept={accept} onReject={reject}
+      onRegenerate={() => { const mode = state.proposal.proposal?.mode; if (mode) start(mode); }} onDismiss={dismiss} />}
+    {state.proposal.phase === 'failed' && <p className="muted" role="status">{proposalFailureText(t, state.proposal)}</p>}
+  </section>;
+}
+
+function ProposalModes({ t, state, modeButtons, targetBlockId, onStart }: {
+  t: BriefEditorCopy;
+  state: BriefEditorState;
+  modeButtons: { current: Map<BriefProposalMode, HTMLButtonElement> };
+  targetBlockId: string | null;
+  onStart: (mode: BriefProposalMode) => void;
+}) {
+  return <>
+    <p className="muted">{t.proposalHint}</p>
+    <div className="flex flex-wrap gap-2" role="group" aria-label={t.proposalTitle}>
+      {briefProposalModes.map(mode => <Button key={mode} type="button" size="touch" variant="outline"
+        ref={element => { if (element) modeButtons.current.set(mode, element); else modeButtons.current.delete(mode); }}
+        isDisabled={state.pending !== null || (mode === 'rewrite' && !targetBlockId)}
+        title={mode === 'rewrite' && !targetBlockId ? t.proposalRewriteHint : undefined}
+        onPress={() => onStart(mode)}>{t.proposalModes[mode]}</Button>)}
+    </div>
+    {!targetBlockId && <p className="muted">{t.proposalRewriteHint}</p>}
+  </>;
+}
+
+function ProposalBlockPreview({ block, t }: { block: BriefBlock; t: BriefEditorCopy }) {
+  return <div className="grid gap-1">
+    <span className="muted">{t.blockTypes[block.type]}</span>
+    {block.content.map((run, index) => {
+      if (run.type === 'text') return <span key={`text-${index}`}>{run.text}</span>;
+      if (run.type === 'unverified') return <span key={run.id} className="muted">[{t.proposalUnverifiedMark}] {run.text}</span>;
+      return <span key={run.id} className="muted">[{run.snapshot.citation}]</span>;
+    })}
+  </div>;
+}
+
+function ProposalPart({ t, position, accepted, rejected, canAccept, canReject, onAccept, onReject, children }: {
+  t: BriefEditorCopy;
+  position: number;
+  accepted: boolean;
+  rejected: boolean;
+  canAccept: boolean;
+  canReject: boolean;
+  onAccept: () => void;
+  onReject: () => void;
+  children: ReactNode;
+}) {
+  return <li className="grid gap-2 rounded-md border border-border p-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <span className="muted">{t.proposalPartLabel(position)}</span>
+      {accepted ? <span>{t.proposalAcceptedMark}</span>
+        : rejected ? <span className="muted">{t.proposalRejectedMark}</span>
+          : <div className="flex flex-wrap gap-2">
+            {canAccept && <Button type="button" size="touch" variant="outline" onPress={onAccept}>{t.proposalAccept}</Button>}
+            {canReject && <Button type="button" size="touch" variant="outline" onPress={onReject}>{t.proposalReject}</Button>}
+          </div>}
+    </div>
+    {children}
+  </li>;
+}
+
+function ProposalParts({ t, state, stale, onAccept, onReject }: {
+  t: BriefEditorCopy;
+  state: BriefEditorState;
+  stale: boolean;
+  onAccept: (blockIds: string[]) => void;
+  onReject: (blockIds: string[]) => void;
+}) {
+  const proposal = state.proposal.proposal;
+  if (!proposal) return null;
+  const accepted = new Set(state.proposal.acceptedIds);
+  const rejected = new Set(state.proposal.rejectedIds);
+  const decided = state.proposal.decided;
+  const output = proposal.output;
+  if (output.mode === 'sections') {
+    return <ol className="grid gap-2">
+      {output.headings.map((heading, index) => <ProposalPart key={heading.id} t={t} position={index + 1}
+        accepted={accepted.has(heading.id)} rejected={rejected.has(heading.id)}
+        canAccept={!stale && !decided} canReject={!stale && !decided}
+        onAccept={() => onAccept([heading.id])} onReject={() => onReject([heading.id])}>
+        <p>{heading.text}</p>
+      </ProposalPart>)}
+    </ol>;
+  }
+  if (output.mode === 'citations') {
+    return <ol className="grid gap-2">
+      {output.candidates.map((candidate, index) => {
+        const block = state.document.blocks.find(item => item.id === candidate.blockId);
+        const position = block ? state.document.blocks.indexOf(block) + 1 : 0;
+        return <ProposalPart key={candidate.id} t={t} position={index + 1}
+          accepted={accepted.has(candidate.id)} rejected={rejected.has(candidate.id)}
+          canAccept={!stale && !decided} canReject={!stale && !decided}
+          onAccept={() => onAccept([candidate.id])} onReject={() => onReject([candidate.id])}>
+          {block && position > 0 && <p className="muted">{t.blockLabel(position, t.blockTypes[block.type])}</p>}
+          <p>{candidate.snapshot.citation}</p>
+        </ProposalPart>;
+      })}
+    </ol>;
+  }
+  // A rewrite replaces its range, so single-block accept is not offered;
+  // the footer's accept-all is the only accept for it.
+  return <ol className="grid gap-2">
+    {output.blocks.map((block, index) => <ProposalPart key={block.id} t={t} position={index + 1}
+      accepted={accepted.has(block.id)} rejected={rejected.has(block.id)}
+      canAccept={!stale && !decided && output.mode !== 'rewrite'} canReject={!stale && !decided}
+      onAccept={() => onAccept([block.id])} onReject={() => onReject([block.id])}>
+      <ProposalBlockPreview block={block} t={t} />
+    </ProposalPart>)}
+  </ol>;
+}
+
+function ProposalReview({ t, state, stale, decisionPending, onAccept, onReject, onRegenerate, onDismiss }: {
+  t: BriefEditorCopy;
+  state: BriefEditorState;
+  stale: boolean;
+  decisionPending: boolean;
+  onAccept: (blockIds: string[]) => void;
+  onReject: (blockIds: string[]) => void;
+  onRegenerate: () => void;
+  onDismiss: () => void;
+}) {
+  const review = state.proposal;
+  const proposal = review.proposal;
+  if (!proposal) return null;
+  const acceptAll = canAcceptAllProposal(state);
+  const rejectedCount = review.rejectedIds.length;
+  const rejectIds = rejectedCount > 0 ? review.rejectedIds : briefProposalRemainingIds(state);
+  return <>
+    <h4>{t.proposalReady}</h4>
+    <p className="muted">{t.proposalModeLabel(t.proposalModes[proposal.mode])}</p>
+    {proposal.generationMode === 'deterministic' && <p className="muted" role="status">
+      {proposal.output.mode === 'citations' ? t.proposalCandidatesNote : t.proposalFallback}
+    </p>}
+    {stale && <div className="workspace-notice" role="status">
+      <p>{t.proposalStale}</p>
+      <div className="policy-file-actions">
+        <Button type="button" size="touch" variant="outline" onPress={onRegenerate}>{t.proposalRegenerate}</Button>
+        <Button type="button" size="touch" variant="ghost" onPress={onDismiss}>{t.proposalClose}</Button>
+      </div>
+    </div>}
+    {review.failure && <p className="muted" role="alert">{proposalFailureText(t, review)}</p>}
+    {proposal.output.mode === 'rewrite' && <p className="muted">
+      {t.proposalCitationsKept(proposal.output.citationsKept, proposal.output.citationsTotal)}
+    </p>}
+    <ProposalParts t={t} state={state} stale={stale} onAccept={onAccept} onReject={onReject} />
+    <div className="policy-file-actions">
+      <Button type="button" size="touch" variant="outline" isDisabled={!acceptAll}
+        onPress={() => onAccept(briefProposalRemainingIds(state))}>{t.proposalAcceptAll}</Button>
+      <Button type="button" size="touch" variant="outline" pending={decisionPending}
+        isDisabled={stale || review.decided || rejectIds.length === 0} onPress={() => onReject(rejectIds)}>
+        {rejectedCount > 0 ? t.proposalRejectSelected(rejectedCount) : t.proposalRejectProposal}
+      </Button>
+      <Button type="button" size="touch" variant="ghost" onPress={onDismiss}>{t.proposalClose}</Button>
+    </div>
+    {!acceptAll && !stale && <p className="muted">{t.proposalAcceptAllBlocked}</p>}
+  </>;
 }
 
 function ConflictBanner({ t, bannerRef, remoteVersion, copyFallback, documentText, reloading, onCopy, onReload }: {

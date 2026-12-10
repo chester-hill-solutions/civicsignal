@@ -1,23 +1,27 @@
 import {
-  briefCheckKey, briefKeyText, briefSourceKey, parseBriefKey, type BriefCitationSnapshot,
-  type BriefLanguage,
+  briefCheckKey, briefKeyText, briefSourceKey, parseBriefKey, type BriefCheckIdentity,
+  type BriefCitationSnapshot, type BriefLanguage, type BriefSourceIdentity,
 } from '../../../src/web/brief-citation';
 import {
   briefDocumentMaxCitationsPerBlock, briefDocumentMaxRuns, briefDocumentSchema, normalizeBriefDocument,
   type BriefBlock, type BriefDocument, type BriefInline,
 } from '../../../src/web/brief-document';
+import { applyBriefProposal, briefProposalPreservesCitations, type BriefProposalOutput } from '../../../src/web/brief-proposals';
+import { briefPromptMaxNotes, briefPromptMaxSources, type BriefProposalMode } from '../../../src/web/brief-prompts';
 import type { CompletedProvisionCheck } from '../../../src/web/policy-watch';
 
 /**
- * The editor's pure state: document operations, the five-state machine and
- * the save bookkeeping. No React, no copy, no I/O - the route component
- * dispatches events and renders; this module decides.
+ * The editor's pure state: document operations, the five-state machine,
+ * the save bookkeeping and the S3 proposal review. No React, no copy, no
+ * I/O - the route component dispatches events and renders; this module
+ * decides. A proposal is never applied to a stored version here: accepting
+ * blocks merges them into editor state and the author still saves.
  *
- * Five states (design 2.5, as scoped by the S2 brief):
+ * Five states (design 2.5):
  * - empty: no text and no citation in the document;
  * - drafting: local edits exist (a save in flight is `pending`, not a state);
- * - aiRunning: reserved for S3; reachable only by the ai-started event, which
- *   no S2 component dispatches;
+ * - aiRunning: a proposal request is in flight; proposal-started enters it and
+ *   proposal-received / proposal-failed return to the prior content status;
  * - saved: clean after load or save;
  * - conflict: a save returned 409; the local document is kept untouched.
  *
@@ -34,7 +38,55 @@ export type BriefEditorAnnouncement =
   | { kind: 'conflict' }
   | { kind: 'save-failed' }
   | { kind: 'copied' }
-  | { kind: 'reloaded'; version: number };
+  | { kind: 'reloaded'; version: number }
+  | { kind: 'proposal-ready'; mode: BriefProposalMode }
+  | { kind: 'proposal-failed' }
+  | { kind: 'proposal-accepted'; count: number }
+  | { kind: 'proposal-rejected' }
+  | { kind: 'proposal-dismissed' };
+
+/**
+ * What the workspace may do with proposals. 'locked' is a plan/feature
+ * denial, 'quota' is the metered budget denial: the amount lives in the
+ * deployment's gate configuration, never in this code or its copy.
+ */
+export type BriefProposalAccess = 'allowed' | 'locked' | 'quota';
+
+/** The validated proposal the panel reviews; ids and keys come from the owner modules. */
+export type BriefEditorProposal = {
+  id: string;
+  mode: BriefProposalMode;
+  operationId: string;
+  /** The brief version the proposal was made from; stale when it differs from baseVersion. */
+  inputVersion: number;
+  generationMode: 'ai' | 'deterministic';
+  output: BriefProposalOutput;
+};
+
+export type BriefProposalFailure = 'quota' | 'locked' | 'unavailable' | 'invalid' | 'conflict';
+
+/**
+ * One review session. `blockId` in the events below is any reviewable part of
+ * the proposal: a drafted/rewritten block, a section heading or a citation
+ * candidate - the id comes from the proposal output, never from the DOM.
+ */
+export type BriefEditorProposalState = {
+  phase: 'idle' | 'pending' | 'review' | 'failed';
+  mode: BriefProposalMode | null;
+  /** The operation id of the request or decision this session belongs to. */
+  operationId: string | null;
+  proposal: BriefEditorProposal | null;
+  acceptedIds: string[];
+  rejectedIds: string[];
+  failure: BriefProposalFailure | null;
+  /** A rejection was recorded: the proposal is decided and accept is closed. */
+  decided: boolean;
+};
+
+export function emptyBriefProposalState(): BriefEditorProposalState {
+  return { phase: 'idle', mode: null, operationId: null, proposal: null,
+    acceptedIds: [], rejectedIds: [], failure: null, decided: false };
+}
 
 export type BriefEditorTextTarget = { blockId: string; runIndex: number; caret: number };
 
@@ -47,6 +99,9 @@ export type BriefEditorState = {
   pending: { operationId: string; version: number; saveStatus: 'draft' | 'final'; documentJson: string } | null;
   conflict: { remoteVersion: number | null } | null;
   announcement: BriefEditorAnnouncement | null;
+  /** The workspace's proposal gate, carried so the panel renders one state object. */
+  proposalAccess: BriefProposalAccess;
+  proposal: BriefEditorProposalState;
 };
 
 export type BriefEditorEvent =
@@ -64,9 +119,12 @@ export type BriefEditorEvent =
   | { type: 'save-failed'; operationId: string }
   | { type: 'reloaded'; document: BriefDocument; version: number; status: 'draft' | 'final'; savedAt: number }
   | { type: 'conflict-copied' }
-  | { type: 'ai-started' }
-  | { type: 'ai-finished' }
-  | { type: 'ai-failed' };
+  | { type: 'proposal-started'; mode: BriefProposalMode; operationId: string }
+  | { type: 'proposal-received'; proposal: BriefEditorProposal }
+  | { type: 'proposal-failed'; reason: BriefProposalFailure; operationId?: string }
+  | { type: 'proposal-block-accepted'; blockIds: string[] }
+  | { type: 'proposal-block-rejected'; blockIds: string[]; recorded?: boolean }
+  | { type: 'proposal-dismissed' };
 
 /** A document counts as content when it has a citation or non-blank text. */
 export function hasBriefContent(document: BriefDocument): boolean {
@@ -81,6 +139,109 @@ export function unverifiedCount(document: BriefDocument): number {
 export function briefEditorCitationKeys(document: BriefDocument): string[] {
   return document.blocks.flatMap(block => block.content)
     .flatMap(run => run.type === 'citation' ? [briefKeyText(run.sourceKey)] : []);
+}
+
+/**
+ * The proposal gate as one value: allowed, plan-locked, or out of budget.
+ * Only the denial state is read; the budget amount belongs to the gate
+ * configuration (D8), never to this module or its copy.
+ */
+export function briefProposalAccess(allowed: boolean, denial: string | null | undefined): BriefProposalAccess {
+  if (allowed) return 'allowed';
+  return denial === 'quota_exhausted' ? 'quota' : 'locked';
+}
+
+/** The selection a generate request may carry. */
+export type BriefProposalSelection = { sourceKeys: string[]; noteIds: string[]; checkKeys: string[] };
+
+/**
+ * The repository bounds one selection to 24 sources, 20 notes and 10 checks
+ * (design 3.1.5 and 7.7, generateBriefProposalInput). The source and note
+ * bounds are the prompt owner's constants; the check bound has no other owner.
+ */
+export const briefProposalSelectionMax = {
+  sources: briefPromptMaxSources, notes: briefPromptMaxNotes, checks: 10,
+} as const;
+
+/**
+ * Every record the source rail shows, as canonical selection keys. Keys are
+ * built only by brief-citation.ts; duplicates collapse and the repository's
+ * bounds truncate in rail order, so a large file still yields a valid request.
+ * An unresolved or failed rail is an empty selection, never an error: the
+ * proposal then works from the document's existing citations.
+ */
+export function briefProposalSelection(rail: {
+  evidence: readonly BriefSourceIdentity[];
+  gazette: readonly BriefSourceIdentity[];
+  checks: readonly BriefCheckIdentity[];
+  notes: readonly { id: string }[];
+} | null): BriefProposalSelection {
+  if (!rail) return { sourceKeys: [], noteIds: [], checkKeys: [] };
+  const sourceKeys = [...new Set([...rail.evidence, ...rail.gazette].map(source => briefSourceKey(source)))];
+  const checkKeys = [...new Set(rail.checks.map(check => briefCheckKey(check)))];
+  const noteIds = [...new Set(rail.notes.map(note => note.id))];
+  return {
+    sourceKeys: sourceKeys.slice(0, briefProposalSelectionMax.sources),
+    noteIds: noteIds.slice(0, briefProposalSelectionMax.notes),
+    checkKeys: checkKeys.slice(0, briefProposalSelectionMax.checks),
+  };
+}
+
+/** The review-invalidation rule: a proposal bound to an older version cannot be applied. */
+export function briefProposalStale(state: BriefEditorState): boolean {
+  return state.proposal.proposal !== null && state.proposal.proposal.inputVersion !== state.baseVersion;
+}
+
+/** Every reviewable part id of an output, in review order. */
+export function briefProposalPartIds(output: BriefProposalOutput): string[] {
+  if (output.mode === 'sections') return output.headings.map(heading => heading.id);
+  if (output.mode === 'citations') return output.candidates.map(candidate => candidate.id);
+  return output.blocks.map(block => block.id);
+}
+
+/** Parts not yet accepted or rejected in this session. */
+export function briefProposalRemainingIds(state: BriefEditorState): string[] {
+  const proposal = state.proposal.proposal;
+  if (!proposal) return [];
+  const settled = new Set([...state.proposal.acceptedIds, ...state.proposal.rejectedIds]);
+  return briefProposalPartIds(proposal.output).filter(id => !settled.has(id));
+}
+
+/**
+ * A proposed block may be accepted in bulk when it is fully cited or
+ * explicitly marked unverified. Headings are not factual claims; a text run
+ * followed by a citation run is supported; an unverified run is the author's
+ * explicit marker.
+ */
+export function briefProposalBlockCited(block: BriefBlock): boolean {
+  if (block.type === 'heading') return true;
+  if (block.content.some(run => run.type === 'unverified')) return true;
+  return block.content.every((run, index) => run.type !== 'text' || run.text.trim() === ''
+    || block.content[index + 1]?.type === 'citation');
+}
+
+/**
+ * The accept-all gate (design 3.3): every remaining block cited or explicitly
+ * unverified, and for a rewrite the citation-preservation rule the parser and
+ * the save path also enforce. The same body runs again when the author saves.
+ */
+export function canAcceptAllProposal(state: BriefEditorState): boolean {
+  const review = state.proposal;
+  const proposal = review.proposal;
+  if (!proposal || review.phase !== 'review' || review.decided || briefProposalStale(state)) return false;
+  if (state.proposalAccess !== 'allowed') return false;
+  if (briefProposalRemainingIds(state).length === 0) return false;
+  const output = proposal.output;
+  if (output.mode === 'sections' || output.mode === 'citations') return true;
+  if (!output.blocks.every(briefProposalBlockCited)) return false;
+  if (output.mode !== 'rewrite') return true;
+  // A rewrite replaces its whole range: no partial accept, and the original
+  // citations must survive (the rule is owned by brief-proposals.ts).
+  if (review.rejectedIds.length > 0) return false;
+  const range = new Set(output.rangeBlockIds);
+  const blocks = state.document.blocks.filter(block => range.has(block.id));
+  if (blocks.length !== range.size) return false;
+  return briefProposalPreservesCitations({ blocks }, output.blocks);
 }
 
 function emptyBlock(input: { id: string; blockType: BriefBlock['type']; level?: 1 | 2 | 3 }): BriefBlock {
@@ -223,7 +384,7 @@ export function briefEditorDocumentForSave(document: BriefDocument): BriefEditor
 }
 
 export function initialBriefEditorState(input: { currentVersion: number; status: 'draft' | 'final';
-  updatedAt: number; document: BriefDocument }): BriefEditorState {
+  updatedAt: number; document: BriefDocument; proposalAccess?: BriefProposalAccess }): BriefEditorState {
   return {
     status: hasBriefContent(input.document) ? 'saved' : 'empty',
     document: input.document,
@@ -233,6 +394,8 @@ export function initialBriefEditorState(input: { currentVersion: number; status:
     pending: null,
     conflict: null,
     announcement: null,
+    proposalAccess: input.proposalAccess ?? 'allowed',
+    proposal: emptyBriefProposalState(),
   };
 }
 
@@ -261,7 +424,9 @@ type BriefEditorEditEvent = Extract<BriefEditorEvent, { type:
 type BriefEditorSaveEvent = Extract<BriefEditorEvent, { type:
   'save-started' | 'save-succeeded' | 'save-conflicted' | 'save-failed' }>;
 type BriefEditorSessionEvent = Extract<BriefEditorEvent, { type: 'reloaded' | 'conflict-copied' }>;
-type BriefEditorAiEvent = Extract<BriefEditorEvent, { type: 'ai-started' | 'ai-finished' | 'ai-failed' }>;
+type BriefEditorProposalEvent = Extract<BriefEditorEvent, { type:
+  'proposal-started' | 'proposal-received' | 'proposal-failed' | 'proposal-block-accepted'
+  | 'proposal-block-rejected' | 'proposal-dismissed' }>;
 
 function eventIs<T extends BriefEditorEvent>(types: readonly BriefEditorEvent['type'][], event: BriefEditorEvent): event is T {
   return types.includes(event.type);
@@ -327,12 +492,96 @@ function sessionEvent(state: BriefEditorState, event: BriefEditorSessionEvent): 
     announcement: { kind: 'reloaded', version: event.version } };
 }
 
-function aiEvent(state: BriefEditorState, event: BriefEditorAiEvent): BriefEditorState {
-  if (event.type === 'ai-started') return state.status === 'conflict' ? state : { ...state, status: 'aiRunning' };
-  if (state.status !== 'aiRunning') return state;
-  const status = state.dirty ? (hasBriefContent(state.document) ? 'drafting' : 'empty')
-    : hasBriefContent(state.document) ? 'saved' : 'empty';
-  return { ...state, status };
+/** The status the document had before a proposal request took over the surface. */
+function contentStatus(state: BriefEditorState): BriefEditorStatus {
+  if (state.dirty) return hasBriefContent(state.document) ? 'drafting' : 'empty';
+  return hasBriefContent(state.document) ? 'saved' : 'empty';
+}
+
+function startProposal(state: BriefEditorState,
+  event: Extract<BriefEditorProposalEvent, { type: 'proposal-started' }>): BriefEditorState {
+  // One surface at a time: no start over a conflict, a save in flight or a locked gate.
+  if (state.status === 'conflict' || state.pending !== null || state.proposalAccess !== 'allowed') return state;
+  return { ...state, status: 'aiRunning', announcement: null,
+    proposal: { phase: 'pending', mode: event.mode, operationId: event.operationId,
+      proposal: null, acceptedIds: [], rejectedIds: [], failure: null, decided: false } };
+}
+
+function receiveProposal(state: BriefEditorState,
+  event: Extract<BriefEditorProposalEvent, { type: 'proposal-received' }>): BriefEditorState {
+  // A response is applied only to the request still in flight (replay-safe).
+  if (state.proposal.phase !== 'pending' || state.proposal.operationId !== event.proposal.operationId) return state;
+  const status = state.status === 'aiRunning' ? contentStatus(state) : state.status;
+  return { ...state, status,
+    announcement: { kind: 'proposal-ready', mode: event.proposal.mode },
+    proposal: { phase: 'review', mode: event.proposal.mode, operationId: event.proposal.operationId,
+      proposal: event.proposal, acceptedIds: [], rejectedIds: [], failure: null, decided: false } };
+}
+
+function failProposal(state: BriefEditorState,
+  event: Extract<BriefEditorProposalEvent, { type: 'proposal-failed' }>): BriefEditorState {
+  if (event.operationId !== undefined && state.proposal.operationId !== null
+    && event.operationId !== state.proposal.operationId) return state;
+  const status = state.status === 'aiRunning' ? contentStatus(state) : state.status;
+  const access = event.reason === 'quota' ? 'quota' : event.reason === 'locked' ? 'locked' : state.proposalAccess;
+  // A decision failure keeps the review open; a generation failure has nothing to review.
+  const phase = state.proposal.proposal ? 'review' : 'failed';
+  return { ...state, status, proposalAccess: access, announcement: { kind: 'proposal-failed' },
+    proposal: { ...state.proposal, phase, failure: event.reason } };
+}
+
+/**
+ * Accepts proposal parts into EDITOR STATE ONLY. The merge itself is
+ * applyBriefProposal (the owner of the rule), and this function has no I/O:
+ * the author still has to save the resulting document.
+ */
+function acceptProposalBlocks(state: BriefEditorState, blockIds: string[]): BriefEditorState {
+  const review = state.proposal;
+  const proposal = review.proposal;
+  if (!proposal || review.phase !== 'review' || review.decided
+    || briefProposalStale(state) || state.status === 'conflict') return state;
+  const remaining = new Set(briefProposalRemainingIds(state));
+  const ids = [...new Set(blockIds.length > 0 ? blockIds : [...remaining])].filter(id => remaining.has(id));
+  if (ids.length === 0) return state;
+  // A rewrite replaces its whole range; accepting a subset would drop blocks.
+  if (proposal.output.mode === 'rewrite' && ids.length !== proposal.output.blocks.length) return state;
+  const document = applyBriefProposal(state.document, proposal.output, ids);
+  if (!document || document === state.document) return state;
+  // The merge goes through the same edit transition as a typed change: the
+  // document is dirty and no save is started.
+  return { ...edit(state, () => document),
+    announcement: { kind: 'proposal-accepted', count: ids.length },
+    proposal: { ...review,
+      acceptedIds: [...new Set([...review.acceptedIds, ...ids])],
+      rejectedIds: review.rejectedIds.filter(id => !ids.includes(id)) } };
+}
+
+function rejectProposalBlocks(state: BriefEditorState, blockIds: string[], recorded: boolean): BriefEditorState {
+  const review = state.proposal;
+  if (!review.proposal || review.phase !== 'review' || briefProposalStale(state)) return state;
+  return { ...state,
+    announcement: recorded ? { kind: 'proposal-rejected' } : state.announcement,
+    proposal: { ...review, decided: review.decided || recorded,
+      rejectedIds: [...new Set([...review.rejectedIds, ...blockIds])],
+      acceptedIds: review.acceptedIds.filter(id => !blockIds.includes(id)) } };
+}
+
+function dismissProposal(state: BriefEditorState): BriefEditorState {
+  if (state.proposal.phase === 'idle') return state;
+  const status = state.status === 'aiRunning' ? contentStatus(state) : state.status;
+  return { ...state, status, proposal: emptyBriefProposalState(),
+    announcement: { kind: 'proposal-dismissed' } };
+}
+
+function proposalEvent(state: BriefEditorState, event: BriefEditorProposalEvent): BriefEditorState {
+  switch (event.type) {
+    case 'proposal-started': return startProposal(state, event);
+    case 'proposal-received': return receiveProposal(state, event);
+    case 'proposal-failed': return failProposal(state, event);
+    case 'proposal-block-accepted': return acceptProposalBlocks(state, event.blockIds);
+    case 'proposal-block-rejected': return rejectProposalBlocks(state, event.blockIds, event.recorded === true);
+    case 'proposal-dismissed': return dismissProposal(state);
+  }
 }
 
 /**
@@ -343,7 +592,7 @@ function aiEvent(state: BriefEditorState, event: BriefEditorAiEvent): BriefEdito
 export function briefEditorReducer(state: BriefEditorState, event: BriefEditorEvent): BriefEditorState {
   if (eventIs<BriefEditorSaveEvent>(SAVE_EVENTS, event)) return saveEvent(state, event);
   if (eventIs<BriefEditorSessionEvent>(SESSION_EVENTS, event)) return sessionEvent(state, event);
-  if (eventIs<BriefEditorAiEvent>(AI_EVENTS, event)) return aiEvent(state, event);
+  if (eventIs<BriefEditorProposalEvent>(PROPOSAL_EVENTS, event)) return proposalEvent(state, event);
   if (eventIs<BriefEditorEditEvent>(EDIT_EVENTS, event)) return editEvent(state, event);
   return state;
 }
@@ -352,4 +601,5 @@ const EDIT_EVENTS: readonly BriefEditorEvent['type'][] = ['text-changed', 'block
   'block-moved', 'block-type-changed', 'citation-inserted', 'citation-removed', 'note-added'];
 const SAVE_EVENTS: readonly BriefEditorEvent['type'][] = ['save-started', 'save-succeeded', 'save-conflicted', 'save-failed'];
 const SESSION_EVENTS: readonly BriefEditorEvent['type'][] = ['reloaded', 'conflict-copied'];
-const AI_EVENTS: readonly BriefEditorEvent['type'][] = ['ai-started', 'ai-finished', 'ai-failed'];
+const PROPOSAL_EVENTS: readonly BriefEditorEvent['type'][] = ['proposal-started', 'proposal-received',
+  'proposal-failed', 'proposal-block-accepted', 'proposal-block-rejected', 'proposal-dismissed'];
