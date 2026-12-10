@@ -34,7 +34,7 @@ other service carries the flag.
 
 ## 2. Rollback
 
-Two levers, both already wired; no new code is needed to stop ParlVu.
+Three levers, all already wired; no new code is needed to stop ParlVu.
 
 **Immediate UI stop (one deploy).**
 Set `WORKSPACE_GATE_KILL=workspace.parlvu` on the Home Worker and deploy Home.
@@ -63,6 +63,11 @@ Environment variables ship as a Worker version, so either lever is one deploy.
 There is no data migration in the rollback: D1 rows and the private archive are
 retained under the rules in section 5. Turning the flag back on resumes
 discovery on the next request.
+
+**Caption capture stop.** Caption capture has its own kill switch: set
+`PARLVU_CAPTIONS=off` on `civicsignal-stage-parlvu-captions` and deploy that
+Worker. New runs, ops triggers and in-flight Workflow passes all stop
+(section 9.2). Nothing else in ParlVu has to change for it.
 
 ## 3. What we fetch, how much, and why
 
@@ -127,7 +132,9 @@ publishes" wording the Calendar source strip shows.
   purpose is excluded. Whether this surface is commercial is unresolved
   ([02] §(d)).
 - Machine transcription and its retention are not addressed by the published
-  terms; no ASR is part of this deployment.
+  terms; ASR runs only in the separate capture Worker and is governed by its
+  own rights note ([08-capture.md](08-capture.md) section 7). This metadata
+  surface runs none.
 - The canonical live player URL form (O1/RIGHTS-2). The allowlist is unchanged;
   no guessed query key was added.
 
@@ -324,3 +331,226 @@ state; the archived 2026-12-08 body renders twelve ended-awaiting-hansard rows.
 [Receipt](../evidence/2026-12-09/calendar-live-layer.md).
 
 Rollback was documented above and left unexercised; the flag is still on.
+
+
+## 9. Caption capture operations (S10)
+
+Caption capture is a separate Worker, `civicsignal-stage-parlvu-captions`
+(`services/parlvu-captions/`), with its own D1 database (`CAPTIONS_DB`) and its
+own R2 area under `parlvu-captions/v1/`. It serves no transcript itself: it
+writes what the workspace read surfaces in [06-captions.md](06-captions.md) and
+[07-sitting-answer.md](07-sitting-answer.md) display. Sections 1-8 above remain
+the metadata surface; this section is the operations record for capture. The
+captions Worker is not one of the `scripts/deploy-cf.sh` targets, so it is
+deployed on its own.
+
+### 9.1 Enable/disable matrix
+
+| Control | Committed posture | What it gates | Read at | How to turn it off |
+| --- | --- | --- | --- | --- |
+| `workspace.parlvu` | Dark for every plan (`plans: darkFeature`) | The workspace Live page and other gated ParlVu UI; not `/api/parlvu/*` | `services/home/app/gates.ts:83` (`evaluateFeature`) | `WORKSPACE_GATE_KILL=workspace.parlvu` (evaluated first), or remove the workspace from the allowlist/override |
+| `PARLVU_PREVIEW` | `on` in the four committed staging configs (section 1) | `GET /api/parlvu/live` and `/api/parlvu/sitting/*`; 501 when off | `src/routes/parlvu.ts:36,128` | set `off` and deploy API then Home (section 2) |
+| `PARLVU_CAPTIONS` | `on` in `services/parlvu-captions/wrangler.jsonc:15` (the comment records an owner direction for the 2026-12-09 sitting) | The one ASR path: cron, both POST ops endpoints, `startRun` and every `captureStep` pass | `services/parlvu-captions/worker.ts:45-46,124-131,176`; `capture.ts:204,729` | set `off` on the captions Worker and deploy it; in-flight runs stop at the next pass (9.2) |
+| `CAPTIONS_TRIGGER` | Worker secret, not in the repo | The ops endpoints `/capture`, `/capture-day`, `/coverage`; 403 without the bearer | `services/parlvu-captions/worker.ts:117-125` | rotate or remove the secret |
+
+`WORKSPACE_GATE_ALLOW` (positive allowlist) and `WORKSPACE_GATE_OVERRIDES`
+(per-workspace booleans) are the rollout levers
+(`services/home/app/gates.server.ts:27-48,68-76`); the kill switch is evaluated
+before both (`gates.ts:83-86`).
+
+### 9.2 Kill switch: what "within one alarm" means here
+
+The delivered capture path has no Durable Object and no alarm. It is a cron
+every five minutes (`services/parlvu-captions/wrangler.jsonc:39`) plus Workflow
+steps (`services/parlvu-captions/worker.ts:64-101`). "Within one alarm" is
+therefore read as:
+
+- **New work: within one cron tick (at most 5 minutes).** `scheduled` returns
+  before any fetch or Workflow creation when `PARLVU_CAPTIONS` is not `on`
+  (`worker.ts:175-180`); `POST /capture` and `POST /capture-day` answer 503
+  immediately (`worker.ts:124-131`); `startRun` throws before fetching the
+  player page (`capture.ts:204`).
+- **Running work: at the next `captureStep` pass.** `captureStep` re-checks the
+  flag before the daily-cap check and before any playlist or ASR call, records
+  `last_error` and returns `done` so the Workflow loop exits
+  (`capture.ts:725-736`, covered by
+  `test/parlvu-captions-capture.test.ts:459`). The live loop polls every 10 s
+  (`worker.ts:33,87`), so a flipped flag stops the pump in roughly one poll plus
+  the ASR call already in flight. Without that check a running Workflow would
+  keep transcribing to the end of its step budget (4 minutes live,
+  `worker.ts:32,74`) and its loop would continue to the 20:45 backstop
+  (`worker.ts:60,96`).
+- The run row is left `running` (or `pending`) with the `last_error`, so
+  re-enabling resumes capture on the next cron tick: the trigger replaces a run
+  with no progress after five minutes (`worker.ts:147-148`).
+
+`GET /coverage` is not gated by the kill switch: it reads runs and the
+publisher's event list and starts no capture.
+
+UI rollback and capture rollback are separate. UI: section 2 (`WORKSPACE_GATE_KILL`,
+then `PARLVU_PREVIEW=off`). Capture: `PARLVU_CAPTIONS=off` on the captions Worker.
+
+### 9.3 Caps
+
+| Cap | Env or constant | Default | Enforced at |
+| --- | --- | --- | --- |
+| Live runs started per tick | `CAPTIONS_MAX_LIVE` | 6 | `services/parlvu-captions/worker.ts:189-192` |
+| ASR audio minutes per Toronto day | `CAPTIONS_DAILY_MINUTES` | 240 | `capture.ts:128-133,742-753` |
+| Segments per backfill pass | `BACKFILL_BATCH` | 120 | `worker.ts:34,77` |
+| Segments per live pass | - | 40 | `worker.ts:77` |
+| Segment concurrency | - | 5 | `worker.ts:78` |
+| Workflow slices per run | - | 90 | `worker.ts:64` |
+| Step timeout / retries | - | 10 minutes / 2 | `worker.ts:68-71` |
+| Live step budget / poll | `LIVE_STEP_MS` / `LIVE_POLL_MS` | 4 minutes / 10 s | `worker.ts:32-33,74,87` |
+| Capture window | - | 08:30-20:30 Toronto, weekdays | `schedule.ts:39-46`; `wrangler.jsonc:39` |
+| Hard close | - | 20:45 Toronto | `worker.ts:60,96` |
+| Live-edge guard | `CAPTION_GUARD_MS` | 15 s | `capture.ts:29,475` |
+| Adjourn grace | `ADJOURN_GRACE_MS` | 120 s | `capture.ts:515` |
+| Consecutive failures before a run fails | `MAX_CONSECUTIVE_FAILURES` | 3 | `capture.ts:516,679` |
+| ASR claim lease | - | 120 s | `capture.ts:340` |
+| KV cache age / TTL | `PARLVU_CACHE_MAX_AGE_MS` / `PARLVU_CACHE_TTL_SECONDS` | 30 s / 30 s | `src/parlvu/discovery.server.ts:20-21` |
+| Page size | `PARLVU_MAX_PAGE_BYTES` | 6 MB | `discovery.server.ts:18,154` |
+| Events per discovery | `PARLVU_MAX_EVENTS` | 12 | `discovery.server.ts:19,239` |
+
+`CAPTIONS_MAX_LIVE` bounds runs **started per tick**, not global concurrency:
+overlapping ticks can have more than six runs. The daily cap, summed from
+`caption_run.audio_ms` for the Toronto date of the step
+(`capture.ts:743-745`), is the cost backstop. It bounds runs whose `event_date`
+is today (the live path); a backfill of a past date is not counted against
+today's sum. A run stopped by the cap becomes `failed` and needs an operator
+reset (9.4).
+
+### 9.4 Metrics, logs and alerts
+
+There is no metrics binding and no alert sink for this Worker. `observability`
+is enabled (`services/parlvu-captions/wrangler.jsonc:10`), so Worker logs are
+the only telemetry.
+
+- The only `console.*` calls in `services/parlvu-captions` or `src/parlvu` are
+  four lines in the cron handler (`worker.ts:177,182,194,196`). They log the
+  marker, a skip reason, the scheduled time, the Toronto date, the discovery
+  source and per-event trigger states - ids and counts only. Workflow step
+  results carry counts (`worker.ts:90`) and the final return is coverage
+  numbers (`worker.ts:102-114`).
+- `caption_run.last_error` stores error messages (HTTP status, "Audio fetch
+  failed: ...", the daily-cap message, provider error text); no code path
+  writes transcript text there. Transcript text exists only in
+  `caption_segment.text`, the R2 ASR JSON and the VTT - product stores, not
+  logs.
+- A grep for `console.` over both directories on `origin/main` returns exactly
+  those four calls.
+- No automated alert exists. The daily check is the failed runs with their
+  error, and the day's audio minutes against the cap:
+
+```sql
+SELECT status, count(*) FROM caption_run GROUP BY status;
+SELECT id, last_error, updated_at FROM caption_run WHERE status = 'failed' ORDER BY updated_at DESC;
+SELECT SUM(audio_ms) / 60000 AS minutes FROM caption_run WHERE event_date = 'YYYY-MM-DD';
+```
+
+A `failed` run is refused by the trigger until an operator resets it
+(`worker.ts:146`):
+`UPDATE caption_run SET status = 'pending', consecutive_failures = 0, updated_at = 0 WHERE id = '<run id>'`.
+
+### 9.5 Purge, retention and what survives
+
+Two stores, two different rules; this is the measured state, not the design.
+
+**Workspace metadata store (`CIVIC_DB`, `parlvu_live_session`).** Runs at the
+end of every `/api/parlvu/live` request: supersede, prune, redact
+(`src/routes/parlvu.ts:64-67`).
+
+- Prune deletes only rows matching
+  `event_date < cutoff AND superseded_at IS NOT NULL`
+  (`src/parlvu/store.server.ts:342-345`), with the cutoff 21 days before today
+  in Toronto (`store.server.ts:22`; `src/routes/parlvu.ts:65`). A row exactly at
+  the boundary is kept, and an unsuperseded row is never deleted.
+- Archive objects are deleted only when no remaining row references them
+  (`store.server.ts:351-357`; `src/parlvu/archive.server.ts:75-78`).
+- Media and playlist URLs are removed from `streams_json` after 7 days without
+  a fresh page signal (`store.server.ts:29,365-388`); track metadata and the
+  row stay.
+- The test `ParlVu retention` (`test/parlvu-api.test.ts:423,443`) covers the
+  boundary, an older superseded row, an older unsuperseded row, shared archive
+  objects and redaction.
+- It is opportunistic: nothing is pruned while nobody calls the route
+  (section 5).
+
+**Caption capture store (`CAPTIONS_DB`) and R2 `parlvu-captions/v1/*`.** There
+is no purge job in this repository for `caption_run`, `caption_segment`,
+`caption_observed`, `caption_asr_claim`, or the R2 audio, ASR, VTT and manifest
+objects; a search for deletes or lifecycle rules finds none, and the only
+retention index is `idx_caption_run_date`
+(`services/parlvu-captions/migrations/0001_captions.sql:39`). Transcript text
+and audio segments are therefore retained indefinitely, and any D1 or R2
+lifecycle configured outside the repo is **unverified**. This is an open gap
+against the S10 item "purge deletes only expired segments" for the caption
+store; it is not described here as done. The 72-hour transcript TTL in [04]
+section 4.4 belonged to the Durable Object design that was not delivered.
+
+**What survives a purge.** Clips, excerpts and evidence are rows in the Home
+auth database (`policy_file_clip`, `policy_file_clip_excerpt`,
+`policy_file_evidence`); the prune touches only `parlvu_live_session` and
+unreferenced archive objects, so it cannot delete them. A caption run and its
+segments also survive, because they live in the other database. No delivered
+test asserts clip survival across a purge: [04] section 11.1 lists it as an
+integration test, but `test/parlvu*.ts` has none.
+
+### 9.6 Shared secrets
+
+| Secret | Used by | Where it is set | Notes |
+| --- | --- | --- | --- |
+| `APP_AUTH_SECRET` | Home sessions (`src/web/auth.server.ts:231`) and evidence proofs (`src/web/policy-evidence.server.ts:48-49`; `services/home/app/workspace-source-records.server.ts:105`; `services/home/app/routes/policy-file.tsx:329`) | Home Worker secret | [04] section 3.5 also planned it as the Home-to-API realtime token secret; that WebSocket path was not delivered, and the API Worker's ParlVu routes do not read it. |
+| `CAPTIONS_TRIGGER` | Bearer for the captions ops endpoints (`services/parlvu-captions/worker.ts:117-120`) | `civicsignal-stage-parlvu-captions` Worker secret | Unset means every ops request is 403 (`worker.ts:125`). |
+
+Values never appear in the repo or in this document. Both are Worker secrets
+set at deploy time (`cf workers secrets update`; this repo manages Cloudflare
+with `cf`, not `wrangler`). `PARLVU_CAPTIONS` and `CAPTIONS_MAX_LIVE` are plain
+vars in the committed captions config; `CAPTIONS_DAILY_MINUTES` is set nowhere
+in the repo, so the 240-minute default applies until someone sets it.
+
+### 9.7 Rights gates still open
+
+[04] section 2.3 and [02-rights-terms.md](02-rights-terms.md) own this list; the
+code cannot settle it. Rights/ops owns the decision (the S10 owner role), with
+product and security review.
+
+| Gate | State | Fallback already built |
+| --- | --- | --- |
+| robots `Disallow: /`, and whether it reaches a metadata read or a transcription (RIGHTS-1) | Open; no written authorisation on file | Link-only metadata surface; capture is staged and internal |
+| Embed | Open; no embed surface exists | Official player link only |
+| Transcription and its retention | Open; the terms do not mention it | Playback and manual marking work with ASR down ([04] section 6) |
+| Redistribution / commercial purpose | Open; no affirmative distribution permission, commercial use excluded | Workspace-only, no share token or public clip page |
+| Third-party briefs, privilege, transcript retention limits | Open | Workspace-only, unofficial labelling, no re-hosting |
+
+Until they are decided, `workspace.parlvu` stays dark and the public metadata
+surface stays link-out only. The capture rights note is in
+[08-capture.md](08-capture.md) section 7.
+
+### 9.8 Invariants and where they live
+
+| Invariant | Evidence |
+| --- | --- |
+| A session is `live` only while its page signal is at most 60 s old | `src/parlvu/store.server.ts:14,226-227` |
+| Metadata retention is 21 days and superseded-only; media URLs 7 days | `src/parlvu/store.server.ts:22,29,342-345,365-367` |
+| Discovery cache is 30 s | `src/parlvu/discovery.server.ts:20-21` |
+| The metadata surface stores and serves no media: public streams have no URL | `src/parlvu/store.server.ts:177,384` |
+| Capture stores audio bytes in R2 - the exception, rights-gated, no expiry | `services/parlvu-captions/capture.ts:153,496,499` |
+| One ASR path: one provider seam and one kill switch | `services/parlvu-captions/provider.ts:50`; `capture.ts:53`; `worker.ts:41-46` |
+| Official URL allowlist (host, player path and key; canonical event page checked against event id and date) | `src/parlvu/official-url.ts:16,41-43,65-66` |
+| The cron fires only on weekdays and is re-checked against the Toronto sitting band | `services/parlvu-captions/wrangler.jsonc:39`; `schedule.ts:39-46` |
+
+### 9.9 Pilot enablement checklist
+
+- [ ] A recorded rights decision for ingest/robots, transcription, retention and distribution (9.7). No pilot without it.
+- [ ] `workspace.parlvu` granted to exactly one workspace through `WORKSPACE_GATE_ALLOW` or an override; `WORKSPACE_GATE_KILL` unset.
+- [ ] `PARLVU_PREVIEW=on` only on the Workers that serve the pilot; `off` is the rollback.
+- [ ] If ASR is part of the pilot: `PARLVU_CAPTIONS=on`, with `CAPTIONS_DAILY_MINUTES` and `CAPTIONS_MAX_LIVE` set deliberately (`CAPTIONS_DAILY_MINUTES` is not in the repo).
+- [ ] `CAPTIONS_TRIGGER` set as a secret, or the ops endpoints left unusable (403).
+- [ ] Caption-store retention decided and implemented (9.5 gap) - otherwise the pilot keeps audio and transcript with no expiry.
+- [ ] A named person checks `caption_run` failures and the day's audio minutes daily (no alert sink exists).
+- [ ] The read surface labels the transcript machine and unofficial and links the official player ([06-captions.md](06-captions.md) section 6).
+- [ ] Rollback rehearsed: `PARLVU_CAPTIONS=off`, `PARLVU_PREVIEW=off`, `WORKSPACE_GATE_KILL=workspace.parlvu`.
+- [ ] **No production deploy until the rights decision.**
+
+S10 itself deploys nothing: no Worker version, no flag change, no migration.

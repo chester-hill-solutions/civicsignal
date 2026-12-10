@@ -455,6 +455,19 @@ describe('ASR kill switch', () => {
     await expect(startRun(h.env, { contentEntityId: '900', eventDate: '2026-12-08' }, h.deps))
       .rejects.toThrow(/PARLVU_CAPTIONS/u);
   });
+
+  it('stops an in-flight run before the next ASR call when PARLVU_CAPTIONS is off', async () => {
+    const h = harness();
+    const run = await startRun(h.env, { contentEntityId: '900', eventDate: '2026-12-08' }, h.deps);
+    h.env.PARLVU_CAPTIONS = 'off';
+    const result = await captureStep(h.env, run.id, { limit: 10, live: false }, h.deps);
+    expect(h.stats.asrCalls).toBe(0);
+    expect(result.done).toBe(true);
+    expect(result.error).toContain('PARLVU_CAPTIONS');
+    const stored = await readRun(h.env, run.id);
+    expect(stored?.status).toBe('pending');
+    expect(stored?.lastError).toContain('PARLVU_CAPTIONS');
+  });
 });
 
 describe('daily audio-minute cap', () => {
