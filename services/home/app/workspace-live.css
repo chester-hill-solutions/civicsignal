@@ -370,3 +370,125 @@
     flex-direction: column;
   }
 }
+
+/* Stream clock and moment marks (S3). The clock and draft controls live in
+   their own panel next to the transcript; all sizes follow the 44 px touch
+   convention through the Button size="touch" variant. */
+
+.parlvu-mark {
+  display: grid;
+  gap: .65rem;
+  min-inline-size: 0;
+}
+
+.parlvu-mark-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem .75rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--card);
+}
+
+.parlvu-mark-clock-value {
+  font-size: 1.55rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  letter-spacing: .02em;
+}
+
+.parlvu-mark-provenance {
+  color: var(--muted-foreground);
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.parlvu-mark-provenance[data-source='wall'] {
+  color: var(--ui-warning-text);
+}
+
+.parlvu-mark-approximate {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ui-warning-text);
+  font-size: 12px;
+}
+
+.parlvu-mark-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.parlvu-mark-edges {
+  display: grid;
+  gap: .5rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.parlvu-mark-edge {
+  display: grid;
+  gap: .4rem;
+  min-inline-size: 0;
+  padding: .55rem .65rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--surface);
+}
+
+.parlvu-mark-edge-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem;
+  margin: 0;
+}
+
+.parlvu-mark-edge-label {
+  color: var(--muted-foreground);
+  font-size: .78rem;
+  font-weight: 750;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+}
+
+.parlvu-mark-edge-value time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.parlvu-mark-nudges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+}
+
+.parlvu-mark-note {
+  display: grid;
+  gap: .3rem;
+  font-weight: 700;
+}
+
+.parlvu-mark-note > span {
+  font-size: .85rem;
+}
+
+.parlvu-mark-status {
+  min-block-size: 1.2em;
+  margin: 0;
+  color: var(--ui-warning-text);
+  font-size: .85rem;
+  font-weight: 650;
+}
+
+.parlvu-mark-status[data-state='ready'] {
+  color: var(--ui-success-text);
+}
+
+.parlvu-mark-hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .78rem;
+}
