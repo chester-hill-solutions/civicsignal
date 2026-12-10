@@ -260,6 +260,14 @@
 .workspace-watchlist [data-slot='table-cell'] {
   vertical-align: top;
   white-space: normal;
+  padding-block: .45rem;
+}
+.workspace-watchlist-ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 26rem;
 }
 .workspace-watchlist [data-slot='table-head'] { white-space: nowrap; }
 .workspace-watchlist-term > a { font-weight: 600; }
