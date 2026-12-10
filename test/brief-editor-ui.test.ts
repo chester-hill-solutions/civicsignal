@@ -137,7 +137,7 @@ describe('brief editor route contract', () => {
   const routes = source('routes.ts');
   const route = source('routes/policy-brief-editor.tsx');
   const editor = source('brief-editor.tsx');
-  const workspaceCopy = source('workspace-copy.ts');
+  const workspacePaths = source('workspace-paths.ts');
 
   it('registers the editor as an /edit child of the saved brief, inside the policy-file layout', () => {
     expect(routes).toContain("route('briefs/:briefId/edit', 'routes/policy-brief-editor.tsx')");
@@ -148,8 +148,8 @@ describe('brief editor route contract', () => {
   });
 
   it('adds the href helper next to the other brief hrefs', () => {
-    expect(workspaceCopy).toContain('export const briefEditorHref');
-    expect(workspaceCopy).toContain('savedBriefHref(workspaceId, fileId, briefId)');
+    expect(workspacePaths).toContain('export const briefEditorHref');
+    expect(workspacePaths).toContain('savedBriefHref(workspaceId, fileId, briefId)');
   });
 
   it('carries the brief feature middleware and delegates permissions to the access helper', () => {

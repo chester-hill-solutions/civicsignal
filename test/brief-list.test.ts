@@ -151,7 +151,7 @@ describe('authored brief seed', () => {
 describe('authored brief list route contract', () => {
   const list = source('routes/policy-saved-briefs.tsx');
   const prepare = source('routes/policy-brief.tsx');
-  const workspaceCopy = source('workspace-copy.ts');
+  const workspacePaths = source('workspace-paths.ts');
 
   it('renders the two groups as headings, authored first and saved snapshots below', () => {
     expect(list).toMatch(/<h2[^>]*id="saved-briefs-title"/);
@@ -187,7 +187,7 @@ describe('authored brief list route contract', () => {
 
   it('opens an authored brief in the editor route, so a viewer lands on the same read-only page', () => {
     expect(list).toContain('briefEditorHref(workspaceId, file.id, brief.id)');
-    expect(workspaceCopy).toContain('savedBriefHref(workspaceId, fileId, briefId)}/edit');
+    expect(workspacePaths).toContain('savedBriefHref(workspaceId, fileId, briefId)}/edit');
   });
 
   it('has no hardcoded English text nodes: every label comes from the copy tables', () => {
