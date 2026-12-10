@@ -32,6 +32,13 @@ export const briefEditorCopy = {
     brokenChip: 'Source unavailable',
     brokenDetail: 'This citation no longer resolves. Remove it or relink it before saving as final.',
     drift: 'The source has changed since this was cited.',
+    snapshotLabel: (citation: string) => `Cited as: ${citation}`,
+    finalBlockTitle: 'Before saving as final:',
+    finalBlocked: 'Can’t save as final while a citation is broken or a marker is unverified. Resolve them, or save a draft.',
+    finalBlockers: {
+      'broken-citation': 'A citation is broken: its source no longer resolves.',
+      unverified: 'An unverified marker remains: a claim has no source yet.',
+    } as Record<'broken-citation' | 'unverified', string>,
     citationStatus: { ok: 'Verified source', drift: 'Source changed', broken: 'Source unavailable' } as Record<'ok' | 'drift' | 'broken', string>,
     cite: 'Cite',
     addNote: 'Add note',
@@ -109,6 +116,7 @@ export const briefEditorCopy = {
     announcements: {
       savedDraft: (version: number) => `Draft saved as version ${version}.`,
       savedFinal: (version: number) => `Brief saved as final, version ${version}.`,
+      finalBlocked: 'Can’t save as final yet. Resolve the broken citations and unverified markers.',
       conflict: 'This brief changed while you were editing. Copy your text or reload.',
       saveFailed: 'Couldn’t save. Your text is still here.',
       copied: 'Your text was copied.',
@@ -145,6 +153,13 @@ export const briefEditorCopy = {
     brokenChip: 'Source indisponible',
     brokenDetail: 'Cette citation ne se résout plus. Retirez-la ou reliez-la avant d’enregistrer comme finale.',
     drift: 'La source a changé depuis cette citation.',
+    snapshotLabel: (citation: string) => `Citée comme : ${citation}`,
+    finalBlockTitle: 'Avant d’enregistrer comme finale :',
+    finalBlocked: 'Impossible d’enregistrer comme finale tant qu’une citation est brisée ou qu’un marqueur n’est pas vérifié. Résolvez-les ou enregistrez un brouillon.',
+    finalBlockers: {
+      'broken-citation': 'Une citation est brisée : sa source ne se résout plus.',
+      unverified: 'Un marqueur non vérifié demeure : une affirmation n’a pas encore de source.',
+    } as Record<'broken-citation' | 'unverified', string>,
     citationStatus: { ok: 'Source vérifiée', drift: 'Source modifiée', broken: 'Source indisponible' } as Record<'ok' | 'drift' | 'broken', string>,
     cite: 'Citer',
     addNote: 'Ajouter une note',
@@ -222,6 +237,7 @@ export const briefEditorCopy = {
     announcements: {
       savedDraft: (version: number) => `Brouillon enregistré comme version ${version}.`,
       savedFinal: (version: number) => `Note enregistrée comme finale, version ${version}.`,
+      finalBlocked: 'Impossible d’enregistrer comme finale pour l’instant. Résolvez les citations brisées et les marqueurs non vérifiés.',
       conflict: 'Cette note a changé pendant votre rédaction. Copiez votre texte ou rechargez.',
       saveFailed: 'Impossible d’enregistrer. Votre texte est conservé.',
       copied: 'Votre texte a été copié.',

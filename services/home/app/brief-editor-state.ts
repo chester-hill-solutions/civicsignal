@@ -1,6 +1,7 @@
 import {
-  briefCheckKey, briefKeyText, briefSourceKey, parseBriefKey, type BriefCheckIdentity,
-  type BriefCitationSnapshot, type BriefLanguage, type BriefSourceIdentity,
+  briefCheckKey, briefKeyText, briefSourceKey, numberBriefCitations, parseBriefKey,
+  type BriefCheckIdentity, type BriefCitationResolution, type BriefCitationSnapshot, type BriefLanguage,
+  type BriefSourceIdentity,
 } from '../../../src/web/brief-citation';
 import {
   briefDocumentMaxCitationsPerBlock, briefDocumentMaxRuns, briefDocumentSchema, normalizeBriefDocument,
@@ -35,6 +36,7 @@ export type BriefEditorStatus = typeof briefEditorStatuses[number];
 export type BriefEditorAnnouncement =
   | { kind: 'saved-draft'; version: number }
   | { kind: 'saved-final'; version: number }
+  | { kind: 'final-blocked' }
   | { kind: 'conflict' }
   | { kind: 'save-failed' }
   | { kind: 'copied' }
@@ -98,6 +100,8 @@ export type BriefEditorState = {
   lastSaved: { version: number; status: 'draft' | 'final'; savedAt: number } | null;
   pending: { operationId: string; version: number; saveStatus: 'draft' | 'final'; documentJson: string } | null;
   conflict: { remoteVersion: number | null } | null;
+  /** The streamed citation resolution; null until the deferred loader read settles. */
+  citationResolution: BriefCitationResolution | null;
   announcement: BriefEditorAnnouncement | null;
   /** The workspace's proposal gate, carried so the panel renders one state object. */
   proposalAccess: BriefProposalAccess;
@@ -117,7 +121,9 @@ export type BriefEditorEvent =
   | { type: 'save-succeeded'; operationId: string; version: number; savedAt: number }
   | { type: 'save-conflicted'; operationId: string; remoteVersion: number | null }
   | { type: 'save-failed'; operationId: string }
+  | { type: 'save-blocked'; operationId: string }
   | { type: 'reloaded'; document: BriefDocument; version: number; status: 'draft' | 'final'; savedAt: number }
+  | { type: 'citations-resolved'; resolution: BriefCitationResolution }
   | { type: 'conflict-copied' }
   | { type: 'proposal-started'; mode: BriefProposalMode; operationId: string }
   | { type: 'proposal-received'; proposal: BriefEditorProposal }
@@ -139,6 +145,44 @@ export function unverifiedCount(document: BriefDocument): number {
 export function briefEditorCitationKeys(document: BriefDocument): string[] {
   return document.blocks.flatMap(block => block.content)
     .flatMap(run => run.type === 'citation' ? [briefKeyText(run.sourceKey)] : []);
+}
+
+/** The two reasons a final save is refused: a broken citation, or an unresolved marker (D12). */
+export type BriefFinalBlocker = 'broken-citation' | 'unverified';
+
+/**
+ * The final-save guard's reasons, read from the same resolution the reference
+ * list renders: a citation is broken when its resolved entry is broken, and
+ * any unverified marker blocks (D12). A key the resolution has not seen yet is
+ * not called broken - the server re-resolves at save and its refusal is the
+ * authority. Drafts are never blocked.
+ */
+export function briefFinalBlockers(document: BriefDocument, resolution: BriefCitationResolution | null): BriefFinalBlocker[] {
+  const blockers: BriefFinalBlocker[] = [];
+  const broken = document.blocks.some(block => block.content.some(run =>
+    run.type === 'citation' && resolution?.byKey.get(briefKeyText(run.sourceKey))?.status === 'broken'));
+  if (broken) blockers.push('broken-citation');
+  if (unverifiedCount(document) > 0) blockers.push('unverified');
+  return blockers;
+}
+
+/**
+ * Numbers for chips and the reference list. Once resolved, the resolution's
+ * numbers are the render truth - a status change never renumbers a reference,
+ * so a broken entry keeps its number - and keys added after resolution
+ * continue after the last number in document order.
+ */
+export function briefCitationNumbers(document: BriefDocument, resolution: BriefCitationResolution | null): ReadonlyMap<string, number> {
+  const documentNumbers = numberBriefCitations(briefEditorCitationKeys(document));
+  if (!resolution) return documentNumbers;
+  const numbers = new Map<string, number>();
+  let last = 0;
+  for (const reference of resolution.references) {
+    numbers.set(reference.key, reference.number);
+    last = Math.max(last, reference.number);
+  }
+  for (const key of documentNumbers.keys()) if (!numbers.has(key)) numbers.set(key, ++last);
+  return numbers;
 }
 
 /**
@@ -393,6 +437,7 @@ export function initialBriefEditorState(input: { currentVersion: number; status:
     lastSaved: { version: input.currentVersion, status: input.status, savedAt: input.updatedAt },
     pending: null,
     conflict: null,
+    citationResolution: null,
     announcement: null,
     proposalAccess: input.proposalAccess ?? 'allowed',
     proposal: emptyBriefProposalState(),
@@ -404,9 +449,9 @@ export function canSaveBrief(state: BriefEditorState): boolean {
   return state.status === 'drafting' && state.pending === null;
 }
 
-/** D12: a final is blocked while unverified markers remain (the full final guard is S4). */
+/** D12: a final is blocked while a citation is broken or an unverified marker remains. */
 export function canSaveBriefFinal(state: BriefEditorState): boolean {
-  return canSaveBrief(state) && unverifiedCount(state.document) === 0;
+  return canSaveBrief(state) && briefFinalBlockers(state.document, state.citationResolution).length === 0;
 }
 
 function edit(state: BriefEditorState, update: (document: BriefDocument) => BriefDocument): BriefEditorState {
@@ -422,8 +467,9 @@ type BriefEditorEditEvent = Extract<BriefEditorEvent, { type:
   'text-changed' | 'block-added' | 'block-removed' | 'block-moved' | 'block-type-changed'
   | 'citation-inserted' | 'citation-removed' | 'note-added' }>;
 type BriefEditorSaveEvent = Extract<BriefEditorEvent, { type:
-  'save-started' | 'save-succeeded' | 'save-conflicted' | 'save-failed' }>;
-type BriefEditorSessionEvent = Extract<BriefEditorEvent, { type: 'reloaded' | 'conflict-copied' }>;
+  'save-started' | 'save-succeeded' | 'save-conflicted' | 'save-failed' | 'save-blocked' }>;
+type BriefEditorSessionEvent = Extract<BriefEditorEvent, { type:
+  'reloaded' | 'citations-resolved' | 'conflict-copied' }>;
 type BriefEditorProposalEvent = Extract<BriefEditorEvent, { type:
   'proposal-started' | 'proposal-received' | 'proposal-failed' | 'proposal-block-accepted'
   | 'proposal-block-rejected' | 'proposal-dismissed' }>;
@@ -478,16 +524,21 @@ function saveEvent(state: BriefEditorState, event: BriefEditorSaveEvent): BriefE
       if (state.pending?.operationId !== event.operationId) return state;
       return { ...state, pending: null, status: hasBriefContent(state.document) ? 'drafting' : 'empty',
         announcement: { kind: 'save-failed' } };
+    case 'save-blocked':
+      if (state.pending?.operationId !== event.operationId) return state;
+      return { ...state, pending: null, status: hasBriefContent(state.document) ? 'drafting' : 'empty',
+        announcement: { kind: 'final-blocked' } };
   }
 }
 
 function sessionEvent(state: BriefEditorState, event: BriefEditorSessionEvent): BriefEditorState {
+  if (event.type === 'citations-resolved') return { ...state, citationResolution: event.resolution };
   if (event.type === 'conflict-copied') {
     return { ...state, conflict: null, status: hasBriefContent(state.document) ? 'drafting' : 'empty',
       announcement: { kind: 'copied' } };
   }
   return { ...state, document: event.document, baseVersion: event.version, dirty: false, pending: null,
-    conflict: null, status: hasBriefContent(event.document) ? 'saved' : 'empty',
+    conflict: null, citationResolution: null, status: hasBriefContent(event.document) ? 'saved' : 'empty',
     lastSaved: { version: event.version, status: event.status, savedAt: event.savedAt },
     announcement: { kind: 'reloaded', version: event.version } };
 }
@@ -599,7 +650,8 @@ export function briefEditorReducer(state: BriefEditorState, event: BriefEditorEv
 
 const EDIT_EVENTS: readonly BriefEditorEvent['type'][] = ['text-changed', 'block-added', 'block-removed',
   'block-moved', 'block-type-changed', 'citation-inserted', 'citation-removed', 'note-added'];
-const SAVE_EVENTS: readonly BriefEditorEvent['type'][] = ['save-started', 'save-succeeded', 'save-conflicted', 'save-failed'];
-const SESSION_EVENTS: readonly BriefEditorEvent['type'][] = ['reloaded', 'conflict-copied'];
+const SAVE_EVENTS: readonly BriefEditorEvent['type'][] = ['save-started', 'save-succeeded', 'save-conflicted',
+  'save-failed', 'save-blocked'];
+const SESSION_EVENTS: readonly BriefEditorEvent['type'][] = ['reloaded', 'citations-resolved', 'conflict-copied'];
 const PROPOSAL_EVENTS: readonly BriefEditorEvent['type'][] = ['proposal-started', 'proposal-received',
   'proposal-failed', 'proposal-block-accepted', 'proposal-block-rejected', 'proposal-dismissed'];

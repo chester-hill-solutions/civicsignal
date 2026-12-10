@@ -79,6 +79,7 @@ describe('brief editor route contract', () => {
 
 describe('brief editor UI contract', () => {
   const editor = source('brief-editor.tsx');
+  const state = source('brief-editor-state.ts');
 
   it('saves explicitly: one save submit path and no autosave trigger', () => {
     expect(editor.match(/saveFetcher\.submit/g)).toHaveLength(1);
@@ -128,10 +129,73 @@ describe('brief editor UI contract', () => {
     expect(editor).toContain('readOnly');
   });
 
-  it('renders citations through the canonical display module', () => {
+  it('renders citations through the canonical display module and numbering owner', () => {
     expect(editor).toContain('briefCitationDisplay({ snapshot: run.snapshot');
-    expect(editor).toContain('numberBriefCitations(briefEditorCitationKeys(document))');
+    expect(editor).toContain('briefCitationNumbers(state.document, state.citationResolution)');
+    expect(state).toContain('numberBriefCitations(briefEditorCitationKeys(document))');
     expect(editor).not.toMatch(/JSON\.stringify\(\[Boolean/);
+  });
+});
+
+describe('brief citation integrity surface', () => {
+  const editor = source('brief-editor.tsx');
+  const state = source('brief-editor-state.ts');
+  const route = source('routes/policy-brief-editor.tsx');
+
+  it('feeds the streamed resolution into editor state and renders its numbers', () => {
+    expect(editor).toContain('deferred.citations.then');
+    expect(editor).toContain("type: 'citations-resolved'");
+    expect(editor).toContain('briefCitationNumbers(state.document, state.citationResolution)');
+    expect(state).toContain('briefFinalBlockers(state.document, state.citationResolution)');
+  });
+
+  it('blocks a final save on a broken citation or an unverified marker (D12)', () => {
+    expect(state).toContain("blockers.push('broken-citation')");
+    expect(state).toContain("blockers.push('unverified')");
+    expect(editor).toContain('{blockers.length > 0 &&');
+    expect(editor).toContain('t.finalBlockers[blocker]');
+    expect(editor).toContain('aria-describedby={blockers.length > 0');
+  });
+
+  it('maps a final-blocked 409 to its own action state and keeps conflict for a stale version', () => {
+    expect(route).toContain('finalSaveBlocked(error)');
+    expect(route).toContain("code === 'final-blocked'");
+    expect(route).toContain("'final-blocked' as const");
+    expect(route).toContain("error.status === 409 ? 'conflict' as const");
+    expect(editor).toContain("response.state === 'final-blocked'");
+    expect(editor).toContain("type: 'save-blocked'");
+  });
+
+  it('renders chip status in words, the official link and the transcript caveat', () => {
+    for (const token of ['t.citationStatus[status]', 't.openOfficial',
+      'briefCitationCopy[language][display.caveat]', 'display.snapshot.citation']) {
+      expect(editor).toContain(token);
+    }
+    expect(editor).toContain('min-h-11');
+    // Never colour-only: the status word is inside the summary's name.
+    expect(editor).toMatch(/<summary[^>]*>[\s\S]*t\.citationStatus\[status\]/);
+  });
+
+  it('renders a labelled reference list with number, status, official link and caveat', () => {
+    expect(editor).toContain('aria-labelledby="brief-references-title"');
+    expect(editor).toContain('[{reference.number}]');
+    expect(editor).toContain('t.citationStatus[reference.status]');
+    expect(editor).toContain('briefCitationCopy[language][display.caveat]');
+  });
+
+  it('labels unverified runs distinctly in edit and read views', () => {
+    expect(editor).toContain('data-unverified-run');
+    expect(editor).toContain('{t.unverified} {run.text}');
+  });
+
+  it('keeps EN/FR parity for every new string', () => {
+    const en = briefEditorCopy.en;
+    const fr = briefEditorCopy.fr;
+    expect(fr.finalBlocked).not.toBe(en.finalBlocked);
+    expect(Object.keys(fr.finalBlockers).sort()).toEqual(Object.keys(en.finalBlockers).sort());
+    expect(fr.finalBlockTitle).toBeTruthy();
+    expect(fr.announcements.finalBlocked).toBeTruthy();
+    expect(fr.snapshotLabel('X')).not.toBe(en.snapshotLabel('X'));
   });
 });
 

@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useReducer, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Await, Link, useFetcher, useRevalidator } from 'react-router';
 import {
-  briefCitationCopy, briefCitationDisplay, briefKeyText, numberBriefCitations,
+  briefCitationCopy, briefCitationDisplay, briefKeyText,
   type BriefCitationResolution,
 } from '../../../src/web/brief-citation';
 import {
@@ -17,7 +17,7 @@ import { Textarea } from '../components/ui/textarea';
 import type { BriefEditorData, BriefEditorRail } from './brief-editor-loader.server';
 import { briefEditorCopy, formatBriefEditorTime, type BriefEditorCopy } from './brief-editor-copy';
 import {
-  briefEditorCitationKeys, briefEditorDocumentForSave, briefEditorReducer, briefProposalAccess,
+  briefCitationNumbers, briefEditorDocumentForSave, briefEditorReducer, briefFinalBlockers, briefProposalAccess,
   briefProposalRemainingIds, briefProposalSelection, briefProposalStale, canAcceptAllProposal,
   canSaveBrief, canSaveBriefFinal,
   citationFromCheck, citationFromSource, initialBriefEditorState, unverifiedCount,
@@ -36,7 +36,7 @@ import { savedBriefsHref } from './workspace-copy';
  */
 export type BriefEditorActionResult =
   | { intent: 'save'; state: 'saved'; operationId: string; version: number }
-  | { intent: 'save'; state: 'conflict' | 'invalid' | 'forbidden' | 'unavailable'; operationId?: string }
+  | { intent: 'save'; state: 'conflict' | 'final-blocked' | 'invalid' | 'forbidden' | 'unavailable'; operationId?: string }
   | { intent: 'proposal-generate'; state: 'proposed'; operationId: string; proposal: BriefProposalRecord }
   | { intent: 'proposal-generate'; state: 'unavailable'; operationId: string; mode: 'rewrite' }
   | { intent: 'proposal-generate' | 'proposal-decide'; state: 'denied'; denial: 'quota' | 'locked'; operationId?: string }
@@ -54,6 +54,7 @@ function announcementText(t: BriefEditorCopy, announcement: BriefEditorAnnouncem
   switch (announcement.kind) {
     case 'saved-draft': return t.announcements.savedDraft(announcement.version);
     case 'saved-final': return t.announcements.savedFinal(announcement.version);
+    case 'final-blocked': return t.announcements.finalBlocked;
     case 'conflict': return t.announcements.conflict;
     case 'save-failed': return t.announcements.saveFailed;
     case 'copied': return t.announcements.copied;
@@ -64,10 +65,6 @@ function announcementText(t: BriefEditorCopy, announcement: BriefEditorAnnouncem
     case 'proposal-rejected': return t.announcements.proposalRejected;
     case 'proposal-dismissed': return t.announcements.proposalDismissed;
   }
-}
-
-function citationNumbers(document: BriefDocument) {
-  return numberBriefCitations(briefEditorCitationKeys(document));
 }
 
 /**
@@ -100,7 +97,8 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
   const [newBlockType, setNewBlockType] = useState<BriefBlock['type']>('paragraph');
   const conflictRef = useRef<HTMLDivElement>(null);
   const reloadRequested = useRef(false);
-  const numbers = useMemo(() => citationNumbers(state.document), [state.document]);
+  const numbers = useMemo(() => briefCitationNumbers(state.document, state.citationResolution),
+    [state.document, state.citationResolution]);
   const marks = unverifiedCount(state.document);
 
   // The save result is applied only when its operation id matches the save in
@@ -110,6 +108,8 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
     if (!response || response.intent !== 'save' || !response.operationId) return;
     if (response.state === 'saved') {
       dispatch({ type: 'save-succeeded', operationId: response.operationId, version: response.version, savedAt: Date.now() });
+    } else if (response.state === 'final-blocked') {
+      dispatch({ type: 'save-blocked', operationId: response.operationId });
     } else if (response.state === 'conflict') {
       dispatch({ type: 'save-conflicted', operationId: response.operationId, remoteVersion: null });
     } else {
@@ -120,6 +120,16 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
   useEffect(() => {
     if (state.status === 'conflict') conflictRef.current?.focus();
   }, [state.status]);
+
+  // The citation resolution is a streamed read: when it settles it feeds editor
+  // state, so chip statuses, reference numbers and the final-save guard all
+  // agree with the reference list. A failed read leaves the guard to the
+  // server's save-time resolution and its refusal.
+  useEffect(() => {
+    let live = true;
+    deferred.citations.then(resolution => { if (live) dispatch({ type: 'citations-resolved', resolution }); }).catch(() => {});
+    return () => { live = false; };
+  }, [deferred.citations]);
 
   // A conflict reload fetches the winning head, then replaces the local
   // document only because the author asked for it.
@@ -142,7 +152,7 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
     if (readOnly || saveFetcher.state !== 'idle' || state.pending) return;
     const prepared = briefEditorDocumentForSave(state.document);
     if (!prepared.ok) { setNotice(prepared.reason); return; }
-    if (saveStatus === 'final' && unverifiedCount(prepared.document) > 0) return;
+    if (saveStatus === 'final' && briefFinalBlockers(prepared.document, state.citationResolution).length > 0) return;
     setNotice(null);
     const operationId = crypto.randomUUID();
     let fingerprint: string;
@@ -244,7 +254,7 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
       onCopy={copyMyText} onReload={reloadSaved} />}
 
     <p className="policy-brief-save-feedback" role="status" aria-live="polite">
-      {announcementText(t, state.announcement)}
+      {announcementText(t, state.announcement) || finalBlockerText(t, state)}
     </p>
     <p className="muted" aria-live="polite">{statusLine}</p>
     {failureLine && <p className="muted" role="alert">{failureLine}</p>}
@@ -253,7 +263,7 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
       <div className="grid min-w-0 gap-6 lg:col-span-2">
         {!readOnly && <SaveControls t={t} state={state} hint={saveHint} onSave={save} />}
         <BlockList t={t} language={language} briefLanguage={brief.language} document={state.document}
-          readOnly={readOnly} numbers={numbers} dispatch={dispatch} addBlock={addBlock}
+          readOnly={readOnly} numbers={numbers} resolution={state.citationResolution} dispatch={dispatch} addBlock={addBlock}
           newBlockType={newBlockType} onNewBlockType={setNewBlockType} onTarget={setTarget} />
       </div>
       <div className="grid min-w-0 content-start gap-4">
@@ -266,6 +276,13 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
       </div>
     </div>
   </section>;
+}
+
+/** The final guard's reasons in the existing live region, so they are announced, not just shown. */
+function finalBlockerText(t: BriefEditorCopy, state: BriefEditorState): string {
+  const blockers = briefFinalBlockers(state.document, state.citationResolution);
+  if (blockers.length === 0) return '';
+  return `${t.finalBlockTitle} ${blockers.map(blocker => t.finalBlockers[blocker]).join(' ')}`;
 }
 
 function saveHintFor(t: BriefEditorCopy, state: BriefEditorState, notice: 'empty' | 'invalid' | null, marks: number): string {
@@ -626,16 +643,29 @@ function SaveControls({ t, state, hint, onSave }: {
   hint: string;
   onSave: (status: 'draft' | 'final') => Promise<void>;
 }) {
-  return <div className="policy-file-actions">
-    <Button type="button" size="touch" pending={state.pending?.saveStatus === 'draft'}
-      isDisabled={!canSaveBrief(state)} onPress={() => void onSave('draft')}>{t.saveDraft}</Button>
-    <Button type="button" size="touch" variant="secondary" pending={state.pending?.saveStatus === 'final'}
-      isDisabled={!canSaveBriefFinal(state)} onPress={() => void onSave('final')}>{t.saveFinal}</Button>
-    {hint && <span className="muted">{hint}</span>}
+  // D12: the final control is disabled while a citation is broken or a marker
+  // is unverified, and the reasons are listed (and announced) beside it.
+  const blockers = briefFinalBlockers(state.document, state.citationResolution);
+  return <div className="grid gap-2">
+    <div className="policy-file-actions">
+      <Button type="button" size="touch" pending={state.pending?.saveStatus === 'draft'}
+        isDisabled={!canSaveBrief(state)} onPress={() => void onSave('draft')}>{t.saveDraft}</Button>
+      <Button type="button" size="touch" variant="secondary" pending={state.pending?.saveStatus === 'final'}
+        aria-describedby={blockers.length > 0 ? 'brief-final-blockers' : undefined}
+        isDisabled={!canSaveBriefFinal(state)} onPress={() => void onSave('final')}>{t.saveFinal}</Button>
+      {hint && <span className="muted">{hint}</span>}
+    </div>
+    {blockers.length > 0 && <div id="brief-final-blockers" className="workspace-notice">
+      <p>{t.finalBlockTitle}</p>
+      <ul className="grid list-disc gap-1 ps-5">
+        {blockers.map(blocker => <li key={blocker}>{t.finalBlockers[blocker]}</li>)}
+      </ul>
+      <p className="muted">{t.finalBlocked}</p>
+    </div>}
   </div>;
 }
 
-function BlockList({ t, language, briefLanguage, document, readOnly, numbers, dispatch, addBlock,
+function BlockList({ t, language, briefLanguage, document, readOnly, numbers, resolution, dispatch, addBlock,
   newBlockType, onNewBlockType, onTarget }: {
   t: BriefEditorCopy;
   language: 'en' | 'fr';
@@ -643,6 +673,7 @@ function BlockList({ t, language, briefLanguage, document, readOnly, numbers, di
   document: BriefDocument;
   readOnly: boolean;
   numbers: ReadonlyMap<string, number>;
+  resolution: BriefCitationResolution | null;
   dispatch: Dispatch;
   addBlock: (input: { id: string; blockType: BriefBlock['type']; level?: 1 | 2 | 3; afterBlockId?: string }) => void;
   newBlockType: BriefBlock['type'];
@@ -654,7 +685,8 @@ function BlockList({ t, language, briefLanguage, document, readOnly, numbers, di
     {document.blocks.length === 0 && <p className="muted">{t.empty}</p>}
     {readOnly
       ? <div className="grid gap-3" lang={briefLanguage}>
-        {document.blocks.map(block => <ReadBlock key={block.id} block={block} language={language} numbers={numbers} />)}
+        {document.blocks.map(block => <ReadBlock key={block.id} block={block} language={language}
+          numbers={numbers} resolution={resolution} />)}
       </div>
       : <ol className="grid gap-3">
         {document.blocks.map((block, index) => <li key={block.id} data-block-id={block.id}
@@ -664,7 +696,7 @@ function BlockList({ t, language, briefLanguage, document, readOnly, numbers, di
             if (event.key === 'ArrowDown') { event.preventDefault(); dispatch({ type: 'block-moved', blockId: block.id, direction: 'down' }); }
           }}>
           <BlockEditor block={block} position={index + 1} total={document.blocks.length}
-            language={language} briefLanguage={briefLanguage} t={t} numbers={numbers}
+            language={language} briefLanguage={briefLanguage} t={t} numbers={numbers} resolution={resolution}
             onText={(runIndex, text) => dispatch({ type: 'text-changed', blockId: block.id, runIndex, text })}
             onTarget={onTarget}
             onEnter={() => addBlock({ id: crypto.randomUUID(), blockType: block.type,
@@ -689,7 +721,7 @@ function BlockList({ t, language, briefLanguage, document, readOnly, numbers, di
   </section>;
 }
 
-function BlockEditor({ block, position, total, language, briefLanguage, t, numbers, onText, onTarget,
+function BlockEditor({ block, position, total, language, briefLanguage, t, numbers, resolution, onText, onTarget,
   onEnter, onRemove, onMove, onTypeChange, onRemoveCitation }: {
   block: BriefBlock;
   position: number;
@@ -698,6 +730,7 @@ function BlockEditor({ block, position, total, language, briefLanguage, t, numbe
   briefLanguage: 'en' | 'fr';
   t: BriefEditorCopy;
   numbers: ReadonlyMap<string, number>;
+  resolution: BriefCitationResolution | null;
   onText: (runIndex: number, text: string) => void;
   onTarget: (target: BriefEditorTextTarget) => void;
   onEnter: () => void;
@@ -741,34 +774,45 @@ function BlockEditor({ block, position, total, language, briefLanguage, t, numbe
         }
         if (run.type === 'citation') {
           return <CitationChip key={run.id} run={run} number={numbers.get(briefKeyText(run.sourceKey))}
-            language={language} editable onRemove={() => onRemoveCitation(run.id)} />;
+            resolution={resolution} language={language} editable onRemove={() => onRemoveCitation(run.id)} />;
         }
-        return <p key={run.id} className="muted" lang={briefLanguage}>{t.unverified} {run.text}</p>;
+        return <div key={run.id} className="grid gap-1 rounded-md border border-dashed border-border p-2"
+          lang={briefLanguage} data-unverified-run>
+          <span className="muted">{t.unverified}</span>
+          <span className="min-w-0 break-words">{run.text}</span>
+        </div>;
       })}
     </div>
   </div>;
 }
 
-function CitationChip({ run, number, language, editable, onRemove }: {
+function CitationChip({ run, number, resolution, language, editable, onRemove }: {
   run: CitationRun;
   number: number | undefined;
+  resolution: BriefCitationResolution | null;
   language: 'en' | 'fr';
   editable: boolean;
   onRemove?: () => void;
 }) {
   const t = briefEditorCopy[language];
-  // The chip shows the attach-time snapshot until S4 wires live chip status;
-  // the streamed reference list already classifies against live records.
-  const display = briefCitationDisplay({ snapshot: run.snapshot, live: run.snapshot });
-  return <details className="rounded-md border border-border bg-card">
+  const reference = resolution?.byKey.get(briefKeyText(run.sourceKey)) ?? null;
+  const status = reference?.status ?? null;
+  // Before the resolution arrives the chip shows the attach-time snapshot
+  // rather than claim a status the browser cannot verify; the reference list
+  // resolves against live records server-side.
+  const display = reference?.display ?? briefCitationDisplay({ snapshot: run.snapshot, live: run.snapshot });
+  return <details data-citation-status={status ?? 'pending'}
+    className={'min-w-0 rounded-md border bg-card ' + (status === 'broken' ? 'border-dashed border-border' : 'border-border')}>
     <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-2 px-3 py-2">
       {number !== undefined && <span>[{number}]</span>}
-      <span lang={display.language}>{display.citation}</span>
-      {display.status !== 'ok' && <span className="muted">· {t.citationStatus[display.status]}</span>}
+      <span lang={display.language} className="min-w-0 break-words">{display.citation}</span>
+      {status && <span className="muted">· {t.citationStatus[status]}</span>}
     </summary>
     <div className="grid gap-2 border-t border-border p-3">
       <a href={display.sourceUrl} target="_blank" rel="noopener noreferrer" lang={display.language}
-        className="inline-flex min-h-11 items-center underline underline-offset-4">{t.openOfficial}</a>
+        className="inline-flex min-h-11 items-center break-all underline underline-offset-4">{t.openOfficial}</a>
+      {status === 'drift' && <p className="muted">{t.snapshotLabel(display.snapshot.citation)}</p>}
+      {status === 'broken' && <p className="muted">{t.brokenDetail}</p>}
       {display.caveat && <p className="muted">{briefCitationCopy[language][display.caveat]}</p>}
       {editable && onRemove && <Button type="button" size="touch" variant="outline" onPress={onRemove}>{t.removeCitation}</Button>}
     </div>
@@ -888,15 +932,20 @@ function ReferenceList({ resolution, language, t }: {
     <h3 id="brief-references-title">{t.references}</h3>
     {resolution.references.length === 0
       ? <p className="muted">{t.noReferences}</p>
-      : <ol className="grid gap-2 ps-5 list-decimal">
+      : <ol role="list" aria-labelledby="brief-references-title" className="grid min-w-0 list-none gap-2">
         {resolution.references.map(reference => {
           const display = reference.display;
-          return <li key={reference.key}>
-            {display
-              ? <a href={display.sourceUrl} target="_blank" rel="noopener noreferrer" lang={display.language}
-                className="underline underline-offset-4">{display.citation}</a>
-              : <span>{t.brokenChip}</span>}
+          return <li key={reference.key} className="min-w-0" data-reference-status={reference.status}>
+            <div className="flex min-w-0 flex-wrap items-baseline gap-2">
+              <span>[{reference.number}]</span>
+              {display
+                ? <a href={display.sourceUrl} target="_blank" rel="noopener noreferrer" lang={display.language}
+                  className="inline-flex min-h-11 min-w-0 items-center break-words underline underline-offset-4">{display.citation}</a>
+                : <span className="muted">{t.brokenChip}</span>}
+              <span className="muted">{t.citationStatus[reference.status]}</span>
+            </div>
             {reference.status === 'drift' && <p className="muted">{t.drift}</p>}
+            {reference.status === 'drift' && display && <p className="muted">{t.snapshotLabel(display.snapshot.citation)}</p>}
             {reference.status === 'broken' && <p className="muted">{t.brokenDetail}</p>}
             {display?.caveat && <p className="muted">{briefCitationCopy[language][display.caveat]}</p>}
           </li>;
@@ -905,19 +954,21 @@ function ReferenceList({ resolution, language, t }: {
   </section>;
 }
 
-function ReadBlock({ block, language, numbers }: {
+function ReadBlock({ block, language, numbers, resolution }: {
   block: BriefBlock;
   language: 'en' | 'fr';
   numbers: ReadonlyMap<string, number>;
+  resolution: BriefCitationResolution | null;
 }) {
   const t = briefEditorCopy[language];
   const runs = block.content.map((run, index) => {
     if (run.type === 'text') return <span key={`text-${index}`}>{run.text}</span>;
     if (run.type === 'citation') {
       return <CitationChip key={run.id} run={run} number={numbers.get(briefKeyText(run.sourceKey))}
-        language={language} editable={false} />;
+        resolution={resolution} language={language} editable={false} />;
     }
-    return <span key={run.id} className="muted">{t.unverified} {run.text}</span>;
+    return <span key={run.id} className="muted inline-block rounded border border-dashed border-border px-1">
+      {t.unverified} {run.text}</span>;
   });
   if (block.type === 'heading') {
     const Heading = block.level === 1 ? 'h4' : block.level === 2 ? 'h5' : 'h6';
