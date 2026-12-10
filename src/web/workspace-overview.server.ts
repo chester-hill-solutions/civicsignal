@@ -2,6 +2,7 @@ import { RequestInputError } from '../http';
 import { allowedPolicyFileMember } from './policy-files.server';
 import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
 import { workspaceBriefingsQuery, type WorkspaceBriefEntry } from './workspace-library.server';
+import { checkedAt, watchUnion } from './workspace-watch-sql';
 import { summarizeWorkspaceWatch, type CompletedWorkspaceWatchResult, type WorkspaceWatch,
   type WorkspaceWatchRow } from './workspace-watchlist.server';
 
@@ -14,24 +15,35 @@ const recentLimit = 3;
 // Give valid checks room to fill the overview when recent saved payloads fail validation.
 const checkCandidateLimit = 12;
 const readable = allowedPolicyFileMember('workspace.read');
+const savedChecks = watchUnion('?1', {
+  provision: {
+    select: `watch.file_id AS fileId, 'provision' AS kind, watch.id,
+      evidence.citation AS title, watch.language, watch.source_id AS sourceId, watch.last_result AS rawResult`,
+    join: `JOIN policy_file_evidence AS evidence
+      ON evidence.workspace_id = watch.workspace_id AND evidence.file_id = watch.file_id
+      AND evidence.corpus_id = watch.corpus_id AND evidence.source_id = watch.source_id AND evidence.language = watch.language`,
+    where: 'watch.last_result IS NOT NULL',
+  },
+  gazette: {
+    select: `watch.file_id, 'gazette', watch.language, watch.term, watch.language, NULL, watch.latest_page`,
+    where: 'watch.latest_page IS NOT NULL',
+  },
+});
+const freshChecks = watchUnion('?1', {
+  provision: { select: 'watch.file_id AS fileId',
+    where: `?3 IS NOT NULL AND ${checkedAt('watch.last_result')} > julianday(?3)` },
+  gazette: { select: 'watch.file_id',
+    where: `?3 IS NOT NULL AND ${checkedAt('watch.latest_page')} > julianday(?3)` },
+});
 
 function recentChecksQuery(database: D1Database, actor: WorkspaceActor) {
   return database.prepare(`WITH saved_checks AS (
-    SELECT watch.file_id AS fileId, 'provision' AS kind, watch.id,
-      evidence.citation AS title, watch.language, watch.source_id AS sourceId, watch.last_result AS rawResult
-    FROM policy_file_watch AS watch JOIN policy_file_evidence AS evidence
-      ON evidence.workspace_id = watch.workspace_id AND evidence.file_id = watch.file_id
-      AND evidence.corpus_id = watch.corpus_id AND evidence.source_id = watch.source_id AND evidence.language = watch.language
-    WHERE watch.workspace_id = ?1 AND watch.last_result IS NOT NULL
-    UNION ALL
-    SELECT watch.file_id, 'gazette', watch.language, watch.term, watch.language, NULL, watch.latest_page
-    FROM policy_file_gazette_watch AS watch WHERE watch.workspace_id = ?1 AND watch.latest_page IS NOT NULL
+    ${savedChecks}
   )
   SELECT saved_checks.*, file.title AS fileTitle FROM saved_checks
   JOIN policy_file AS file ON file.workspace_id = ?1 AND file.id = saved_checks.fileId
   WHERE ${readable}
-  ORDER BY CASE WHEN json_valid(rawResult)
-    THEN julianday(json_extract(rawResult, '$.checkedAt')) END DESC NULLS LAST,
+  ORDER BY ${checkedAt('rawResult')} DESC NULLS LAST,
     fileId, kind, saved_checks.id LIMIT ?3`).bind(actor.workspaceId, actor.userId, checkCandidateLimit);
 }
 
@@ -136,15 +148,7 @@ export async function readWorkspaceOverview(database: D1Database, actor: Workspa
       JOIN policy_file AS file ON file.workspace_id = brief.workspace_id AND file.id = brief.file_id
       WHERE brief.workspace_id = ?1 AND brief.status = 'draft' AND ${readable}`).bind(actor.workspaceId, actor.userId),
     database.prepare(`SELECT COUNT(*) AS newChecks FROM (
-        SELECT watch.file_id AS fileId FROM policy_file_watch AS watch
-        WHERE watch.workspace_id = ?1 AND ?3 IS NOT NULL
-          AND CASE WHEN json_valid(watch.last_result)
-            THEN julianday(json_extract(watch.last_result, '$.checkedAt')) END > julianday(?3)
-        UNION ALL
-        SELECT watch.file_id FROM policy_file_gazette_watch AS watch
-        WHERE watch.workspace_id = ?1 AND ?3 IS NOT NULL
-          AND CASE WHEN json_valid(watch.latest_page)
-            THEN julianday(json_extract(watch.latest_page, '$.checkedAt')) END > julianday(?3)
+        ${freshChecks}
       ) AS changed
       JOIN policy_file AS file ON file.workspace_id = ?1 AND file.id = changed.fileId
       WHERE ${readable}`).bind(actor.workspaceId, actor.userId, visitBaseline),

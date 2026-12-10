@@ -6,6 +6,7 @@ import { policySetupDraftSchema } from './policy-setup';
 import { derivePolicyWatchStates, type PolicyWatchLane, type PolicyWatchState, type PolicyWatchStateKind } from './policy-watch-state';
 import { publicationPredatesWatchWindow, sameWatchScope, savedWatchCheck } from './policy-watch';
 import { createWorkspaceAccess } from './workspace-access.server';
+import { watchUnion } from './workspace-watch-sql';
 import {
   parseWorkspaceWatchlistFilters, workspaceWatchCheckStates,
   type WorkspaceWatch, type WorkspaceWatchCheckState, type WorkspaceWatchResult, type WorkspaceWatchlistFilters,
@@ -34,6 +35,10 @@ function matchesCheckState(result: WorkspaceWatchResult, state: WorkspaceWatchCh
 const cursorSchema = z.tuple([z.string().min(1).max(160), z.string().min(1).max(240), z.enum(['provision', 'gazette']), z.string().min(1).max(240)]);
 const pageSize = 30;
 const readable = allowedPolicyFileMember('workspace.read');
+const watchKeys = watchUnion('?1', {
+  provision: { select: "watch.file_id AS fileId, 'provision' AS kind, watch.id" },
+  gazette: { select: "watch.file_id AS fileId, 'gazette' AS kind, watch.language AS id" },
+});
 
 function parseCursor(after: string | undefined) {
   if (after === undefined) return [null, null, null, null] as const;
@@ -123,11 +128,7 @@ async function readWatchRows(database: D1Database, actor: WorkspaceActor, cursor
   limit: number, filters: WorkspaceWatchlistFilters) {
   const [fileTitle, fileId, kind, id] = cursor;
   const { results } = await database.prepare(`WITH keys AS (
-      SELECT watch.file_id AS fileId, 'provision' AS kind, watch.id FROM policy_file_watch AS watch
-      WHERE watch.workspace_id = ?1
-      UNION ALL
-      SELECT watch.file_id AS fileId, 'gazette' AS kind, watch.language AS id FROM policy_file_gazette_watch AS watch
-      WHERE watch.workspace_id = ?1
+      ${watchKeys}
     ), page AS (
       SELECT file.title AS fileTitle, keys.fileId, keys.kind, keys.id
       FROM keys JOIN policy_file AS file ON file.workspace_id = ?1 AND file.id = keys.fileId
