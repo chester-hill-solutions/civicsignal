@@ -1584,10 +1584,12 @@ describe('HTTP and MCP access and metering', () => {
     const response = await fixture.send('/api/statutes?language=fr&topic=' + encodeURIComponent(topic));
     expect(vector.mock.calls).toMatchObject([[expect.any(Array), { topK: 20, filter: { language: 'fr' } }]]);
     const body = await response.json() as { retrieval: unknown; items: { id: string }[] };
-    expect(response.status).toBe(outcome === 'invalid' ? 502 : 200);
+    // A supported decision with an invented quote is refused, not a provider failure.
+    expect(response.status).toBe(200);
     const supported = outcome === 'supported' || outcome === 'recovered';
     const retried = outcome === 'recovered' || outcome === 'invalid';
-    expect(body.retrieval).toMatchObject([{ mode: 'hybrid', decision: supported ? 'answer' : outcome === 'invalid' ? 'error' : 'refuse' }]);
+    expect(body.retrieval).toMatchObject([{ mode: 'hybrid', decision: supported ? 'answer' : 'refuse' }]);
+    if (outcome === 'invalid') expect(body.retrieval).toMatchObject([{ hybrid: { scope: 'insufficient', evidenceUnverified: true } }]);
     expect(evidenceCalls).toBe(outcome === 'outside' || outcome === 'clarify' ? 0 : 1 + Number(retried));
     expect(provider).toHaveBeenCalledTimes(1 + evidenceCalls);
     if (supported) {
@@ -1599,7 +1601,9 @@ describe('HTTP and MCP access and metering', () => {
     }
     if (outcome === 'outside') expect(body.items).toEqual([]);
     if (outcome === 'clarify') expect(body.retrieval).toMatchObject([{ hybrid: { scope: 'clarify', evidence: false } }]);
-    if (outcome === 'invalid') expect(await fixture.count()).toBe(1);
+    // A refused retrieval is a completed request and is metered like any other refusal;
+    // the old 502 was not. One unit each for the exact lookup and the hybrid search.
+    if (outcome === 'invalid') expect(await fixture.count()).toBe(2);
   });
 
   it.each([
@@ -1668,8 +1672,9 @@ describe('HTTP and MCP access and metering', () => {
   it.each([
     { name: 'a spent decision budget', arrival: 4999.5, status: 200, evidenceCalls: 1, items: [] as string[],
       retrieval: { mode: 'hybrid', fallback: false, decision: 'refuse', hybrid: { evidence: true, evidenceFailure: 'timeout', scope: 'insufficient' } } },
-    { name: 'an unmatched quote with retry budget', arrival: 0, status: 502, evidenceCalls: 2, items: [] as string[],
-      retrieval: { mode: 'hybrid', decision: 'error', hybrid: { evidence: true, evidenceRetry: true } } },
+    // An unmatched quote after the retry is an unverifiable answer, refused with a reason, not a provider failure.
+    { name: 'an unmatched quote with retry budget', arrival: 0, status: 200, evidenceCalls: 2, items: [] as string[],
+      retrieval: { mode: 'hybrid', decision: 'refuse', hybrid: { evidence: true, evidenceRetry: true, evidenceUnverified: true, scope: 'insufficient' } } },
   ] as const)('separates evidence budget exhaustion from provider failure ($name)', async (scenario) => {
     const fixture = await setup();
     const revision = 'f'.repeat(40);
