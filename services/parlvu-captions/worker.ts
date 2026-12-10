@@ -37,6 +37,15 @@ async function sleep(ms: number) {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * The one ASR kill switch. There is one ASR path, so a second ASR-specific
+ * flag would be the same switch under another name; PARLVU_CAPTIONS gates the
+ * cron, the ops triggers and startRun.
+ */
+function captureEnabled(env: Env): boolean {
+  return env.PARLVU_CAPTIONS === 'on';
+}
+
 export class CaptionCapture extends WorkflowEntrypoint<Env, Params> {
   async run(event: WorkflowEvent<Params>, step: WorkflowStep) {
     const input = params.parse(event.payload);
@@ -111,6 +120,18 @@ function authorized(request: Request, env: Env): boolean {
   return Boolean(env.CAPTIONS_TRIGGER) && token === env.CAPTIONS_TRIGGER;
 }
 
+/** Returns the refusal for a request, or null when it may proceed. */
+function deny(request: Request, url: URL, env: Env): Response | null {
+  if (!authorized(request, env)) return new Response('forbidden', { status: 403 });
+  // Ops triggers honor the same kill switch as the cron: with capture off,
+  // neither endpoint may create a Workflow.
+  if (request.method === 'POST' && (url.pathname === '/capture' || url.pathname === '/capture-day')
+    && !captureEnabled(env)) {
+    return Response.json({ error: 'ParlVu caption capture is disabled (PARLVU_CAPTIONS).' }, { status: 503 });
+  }
+  return null;
+}
+
 async function trigger(env: Env, input: Params): Promise<{ id: string; created: boolean; state: string }> {
   // Workflow instance ids allow letters, digits and dashes only.
   const stable = `${input.eventDate}-${input.eventId}-${input.track}`;
@@ -152,6 +173,10 @@ async function trigger(env: Env, input: Params): Promise<{ id: string; created: 
 
 export default {
   async scheduled(event: ScheduledController, env: Env) {
+    if (!captureEnabled(env)) {
+      console.log(JSON.stringify({ at: 'parlvu-captions/cron', skip: 'capture-disabled' }));
+      return;
+    }
     const now = Date.now();
     if (!inSittingWindow(now)) {
       console.log(JSON.stringify({ at: 'parlvu-captions/cron', skip: 'outside-sitting-window' }));
@@ -176,7 +201,8 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/health') return Response.json({ ok: true });
-    if (!authorized(request, env)) return new Response('forbidden', { status: 403 });
+    const refused = deny(request, url, env);
+    if (refused) return refused;
 
     if (url.pathname === '/coverage' && request.method === 'GET') {
       const date = url.searchParams.get('date') ?? torontoClock(Date.now()).date;
