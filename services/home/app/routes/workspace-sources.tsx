@@ -9,7 +9,7 @@ import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
 import { appEnv } from '../env.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime } from '../saved-brief-copy';
-import { policyFileHref, workspaceFilesHref, workspaceSourcesHref } from '../workspace-copy';
+import { policyFileHref, workspaceFilesHref, workspaceSourcesHref } from '../workspace-paths';
 import { WorkspaceLibraryPagination } from '../workspace-library';
 import { readWorkspaceSourceRecordsPanel, submitWorkspaceSourceRecords } from '../workspace-source-records.server';
 import { WorkspaceSourceRecordsLookup, workspaceSourceRecordsCopy } from './workspace-source-records';

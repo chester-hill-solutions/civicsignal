@@ -16,7 +16,7 @@ import { featureDenial, featureMiddleware, featureState, workspaceGate } from '.
 import { runPolicyFileSettingsIntent, type LinkResult, type LinkSearchResult, type ShareResult } from '../policy-file-intents.server';
 import { PolicySetupSummary } from '../policy-setup-summary';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileSettingsHref, policySetupHref } from '../workspace-copy';
+import { policyFileSettingsHref, policySetupHref } from '../workspace-paths';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-file-settings';

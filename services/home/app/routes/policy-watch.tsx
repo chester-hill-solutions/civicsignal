@@ -12,7 +12,7 @@ import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
 import { policyFileTabLabels } from '../policy-file-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyWatchHref } from '../workspace-copy';
+import { policyWatchHref } from '../workspace-paths';
 import { workspaceStatuteRequest, type WorkspaceRetrievalFailure } from '../workspace-statute.server';
 import { checkWatchedProvision } from '../workspace-watch.server';
 import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';

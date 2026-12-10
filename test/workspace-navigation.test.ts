@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { policyFileTabActive, policyFileTabs, workspaceDestinations, workspaceKeysHref, workspaceProcurementHref } from '../services/home/app/workspace-copy';
+import { policyFileTabActive, policyFileTabs, workspaceDestinations } from '../services/home/app/workspace-copy';
+import { workspaceKeysHref, workspaceProcurementHref } from '../services/home/app/workspace-paths';
 
 describe('workspace rail destinations', () => {
   it('puts procurement in the rail in reading order', () => {

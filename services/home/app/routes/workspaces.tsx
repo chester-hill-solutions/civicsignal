@@ -3,7 +3,8 @@ import { Badge } from '../../components/ui/badge';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../../components/ui/empty';
 import { appEnv } from '../env.server';
 import { localeHref, useAppLanguage } from '../root';
-import { workspaceHref, workspaceRolesCopy } from '../workspace-copy';
+import { workspaceRolesCopy } from '../workspace-copy';
+import { workspaceHref } from '../workspace-paths';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspaces';
 

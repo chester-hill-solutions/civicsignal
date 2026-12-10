@@ -11,7 +11,7 @@ import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime, savedBriefCopy } from '../saved-brief-copy';
-import { briefEditorHref, policyBriefHref, savedBriefHref, savedBriefsHref } from '../workspace-copy';
+import { briefEditorHref, policyBriefHref, savedBriefHref, savedBriefsHref } from '../workspace-paths';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-saved-briefs';
 

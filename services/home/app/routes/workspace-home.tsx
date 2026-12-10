@@ -11,7 +11,7 @@ import { watchStateTone } from '../workspace-state';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { savedBriefCopy } from '../saved-brief-copy';
-import { policyFileHref, policyGazetteHref, policyWatchHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-copy';
+import { policyFileHref, policyGazetteHref, policyWatchHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-paths';
 import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
 
 import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';

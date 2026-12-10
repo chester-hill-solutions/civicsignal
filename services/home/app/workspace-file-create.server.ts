@@ -8,7 +8,7 @@ import { requireFeature } from './middleware.server';
 import { WorkspaceAccessError } from '../../../src/web/workspace-access.server';
 import { appEnv } from './env.server';
 import { languageFromParams, localeHref } from './root';
-import { policyFileHref } from './workspace-copy';
+import { policyFileHref } from './workspace-paths';
 import { readWorkspaceForm, workspaceRequest } from './workspace.server';
 
 type CreateResult = { error: 'invalid' | 'unavailable' | 'forbidden' | 'resubmit' } | { discarded: boolean };

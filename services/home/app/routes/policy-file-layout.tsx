@@ -10,8 +10,8 @@ import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.s
 import { copy as feedCopy } from '../policy-file-feed-copy';
 import { policyFileTabLabels } from '../policy-file-copy';
 import { localeHref, useAppLanguage } from '../root';
-import { policyBriefHref, policyFileHref, policyFileTabActive, policyFileTabs, policySetupHref,
-  workspaceHref, type PolicyFileTabKey } from '../workspace-copy';
+import { policyFileTabActive, policyFileTabs, type PolicyFileTabKey } from '../workspace-copy';
+import { policyBriefHref, policyFileHref, policySetupHref, workspaceHref } from '../workspace-paths';
 import { workspaceStatuteLookup } from '../workspace-statute.server';
 import { readWorkspacePolicyFile, workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/policy-file-layout';

@@ -11,7 +11,7 @@ import { readWorkspaceSetupSources } from '../../../src/web/workspace-library.se
 import { appEnv } from './env.server';
 import { featureDenial, requireFeature } from './middleware.server';
 import { languageFromParams, localeHref } from './root';
-import { policyFileHref, policySetupHref } from './workspace-copy';
+import { policyFileHref, policySetupHref } from './workspace-paths';
 import { workspaceGazetteRequest } from './workspace-gazette.server';
 import { readWorkspaceForm, workspaceReadError, workspaceRequest } from './workspace.server';
 

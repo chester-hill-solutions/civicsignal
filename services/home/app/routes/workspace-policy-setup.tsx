@@ -10,7 +10,7 @@ import { setupCopy, type SetupLanguage } from '../policy-setup-copy';
 import { PolicySetupEvidence } from '../policy-setup-evidence';
 import { PolicySetupSummary } from '../policy-setup-summary';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policySetupHref, workspaceFilesHref } from '../workspace-copy';
+import { policySetupHref, workspaceFilesHref } from '../workspace-paths';
 import { loadPolicySetup, submitPolicySetup } from '../workspace-policy-setup.server';
 import type { Route } from './+types/workspace-policy-setup';
 
