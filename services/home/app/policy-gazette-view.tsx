@@ -4,6 +4,8 @@ import type { GazettePage, GazetteWatch } from '../../../src/web/policy-gazette'
 import type { PolicyWatchState, PolicyWatchStateKind } from '../../../src/web/policy-watch-state';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { StatusBadge } from '../components/ui/status-badge';
+import { watchStateTone } from './workspace-state';
 import type { WorkspaceRetrievalFailure } from './workspace-statute.server';
 
 const copy = {
@@ -218,7 +220,7 @@ export function GazetteLanes({ watches, states, savedKeys, language, destination
     const effective: PolicyWatchStateKind = !canCheck && state.kind === 'watching' ? 'saved-not-watching' : state.kind;
     return <article className="watch-card" key={`${state.language}:${state.laneVersion ?? 'saved'}`}>
       <div><h3>{t[state.language]}</h3><p lang={state.language}><q>{state.term}</q></p>
-        <span className="watch-state" data-state={effective}>{t.states[effective]}</span></div>
+        <StatusBadge tone={watchStateTone[effective]}>{t.states[effective]}</StatusBadge></div>
       {effective === 'watching' && canCheck && watch && !watch.page && <p className="muted">{t.notCheckedYet}</p>}
       {effective === 'saved-not-watching' && <p className="muted">{t.notCheckedYet}</p>}
       {effective === 'watching' && canCheck && watch && <CheckLane language={language} watch={watch} destination={destination} />}

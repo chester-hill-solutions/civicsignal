@@ -1,7 +1,6 @@
 import type { ReactNode } from "react"
 
 import { cn } from "../../lib/utils"
-import type { PolicyWatchStateKind } from "../../../../src/web/policy-watch-state"
 import {
   Empty,
   EmptyContent,
@@ -9,19 +8,6 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "./empty"
-import type { StatusTone } from "./status-badge"
-
-/**
- * One tone per watch state, shared by every surface that renders one.
- * The visible label stays with the surface's copy module; only the tone that
- * the old status dot carried lives here.
- */
-const watchStateTone: Record<PolicyWatchStateKind, StatusTone> = {
-  watching: "ok",
-  "saved-not-watching": "muted",
-  "not-watching-exclusions": "warn",
-  "watching-with-exclusions": "danger",
-}
 
 type WorkspaceEmptyProps = {
   /** The state's headline, from the surface's copy module. */
@@ -53,4 +39,4 @@ function WorkspaceEmpty({ title, description, action, className }: WorkspaceEmpt
   )
 }
 
-export { WorkspaceEmpty, watchStateTone, type WorkspaceEmptyProps }
+export { WorkspaceEmpty, type WorkspaceEmptyProps }

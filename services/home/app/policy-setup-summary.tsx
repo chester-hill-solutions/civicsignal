@@ -1,7 +1,7 @@
 import { derivePolicyWatchStates, type PolicyWatchLane } from '../../../src/web/policy-watch-state';
 import type { PolicySetupDraft } from '../../../src/web/policy-setup';
 import { StatusBadge } from '../components/ui/status-badge';
-import { watchStateTone } from '../components/ui/workspace-empty';
+import { watchStateTone } from './workspace-state';
 import { setupCopy, type SetupLanguage } from './policy-setup-copy';
 
 const languages = ['en', 'fr'] as const;

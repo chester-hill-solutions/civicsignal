@@ -8,7 +8,8 @@ import { readWorkspaceWatchlist } from '../../../../src/web/workspace-watchlist.
 import { Button } from '../../components/ui/button';
 import { NativeSelect } from '../../components/ui/native-select';
 import { StatusBadge } from '../../components/ui/status-badge';
-import { WorkspaceEmpty, watchStateTone } from '../../components/ui/workspace-empty';
+import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
+import { watchStateTone } from '../workspace-state';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { appEnv } from '../env.server';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';

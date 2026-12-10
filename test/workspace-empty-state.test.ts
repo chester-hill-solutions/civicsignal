@@ -20,9 +20,12 @@ const { createElement } = homeRequire('react') as typeof import('react');
 const { renderToStaticMarkup } = homeRequire('react-dom/server') as typeof import('react-dom/server');
 
 type WorkspaceEmptyProps = { title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string };
-const { WorkspaceEmpty, watchStateTone } = await vi.importActual(
+const { WorkspaceEmpty } = await vi.importActual(
   '../services/home/components/ui/workspace-empty',
-) as { WorkspaceEmpty: ComponentType<WorkspaceEmptyProps>; watchStateTone: Record<string, string> };
+) as { WorkspaceEmpty: ComponentType<WorkspaceEmptyProps> };
+const { watchStateTone } = await vi.importActual(
+  '../services/home/app/workspace-state',
+) as { watchStateTone: Record<string, string> };
 
 function render(props: WorkspaceEmptyProps) {
   return renderToStaticMarkup(createElement(WorkspaceEmpty, props));
@@ -48,6 +51,9 @@ describe('watch state badges', () => {
     ['policy setup summary', 'services/home/app/policy-setup-summary.tsx',
       '',
       '<StatusBadge tone={watchStateTone[watch.kind]}>{t.watchStates[watch.kind]}</StatusBadge>'],
+    ['policy gazette view', 'services/home/app/policy-gazette-view.tsx',
+      '',
+      '<StatusBadge tone={watchStateTone[effective]}>{t.states[effective]}</StatusBadge>'],
   ];
 
   for (const [name, path, label, badge] of BADGES) {
@@ -59,11 +65,8 @@ describe('watch state badges', () => {
     });
   }
 
-  it('keeps the .watch-state rule only for the surface this change does not own', () => {
-    // policy-gazette-view.tsx still renders the old span and is outside the
-    // owned files, so the shared rule stays until that surface moves too.
-    expect(source('services/home/app/policy-gazette-view.tsx')).toContain('className="watch-state"');
-    expect(source('services/home/app/app.css')).toContain('.watch-state {');
+  it('deletes the .watch-state rule once no span remains', () => {
+    expect(source('services/home/app/app.css')).not.toContain('.watch-state');
   });
 });
 
@@ -99,6 +102,7 @@ describe('WorkspaceEmpty adoption', () => {
     ['workspace files', 'services/home/app/routes/workspace-files.tsx'],
     ['workspace procurement', 'services/home/app/workspace-procurement.tsx'],
     ['policy file feed', 'services/home/app/policy-file-feed.tsx'],
+    ['procurement entry', 'services/home/app/routes/procurement-entry.tsx'],
   ];
 
   for (const [name, path] of ADOPTED) {
@@ -115,8 +119,10 @@ describe('WorkspaceEmpty adoption', () => {
     expect(sources).toContain('<div role="status"><WorkspaceEmpty title={emptyMessage} /></div>');
   });
 
-  it('removes the orphaned procurement empty CSS', () => {
+  it('removes the orphaned empty CSS', () => {
     expect(source('services/home/app/procurement.css')).not.toContain('.proc-watch-empty');
+    expect(source('services/home/app/workspace-surfaces.css')).not.toContain('.workspace-surface-empty');
+    expect(source('services/home/app/policy-setup.css')).not.toContain('.policy-file-empty');
   });
 });
 

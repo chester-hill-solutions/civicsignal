@@ -488,20 +488,16 @@ function NewFileEmpty({ language, canWrite, briefReady }: {
 }) {
   const t = copy[language];
   // No actions here: the header owns the one primary action for this state.
-  // The wrapper keeps the policy-file-empty block styles that live in
-  // policy-setup.css, which this change does not own.
-  return <div className="policy-file-empty">
-    <WorkspaceEmpty title={t.newFileTitle} description={t.newFileDescription}
-      action={<>
-        <ol className="policy-setup-progress" aria-label={t.setupSteps}>
-          <li aria-current="step">{t.stepWatch}</li>
-          <li>{t.stepEvidence}</li>
-          <li>{t.stepBrief}</li>
-        </ol>
-        <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
-        {!canWrite && <p className="muted">{t.ownerNeedsTerms}</p>}
-      </>} />
-  </div>;
+  return <WorkspaceEmpty title={t.newFileTitle} description={t.newFileDescription}
+    action={<>
+      <ol className="policy-setup-progress" aria-label={t.setupSteps}>
+        <li aria-current="step">{t.stepWatch}</li>
+        <li>{t.stepEvidence}</li>
+        <li>{t.stepBrief}</li>
+      </ol>
+      <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
+      {!canWrite && <p className="muted">{t.ownerNeedsTerms}</p>}
+    </>} />;
 }
 
 export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, settingsHref, canWrite, briefReady }: {

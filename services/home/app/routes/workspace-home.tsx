@@ -6,7 +6,8 @@ import { markVisited, readWorkspaceOverview, type RecentWorkspaceWatch } from '.
 import { appEnv } from '../env.server';
 import { SectionHeader } from '../../components/ui/section-header';
 import { StatusBadge } from '../../components/ui/status-badge';
-import { WorkspaceEmpty, watchStateTone } from '../../components/ui/workspace-empty';
+import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
+import { watchStateTone } from '../workspace-state';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { savedBriefCopy } from '../saved-brief-copy';

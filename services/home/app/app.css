@@ -94,31 +94,6 @@
   color: var(--muted-foreground);
 }
 
-.watch-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted-foreground);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.2;
-}
-.watch-state::before {
-  content: '';
-  inline-size: 6px;
-  block-size: 6px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--muted-foreground);
-}
-.watch-state[data-state='watching']::before { background: var(--ui-success-text); }
-.watch-state[data-state='saved-not-watching']::before { background: var(--muted-foreground); }
-.watch-state[data-state='not-watching-exclusions']::before { background: var(--ui-warning-text); }
-.watch-state[data-state='watching-with-exclusions']::before { background: var(--ui-destructive-text); }
-
 .workspace-watch-summary {
   margin: 0 0 .35rem;
   color: var(--muted-foreground);
