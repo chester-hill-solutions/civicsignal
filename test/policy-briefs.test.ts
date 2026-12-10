@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { briefCheckKeySchema, briefSourceKeySchema } from '../src/web/brief-citation';
+import { BRIEF_PROMPT_VERSION, briefModelConfig } from '../src/web/brief-prompts';
 import {
   UnsupportedBriefDocumentVersion, briefDocumentFingerprint, briefDocumentText,
   migrateBriefDocument, validateBriefDocument, type BriefDocument,
@@ -17,6 +18,11 @@ const viewer = { ...owner, userId: 'viewer' };
 const outsider = { ...owner, userId: 'outsider' };
 const otherWorkspace = { ...owner, workspaceId: 'other-workspace' };
 const day = 24 * 60 * 60 * 1000;
+const proposalEvidenceId = 'statutes-canada:proposal-act';
+const proposalCitation = 'Proposal Act, s. 2';
+const proposalUrl = 'https://laws-lois.justice.gc.ca/eng/acts/P-1/section-2.html';
+const proposalSourceKey = JSON.stringify([false, proposalEvidenceId, 'en']);
+const fixtureCitedBlock = '1c7b2e3d-4e5f-4061-9b2c-3d4e5f6a7b81';
 
 function uuid(index: number): string {
   return '00000000-0000-4000-8000-' + String(index).padStart(12, '0');
@@ -57,13 +63,33 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('authored brief pe
         ('viewer-brief','brief-workspace','viewer','viewer'), ('owner-other','other-workspace','owner','owner')`),
       db.prepare(`INSERT INTO policy_file(workspace_id,id,title,created_by) VALUES
         ('brief-workspace','file',?1,'owner'), ('other-workspace','foreign-file',?1,'owner'), ('brief-workspace','other-file',?1,'owner')`).bind(title),
+      db.prepare(`INSERT INTO policy_file_evidence(workspace_id, file_id, corpus_id, source_id, language, act, section,
+          citation, source_url, attribution, excerpt, observed_at, saved_by)
+        VALUES ('brief-workspace', 'file', 'statutes-canada', ?1, 'en', 'Proposal Act', '2', ?2, ?3, 'Justice Laws', NULL,
+          '2026-12-01T00:00:00Z', 'owner')`).bind(proposalEvidenceId, proposalCitation, proposalUrl),
     ]);
     briefs = createPolicyBriefs(db);
   });
   afterAll(async () => { await harness?.dispose(); });
   beforeEach(async () => {
-    await db.batch([db.prepare('DELETE FROM policy_file_brief_version'), db.prepare('DELETE FROM policy_file_brief')]);
+    await db.batch([
+      db.prepare('DELETE FROM policy_file_brief_proposal_decision'),
+      db.prepare('DELETE FROM policy_file_brief_proposal'),
+      db.prepare('DELETE FROM policy_file_brief_version'),
+      db.prepare('DELETE FROM policy_file_brief'),
+    ]);
   });
+
+  async function createBrief(document: BriefDocument = document1): Promise<string> {
+    const briefId = crypto.randomUUID();
+    await briefs.create(owner, request(document, briefId));
+    return briefId;
+  }
+
+  async function proposalCount(): Promise<number> {
+    const row = await db.prepare('SELECT count(*) AS n FROM policy_file_brief_proposal').first<{ n: number }>();
+    return row?.n ?? 0;
+  }
 
   async function count(table: 'policy_file_brief' | 'policy_file_brief_version'): Promise<number> {
     const row = await db.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>();
@@ -266,6 +292,162 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('authored brief pe
         db.prepare('DELETE FROM policy_file_evidence WHERE source_id = ?').bind(evidenceId),
       ]);
     }
+  });
+
+  it('generates one proposal with the exact runner call and records its full identity', async () => {
+    const calls: { model: string; input: unknown }[] = [];
+    const stub = { run: async (model: string, input: unknown) => {
+      calls.push({ model, input });
+      return { response: JSON.stringify({ blocks: [{ type: 'paragraph', runs: [{ text: 'Drafted. ' }, { citation: 1 }] }] }) };
+    } };
+    const proposing = createPolicyBriefs(db, { ai: stub });
+    const briefId = await createBrief();
+    const operationId = crypto.randomUUID();
+    const input = { briefId, operationId, mode: 'draft' as const, blockIds: [], sourceKeys: [proposalSourceKey],
+      noteIds: [], checkKeys: [] };
+    const result = await proposing.generate(writer, input);
+    expect(result.state).toBe('proposed');
+    if (result.state !== 'proposed') return;
+    expect(result.outcome).toBe('created');
+    expect(result.proposal.generationMode).toBe('ai');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toEqual({ model: briefModelConfig.modelId, input: {
+      messages: [{ role: 'system', content: expect.stringContaining('Canadian policy brief') },
+        { role: 'user', content: expect.stringContaining(proposalCitation) }],
+      temperature: briefModelConfig.temperature, seed: briefModelConfig.seed, max_tokens: briefModelConfig.maxTokens,
+    } });
+    const head = await db.prepare('SELECT fingerprint FROM policy_file_brief_version WHERE brief_id = ? AND version = 1')
+      .bind(briefId).first<{ fingerprint: string }>();
+    const row = await db.prepare(`SELECT mode, operation_id AS operationId, prompt_version AS promptVersion,
+        model_id AS modelId, model_params_json AS modelParamsJson, input_version AS inputVersion,
+        input_fingerprint AS inputFingerprint, selection_fingerprint AS selectionFingerprint,
+        output_json AS outputJson, generation_mode AS generationMode, status, created_by AS createdBy
+      FROM policy_file_brief_proposal WHERE id = ?`).bind(result.proposal.id)
+      .first<Record<string, string | number>>();
+    expect(row).toMatchObject({ mode: 'draft', operationId, promptVersion: BRIEF_PROMPT_VERSION,
+      modelId: briefModelConfig.modelId, inputVersion: 1, inputFingerprint: head?.fingerprint,
+      selectionFingerprint: result.proposal.selectionFingerprint, generationMode: 'ai', status: 'pending',
+      createdBy: 'writer' });
+    expect(JSON.parse(String(row?.modelParamsJson))).toEqual(briefModelConfig);
+    expect(JSON.parse(String(row?.outputJson))).toEqual(result.proposal.output);
+  }, 20_000);
+
+  it('replays generate by operation id without calling the model again and rejects a different request', async () => {
+    let calls = 0;
+    const stub = { run: async () => { calls += 1; return { response: JSON.stringify({ blocks: [
+      { type: 'paragraph', runs: [{ text: 'Drafted. ' }, { citation: 1 }] }] }) }; } };
+    const proposing = createPolicyBriefs(db, { ai: stub });
+    const briefId = await createBrief();
+    const operationId = crypto.randomUUID();
+    const input = { briefId, operationId, mode: 'draft' as const, blockIds: [], sourceKeys: [proposalSourceKey],
+      noteIds: [], checkKeys: [] };
+    const first = await proposing.generate(writer, input);
+    const replay = await proposing.generate(writer, input);
+    expect(first.state === 'proposed' && first.outcome).toBe('created');
+    expect(replay).toMatchObject({ state: 'proposed', outcome: 'existing',
+      proposal: { id: first.state === 'proposed' ? first.proposal.id : '' } });
+    expect(calls).toBe(1);
+    expect(await proposalCount()).toBe(1);
+    await expect(proposing.generate(writer, { ...input, mode: 'sections' }))
+      .rejects.toMatchObject({ status: 409, code: 'already-submitted' });
+    expect(await proposalCount()).toBe(1);
+  }, 20_000);
+
+  it('falls back deterministically when AI is absent, throwing or unparseable, and rewrite is unavailable', async () => {
+    const briefId = await createBrief();
+    const input = (operationId = crypto.randomUUID()) => ({ briefId, operationId, mode: 'draft' as const,
+      blockIds: [], sourceKeys: [proposalSourceKey], noteIds: [], checkKeys: [] });
+    const absent = await createPolicyBriefs(db).generate(writer, input());
+    expect(absent).toMatchObject({ state: 'proposed', proposal: { generationMode: 'deterministic' } });
+    if (absent.state === 'proposed') {
+      expect(absent.proposal.output.mode).toBe('draft');
+      if (absent.proposal.output.mode === 'draft') {
+        expect(absent.proposal.output.blocks.some(block => block.type === 'heading')).toBe(true);
+      }
+    }
+    const failing = await createPolicyBriefs(db, { ai: { run: async () => { throw new Error('provider down'); } } })
+      .generate(writer, input());
+    expect(failing).toMatchObject({ state: 'proposed', proposal: { generationMode: 'deterministic' } });
+    const unparseable = await createPolicyBriefs(db, { ai: { run: async () => ({ response: 'not json' }) } })
+      .generate(writer, input());
+    expect(unparseable).toMatchObject({ state: 'proposed', proposal: { generationMode: 'deterministic' } });
+    const rewrite = await createPolicyBriefs(db).generate(writer, { briefId, operationId: crypto.randomUUID(),
+      mode: 'rewrite', blockIds: [fixtureCitedBlock], sourceKeys: [], noteIds: [], checkKeys: [] });
+    expect(rewrite).toEqual({ state: 'unavailable', mode: 'rewrite' });
+    expect(await proposalCount()).toBe(3);
+  }, 20_000);
+
+  it('accepts a proposal once, returns the merged document for editor state and writes no version', async () => {
+    const proposing = createPolicyBriefs(db, { ai: { run: async () => ({ response: JSON.stringify({ blocks: [
+      { type: 'paragraph', runs: [{ text: 'Accepted. ' }, { citation: 1 }] }] }) }) } });
+    const briefId = await createBrief();
+    const generated = await proposing.generate(writer, { briefId, operationId: crypto.randomUUID(), mode: 'draft',
+      blockIds: [], sourceKeys: [proposalSourceKey], noteIds: [], checkKeys: [] });
+    if (generated.state !== 'proposed') throw new Error('expected a proposal');
+    const versionsBefore = await count('policy_file_brief_version');
+    const operationId = crypto.randomUUID();
+    const decided = await proposing.decide(writer, { proposalId: generated.proposal.id, operationId,
+      decision: 'accept', blockIds: [] });
+    expect(decided).toMatchObject({ state: 'decided', outcome: 'decided', proposalId: generated.proposal.id,
+      decision: 'accept', status: 'accepted' });
+    expect(decided.document?.blocks).toHaveLength(document1.blocks.length + 1);
+    expect(decided.document?.blocks.at(-1)?.content.map(run => run.type)).toEqual(['text', 'citation']);
+    // Editor state only: the accept never appends a version.
+    expect(await count('policy_file_brief_version')).toBe(versionsBefore);
+    const replay = await proposing.decide(writer, { proposalId: generated.proposal.id, operationId,
+      decision: 'accept', blockIds: [] });
+    expect(replay).toMatchObject({ outcome: 'existing', decision: 'accept', status: 'accepted' });
+    const decisions = await db.prepare('SELECT count(*) AS n FROM policy_file_brief_proposal_decision').first<{ n: number }>();
+    expect(decisions?.n).toBe(1);
+    expect(await db.prepare('SELECT status FROM policy_file_brief_proposal WHERE id = ?')
+      .bind(generated.proposal.id).first()).toEqual({ status: 'accepted' });
+    await expect(proposing.decide(writer, { proposalId: generated.proposal.id, operationId: crypto.randomUUID(),
+      decision: 'reject', blockIds: [] })).rejects.toMatchObject({ status: 409 });
+  }, 20_000);
+
+  it('deduplicates concurrent rejects and returns the prior outcome', async () => {
+    const proposing = createPolicyBriefs(db);
+    const briefId = await createBrief();
+    const generated = await proposing.generate(writer, { briefId, operationId: crypto.randomUUID(), mode: 'sections',
+      blockIds: [], sourceKeys: [proposalSourceKey], noteIds: [], checkKeys: [] });
+    if (generated.state !== 'proposed') throw new Error('expected a proposal');
+    const operationId = crypto.randomUUID();
+    const results = await Promise.all([
+      proposing.decide(writer, { proposalId: generated.proposal.id, operationId, decision: 'reject', blockIds: [] }),
+      proposing.decide(writer, { proposalId: generated.proposal.id, operationId, decision: 'reject', blockIds: [] }),
+    ]);
+    expect(results.map(result => result.outcome).sort()).toEqual(['decided', 'existing']);
+    expect(results.every(result => result.decision === 'reject' && result.status === 'rejected'
+      && result.document === undefined)).toBe(true);
+    const decisions = await db.prepare('SELECT count(*) AS n FROM policy_file_brief_proposal_decision').first<{ n: number }>();
+    expect(decisions?.n).toBe(1);
+  }, 20_000);
+
+  it('refuses a stale proposal and marks it superseded on the next save', async () => {
+    const proposing = createPolicyBriefs(db);
+    const briefId = await createBrief();
+    const generated = await proposing.generate(writer, { briefId, operationId: crypto.randomUUID(), mode: 'draft',
+      blockIds: [], sourceKeys: [proposalSourceKey], noteIds: [], checkKeys: [] });
+    if (generated.state !== 'proposed') throw new Error('expected a proposal');
+    await briefs.save(owner, { briefId, expectedVersion: 1, expectedFingerprint: await fingerprint(document2),
+      operationId: crypto.randomUUID(), document: document2 });
+    expect(await db.prepare('SELECT status FROM policy_file_brief_proposal WHERE id = ?')
+      .bind(generated.proposal.id).first()).toEqual({ status: 'superseded' });
+    await expect(proposing.decide(writer, { proposalId: generated.proposal.id, operationId: crypto.randomUUID(),
+      decision: 'accept', blockIds: [] })).rejects.toMatchObject({ status: 409, code: 'already-submitted' });
+    const decisions = await db.prepare('SELECT count(*) AS n FROM policy_file_brief_proposal_decision').first<{ n: number }>();
+    expect(decisions?.n).toBe(0);
+  }, 20_000);
+
+  it('refuses a selection key that does not resolve in the file', async () => {
+    const briefId = await createBrief();
+    await expect(createPolicyBriefs(db).generate(writer, { briefId, operationId: crypto.randomUUID(), mode: 'draft',
+      blockIds: [], sourceKeys: [JSON.stringify([false, 'missing-source', 'en'])], noteIds: [], checkKeys: [] }))
+      .rejects.toMatchObject({ status: 409, code: 'already-submitted' });
+    await expect(createPolicyBriefs(db).generate(writer, { briefId, operationId: crypto.randomUUID(), mode: 'draft',
+      blockIds: [], sourceKeys: [], noteIds: [uuid(999)], checkKeys: [] }))
+      .rejects.toMatchObject({ status: 409, code: 'already-submitted' });
+    expect(await proposalCount()).toBe(0);
   });
 
   it('paginates heads with a stable cursor', async () => {
