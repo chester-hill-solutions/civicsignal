@@ -1,5 +1,5 @@
 import type { WorkspaceWatchResult } from '../../../src/web/workspace-watchlist';
-import { watchStateLabels, watchStateReasons } from './watch-state-copy';
+import { watchResultCopy, watchStateLabels, watchStateReasons } from './watch-state-copy';
 
 export const workspaceWatchCopy = {
   en: {
@@ -17,7 +17,7 @@ export const workspaceWatchCopy = {
     openFile: 'Open file', addGazette: 'Add Gazette terms',
     addNoFiles: 'Create a policy file first, then add a provision or Gazette term.', createFile: 'Create a policy file',
     first: 'First page', next: 'Next page',
-    never: 'Watching — no completed check yet', unavailable: 'Saved result unavailable', checked: 'Last checked', window: 'Checked window',
+    never: watchResultCopy.en.never, unavailable: watchResultCopy.en.unavailable, checked: 'Last checked', window: 'Checked window',
     states: watchStateLabels.en,
     savedHeading: 'Saved, not watching', savedDescription: 'These terms are saved in setup but are not being watched. Open the file to review its terms.',
     capabilityUnavailable: 'Gazette checks are unavailable in this workspace. Gazette terms are not being watched; followed provisions are unaffected.',
@@ -26,7 +26,7 @@ export const workspaceWatchCopy = {
     exclusionsReason: watchStateReasons.en['not-watching-exclusions'],
     blockedReason: watchStateReasons.en['watching-with-exclusions'],
     nothingChecked: 'No watch entries are being checked yet.',
-    quiet: 'No matching changes in the checked window', predates: 'Publication predates the checked window',
+    quiet: watchResultCopy.en.quiet, predates: watchResultCopy.en.predates,
     baseline: 'Archive baseline', more: 'More pages available', noMatches: 'No matches in this saved page',
     changes: (count: number) => count === 1 ? '1 recorded change' : `${count} recorded changes`,
     matches: (count: number) => count === 1 ? '1 match in this saved page' : `${count} matches in this saved page`,
@@ -46,7 +46,7 @@ export const workspaceWatchCopy = {
     openFile: 'Ouvrir le dossier', addGazette: 'Ajouter des termes de la Gazette',
     addNoFiles: 'Créez d’abord un dossier, puis ajoutez une disposition ou un terme de la Gazette.', createFile: 'Créer un dossier',
     first: 'Première page', next: 'Page suivante',
-    never: 'En veille — aucune vérification complète', unavailable: 'Résultat enregistré indisponible', checked: 'Dernière vérification', window: 'Période vérifiée',
+    never: watchResultCopy.fr.never, unavailable: watchResultCopy.fr.unavailable, checked: 'Dernière vérification', window: 'Période vérifiée',
     states: watchStateLabels.fr,
     savedHeading: 'Enregistrés, pas en veille', savedDescription: 'Ces termes sont enregistrés dans la configuration, mais ne sont pas en veille. Ouvrez le dossier pour revoir ses termes.',
     capabilityUnavailable: 'Les vérifications de la Gazette sont indisponibles dans cet espace. Les termes de la Gazette ne sont pas en veille; les dispositions suivies ne sont pas touchées.',
@@ -55,7 +55,7 @@ export const workspaceWatchCopy = {
     exclusionsReason: watchStateReasons.fr['not-watching-exclusions'],
     blockedReason: watchStateReasons.fr['watching-with-exclusions'],
     nothingChecked: 'Aucune entrée de veille n’est vérifiée pour le moment.',
-    quiet: 'Aucun changement correspondant dans la période vérifiée', predates: 'La publication est antérieure à la période vérifiée',
+    quiet: watchResultCopy.fr.quiet, predates: watchResultCopy.fr.predates,
     baseline: 'Relevé des archives', more: 'D’autres pages sont disponibles', noMatches: 'Aucun résultat dans cette page enregistrée',
     changes: (count: number) => count === 1 ? '1 changement enregistré' : `${count} changements enregistrés`,
     matches: (count: number) => count === 1 ? '1 résultat dans cette page enregistrée' : `${count} résultats dans cette page enregistrée`,

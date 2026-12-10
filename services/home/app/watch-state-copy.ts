@@ -43,3 +43,32 @@ export const watchStateReasons: Record<WatchLanguage, Record<PolicyWatchStateKin
     'watching-with-exclusions': 'Ce terme contient des exclusions. Modifiez les termes avant de vérifier; la voie existante est conservée.',
   },
 };
+
+/**
+ * The check-result vocabulary: no completed check, a saved result that cannot
+ * be read, a completed check with no matching changes, and a publication older
+ * than the checked window. The Watchlist, the Canada Gazette tab and a policy
+ * file's Followed provisions tab all describe these same four facts, so they
+ * render this table instead of keeping their own wording.
+ */
+export type WatchResultKind = 'never' | 'unavailable' | 'quiet' | 'predates';
+
+export const watchResultCopy: Record<WatchLanguage, Record<WatchResultKind, string>> = {
+  en: {
+    never: 'Watching — no completed check yet',
+    unavailable: 'Saved result unavailable',
+    quiet: 'No matching changes in the checked window',
+    predates: 'Publication predates the checked window',
+  },
+  fr: {
+    never: 'En veille — aucune vérification complète',
+    unavailable: 'Résultat enregistré indisponible',
+    quiet: 'Aucun changement correspondant dans la période vérifiée',
+    predates: 'La publication est antérieure à la période vérifiée',
+  },
+};
+
+/** The one way a surface renders a result state. */
+export function watchResultMessage(language: WatchLanguage, kind: WatchResultKind): string {
+  return watchResultCopy[language][kind];
+}
