@@ -2229,6 +2229,18 @@ describe('HTTP and MCP access and metering', () => {
     expect(await failed.text()).not.toContain('private upstream details');
     expect(await fixture.count()).toBe(1);
   });
+  it('passes an explicit match language to the vector index and no filter when absent', async () => {
+    const fixture = await setup();
+    const filters: (Record<string, string> | undefined)[] = [];
+    fixture.env.VECTORIZE = { async query(_vector: number[], options: { filter?: Record<string, string> }) {
+      filters.push(options.filter);
+      return { matches: [{ id: 'acts-en-one', score: 0.9 }] };
+    } };
+    const vector = Array.from({ length: 768 }, (_, at) => at ? 0 : 1);
+    expect((await fixture.send('/api/match', { method: 'POST', body: JSON.stringify({ vector }) })).status).toBe(200);
+    expect((await fixture.send('/api/match', { method: 'POST', body: JSON.stringify({ vector, language: 'fr' }) })).status).toBe(200);
+    expect(filters).toEqual([undefined, { language: 'fr' }]);
+  });
   it('serves exact HTTP citations without an encoder and rejects unsupported coverage without billing', async () => {
     const fixture = await setup();
     const response = await fixture.send('/api/statutes?act=Test+Act&section=1&language=en');
@@ -2489,6 +2501,18 @@ describe('HTTP and MCP access and metering', () => {
     fixture.sqlite.exec('DELETE FROM corpus_state');
     expect((await fixture.send('/api/changes')).status).toBe(503);
     expect((await fixture.send('/api/brief?act=Test+Act&section=1')).status).toBe(503);
+    expect(await fixture.count()).toBe(1);
+  });
+  it('serves the change feed without provision-text storage', async () => {
+    const fixture = await setup();
+    fixture.env.CORPUS_TEXT_MODE = 'r2';
+    // The feed selects D1 metadata only, so R2 provision text is not required...
+    expect((await fixture.send('/api/changes?limit=1')).status).toBe(200);
+    expect(await fixture.count()).toBe(1);
+    // ...while a provision read in the same deployment still refuses without it.
+    const statutes = await fixture.send('/api/statutes?act=Test+Act&section=1');
+    expect(statutes.status).toBe(503);
+    expect(await statutes.json()).toMatchObject({ code: 'RETRIEVAL_UNAVAILABLE' });
     expect(await fixture.count()).toBe(1);
   });
   it('serves restored compact metadata through strict R2 and retains binding rollback and usage history', async () => {

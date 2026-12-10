@@ -103,7 +103,7 @@ type JsonSchema = {
 interface OperationDocument {
   operationId?: string;
   parameters?: unknown[];
-  requestBody?: { content?: { 'application/json'?: { examples?: Record<string, unknown> } } };
+  requestBody?: { content?: { 'application/json'?: { schema?: JsonSchema; examples?: Record<string, unknown> } } };
   responses?: Record<string, { content?: { 'application/json'?: { schema?: JsonSchema } } }>;
 }
 
@@ -162,6 +162,13 @@ describe('core OpenAPI document', () => {
       if (withRetrieval.includes(id)) expect(requiredKeysOfResponse(operation, '200'), id).toContain('retrieval');
       else expect(requiredKeysOfResponse(operation, '200'), id).not.toContain('retrieval');
     }
+  });
+
+  it('documents the optional match language filter with the statute-search enum', () => {
+    const match = operationsOf().find(({ path, method }) => path === '/api/match' && method === 'post')?.operation;
+    const schema = match?.requestBody?.content?.['application/json']?.schema;
+    expect(schema?.properties?.language?.enum).toEqual(['en', 'fr']);
+    expect(schema?.required ?? []).not.toContain('language');
   });
 
   it('documents only error codes the public manifest lists', async () => {

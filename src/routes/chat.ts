@@ -372,7 +372,8 @@ function contextualTopic(messages: ChatRequest['messages'], question: string) {
  * Generation uses the key for at most one upstream call.
  */
 export async function runChat(deps: ChatDeps, request: ChatRequest): Promise<ChatResult> {
-  request = parseChatRequest(request);
+  // The request is already parsed and validated at the HTTP boundary; parsing
+  // it again here would be a second parser for one body.
   if (!isByokProvider(deps.byokProvider)) {
     throw new ChatInputError(
       'Supported providers: anthropic, openai, google, opencode-zen.',
@@ -483,6 +484,8 @@ export interface MatchRequest {
   /** Which corpus to search. */
   corpus?: string;
   topK?: number;
+  /** Restrict matches to one language edition. Omitted: no language filter. */
+  language?: 'en' | 'fr';
 }
 
 export function parseMatchRequest(body: unknown): MatchRequest {
@@ -502,10 +505,15 @@ export function parseMatchRequest(body: unknown): MatchRequest {
   if (corpus && corpus !== 'statutes-canada') {
     throw new ChatInputError('Vector matching supports only statutes-canada.');
   }
+  const language = record['language'];
+  if (language !== undefined && language !== 'en' && language !== 'fr') {
+    throw new ChatInputError('language must be en or fr.');
+  }
   return {
     vector,
     corpus,
     topK: optionalInteger(record, 'topK', 50),
+    language,
   };
 }
 

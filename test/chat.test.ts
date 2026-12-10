@@ -10,6 +10,7 @@ import {
   CHAT_LIMITS,
   runChat,
   validateAnswerCitationLinks,
+  type ChatRequest,
   type CitedItem,
 } from '../src/routes/chat';
 import { GenerationFailureError, GenerationValidationError } from '../src/byok';
@@ -182,10 +183,19 @@ describe('request parsing', () => {
 
   it('reads a match request', () => {
     const vector = Array(ENCODER_CONTRACT.dimensions).fill(0.1);
-    const parsed = parseMatchRequest({ vector, corpus: 'statutes-canada', topK: 5 });
+    const parsed = parseMatchRequest({ vector, corpus: 'statutes-canada', topK: 5, language: 'fr' });
     expect(parsed.vector).toEqual(vector);
     expect(parsed.corpus).toBe('statutes-canada');
     expect(parsed.topK).toBe(5);
+    expect(parsed.language).toBe('fr');
+  });
+
+  it('leaves the match language absent when it was not supplied, and rejects anything but en or fr', () => {
+    const vector = Array(ENCODER_CONTRACT.dimensions).fill(0.1);
+    expect(parseMatchRequest({ vector }).language).toBeUndefined();
+    for (const language of ['de', 'en-ca', 'EN', 5, null]) {
+      expect(() => parseMatchRequest({ vector, language })).toThrow(ChatInputError);
+    }
   });
 
   it.each([{}, null, [], 'text', { vector: [] }, { vector: [0.1, 0.2] }])('rejects missing or wrong-dimension vectors: %j', (body) => {
@@ -314,6 +324,21 @@ describe('chat execution', () => {
       { messages: [{ role: 'user', content: 'a'.repeat(CHAT_LIMITS.topicChars + 1) }] })).rejects.toBeInstanceOf(ChatInputError);
     expect(retrieve).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it('consumes the parsed request without parsing it again', async () => {
+    const retrieve = vi.fn(async () => brief());
+    const send = vi.fn(async () => Response.json({
+      content: [{ type: 'text', text: 'See https://laws-lois.justice.gc.ca/en/acts/A-1/section-1.html' }],
+    }));
+    vi.stubGlobal('fetch', send);
+    // parseChatRequest trims the topic. A second parse inside runChat would trim
+    // this one too, so the untrimmed value proves the body crossed the parse
+    // boundary exactly once, in the caller.
+    const parsed: ChatRequest = { messages: [{ role: 'user', content: 'What does section 210 say?' }], topic: '  housing  ' };
+    await runChat({ env: {} as Env, retrieve, byokKey: 'caller-key', byokProvider: 'anthropic' }, parsed);
+    expect(retrieve).toHaveBeenCalledWith(expect.objectContaining({ topic: '  housing  ' }));
+    expect(send).toHaveBeenCalledTimes(1);
   });
 });
 

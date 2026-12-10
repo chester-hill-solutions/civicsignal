@@ -173,7 +173,11 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
   const trace = await retrievalTrace(ctx, { ...query, language }, 'vectorize', 'hybrid', floor);
   const observation = trace.observation;
   observation.policy = HYBRID_RETRIEVAL_POLICY;
-  observation.cache = 'bypass';
+  // Hybrid search has no cache of its own, so the only honest bypass is one the
+  // request explicitly asked for (X-CivicSignal-Evaluation: fresh). A cache
+  // handle on the context belongs to the vector arm and is not read here; it
+  // must not turn into a 'miss' that pretends hybrid consulted it.
+  observation.cache = ctx.retrievalCacheMode === 'bypass' ? 'bypass' : 'disabled';
   observation.providers.reranker = 'disabled';
   const stages: NonNullable<typeof observation.hybrid> = { interpretation: false, lexical: false, evidence: false, scope: 'insufficient' };
   const timings: NonNullable<typeof stages.timingsMs> = {};

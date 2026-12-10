@@ -125,14 +125,14 @@ export default {
         const index = new VectorizeIndex(env.VECTORIZE);
         const matches = await runBillableRetrieval(env, identity,
           async () => readPublishedStatutes(env, await loadD1CorpusPublication(env.CIVIC_DB),
-            () => index.query(parsed.vector, parsed.topK ?? 10)), { waitUntil });
+            () => index.query(parsed.vector, parsed.topK ?? 10, parsed.language ? { language: parsed.language } : undefined)), { waitUntil });
         body = { matches, count: matches.length, corpus: parsed.corpus ?? 'statutes-canada' };
       } else if (url.pathname === '/api/changes') {
         assertRequestedWorkspace(url, identity.actor.workspaceId);
         const query = parseChangesQuery(url);
         body = await runBillableRetrieval(env, identity, async () => {
           const publication = await loadD1CorpusPublication(env.CIVIC_DB);
-          return readPublishedStatutes(env, publication, () => readStatuteChanges(query, corpusContext(env, publication)));
+          return readPublishedStatutes(env, publication, () => readStatuteChanges(query, changesContext(env, publication)));
         }, { waitUntil });
       } else {
         const query = parseRetrievalQuery(url, identity.actor.workspaceId);
@@ -303,6 +303,20 @@ function corpusContext(env: Env, publication: D1CorpusPublication, onRetrieval?:
         await civicCache.put(cacheKey(key), JSON.stringify(value), { expirationTtl: ttlSeconds });
       },
     } } : {}),
+  };
+}
+
+/**
+ * The change feed reads D1 rows and publication metadata only: no provision
+ * text, vector, embedder or cache. Building the full corpus context would
+ * demand R2 text bindings the feed never reads.
+ */
+function changesContext(env: Env, publication: D1CorpusPublication): CorpusContext {
+  return {
+    db: env.CIVIC_DB,
+    fetch,
+    now: () => new Date(),
+    corpusAvailability: publication.availability,
   };
 }
 
