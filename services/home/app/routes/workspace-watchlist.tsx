@@ -119,6 +119,7 @@ function WatchlistRow({ entry, language, workspaceId, canCheck }: {
     <TableCell data-label={t.columns.term}>
       <div className="workspace-watchlist-term">
         <Link to={localeHref(detailHref, language)} id={`${id}-watch`} lang={entry.language}
+          className="workspace-watchlist-ellipsis" title={entry.title}
           aria-labelledby={`${id}-watch ${id}-file`}>{entry.title}</Link>
         <span className="workspace-watchlist-meta">
           {entry.sourceUrl
@@ -129,7 +130,8 @@ function WatchlistRow({ entry, language, workspaceId, canCheck }: {
       </div>
     </TableCell>
     <TableCell data-label={t.columns.file}>
-      <Link id={`${id}-file`} to={localeHref(fileHref, language)}>{entry.file.title}</Link>
+      <Link id={`${id}-file`} to={localeHref(fileHref, language)} className="workspace-watchlist-ellipsis"
+        title={entry.file.title}>{entry.file.title}</Link>
     </TableCell>
     <TableCell data-label={t.columns.type}>{t[entry.kind]}</TableCell>
     <TableCell data-label={t.columns.language}>{t[entry.language]}</TableCell>
