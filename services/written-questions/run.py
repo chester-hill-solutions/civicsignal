@@ -53,14 +53,19 @@ def archive_coverage(path):
 
 
 def acceptance_failure(result):
-    """The failed assertion text, so the receipt names what broke."""
+    """The failed assertion or suite error text, so the receipt names what broke."""
     messages = []
     for suite in result.get("testResults", []):
-        for assertion in suite.get("assertionResults", []):
+        assertions = suite.get("assertionResults", [])
+        for assertion in assertions:
             if assertion.get("status") == "failed":
                 messages.extend(assertion.get("failureMessages") or [assertion.get("title", "failed")])
+        if not assertions:
+            messages.append(suite.get("message") or suite.get("name") or "suite failed before its tests ran")
     detail = " | ".join(message.strip() for message in messages)
-    return (detail or f"passed={result.get('numPassedTests')} failed={result.get('numFailedTests')}")[-1500:]
+    counts = (f"total={result.get('numTotalTests')} passed={result.get('numPassedTests')} "
+              f"failed={result.get('numFailedTests')} pending={result.get('numPendingTests')}")
+    return (detail or counts)[-1500:]
 
 
 def acceptance(serving, coverage, result_path, report=None):
