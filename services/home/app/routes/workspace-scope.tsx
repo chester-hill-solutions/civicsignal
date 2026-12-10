@@ -1,5 +1,6 @@
+import { useSyncExternalStore } from 'react';
 import { data, Link, NavLink, Outlet } from 'react-router';
-import { Binoculars, CalendarDays, FileSearch, FileStack, Files, KeyRound, LayoutDashboard, LibraryBig, ShoppingCart, Users } from 'lucide-react';
+import { Binoculars, CalendarDays, ChevronDown, FileSearch, FileStack, Files, KeyRound, LayoutDashboard, LibraryBig, ShoppingCart, Users } from 'lucide-react';
 import { Badge } from '../../components/ui/badge';
 import { appEnv } from '../env.server';
 import { localeHref, useAppLanguage } from '../root';
@@ -30,6 +31,25 @@ const copy = {
   fr: { navigation: 'Navigation de l’espace de travail', overview: 'Aperçu', files: 'Dossiers', calendar: 'Calendrier', watchlist: 'Liste de veille', records: 'Documents sources', sources: 'Sources enregistrées', briefings: 'Notes de breffage', procurement: 'Approvisionnement', members: 'Membres', keys: 'Clés API', workspaces: 'Vos espaces de travail' },
 };
 
+/**
+ * The rail's own breakpoint: below 48rem workspace-surfaces.css stacks the rail
+ * above the page, so at 320 the ten links would precede the heading in tab and
+ * screen-reader order. Collapse them there instead of reordering the rail.
+ */
+const narrowRailQuery = '(width < 48rem)';
+
+function subscribeNarrowRail(onChange: () => void): () => void {
+  const media = window.matchMedia(narrowRailQuery);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+/** True only after hydration on a narrow viewport; the server renders the wide rail. */
+function useNarrowRail(): boolean {
+  return useSyncExternalStore(subscribeNarrowRail,
+    () => window.matchMedia(narrowRailQuery).matches, () => false);
+}
+
 const destinationIcons: Record<WorkspaceDestination, typeof LayoutDashboard> = {
   overview: LayoutDashboard, calendar: CalendarDays, files: Files, watchlist: Binoculars,
   records: FileSearch, sources: LibraryBig, briefings: FileStack, procurement: ShoppingCart, members: Users, keys: KeyRound,
@@ -37,6 +57,8 @@ const destinationIcons: Record<WorkspaceDestination, typeof LayoutDashboard> = {
 
 export default function WorkspaceScope({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
+  // Hooks run before any early return so the hook count never changes.
+  const narrow = useNarrowRail();
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={loaderData.name} language={language} />;
   const workspace = loaderData;
   const t = copy[language];
@@ -44,6 +66,19 @@ export default function WorkspaceScope({ loaderData }: Route.ComponentProps) {
     canManageMembers: workspace.canManageMembers,
     canManageKeys: workspace.canManageMembers && workspace.keysEnabled,
   });
+  // The same <nav> in both layouts: at narrow widths it is disclosed from a
+  // closed <details>, so the ten links no longer precede the page heading in
+  // tab or screen-reader order. Nothing is rendered twice and no href changes.
+  const navigation = <nav aria-label={t.navigation}>
+    <ul>
+      {destinations.map(({ key, href }) => {
+        const Icon = destinationIcons[key];
+        return <li key={key}>
+          <NavLink to={localeHref(href, language)} end><Icon aria-hidden="true" />{t[key]}</NavLink>
+        </li>;
+      })}
+    </ul>
+  </nav>;
   return <div className="workspace-shell">
     <div className="workspace-rail">
       <div className="workspace-rail-identity">
@@ -51,16 +86,14 @@ export default function WorkspaceScope({ loaderData }: Route.ComponentProps) {
         <p className="workspace-rail-name">{workspace.name}</p>
         <Badge variant="secondary">{workspaceRolesCopy[language][workspace.role]}</Badge>
       </div>
-      <nav aria-label={t.navigation}>
-        <ul>
-          {destinations.map(({ key, href }) => {
-            const Icon = destinationIcons[key];
-            return <li key={key}>
-              <NavLink to={localeHref(href, language)} end><Icon aria-hidden="true" />{t[key]}</NavLink>
-            </li>;
-          })}
-        </ul>
-      </nav>
+      {narrow
+        ? <details>
+            <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
+              <ChevronDown aria-hidden="true" className="size-4 shrink-0" />{t.navigation}
+            </summary>
+            {navigation}
+          </details>
+        : navigation}
     </div>
     <div className="workspace-main"><Outlet /></div>
   </div>;
