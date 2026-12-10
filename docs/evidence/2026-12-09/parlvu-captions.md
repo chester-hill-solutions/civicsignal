@@ -262,7 +262,7 @@ page did say Adjourned; nothing asked it.
 
 - `46266:2026-12-09:fl`: **complete**, `ended_at` 19:43 ET,
   `media_end_at` 2026-12-09T17:08:18, **1,098 captions**, published through
-  184.8 min, 0 empty rows (832 deleted across today and sitting 181).
+  184.8 min, 0 empty rows (4,170 empty rows deleted across the corpus; 832 of them were today's run).
 - `parlvu_live_session` `46266:2026-12-09`: status **adjourned**, media start
   14:01:32, media end 17:08:18, `superseded_at` NULL. With no Hansard edition
   for 2026-12-09 (corpus latest 2026-11-27), the answer is **ended, awaiting
