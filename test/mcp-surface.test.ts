@@ -102,7 +102,9 @@ describe('MCP discovery and retrieval boundary', () => {
     const tools = (await ready.rpc('tools/list')).body?.result?.tools;
     expect(tools?.map((tool) => tool.name)).toEqual(['list_publication_pipelines', 'brief_topic', 'statute_lookup', 'cite_provision', 'statute_changes']);
     expect(tools?.find((tool) => tool.name === 'brief_topic')?.description).toContain('cite_provision');
+    expect(tools?.find((tool) => tool.name === 'brief_topic')?.description).toContain('Limit accepts 1-100');
     expect(tools?.find((tool) => tool.name === 'statute_lookup')?.description).toContain('current instrument title');
+    expect(tools?.find((tool) => tool.name === 'statute_lookup')?.description).toContain('Limit accepts 1-50');
     expect(tools?.find((tool) => tool.name === 'cite_provision')?.description).toContain('full official instrument title');
     const empty = fixture(false, true, encoderBackend);
     expect((await empty.rpc('tools/list')).body?.result?.tools?.map(tool => tool.name)).toEqual(['list_publication_pipelines']);
