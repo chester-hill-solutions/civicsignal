@@ -70,7 +70,7 @@
 #main-content:focus { outline: none; }
 #main-content h1:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 
-.workspace-field-error { color: var(--ui-destructive-text); font-size: .84rem; line-height: 1.45; }
+.workspace-field-error { color: var(--ui-destructive-text); font-size: 13px; line-height: 1.45; }
 .workspace-notice {
   display: grid;
   gap: .35rem;
@@ -79,7 +79,7 @@
   border: 1px solid var(--border);
   border-radius: .5rem;
   background: color-mix(in oklab, var(--muted) 50%, transparent);
-  font-size: .8125rem;
+  font-size: 13px;
   line-height: 1.5;
 }
 .workspace-notice p { margin: 0; }
@@ -97,7 +97,7 @@
 .workspace-watch-summary {
   margin: 0 0 .35rem;
   color: var(--muted-foreground);
-  font-size: .8125rem;
+  font-size: 12px;
 }
 
 /* Keep the state, label and checked time together as units on narrow rows. */
@@ -344,7 +344,7 @@
 .feed-coverage li[data-state='partial'] > span:last-child { color: var(--ui-warning-text); }
 .feed-group { margin-block-start: .55rem; }
 .policy-file-feed [data-slot='section-header'] { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding-block: .2rem; border-block-end: 1px solid var(--border); }
-.policy-file-feed [data-slot='section-header'] h3 { margin: 0; color: var(--foreground); font-size: .8125rem; font-weight: 600; letter-spacing: normal; text-transform: none; }
+.policy-file-feed [data-slot='section-header'] h3 { margin: 0; color: var(--foreground); font-size: 13px; font-weight: 600; letter-spacing: normal; text-transform: none; }
 .feed-group ul { margin: 0; padding: 0; list-style: none; }
 .feed-row {
   display: grid;
@@ -411,7 +411,7 @@ body { margin: 0; font-size: 13px; line-height: 1.6; }
   .policy-reader-panel { padding: 20px 16px; }
 }
 
-body { margin: 0; font: .8125rem/1.55 var(--style-font-sans); }
+body { margin: 0; font: 13px/1.55 var(--style-font-sans); }
 h1, h2, h3 { font-family: var(--style-font-heading); font-weight: 750; color: var(--foreground); }
 h1 { font-size: 1.45rem; letter-spacing: -.025em; line-height: 1.2; }
 h2 { font-size: 1.08rem; letter-spacing: -.014em; line-height: 1.25; }
@@ -459,7 +459,7 @@ time { white-space: nowrap; }
 .stat strong { font-size: 1.6rem; font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .stat > span:not([data-slot='status-badge']), .muted { color: var(--muted-foreground); }
 .freshness-metric { margin-block: .38rem; }
-.freshness-metric [data-slot='status-badge'] { font-size: .84rem; padding-inline: .52rem; min-block-size: 1.55rem; }
+.freshness-metric [data-slot='status-badge'] { font-size: 12px; padding-inline: .52rem; min-block-size: 1.55rem; }
 .freshness-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .05rem .55rem; margin-block: .22rem; }
 .freshness-totals > div { display: flex; justify-content: space-between; align-items: baseline; gap: .45rem; }
 .freshness-totals > div:last-child { grid-column: 1 / -1; }
@@ -560,7 +560,7 @@ time { white-space: nowrap; }
 .workspace-form :is(input, select), .workspace-role-form select { font-size: 1rem; }
 .workspace-invite-link { flex-basis: 100%; display: grid; gap: .35rem; min-inline-size: 0; }
 .workspace-invite-link p { margin: 0; }
-.workspace-invite-link input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
+.workspace-invite-link input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
 .workspace-file-heading { display: grid; gap: .3rem; justify-items: start; }
 .workspace-note-fields { display: grid; gap: .4rem; }
 .workspace-note-fields textarea { resize: vertical; font-size: 1rem; }
