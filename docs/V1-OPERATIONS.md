@@ -138,6 +138,102 @@ to the dates before replacing `src/web/house-sitting-calendar.json`. A failed
 comparison leaves the bundled snapshot available. Verify a week with sittings,
 a tabling day and a year boundary before releasing the new Home build.
 
+## Brief authoring
+
+Authored briefs are the writable brief surface on a policy file: a block
+document with inline citations, saved as append-only versions under one brief
+head. The model, the data contract and the locked decisions are in the
+[brief authoring design](design/2026-12-07-brief-authoring-surface.md). This
+section covers deployment, rollout, rollback, AI cost, retention and the
+invariants that must be kept current.
+
+The Home routes are
+`/workspaces/:workspaceId/files/:fileId/brief` (assembly entry, with Start an
+authored brief), `.../briefs` (list: authored briefs and saved snapshots),
+`.../briefs/:briefId` (saved snapshot reader) and `.../briefs/:briefId/edit`
+(the editor). Two Home migrations back them, both in `APP_AUTH_DB`
+(`civicsignal-app-auth`, `64bb6d62-550c-476d-a9d8-001ff806b8e0`):
+
+| Migration | Tables |
+| --- | --- |
+| `0016_policy_file_brief_authoring.sql` | `policy_file_brief` head; append-only `policy_file_brief_version` |
+| `0018_policy_file_brief_proposals.sql` | `policy_file_brief_proposal`; `policy_file_brief_proposal_decision` |
+
+Apply both before deploying a Home build that reads them. They are additive
+and change no existing table. There is no R2 storage for briefs in v1: the
+document is a JSON column bounded at 256 KiB per version, and the existing
+assembled snapshots stay in `policy_file_saved_brief` with their own route.
+
+To roll out, use the existing gates in `services/home/app/gates.ts`:
+`workspace.brief` guards the brief routes and `workspace.brief_ai` guards
+proposal generation and accept/reject. `workspace.brief` is on the free plan;
+`workspace.brief_ai` is a paid feature. Enable a workspace with
+`WORKSPACE_GATE_ALLOW` (positive allowlist), `WORKSPACE_GATE_OVERRIDES` (one
+workspace) or `WORKSPACE_GATE_PLAN` (a plan), and disable with
+`WORKSPACE_GATE_KILL=workspace.brief` or `workspace.brief_ai` (or `all`).
+This wave makes no production deploy and adds no scheduled trigger: pipeline
+starts remain 0.
+
+To roll back, turn the gate off first (`WORKSPACE_GATE_KILL`), then revert the
+Home deploy to the previous version. Stored rows are immutable and the
+document schema is forward-only: a reader older than the newest stored
+`schemaVersion` raises `UnsupportedBriefDocumentVersion` instead of guessing,
+so it cannot read briefs written by a newer writer. If a newer version has
+already been written, roll forward by restoring the reader release that knows
+it (design 8.2 A step 8). Deploy the migration-capable reader one release
+before any writer stores a new version. Leave the D1 tables in place during an
+incident: they are additive, and finals are kept forever.
+
+AI cost is monitored at the gate. Every AI brief action is a proposal behind
+`workspace.brief_ai`, and the per-workspace monthly budget is enforced there:
+a spent budget answers `quota_exhausted` (HTTP 429) and the editor shows the
+budget copy without blocking writing or saving. The amount is gate
+configuration, never a constant in code (D8). Requests replay by operation id:
+the repository returns the stored proposal or decision and does not call the
+model again, so a retry after a timeout is safe while a new operation id is a
+new call. Where to see usage: the workspace's gate configuration (plan,
+feature overrides and `quotaExhausted` in `WORKSPACE_GATE_OVERRIDES`), its
+billing profile in `API_AUTH_DB` (`civicsignal-api-auth`), and the proposal
+record, which stores the prompt version, model and params of every call.
+Read-only checks on `APP_AUTH_DB`:
+
+```sh
+cf d1 query 64bb6d62-550c-476d-a9d8-001ff806b8e0 \
+  --sql "SELECT workspace_id, model_id, generation_mode, count(*) AS proposals
+         FROM policy_file_brief_proposal
+         GROUP BY workspace_id, model_id, generation_mode ORDER BY proposals DESC"
+cf d1 query 64bb6d62-550c-476d-a9d8-001ff806b8e0 \
+  --sql "SELECT decision, count(*) AS decisions
+         FROM policy_file_brief_proposal_decision GROUP BY decision"
+```
+
+Finals are kept forever. Drafts are pruned after 90 days by `pruneDrafts(now)`:
+the period is the constant `briefDraftRetentionDays` in
+`src/web/policy-briefs.server.ts`, bound as a parameter and never written into
+a query. Deleting a draft head cascades to its versions and proposals; a final
+head is never pruned. No cron is added in this wave - run it from the operator
+or maintenance task that owns workspace data pruning.
+
+Prompt and model identity are versioned. `BRIEF_PROMPT_VERSION` and
+`briefModelConfig` (model id, temperature, seed, max tokens and a config
+`version`) live in `src/web/brief-prompts.ts`. Every proposal stores both, so
+an old proposal is never rewritten or re-run with a newer prompt. To change a
+prompt or the model, follow design 8.2 B or C: edit, bump the version, update
+the exact-prompt or exact-call test, then ship.
+
+Each invariant has one owner module, and route tests do not re-test it:
+
+| Invariant | Owner | How to update |
+| --- | --- | --- |
+| Citation keys, numbering, resolution, display | `src/web/brief-citation.ts` | Design 8.2 D; a key-shape change is a document schema change first |
+| Document schema and version, migrations, text, fingerprint | `src/web/brief-document.ts` | Design 8.2 A |
+| Permissions | `src/web/brief-access.server.ts` | Wraps `workspace.read` and `workspace.policy.write`; no route re-derives a role |
+| Proposal validation | `src/web/brief-proposals.ts` | Allowlist parsing, invented-key drop, rewrite preservation, accept-all gate |
+| Prompt and model config | `src/web/brief-prompts.ts` | Design 8.2 B and C |
+
+The end-to-end scenario is `test/brief-end-to-end.test.ts`: Workerd D1 with a
+stub runner, draft -> AI proposal -> accept -> resolve -> final.
+
 ## Local and Cloudflare build checks
 
 Use Bun 1.3.5, Node 24 or later, and a Python version that supports the source operators. Run the same validation command locally or as the build command in Cloudflare Workers Builds.

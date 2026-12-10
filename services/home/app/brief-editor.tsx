@@ -527,8 +527,10 @@ function ProposalPart({ t, position, accepted, rejected, canAccept, canReject, o
       {accepted ? <span>{t.proposalAcceptedMark}</span>
         : rejected ? <span className="muted">{t.proposalRejectedMark}</span>
           : <div className="flex flex-wrap gap-2">
-            {canAccept && <Button type="button" size="touch" variant="outline" onPress={onAccept}>{t.proposalAccept}</Button>}
-            {canReject && <Button type="button" size="touch" variant="outline" onPress={onReject}>{t.proposalReject}</Button>}
+            {canAccept && <Button type="button" size="touch" variant="outline"
+              aria-label={`${t.proposalAccept} · ${t.proposalPartLabel(position)}`} onPress={onAccept}>{t.proposalAccept}</Button>}
+            {canReject && <Button type="button" size="touch" variant="outline"
+              aria-label={`${t.proposalReject} · ${t.proposalPartLabel(position)}`} onPress={onReject}>{t.proposalReject}</Button>}
           </div>}
     </div>
     {children}
@@ -767,14 +769,14 @@ function BlockEditor({ block, position, total, language, briefLanguage, t, numbe
         isDisabled={position === total} onPress={() => onMove('down')}>↓</Button>
       <Button type="button" size="icon-touch" variant="ghost" aria-label={t.removeBlock(position)}
         onPress={onRemove}>×</Button>
-      <NativeSelect aria-label={t.blockTypeLabel} value={block.type} size="touch" className="max-w-40"
+      <NativeSelect aria-label={t.blockTypeLabelAt(position)} value={block.type} size="touch" className="max-w-40"
         onChange={event => onTypeChange(event.currentTarget.value as BriefBlock['type'])}>
         <option value="paragraph">{t.blockTypes.paragraph}</option>
         <option value="heading">{t.blockTypes.heading}</option>
         <option value="bullet">{t.blockTypes.bullet}</option>
         <option value="note">{t.blockTypes.note}</option>
       </NativeSelect>
-      {block.type === 'heading' && <NativeSelect aria-label={t.headingLevel} value={String(block.level)} size="touch" className="max-w-40"
+      {block.type === 'heading' && <NativeSelect aria-label={t.headingLevelAt(position)} value={String(block.level)} size="touch" className="max-w-40"
         onChange={event => onTypeChange('heading', Number(event.currentTarget.value) as 1 | 2 | 3)}>
         <option value="1">{t.headingLevels[1]}</option>
         <option value="2">{t.headingLevels[2]}</option>
@@ -821,6 +823,11 @@ function CitationChip({ run, number, resolution, language, editable, onRemove }:
   // resolves against live records server-side.
   const display = reference?.display ?? briefCitationDisplay({ snapshot: run.snapshot, live: run.snapshot });
   return <details data-citation-status={status ?? 'pending'}
+    onKeyDown={event => {
+      if (event.key !== 'Escape' || !event.currentTarget.open) return;
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector('summary')?.focus();
+    }}
     className={'min-w-0 rounded-md border bg-card ' + (status === 'broken' ? 'border-dashed border-border' : 'border-border')}>
     <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-2 px-3 py-2">
       {number !== undefined && <span>[{number}]</span>}
