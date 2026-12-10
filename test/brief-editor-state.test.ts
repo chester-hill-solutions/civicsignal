@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { BriefDocument, BriefInline } from '../src/web/brief-document';
+import type { BriefBlock, BriefDocument, BriefInline } from '../src/web/brief-document';
 import { validateBriefDocument } from '../src/web/brief-document';
 import {
   addBriefBlock, addBriefNote, briefEditorDocumentForSave, briefEditorReducer, briefEditorStatuses,
+  briefProposalAccess, briefProposalRemainingIds, briefProposalStale, canAcceptAllProposal,
   canSaveBrief, canSaveBriefFinal, changeBriefBlockType, citationFromCheck, citationFromSource,
   initialBriefEditorState, insertBriefCitation, lastTextTarget, moveBriefBlock, removeBriefBlock,
-  removeBriefCitation, unverifiedCount, type BriefEditorEvent, type BriefEditorState,
+  removeBriefCitation, unverifiedCount, type BriefEditorEvent, type BriefEditorProposal,
+  type BriefEditorState,
 } from '../services/home/app/brief-editor-state';
 import type { CompletedProvisionCheck } from '../src/web/policy-watch';
 
@@ -58,9 +60,9 @@ describe('brief editor state machine', () => {
     seen.add(state(document([])).status);
     const drafting = briefEditorReducer(initial, { type: 'text-changed', blockId: id(1), runIndex: 0, text: 'Edited.' });
     seen.add(drafting.status);
-    const ai = briefEditorReducer(drafting, { type: 'ai-started' });
+    const ai = briefEditorReducer(drafting, { type: 'proposal-started', mode: 'draft', operationId: crypto.randomUUID() });
     seen.add(ai.status);
-    const back = briefEditorReducer(ai, { type: 'ai-finished' });
+    const back = briefEditorReducer(ai, { type: 'proposal-failed', reason: 'unavailable' });
     seen.add(back.status);
     const operationId = crypto.randomUUID();
     const saving = briefEditorReducer(back, { type: 'save-started', operationId, version: 2,
@@ -250,5 +252,173 @@ describe('brief editor events stay pure', () => {
       { type: 'block-added', id: id(3), blockType: 'bullet' },
       { type: 'block-moved', blockId: id(3), direction: 'up' }], source);
     expect(JSON.stringify(source)).toBe(before);
+  });
+});
+
+describe('brief proposal review', () => {
+  const citationSnapshot = { citation: 'Test Act, s. 1',
+    sourceUrl: 'https://laws-lois.justice.gc.ca/eng/acts/T-1/section-1.html',
+    language: 'en' as const, origin: 'official' as const };
+
+  function proposedBlocks(ids: number[]): BriefBlock[] {
+    return ids.map((blockId, index) => ({
+      type: 'paragraph' as const, id: id(blockId),
+      content: [
+        { type: 'text' as const, text: `Proposed claim ${index + 1}. ` },
+        { type: 'citation' as const, id: id(blockId + 100), sourceKey: [false, 'statutes-canada:act-1', 'en'] as [boolean, string, 'en'],
+          snapshot: citationSnapshot },
+      ],
+    }));
+  }
+
+  function proposal(overrides: Partial<BriefEditorProposal> = {}): BriefEditorProposal {
+    return { id: id(50), mode: 'draft', operationId: crypto.randomUUID(), inputVersion: 2,
+      generationMode: 'ai', output: { mode: 'draft', blocks: proposedBlocks([60]) }, ...overrides };
+  }
+
+  function started(documentValue?: BriefDocument, operationId = crypto.randomUUID()) {
+    return briefEditorReducer(documentValue ? state(documentValue) : state(),
+      { type: 'proposal-started', mode: 'draft', operationId });
+  }
+
+  function received(value: BriefEditorProposal, from?: BriefEditorState) {
+    // The response is accepted only for the operation still in flight.
+    return briefEditorReducer(from ?? started(undefined, value.operationId),
+      { type: 'proposal-received', proposal: value });
+  }
+
+  it('enters aiRunning and the response returns to the prior content status', () => {
+    const operationId = crypto.randomUUID();
+    const pending = started(undefined, operationId);
+    expect(pending.status).toBe('aiRunning');
+    expect(pending.proposal).toMatchObject({ phase: 'pending', mode: 'draft', operationId });
+    const ready = received(proposal({ operationId }), pending);
+    expect(ready.status).toBe('saved');
+    expect(ready.proposal).toMatchObject({ phase: 'review', proposal: { id: id(50) }, acceptedIds: [], rejectedIds: [] });
+    expect(ready.announcement).toEqual({ kind: 'proposal-ready', mode: 'draft' });
+  });
+
+  it('returns to drafting when the document was dirty before the request', () => {
+    const drafting = briefEditorReducer(state(),
+      { type: 'text-changed', blockId: id(1), runIndex: 0, text: 'Edited.' });
+    const operationId = crypto.randomUUID();
+    const pending = briefEditorReducer(drafting, { type: 'proposal-started', mode: 'draft', operationId });
+    expect(received(proposal({ operationId }), pending).status).toBe('drafting');
+  });
+
+  it('ignores a response for another operation id and restores status on failure', () => {
+    const pending = started();
+    expect(briefEditorReducer(pending, { type: 'proposal-received',
+      proposal: proposal({ operationId: crypto.randomUUID() }) })).toBe(pending);
+    const failed = briefEditorReducer(pending, { type: 'proposal-failed', reason: 'quota' });
+    expect(failed.status).toBe('saved');
+    expect(failed.proposalAccess).toBe('quota');
+    expect(failed.proposal).toMatchObject({ phase: 'failed', failure: 'quota' });
+    const locked = briefEditorReducer(started(), { type: 'proposal-failed', reason: 'locked' });
+    expect(locked.proposalAccess).toBe('locked');
+  });
+
+  it('refuses to start over a locked gate, a conflict or a save in flight', () => {
+    const locked = initialBriefEditorState({ currentVersion: 2, status: 'draft', updatedAt: 1_000,
+      document: document(), proposalAccess: 'locked' });
+    const start = { type: 'proposal-started', mode: 'draft', operationId: crypto.randomUUID() } as const;
+    expect(briefEditorReducer(locked, start)).toBe(locked);
+    const operationId = crypto.randomUUID();
+    const saving = briefEditorReducer(state(), { type: 'save-started', operationId, version: 2,
+      saveStatus: 'draft', documentJson: JSON.stringify(state().document) });
+    expect(briefEditorReducer(saving, start)).toBe(saving);
+  });
+
+  it('maps the gate denial to locked or quota without any budget amount', () => {
+    expect(briefProposalAccess(true, null)).toBe('allowed');
+    expect(briefProposalAccess(false, 'quota_exhausted')).toBe('quota');
+    expect(briefProposalAccess(false, 'plan_upgrade_required')).toBe('locked');
+    expect(briefProposalAccess(false, 'feature_unavailable')).toBe('locked');
+  });
+
+  it('accepts draft blocks into editor state only: dirty, no save pending', () => {
+    const ready = received(proposal());
+    const accepted = briefEditorReducer(ready, { type: 'proposal-block-accepted', blockIds: [id(60)] });
+    expect(accepted.document.blocks.map(block => block.id)).toEqual([id(1), id(60)]);
+    expect(accepted).toMatchObject({ status: 'drafting', dirty: true, pending: null });
+    expect(accepted.proposal.acceptedIds).toEqual([id(60)]);
+    expect(briefProposalRemainingIds(accepted)).toEqual([]);
+    // A second accept of the same part is a no-op, never a duplicate block.
+    expect(briefEditorReducer(accepted, { type: 'proposal-block-accepted', blockIds: [id(60)] })).toBe(accepted);
+  });
+
+  it('accepts one section heading and one citation candidate', () => {
+    const sections = received(proposal({ mode: 'sections',
+      output: { mode: 'sections', headings: [{ id: id(70), text: 'Overview' }] } }));
+    const withHeading = briefEditorReducer(sections, { type: 'proposal-block-accepted', blockIds: [id(70)] });
+    expect(withHeading.document.blocks.at(-1)).toMatchObject({ type: 'heading', content: [{ type: 'text', text: 'Overview' }] });
+
+    const citationOperationId = crypto.randomUUID();
+    const candidates = received(proposal({ mode: 'citations', operationId: citationOperationId,
+      output: { mode: 'citations', candidates: [{ id: id(80), blockId: id(2),
+        sourceKey: [false, 'statutes-canada:act-1', 'en'], snapshot: citationSnapshot }] } }),
+    started(twoBlocks(), citationOperationId));
+    const withCitation = briefEditorReducer(candidates, { type: 'proposal-block-accepted', blockIds: [id(80)] });
+    expect(withCitation.document.blocks[1]?.content.some(run => run.type === 'citation')).toBe(true);
+  });
+
+  it('accepts a rewrite only as a whole', () => {
+    const rewriteOperationId = crypto.randomUUID();
+    const ready = received(proposal({ mode: 'rewrite', operationId: rewriteOperationId,
+      output: { mode: 'rewrite', blocks: proposedBlocks([60, 62]), rangeBlockIds: [id(2)],
+        citationsKept: 0, citationsTotal: 0 } }), started(twoBlocks(), rewriteOperationId));
+    expect(briefEditorReducer(ready, { type: 'proposal-block-accepted', blockIds: [id(60)] })).toBe(ready);
+    const applied = briefEditorReducer(ready, { type: 'proposal-block-accepted', blockIds: [id(60), id(62)] });
+    expect(applied.document.blocks.map(block => block.id)).toEqual([id(1), id(60), id(62)]);
+  });
+
+  it('blocks accept-all until every block is cited or explicitly unverified', () => {
+    const cited = received(proposal());
+    expect(canAcceptAllProposal(cited)).toBe(true);
+    const uncited = received(proposal({ output: { mode: 'draft', blocks: [
+      { type: 'paragraph', id: id(90), content: [{ type: 'text', text: 'No source.' }] },
+    ] } }));
+    expect(canAcceptAllProposal(uncited)).toBe(false);
+    const marked = received(proposal({ output: { mode: 'draft', blocks: [
+      { type: 'paragraph', id: id(91), content: [{ type: 'unverified', id: id(92), text: 'No source yet.' }] },
+    ] } }));
+    expect(canAcceptAllProposal(marked)).toBe(true);
+  });
+
+  it('becomes stale when the head advances and cannot be applied', () => {
+    const ready = received(proposal({ inputVersion: 2 }));
+    expect(briefProposalStale(ready)).toBe(false);
+    const operationId = crypto.randomUUID();
+    const saving = briefEditorReducer(ready, { type: 'save-started', operationId, version: 2,
+      saveStatus: 'draft', documentJson: JSON.stringify(ready.document) });
+    const saved = briefEditorReducer(saving, { type: 'save-succeeded', operationId, version: 3, savedAt: 2_000 });
+    expect(briefProposalStale(saved)).toBe(true);
+    expect(briefEditorReducer(saved, { type: 'proposal-block-accepted', blockIds: [id(60)] })).toBe(saved);
+  });
+
+  it('records rejections and announces a recorded decision', () => {
+    const ready = received(proposal({ output: { mode: 'draft', blocks: proposedBlocks([60, 62]) } }));
+    const marked = briefEditorReducer(ready, { type: 'proposal-block-rejected', blockIds: [id(60)] });
+    expect(marked.proposal.rejectedIds).toEqual([id(60)]);
+    expect(marked.announcement).toEqual({ kind: 'proposal-ready', mode: 'draft' });
+    const recorded = briefEditorReducer(marked, { type: 'proposal-block-rejected', blockIds: [id(60)], recorded: true });
+    expect(recorded.announcement).toEqual({ kind: 'proposal-rejected' });
+    expect(recorded.document).toEqual(ready.document);
+    // A recorded rejection decides the proposal: no later accept can change it.
+    expect(recorded.proposal.decided).toBe(true);
+    expect(canAcceptAllProposal(recorded)).toBe(false);
+    expect(briefEditorReducer(recorded, { type: 'proposal-block-accepted', blockIds: [id(62)] })).toBe(recorded);
+  });
+
+  it('dismisses a proposal and restores the content status', () => {
+    const pending = started();
+    const dismissed = briefEditorReducer(pending, { type: 'proposal-dismissed' });
+    expect(dismissed.status).toBe('saved');
+    expect(dismissed.proposal.phase).toBe('idle');
+  });
+
+  it('stores the generation mode so the panel can label a deterministic fallback', () => {
+    const ready = received(proposal({ generationMode: 'deterministic' }));
+    expect(ready.proposal.proposal?.generationMode).toBe('deterministic');
   });
 });
