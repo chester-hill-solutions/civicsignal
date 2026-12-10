@@ -1,14 +1,12 @@
-// @ts-expect-error -- Home's React copy has no local declaration; the render test must share it with lucide-react.
-import { createElement } from '../services/home/node_modules/react';
-// @ts-expect-error -- Home's React DOM copy has no local declaration; it must match the React copy above.
-import { renderToStaticMarkup } from '../services/home/node_modules/react-dom/server';
+import { createElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 type HighlightComponent = (props: {
   highlight: Record<string, unknown>;
   language: 'en' | 'fr';
   isNew: boolean;
-}) => unknown;
+}) => ReactNode;
 
 vi.mock('lucide-react', () => ({
   ExternalLink: () => null,
