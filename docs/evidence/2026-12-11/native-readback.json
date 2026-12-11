@@ -1,0 +1,100 @@
+{
+  "scope": "civicsignal",
+  "date": "2026-12-11",
+  "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
+  "summary": {
+    "verifiedFamilies": 7,
+    "degradedFamilies": 1,
+    "verifiedIds": [
+      "health-canada-recalls",
+      "cihr-funding-opportunities",
+      "health-canada-notices-of-compliance",
+      "house-business-status",
+      "parliament-business-status",
+      "canadabuys-tender-notices",
+      "crtc-proceedings"
+    ],
+    "pendingIds": [
+      "federal-web-archive",
+      "institution-coverage"
+    ]
+  },
+  "verified": [
+    {
+      "id": "publication-health-canada-recalls-1796999400000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-11/publication-health-canada-recalls-1796999400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1796999400000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-11/publication-cihr-funding-opportunities-1796999400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1796999400000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-11/publication-health-canada-notices-of-compliance-1796999400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-house-business-status-1796999400000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-11/publication-house-business-status-1796999400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-parliament-business-status-1796999400000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-11/publication-parliament-business-status-1796999400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-canadabuys-tender-notices-1796999400000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-11/publication-canadabuys-tender-notices-1796999400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-crtc-proceedings-1796999400000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-11/publication-crtc-proceedings-1796999400000.json",
+      "status": "complete"
+    }
+  ],
+  "degraded": [
+    {
+      "id": "publication-federal-announcements-1796999400000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-11/publication-federal-announcements-1796999400000.json",
+      "status": "degraded",
+      "reason": "verify: Canada.ca returned an older federal announcements feed: health-en",
+      "lastGood": {
+        "instanceId": "publication-federal-announcements-1796740200000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1796740200000.json"
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "federal-web-archive",
+      "reason": "GOV-24: no probe window has passed; next recurring slot 2026-12-13 17:00-23:00 UTC, operator-scheduled and capped at one per 24h. Not forced.",
+      "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
+    },
+    {
+      "id": "institution-coverage",
+      "reason": "No binding occurrence in the 48h window. Next scheduled occurrence 2026-12-12T16:00Z.",
+      "lastGood": "weekly/institution-coverage/runs/institution-coverage-1796792940000.json (status degraded)"
+    }
+  ]
+}
