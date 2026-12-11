@@ -4,7 +4,7 @@ import { parseCsvText } from '../../src/csv';
 
 const sources = {
   csv: { url: 'https://open.canada.ca/static/consultations_open.csv', extension: 'csv', limit: 16 * 1024 * 1024 },
-  schema: { url: 'https://open.canada.ca/data/recombinant-published-schema/consultations.json', extension: 'json', limit: 512 * 1024 },
+  schema: { url: 'https://open.canada.ca/data/recombinant/published-schema/consultations.json', extension: 'json', limit: 512 * 1024 },
 } as const;
 
 const columns = [
@@ -77,8 +77,22 @@ async function archivedBytes(bucket: ConsultationArchive, source: Source, ref: C
   return bytes;
 }
 
+/** One same-origin permanent move is followed; anything else is refused. */
+async function followedSource(source: Source, send: typeof fetch) {
+  const first = await send(source.url, { redirect: 'manual', signal: AbortSignal.timeout(60_000) });
+  if (first.status !== 301 && first.status !== 308) return first;
+  const location = first.headers.get('location');
+  await first.body?.cancel();
+  if (!location) throw new Error('Consultation source moved without a location.');
+  const next = new URL(location, source.url);
+  if (next.origin !== new URL(source.url).origin) {
+    throw new Error(`Consultation source moved off the publisher origin: ${next.origin}.`);
+  }
+  return send(next.href, { redirect: 'manual', signal: AbortSignal.timeout(60_000) });
+}
+
 async function acquire(bucket: ConsultationArchive, source: Source, send: typeof fetch) {
-  const response = await send(source.url, { redirect: 'manual', signal: AbortSignal.timeout(60_000) });
+  const response = await followedSource(source, send);
   if (response.status !== 200 || !response.body || response.headers.has('content-range')) {
     await response.body?.cancel();
     throw new Error(`Expected a complete consultation ${source.extension} source (HTTP ${response.status}).`);
