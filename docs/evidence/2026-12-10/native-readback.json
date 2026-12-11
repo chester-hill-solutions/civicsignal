@@ -3,7 +3,7 @@
   "date": "2026-12-10",
   "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
   "summary": {
-    "verifiedFamilies": 6,
+    "verifiedFamilies": 7,
     "degradedFamilies": 2,
     "verifiedIds": [
       "crtc-proceedings",
@@ -11,7 +11,8 @@
       "health-canada-notices-of-compliance",
       "house-business-status",
       "health-canada-recalls",
-      "parliament-business-status"
+      "parliament-business-status",
+      "statcan-daily"
     ],
     "pendingIds": [
       "federal-web-archive",
@@ -60,6 +61,13 @@
       "collection": "parliament-business-status",
       "receipt": "docs/evidence/2026-12-10/publication-parliament-business-status-1796913000000.json",
       "status": "complete"
+    },
+    {
+      "id": "publication-statcan-daily-1796924700000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-10/publication-statcan-daily-1796924700000.json",
+      "status": "complete"
     }
   ],
   "degraded": [
@@ -101,5 +109,6 @@
       "reason": "No binding occurrence in the 48h window (four api-triggered on 2026-12-09). Next scheduled occurrence 2026-12-12T16:00Z.",
       "lastGood": "weekly/institution-coverage/runs/institution-coverage-1796792940000.json (status degraded)"
     }
-  ]
+  ],
+  "note": " Sweep addendum 2026-12-11T02:01Z: statcan-daily 1796924700000 verified complete. No new parliament occurrence (parliament-1796785200000 already receipted). institution-coverage: 0 binding occurrences (4 api-triggered). No empty files."
 }
