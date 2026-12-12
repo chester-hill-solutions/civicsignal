@@ -278,7 +278,8 @@
   "commits": [
     "8ad1f7b fix(consultation-notices): resolve EC preview profile links to public pages",
     "5e0ede1 docs(evidence): record the 2026-12-12 consultation notices verification triage",
-    "42157e2 fix(consultation-notices): include the home app modules the serving check imports",
-    "4806f77 fix(consultation-notices): run the serving check from the app root"
-  ]
+    "d8a910f fix(consultation-notices): include the home app modules the serving check imports",
+    "8e60089 fix(consultation-notices): run the serving check from the app root"
+  ],
+  "historyNote": "The two fix commits were rebased onto origin/main before landing; d8a910f and 8e60089 replace the pre-rebase hashes 42157e2 and 4806f77."
 }
