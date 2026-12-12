@@ -3,7 +3,7 @@
   "date": "2026-12-11",
   "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
   "summary": {
-    "verifiedFamilies": 7,
+    "verifiedFamilies": 8,
     "degradedFamilies": 1,
     "verifiedIds": [
       "health-canada-recalls",
@@ -12,7 +12,8 @@
       "house-business-status",
       "parliament-business-status",
       "canadabuys-tender-notices",
-      "crtc-proceedings"
+      "crtc-proceedings",
+      "statcan-daily"
     ],
     "pendingIds": [
       "federal-web-archive",
@@ -68,6 +69,13 @@
       "collection": "crtc-proceedings",
       "receipt": "docs/evidence/2026-12-11/publication-crtc-proceedings-1796999400000.json",
       "status": "complete"
+    },
+    {
+      "id": "publication-statcan-daily-1797011100000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-11/publication-statcan-daily-1797011100000.json",
+      "status": "complete"
     }
   ],
   "degraded": [
@@ -96,5 +104,6 @@
       "reason": "No binding occurrence in the 48h window. Next scheduled occurrence 2026-12-12T16:00Z.",
       "lastGood": "weekly/institution-coverage/runs/institution-coverage-1796792940000.json (status degraded)"
     }
-  ]
+  ],
+  "note": " Sweep addendum 2026-12-12T02:01Z: statcan-daily 1797011100000 verified complete. No new parliament or institution-coverage occurrences. federal-announcements remains degraded (ordered feed older than the last complete watermark). No empty files."
 }
