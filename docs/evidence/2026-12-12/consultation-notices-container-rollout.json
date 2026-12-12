@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "REG-02",
+  "recordedAt": "2026-12-12T20:58:49.360Z",
+  "supersedesDeploymentSectionOf": "docs/evidence/2026-12-12/consultation-notices-verification.json",
+  "deployment": {
+    "note": "Three container rollouts were required. Each image was verified locally before/after rollout; the final application is version 9.",
+    "rollouts": [
+      {
+        "purpose": "carry the EC preview mapping (8ad1f7b) and the existing CFIA repair",
+        "workerVersionId": "220705db-42f6-4a9a-8206-c8a32f09203c",
+        "containerApplicationId": "a0310aa8-3072-4893-8103-b8f366c61df0",
+        "containerApplicationVersion": 7,
+        "image": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-consultation-notices@sha256:e9cb26abba91533ca65e9e8b79811778247c01df2c2cc20fbcb50af248d563d5",
+        "previousImage": "sha256:14d7cf590f5b210474fb566a9b7cb6939087be9afe47220e9d799b3c206e08b6",
+        "pushNote": "Two push attempts dropped the same layer (use of closed network connection). A direct docker push of tag ca8e79e2 succeeded, after which the Wrangler retry only had to push the manifest."
+      },
+      {
+        "purpose": "package services/home/app so the serving check can load its imports (42157e2)",
+        "workerVersionId": "e5acf24a-a478-4171-85fd-dcd16dc7d70a",
+        "containerApplicationVersion": 8,
+        "image": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-consultation-notices@sha256:fce9207cc89681ce4703470a2981b4ac65438a9691a655e5a37034fb8df057ab"
+      },
+      {
+        "purpose": "run the serving check from the app root so Vite resolves bare imports (4806f77)",
+        "workerVersionId": "f6ba8b3c-bf39-4b81-bd57-64c868625add",
+        "containerApplicationVersion": 9,
+        "image": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-consultation-notices@sha256:1a67bd58bc2b789f770bd69303eaeaf6936c0d534aebf689c7c9096fbba9fba2"
+      }
+    ]
+  },
+  "imageVerification": {
+    "method": "docker run the deployed image and import /app/scripts/consultation-notices.py",
+    "ecPreviewMapping": "present: the preview URL resolves to https://www.canada.ca/.../agreement-equivalency-nova-scotia-federal-2027.html",
+    "cfiaProfileRepair": "present: cfia-acia_C-000249, window 2026-11-18 to 2026-12-18",
+    "homeAppModule": "present in the final image: /app/services/home/app/workspace-statute.server.ts",
+    "servingCheck": "the real check_serving() returns 1 inside the final image against the exact restored store"
+  },
+  "environmentDiff": [
+    {
+      "input": "container image",
+      "local": "final image sha256:1a67bd58",
+      "deployed": "early occurrences raced versions 7/8/9; occurrence 7 ran after version 9 settled",
+      "resolution": "rollout race, waited for the application record to settle"
+    },
+    {
+      "input": "serving-check working directory",
+      "local": "/app (Vite root)",
+      "deployed": "originally /consultation-notices/verification, outside the Vite root",
+      "resolution": "fixed in 4806f77: cwd=ROOT and an explicit archive root"
+    },
+    {
+      "input": "app modules in the image",
+      "local": "full repo",
+      "deployed": "services/home/app was not copied",
+      "resolution": "fixed in 42157e2: COPY services/home/app/"
+    },
+    {
+      "input": "node version",
+      "local": "v26.3.1",
+      "deployed": "v24.22.3 in the image",
+      "resolution": "all final checks were executed inside the image with node 24"
+    },
+    {
+      "input": "DB state",
+      "local": "exact restored input state plus a full extractor run",
+      "deployed": "same restored input state",
+      "resolution": "no difference found"
+    },
+    {
+      "input": "secrets/bindings",
+      "local": "only the env check_serving sets",
+      "deployed": "same env; the D1/R2/Workflow bindings are not used by the serving test",
+      "resolution": "no difference found"
+    },
+    {
+      "input": "base URL/origin",
+      "local": "fixture-local origin",
+      "deployed": "fixture-local origin",
+      "resolution": "no difference found"
+    },
+    {
+      "input": "network allow-list",
+      "local": "none needed",
+      "deployed": "none needed by the serving test",
+      "resolution": "no difference found"
+    }
+  ],
+  "observedFailureMessages": {
+    "missingHomeApp": "Failed to load url ../services/home/app/workspace-statute.server (resolved id: ../services/home/app/workspace-statute.server) in /app/test/endpoints.test.ts. Does the file exist?",
+    "unresolvedBareImport": "Failed to load url zod (resolved id: zod) in /app/src/corpora/committee-corpus.ts. Does the file exist?",
+    "occurrence7": "None. The report has error null, servingTestsPassed 1, and novelFailures limited to the CTA 404 pair.",
+    "correction": "The follow-up cited report 3c34fe5f... for occurrence 7. That object does not exist in civicsignal-stage-weekly (R2 404). The actual occurrence 7 report is 10c5e904..."
+  },
+  "boundedOccurrences": [
+    {
+      "instanceId": "consultation-notices-1797105780000",
+      "why": "first run after rollout 1; raced the container rollout",
+      "servingTestsPassed": 1,
+      "counts": {
+        "fetched": 104,
+        "http-error": 7,
+        "missing-link": 32,
+        "unrecognized-url": 9,
+        "unrecognized-host": 2,
+        "published-editions": 102
+      },
+      "verifiedOriginals": 324,
+      "outcome": "failed on CTA 404 novel gaps; head preserved"
+    },
+    {
+      "instanceId": "consultation-notices-1797106200000",
+      "why": "fixes active; exposed the missing home app module",
+      "servingTestsPassed": 0,
+      "counts": {
+        "fetched": 108,
+        "http-error": 7,
+        "missing-link": 30,
+        "unrecognized-url": 9,
+        "published-editions": 106
+      },
+      "verifiedOriginals": 326,
+      "outcome": "serving suite could not load services/home/app"
+    },
+    {
+      "instanceId": "consultation-notices-1797107460000",
+      "why": "after rollout 2; started before application version 8 settled",
+      "servingTestsPassed": 0,
+      "counts": {
+        "fetched": 108,
+        "http-error": 7,
+        "missing-link": 30,
+        "unrecognized-url": 9,
+        "published-editions": 106
+      },
+      "verifiedOriginals": 326,
+      "outcome": "serving failed on the pre-fix image"
+    },
+    {
+      "instanceId": "consultation-notices-1797107700000",
+      "why": "after version 8 settled",
+      "servingTestsPassed": 0,
+      "counts": {
+        "fetched": 108,
+        "http-error": 7,
+        "missing-link": 30,
+        "unrecognized-url": 9,
+        "published-editions": 106
+      },
+      "verifiedOriginals": 328,
+      "outcome": "serving failed: bare-import resolution from the verification cwd"
+    },
+    {
+      "instanceId": "consultation-notices-1797108060000",
+      "why": "confirmation before the run.py fix",
+      "servingTestsPassed": 0,
+      "counts": {
+        "fetched": 108,
+        "http-error": 7,
+        "missing-link": 30,
+        "unrecognized-url": 9,
+        "published-editions": 106
+      },
+      "verifiedOriginals": 326,
+      "outcome": "serving failed: same bare-import resolution"
+    },
+    {
+      "instanceId": "consultation-notices-1797108480000",
+      "why": "after rollout 3; raced application version 9 (record settled 20:49:03, run triggered 20:48:57)",
+      "servingTestsPassed": 0,
+      "counts": {
+        "fetched": 108,
+        "http-error": 7,
+        "missing-link": 30,
+        "unrecognized-url": 9,
+        "published-editions": 106
+      },
+      "verifiedOriginals": 328,
+      "outcome": "serving failed on the pre-fix image"
+    },
+    {
+      "instanceId": "consultation-notices-1797108720000",
+      "why": "final run on the settled version 9 image",
+      "servingTestsPassed": 1,
+      "counts": {
+        "fetched": 108,
+        "http-error": 7,
+        "missing-link": 30,
+        "unrecognized-url": 9,
+        "published-editions": 106
+      },
+      "verifiedOriginals": 328,
+      "editions": 152,
+      "attemptedFetches": 115,
+      "report": "weekly/consultation-notices/reports/10c5e90420bc9716f83b42d119bdab7e9249a7dfa94800bdfe18ff1e177c8ff4.json",
+      "outcome": "failed only on novel CTA 404 gaps; head preserved"
+    }
+  ],
+  "finalCountsVersusPreviousVerificationRun": {
+    "previous": {
+      "editions": 152,
+      "fetched": 104,
+      "published": 102,
+      "http-error": 7,
+      "missing-link": 32,
+      "unrecognized-url": 9,
+      "unrecognized-host": 2,
+      "verifiedOriginals": 324
+    },
+    "final": {
+      "editions": 152,
+      "fetched": 108,
+      "published": 106,
+      "http-error": 7,
+      "missing-link": 30,
+      "unrecognized-url": 9,
+      "unrecognized-host": 0,
+      "verifiedOriginals": 328
+    },
+    "delta": {
+      "fetched": 4,
+      "published": 4,
+      "missing-link": -2,
+      "unrecognized-host": -2,
+      "verifiedOriginals": 4
+    }
+  },
+  "finalGaps": {
+    "novel": [
+      {
+        "consultationId": "cta-otc_cta-otc-2026-3",
+        "language": "en",
+        "outcome": "http-error",
+        "httpStatus": 404,
+        "sourceUrl": "https://otc-cta.gc.ca/eng/cpkc-vancouver-logistics-park-consultation",
+        "classification": "publisher-side: page removed; archived edition retained"
+      },
+      {
+        "consultationId": "cta-otc_cta-otc-2026-3",
+        "language": "fr",
+        "outcome": "http-error",
+        "httpStatus": 404,
+        "sourceUrl": "https://otc-cta.gc.ca/fra/cpkc-vancouver-logistics-park-consultation",
+        "classification": "publisher-side: page removed; archived edition retained"
+      }
+    ],
+    "known": [
+      {
+        "host": "natural-resources.canada.ca",
+        "outcome": "http-error",
+        "httpStatus": 202,
+        "count": 3,
+        "classification": "publisher-side AWS WAF challenge; not bypassed"
+      },
+      {
+        "host": "ressources-naturelles.canada.ca",
+        "outcome": "http-error",
+        "httpStatus": 202,
+        "count": 2,
+        "classification": "publisher-side AWS WAF challenge; not bypassed"
+      }
+    ]
+  },
+  "verifiedHead": {
+    "preserved": true,
+    "latestComplete": {
+      "instanceId": "consultation-notices-1795914249896",
+      "state": "weekly/consultation-notices/manifests/5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d.json"
+    },
+    "latestAttempt": {
+      "instanceId": "consultation-notices-1797108720000",
+      "status": "degraded"
+    },
+    "regressedEditions": [],
+    "baselineVerifiedEditions": 98,
+    "baselineLowered": false
+  },
+  "commits": [
+    "8ad1f7b fix(consultation-notices): resolve EC preview profile links to public pages",
+    "5e0ede1 docs(evidence): record the 2026-12-12 consultation notices verification triage",
+    "42157e2 fix(consultation-notices): include the home app modules the serving check imports",
+    "4806f77 fix(consultation-notices): run the serving check from the app root"
+  ]
+}
