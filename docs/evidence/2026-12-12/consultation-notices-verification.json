@@ -1,0 +1,581 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "REG-02",
+  "recordedAt": "2026-12-12T19:51:58+00:00",
+  "verificationRun": {
+    "instanceId": "consultation-notices-1797103920000",
+    "scheduledDate": "2026-12-12",
+    "status": "degraded",
+    "reason": "New consultation notice gaps or lost verified editions. The verified head was preserved.",
+    "report": {
+      "bucket": "civicsignal-stage-weekly",
+      "key": "weekly/consultation-notices/reports/7da31f027c657260ecf567d2ada91c699c07cf5b3fceb4cd5f9e1faede6cb0ee.json"
+    },
+    "catalogueRevision": "1078dc3b369f34918bc0783dc2f3df28c2551556cad0c9305b12fde8e93977ee",
+    "catalogueObservedAt": "2026-12-12T15:15:00.000Z",
+    "catalogueRows": 5221,
+    "openConsultations": 76,
+    "editions": 152,
+    "attemptedFetches": 111,
+    "counts": {
+      "fetched": 104,
+      "http-error": 7,
+      "missing-link": 32,
+      "published-editions": 102,
+      "unrecognized-host": 2,
+      "unrecognized-url": 9
+    },
+    "servingTestsPassed": 1
+  },
+  "verifiedArchive": {
+    "baselineVerifiedEditions": 98,
+    "baselineReceiptSha256": "f01a2db2bf71c6aee357fe354a09aac4200dbdf4a8409e51548507cfb555a5b6",
+    "currentPublishedFetchedEditions": 102,
+    "verifiedOriginals": 324,
+    "regressedEditions": [],
+    "deltaVerifiedEditions": 4,
+    "baselineLowered": false,
+    "note": "The current archive has 102 verified editions against the 98 baseline. The baseline was not lowered; no verified open edition was lost."
+  },
+  "namedCatalogueCases": {
+    "missing-link": [
+      {
+        "consultationId": "aafc-aac_C-0000132",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "aafc-aac_C-0000132",
+        "language": "fr",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "cbsa-asfc_C-2026-011",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "cfia-acia_C-000249",
+        "language": "en",
+        "profileKind": "unparsable",
+        "published": "Share your thoughts: Proposed deregulation of chrysanthemum white rust, Puccinia horiana, and revision of import requirements for chrysanthemum plants for planting - inspection.canada.ca",
+        "resolvedUrl": "Share your thoughts: Proposed deregulation of chrysanthemum white rust, Puccinia horiana, and revision of import requirements for chrysanthemum plants for planting - inspection.canada.ca",
+        "disposition": "resolved-by-existing-repair",
+        "reason": "PROFILE_REPAIRS matches this exact ID, raw title and window; a targeted local refresh fetched both editions. The verification run still counted it missing-link, so the deployed container did not apply the repair."
+      },
+      {
+        "consultationId": "cfia-acia_C-000249",
+        "language": "fr",
+        "profileKind": "unparsable",
+        "published": "Faites-nous part de vos commentaires : Proposition de déréglementer la rouille blanche du chrysanthème, Puccinia horiana, et la révision des exigences à l'importation des chrysanthèmes destinés à la plantation - inspection.canada.ca",
+        "resolvedUrl": "Faites-nous part de vos commentaires : Proposition de déréglementer la rouille blanche du chrysanthème, Puccinia horiana, et la révision des exigences à l'importation des chrysanthèmes destinés à la plantation - inspection.canada.ca",
+        "disposition": "resolved-by-existing-repair",
+        "reason": "PROFILE_REPAIRS matches this exact ID, raw title and window; a targeted local refresh fetched both editions. The verification run still counted it missing-link, so the deployed container did not apply the repair."
+      },
+      {
+        "consultationId": "cic_C0000256",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20251106",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20251106",
+        "language": "fr",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20251106-02",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20251106-02",
+        "language": "fr",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20260115-07",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20260115-07",
+        "language": "fr",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20260115-08",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20260115-08",
+        "language": "fr",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20260119-04",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20260119-04",
+        "language": "fr",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20261102",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "dfo-mpo_DFO20261102",
+        "language": "fr",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "ic_C-0285",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "ic_C-0292",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "ic_C-0292",
+        "language": "fr",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "ic_C-0296",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "ic_C-0296",
+        "language": "fr",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "jus_C-00000117",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "jus_C-00000117",
+        "language": "fr",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000173",
+        "language": "fr",
+        "profileKind": "unparsable",
+        "published": "Le Canada dans un climat en changement : processus d’évaluation nationale - Ressources naturelles Canada",
+        "resolvedUrl": "Le Canada dans un climat en changement : processus d’évaluation nationale - Ressources naturelles Canada",
+        "disposition": "publisher-title-in-url-field",
+        "reason": "The publisher put a page title, not a URL, in the profile field. There is no recognizable link to extract; en/fr may also differ (C-0000173 has a URL on en and a title on fr)."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000735",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000738",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000739",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000740",
+        "language": "en",
+        "profileKind": "missing",
+        "published": "N/A",
+        "resolvedUrl": "N/A",
+        "disposition": "publisher-no-profile-link",
+        "reason": "The publisher catalogue has N/A (or no value) for this language; there is no notice URL to extract."
+      },
+      {
+        "consultationId": "ps-sp_C00113",
+        "language": "en",
+        "profileKind": "unparsable",
+        "published": "Firearms classification regime review and public consultation - Canada.ca",
+        "resolvedUrl": "Firearms classification regime review and public consultation - Canada.ca",
+        "disposition": "publisher-title-in-url-field",
+        "reason": "The publisher put a page title, not a URL, in the profile field. There is no recognizable link to extract; en/fr may also differ (C-0000173 has a URL on en and a title on fr)."
+      },
+      {
+        "consultationId": "ps-sp_C00113",
+        "language": "fr",
+        "profileKind": "unparsable",
+        "published": "Examen du régime de classement des armes à feu et consultation publique - Canada.ca",
+        "resolvedUrl": "Examen du régime de classement des armes à feu et consultation publique - Canada.ca",
+        "disposition": "publisher-title-in-url-field",
+        "reason": "The publisher put a page title, not a URL, in the profile field. There is no recognizable link to extract; en/fr may also differ (C-0000173 has a URL on en and a title on fr)."
+      }
+    ],
+    "unrecognized-url": [
+      {
+        "consultationId": "cbsa-asfc_C-2026-011",
+        "language": "fr",
+        "profileKind": "official",
+        "published": "S/O",
+        "resolvedUrl": "S/O",
+        "disposition": "publisher-placeholder",
+        "reason": "S/O or N/A is a placeholder, not an HTTP(S) URL."
+      },
+      {
+        "consultationId": "cic_C0000256",
+        "language": "fr",
+        "profileKind": "official",
+        "published": "S/O",
+        "resolvedUrl": "S/O",
+        "disposition": "publisher-placeholder",
+        "reason": "S/O or N/A is a placeholder, not an HTTP(S) URL."
+      },
+      {
+        "consultationId": "ic_C-0285",
+        "language": "fr",
+        "profileKind": "official",
+        "published": "S/O",
+        "resolvedUrl": "S/O",
+        "disposition": "publisher-placeholder",
+        "reason": "S/O or N/A is a placeholder, not an HTTP(S) URL."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000735",
+        "language": "fr",
+        "profileKind": "official",
+        "published": "S/O",
+        "resolvedUrl": "S/O",
+        "disposition": "publisher-placeholder",
+        "reason": "S/O or N/A is a placeholder, not an HTTP(S) URL."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000738",
+        "language": "fr",
+        "profileKind": "official",
+        "published": "S/O",
+        "resolvedUrl": "S/O",
+        "disposition": "publisher-placeholder",
+        "reason": "S/O or N/A is a placeholder, not an HTTP(S) URL."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000739",
+        "language": "fr",
+        "profileKind": "official",
+        "published": "S/O",
+        "resolvedUrl": "S/O",
+        "disposition": "publisher-placeholder",
+        "reason": "S/O or N/A is a placeholder, not an HTTP(S) URL."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000740",
+        "language": "fr",
+        "profileKind": "official",
+        "published": "S/O",
+        "resolvedUrl": "S/O",
+        "disposition": "publisher-placeholder",
+        "reason": "S/O or N/A is a placeholder, not an HTTP(S) URL."
+      },
+      {
+        "consultationId": "tc_687",
+        "language": "en",
+        "profileKind": "official",
+        "published": "https://N/A",
+        "resolvedUrl": "https://N/A",
+        "disposition": "publisher-placeholder",
+        "reason": "S/O or N/A is a placeholder, not an HTTP(S) URL."
+      },
+      {
+        "consultationId": "tc_687",
+        "language": "fr",
+        "profileKind": "official",
+        "published": "https://S/O",
+        "resolvedUrl": "https://S/O",
+        "disposition": "publisher-placeholder",
+        "reason": "S/O or N/A is a placeholder, not an HTTP(S) URL."
+      }
+    ],
+    "unrecognized-host": [
+      {
+        "consultationId": "ec_C-0033908",
+        "language": "en",
+        "profileKind": "official",
+        "published": "https://canada-preview.adobecqms.net/en/environment-climate-change/services/canadian-environmental-protection-act-registry/agreements/equivalency/agreement-equivalency-nova-scotia-federal-2027.html",
+        "resolvedUrl": "https://www.canada.ca/en/environment-climate-change/services/canadian-environmental-protection-act-registry/agreements/equivalency/agreement-equivalency-nova-scotia-federal-2027.html",
+        "runOutcome": "unrecognized-host",
+        "disposition": "fixed-exact-url-mapping",
+        "publicUrl": "https://www.canada.ca/en/environment-climate-change/services/canadian-environmental-protection-act-registry/agreements/equivalency/agreement-equivalency-nova-scotia-federal-2027.html",
+        "reason": "canada-preview.adobecqms.net is an Adobe CQMS preview host, not a public official host. The public canada.ca page returns HTTP 200 with the matching title, so the exact preview URL was mapped instead of allow-listing the preview host."
+      },
+      {
+        "consultationId": "ec_C-0033908",
+        "language": "fr",
+        "profileKind": "official",
+        "published": "https://canada-preview.adobecqms.net/fr/environnement-changement-climatique/services/registre-environnemental-loi-canadienne-protection/accords/equivalence/accord-equivalence-nouvelle-ecosse-federales-2027.html",
+        "resolvedUrl": "https://www.canada.ca/fr/environnement-changement-climatique/services/registre-environnemental-loi-canadienne-protection/accords/equivalence/accord-equivalence-nouvelle-ecosse-federales-2027.html",
+        "runOutcome": "unrecognized-host",
+        "disposition": "fixed-exact-url-mapping",
+        "publicUrl": "https://www.canada.ca/fr/environnement-changement-climatique/services/registre-environnemental-loi-canadienne-protection/accords/equivalence/accord-equivalence-nouvelle-ecosse-federales-2027.html",
+        "reason": "canada-preview.adobecqms.net is an Adobe CQMS preview host, not a public official host. The public canada.ca page returns HTTP 200 with the matching title, so the exact preview URL was mapped instead of allow-listing the preview host."
+      }
+    ],
+    "http-error": [
+      {
+        "consultationId": "cta-otc_cta-otc-2026-3",
+        "detail": "HTTP Error 404: Not Found",
+        "httpStatus": 404,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://otc-cta.gc.ca/eng/cpkc-vancouver-logistics-park-consultation",
+        "disposition": "publisher-page-removed",
+        "archiveRetained": true,
+        "reason": "HTTP 404 on the current mapped CTA route. The append-only notice index keeps the last verified source: the report shows regressedEditions [] and 102 published fetched editions versus the 98 baseline, so nothing was lost. No code change."
+      },
+      {
+        "consultationId": "cta-otc_cta-otc-2026-3",
+        "detail": "HTTP Error 404: Not Found",
+        "httpStatus": 404,
+        "language": "fr",
+        "outcome": "http-error",
+        "sourceUrl": "https://otc-cta.gc.ca/fra/cpkc-vancouver-logistics-park-consultation",
+        "disposition": "publisher-page-removed",
+        "archiveRetained": true,
+        "reason": "HTTP 404 on the current mapped CTA route. The append-only notice index keeps the last verified source: the report shows regressedEditions [] and 102 published fetched editions versus the 98 baseline, so nothing was lost. No code change."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000173",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://natural-resources.canada.ca/climate-change/canada-changing-climate/canada-changing-climate-national-assessment-process",
+        "disposition": "publisher-waf-challenge",
+        "notBypassed": true,
+        "classificationKept": "http-error",
+        "reason": "HTTP 202 is an AWS WAF challenge. The body is never read as content (read_notice requires 200). The notices lane has no challenged outcome: its report contract and baseline receipt use fetch-error/http-error/archive-budget, and adopting challenged would change the receipt vocabulary and make the same known gap look new. Left as http-error."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000209",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://natural-resources.canada.ca/energy-sources/renewable-energy/offshore-renewable-energy-regulations-initiative",
+        "disposition": "publisher-waf-challenge",
+        "notBypassed": true,
+        "classificationKept": "http-error",
+        "reason": "HTTP 202 is an AWS WAF challenge. The body is never read as content (read_notice requires 200). The notices lane has no challenged outcome: its report contract and baseline receipt use fetch-error/http-error/archive-budget, and adopting challenged would change the receipt vocabulary and make the same known gap look new. Left as http-error."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000209",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "fr",
+        "outcome": "http-error",
+        "sourceUrl": "https://ressources-naturelles.canada.ca/source-energie/energies-renouvelables/initiative-reglement-energie-renouvelable-extracotiere",
+        "disposition": "publisher-waf-challenge",
+        "notBypassed": true,
+        "classificationKept": "http-error",
+        "reason": "HTTP 202 is an AWS WAF challenge. The body is never read as content (read_notice requires 200). The notices lane has no challenged outcome: its report contract and baseline receipt use fetch-error/http-error/archive-budget, and adopting challenged would change the receipt vocabulary and make the same known gap look new. Left as http-error."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000743",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://natural-resources.canada.ca/corporate/transparency/public-consultations-engagements/strengthening-canada-s-energy-natural-resources",
+        "disposition": "publisher-waf-challenge",
+        "notBypassed": true,
+        "classificationKept": "http-error",
+        "reason": "HTTP 202 is an AWS WAF challenge. The body is never read as content (read_notice requires 200). The notices lane has no challenged outcome: its report contract and baseline receipt use fetch-error/http-error/archive-budget, and adopting challenged would change the receipt vocabulary and make the same known gap look new. Left as http-error."
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000743",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "fr",
+        "outcome": "http-error",
+        "sourceUrl": "https://ressources-naturelles.canada.ca/organisation/transparence/consultations-seances-engagement-publiques/renforcer-energie-ressources-naturelles-canada",
+        "disposition": "publisher-waf-challenge",
+        "notBypassed": true,
+        "classificationKept": "http-error",
+        "reason": "HTTP 202 is an AWS WAF challenge. The body is never read as content (read_notice requires 200). The notices lane has no challenged outcome: its report contract and baseline receipt use fetch-error/http-error/archive-budget, and adopting challenged would change the receipt vocabulary and make the same known gap look new. Left as http-error."
+      }
+    ]
+  },
+  "categoryTotals": {
+    "missing-link": 32,
+    "unrecognized-url": 9,
+    "unrecognized-host": 2,
+    "http-error": 7
+  },
+  "fixes": [
+    {
+      "kind": "exact-publication-url-mapping",
+      "file": "src/corpora/consultation-notice-urls.json",
+      "consultationId": "ec_C-0033908",
+      "from": "https://canada-preview.adobecqms.net/en/environment-climate-change/services/canadian-environmental-protection-act-registry/agreements/equivalency/agreement-equivalency-nova-scotia-federal-2027.html",
+      "to": "https://www.canada.ca/en/environment-climate-change/services/canadian-environmental-protection-act-registry/agreements/equivalency/agreement-equivalency-nova-scotia-federal-2027.html",
+      "test": "test/test_consultation_notices.py::NoticeParserTests::test_ec_preview_urls_resolve_to_the_public_equivalency_agreement_pages"
+    },
+    {
+      "kind": "exact-publication-url-mapping",
+      "file": "src/corpora/consultation-notice-urls.json",
+      "consultationId": "ec_C-0033908",
+      "from": "https://canada-preview.adobecqms.net/fr/environnement-changement-climatique/services/registre-environnemental-loi-canadienne-protection/accords/equivalence/accord-equivalence-nouvelle-ecosse-federales-2027.html",
+      "to": "https://www.canada.ca/fr/environnement-changement-climatique/services/registre-environnemental-loi-canadienne-protection/accords/equivalence/accord-equivalence-nouvelle-ecosse-federales-2027.html",
+      "test": "test/test_consultation_notices.py::NoticeParserTests::test_ec_preview_urls_resolve_to_the_public_equivalency_agreement_pages"
+    }
+  ],
+  "publisherSideSummary": {
+    "missing-link": "32 editions across 20 consultations with no profile URL (N/A) or a title in the URL field. cfia-acia_C-000249 is covered by an existing repair that resolves locally.",
+    "unrecognized-url": "9 editions: 7 French https://s/O placeholders plus tc_687 en https://N/A and fr https://S/O.",
+    "unrecognized-host": "2 editions: ec_C-0033908 on canada-preview.adobecqms.net; now fixed by exact mapping to public canada.ca pages.",
+    "http-error": "7 editions: CTA 404 x2 (page removed, archived edition retained) and NRCan 202 x5 (WAF challenge, not bypassed)."
+  },
+  "localVerification": {
+    "ec_C-0033908": {
+      "editions": 2,
+      "fetched": 2,
+      "final": "public canada.ca URLs"
+    },
+    "cfia-acia_C-000249": {
+      "editions": 2,
+      "fetched": 2,
+      "final": "inspection.canada.ca URLs",
+      "repairWindowValidated": true
+    }
+  },
+  "checks": {
+    "noticeTests": "python3 -B -m unittest discover -s test -p 'test_consultation_notices*.py' -> 26 passed",
+    "typecheck": "bun 1.3.5 -> typecheck:worker, typecheck:bun, typecheck:tooling, typecheck:snapshot passed (typecheck:app skipped: it writes into services/home, which is out of scope)",
+    "lintRatchet": "bun run check:lint-ratchet -> Ratchet Strap verified 14 rules across 996 files",
+    "runtimeVersion": "bun run check:runtime-version -> Bun 1.3.5 runtime check passed"
+  },
+  "deployment": {
+    "performed": false,
+    "reason": "services/consultation-notices/worker.ts is unchanged. The fix is in the container-run extractor (scripts/consultation-notices.py reads src/corpora/consultation-notice-urls.json). A deployment with container rollout disabled (--containers-rollout=none) deploys the Worker without building or updating any container, so it could not activate this change.",
+    "nextAction": "Roll out the consultation-notices container image at the next approved window. That rollout also carries the existing CFIA profile repair which the verification run did not apply."
+  },
+  "commits": [
+    "8ad1f7b fix(consultation-notices): resolve EC preview profile links to public pages"
+  ],
+  "conclusion": "One code fix: exact preview-to-public URL mappings for ec_C-0033908 (2 editions). All other named cases are publisher-side (missing/placeholder profile values, CTA 404, NRCan WAF 202). No verified open edition was lost; the archive grew from 98 to 102 verified editions."
+}
