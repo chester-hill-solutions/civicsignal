@@ -70,7 +70,7 @@ def published_resources(series):
 def disclosure_catalogue(root, opener, series):
     dataset_id, dictionary_name, registered = DISCLOSURES[series]
     catalogue_url = "https://open.canada.ca/data/api/3/action/package_show?id=" + dataset_id
-    schema_url = f"https://open.canada.ca/data/recombinant-published-schema/{dictionary_name}.json"
+    schema_url = f"https://open.canada.ca/data/recombinant/published-schema/{dictionary_name}.json"
 
     def read_json(url):
         with opener.open(Request(url, headers={"User-Agent": UA}), timeout=45) as response:

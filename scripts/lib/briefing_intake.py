@@ -24,7 +24,7 @@ MAIN_URL = ("https://open.canada.ca/data/dataset/ee9bd7e8-90a5-45db-9287-85c8cf3
             "resource/299a2e26-5103-4a49-ac3a-53db9fcc06c7/download/briefingt.csv")
 NIL_URL = ("https://open.canada.ca/data/dataset/ee9bd7e8-90a5-45db-9287-85c8cf3589b6/"
            "resource/5e28b544-720b-4745-9e55-3aac6464a4fb/download/briefingt-nil.csv")
-SCHEMA_URL = "https://open.canada.ca/data/recombinant-published-schema/briefingt.json"
+SCHEMA_URL = "https://open.canada.ca/data/recombinant/published-schema/briefingt.json"
 SEARCH_EN = "https://search.open.canada.ca/briefing_titles/"
 SEARCH_FR = "https://rechercher.ouvert.canada.ca/notesdinfo"
 MAIN_FIELDS = ("tracking_number", "title_en", "title_fr", "originating_sector_en",
