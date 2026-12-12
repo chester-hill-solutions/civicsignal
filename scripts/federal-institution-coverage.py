@@ -269,8 +269,13 @@ def count_html_report_documents(corpus, count, provenance, aliases):
         raise ValueError("HTML receipt does not identify its source inventory")
     edition_root=corpus/"departmental-report-editions"
     source_raw,_,current_run=HTML_DOCUMENTS.validate_input(edition_root)
-    if hashlib.sha256(source_raw).hexdigest()!=source_sha or current_run!=receipt["sourceEditionRunId"]:
-        raise ValueError("HTML acquisition is not bound to the current immutable publisher inventory")
+    current_sha=hashlib.sha256(source_raw).hexdigest()
+    if current_sha!=source_sha or current_run!=receipt["sourceEditionRunId"]:
+        raise ValueError(
+            "HTML acquisition is not bound to the current immutable publisher inventory: "
+            f"HTML receipt {pointer['runId']} names edition run {receipt['sourceEditionRunId']} "
+            f"with inventory sha256 {source_sha}; current edition pointer names run {current_run} "
+            f"with inventory sha256 {current_sha}")
     audit=HTML_DOCUMENTS.html_audit(root,edition_root,source_sha)
     if audit["sourceCurrentReportSha256"]!=source_sha or audit["queueCompleteness"]!="drained" or audit["replayStatus"]!="verified":
         raise ValueError("HTML queue is incomplete or its batch archive replay failed")

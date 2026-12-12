@@ -1,9 +1,11 @@
 """Private native coverage runner. The only work endpoint accepts a pinned occurrence."""
+import datetime as dt
 import hashlib
 import io
 import json
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -204,6 +206,99 @@ def verify_serving(name, log):
     return expected
 
 
+def _atomic_bytes(path, raw):
+    temporary = path.with_name(f'.{path.name}.{os.getpid()}.tmp')
+    temporary.write_bytes(raw)
+    os.replace(temporary, path)
+
+
+def _html_receipt(root):
+    """Verify the published HTML attempt receipt and return its pointer and report."""
+    pointer_path = root / 'latest-html-attempt.json'
+    if not pointer_path.is_file():
+        raise ValueError('HTML acquisition has not published a receipt; the editions inventory cannot be bound')
+    pointer = json.loads(pointer_path.read_bytes())
+    report_dir = root / 'html-generations'
+    report_path = report_dir / (pointer['runId'] + '.json')
+    if report_path.parent != report_dir or str(report_path.relative_to(root)) != pointer['reportPath']:
+        raise ValueError(f"Unexpected HTML report generation path for receipt {pointer.get('runId')}")
+    report_raw = report_path.read_bytes()
+    if hashlib.sha256(report_raw).hexdigest() != pointer['reportSha256'] or len(report_raw) != pointer.get('reportBytes', len(report_raw)):
+        raise ValueError(f"HTML report generation {pointer['runId']} differs from its published receipt")
+    receipt = json.loads(report_raw)
+    if receipt.get('runId') != pointer['runId']:
+        raise ValueError(f"HTML report generation {pointer['runId']} names run {receipt.get('runId')}")
+    return pointer, receipt
+
+
+def pin_html_edition_inventory(root: Path = ROOT) -> dict:
+    """Keep the editions pointer on the generation the HTML receipt acquired.
+
+    departmental-report-editions mints a generation on every refresh, so an HTML
+    acquisition that stops before its first batch leaves the editions inventory one
+    generation ahead of the HTML receipt and the coverage reducer refuses the mixed
+    pair. Before reducing, verify the receipt's pair from immutable archived evidence
+    and restore the editions pointer to that exact generation.
+    """
+    documents = root / 'data/corpus/departmental-report-documents'
+    editions = root / 'data/corpus/departmental-report-editions'
+    html_pointer, receipt = _html_receipt(documents)
+    source_run = receipt.get('sourceEditionRunId')
+    source_sha = receipt.get('sourceCurrentReportSha256')
+    if (not isinstance(source_run, str) or not re.fullmatch(r'[a-f0-9]{32}', source_run)
+            or not isinstance(source_sha, str) or not re.fullmatch(r'[a-f0-9]{64}', source_sha)):
+        raise ValueError(f"HTML receipt {html_pointer['runId']} does not name its edition generation and inventory sha256")
+    editions_root = editions.resolve()
+    pointer_path = editions / 'latest-attempt.json'
+    current_pointer = json.loads(pointer_path.read_bytes())
+    current_path = (editions / current_pointer['currentReportPath']).resolve()
+    if editions_root not in current_path.parents or not current_path.is_file():
+        raise ValueError('Current edition report path escapes or misses the publisher inventory')
+    current_raw = current_path.read_bytes()
+    current_sha = hashlib.sha256(current_raw).hexdigest()
+    current_run = current_pointer.get('runId')
+    if current_sha == source_sha and current_run == source_run:
+        return {'pinned': False, 'editionRunId': source_run, 'inventorySha256': source_sha}
+    pair = (f"HTML receipt {html_pointer['runId']} names edition run {source_run} with inventory sha256 {source_sha}; "
+            f"current edition pointer names run {current_run} with inventory sha256 {current_sha}")
+    archived_path = documents / 'inputs' / (source_sha + '.json')
+    if not archived_path.is_file():
+        raise ValueError(f"{pair}; the HTML generation archived no source inventory")
+    archived_raw = archived_path.read_bytes()
+    archived_sha = hashlib.sha256(archived_raw).hexdigest()
+    if archived_sha != source_sha:
+        raise ValueError(f"{pair}; the archived HTML source inventory is sha256 {archived_sha}")
+    database = editions / 'editions.sqlite'
+    row = None
+    if database.is_file():
+        db = sqlite3.connect(database.resolve().as_uri() + '?mode=ro', uri=True)
+        try:
+            row = db.execute('SELECT status,report_path,report_sha256 FROM generations WHERE run_id=?',
+                             (source_run,)).fetchone()
+        finally:
+            db.close()
+    if not row:
+        raise ValueError(f"{pair}; edition run {source_run} is absent from the publisher inventory")
+    status, report_path, report_sha = row
+    generation_path = (editions / report_path).resolve()
+    if editions_root not in generation_path.parents or not generation_path.is_file():
+        raise ValueError(f"{pair}; edition generation {source_run} report path is missing")
+    generation_raw = generation_path.read_bytes()
+    if hashlib.sha256(generation_raw).hexdigest() != report_sha:
+        raise ValueError(f"{pair}; edition generation {source_run} differs from its recorded report digest")
+    _atomic_bytes(current_path, archived_raw)
+    pinned = {'runId': source_run, 'status': status, 'reportPath': report_path,
+              'reportSha256': report_sha, 'reportBytes': len(generation_raw),
+              'currentReportPath': current_pointer['currentReportPath'],
+              'currentReportSha256': source_sha, 'currentReportBytes': len(archived_raw),
+              'publishedAt': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+              'pinnedFromRunId': current_run, 'pinnedHtmlRunId': html_pointer['runId']}
+    _atomic_bytes(pointer_path, canonical(pinned))
+    return {'pinned': True, 'editionRunId': source_run, 'inventorySha256': source_sha,
+            'previousEditionRunId': current_run, 'previousInventorySha256': current_sha,
+            'htmlRunId': html_pointer['runId']}
+
+
 def run_coverage(request):
     instance, mode = request['instanceId'], request['mode']
     retry_source = request.get('retrySource')
@@ -254,6 +349,9 @@ def run_coverage(request):
             attempt['diagnostic'] = log_tail(log)
         attempts.append(attempt)
         print(json.dumps({'instanceId': instance, **attempts[-1]}), flush=True)
+
+    bound = pin_html_edition_inventory(ROOT)
+    print(json.dumps({'instanceId': instance, 'event': 'html-edition-binding', **bound}), flush=True)
 
     report_path = SCRATCH / 'report.json'
     Handler.progress('reduce')

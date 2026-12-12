@@ -1,5 +1,6 @@
 """Verify replay commands are tied to the acquisition from the same occurrence."""
 from pathlib import Path
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -12,6 +13,10 @@ import run as runner  # noqa: E402
 
 
 class InstitutionCoverageRunner(unittest.TestCase):
+    EDITION_RUN = 'a' * 32
+    NEWER_RUN = 'b' * 32
+    HTML_RUN = 'c' * 32
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -52,6 +57,80 @@ class InstitutionCoverageRunner(unittest.TestCase):
         with patch.object(runner, 'ROOT', self.root):
             self.assertEqual(runner.run_producer(commands, 10, self.log), [2, 0])
 
+    def edition_fixture(self, *, archived=True, generation=True):
+        documents = self.root / 'data/corpus/departmental-report-documents'
+        editions = self.root / 'data/corpus/departmental-report-editions'
+        (documents / 'html-generations').mkdir(parents=True)
+        (documents / 'inputs').mkdir()
+        editions.mkdir()
+        source = runner.canonical({'collection': 'departmental-report-editions-current', 'issuerPages': []})
+        source_sha = runner.sha(source)
+        if archived:
+            (documents / 'inputs' / (source_sha + '.json')).write_bytes(source)
+        current = runner.canonical({'collection': 'departmental-report-editions-current',
+                                    'issuerPages': [{'published_url': 'https://example.test/newer'}]})
+        (editions / 'current.json').write_bytes(current)
+        (editions / 'latest-attempt.json').write_bytes(runner.canonical({
+            'runId': self.NEWER_RUN, 'status': 'partial', 'reportPath': f'generations/{self.NEWER_RUN}.json',
+            'reportSha256': 'f' * 64, 'reportBytes': 1,
+            'currentReportPath': 'current.json', 'currentReportSha256': runner.sha(current)}))
+        receipt = {'runId': self.HTML_RUN, 'sourceEditionRunId': self.EDITION_RUN,
+                   'sourceCurrentReportSha256': source_sha}
+        raw = runner.canonical(receipt)
+        (documents / 'html-generations' / f'{self.HTML_RUN}.json').write_bytes(raw)
+        (documents / 'latest-html-attempt.json').write_bytes(runner.canonical({
+            'runId': self.HTML_RUN, 'reportPath': f'html-generations/{self.HTML_RUN}.json',
+            'reportSha256': runner.sha(raw), 'reportBytes': len(raw)}))
+        if generation:
+            report = runner.canonical({'runId': self.EDITION_RUN, 'status': 'partial'})
+            (editions / 'generations').mkdir()
+            (editions / 'generations' / f'{self.EDITION_RUN}.json').write_bytes(report)
+            db = sqlite3.connect(editions / 'editions.sqlite')
+            db.execute('CREATE TABLE generations(run_id TEXT PRIMARY KEY, status TEXT, report_path TEXT, report_sha256 TEXT)')
+            db.execute('INSERT INTO generations VALUES(?,?,?,?)',
+                       (self.EDITION_RUN, 'partial', f'generations/{self.EDITION_RUN}.json', runner.sha(report)))
+            db.commit()
+            db.close()
+        return editions, source, source_sha
+
+    def test_bound_html_and_edition_inventory_is_left_alone(self):
+        editions, source, source_sha = self.edition_fixture()
+        pointer = runner.json.loads((editions / 'latest-attempt.json').read_bytes())
+        pointer.update(runId=self.EDITION_RUN, currentReportSha256=source_sha)
+        (editions / 'latest-attempt.json').write_bytes(runner.canonical(pointer))
+        (editions / 'current.json').write_bytes(source)
+        self.assertEqual(runner.pin_html_edition_inventory(self.root),
+                         {'pinned': False, 'editionRunId': self.EDITION_RUN, 'inventorySha256': source_sha})
+        self.assertEqual(runner.json.loads((editions / 'latest-attempt.json').read_bytes())['runId'], self.EDITION_RUN)
+
+    def test_html_edition_skew_pins_the_receipt_generation(self):
+        editions, source, source_sha = self.edition_fixture()
+        result = runner.pin_html_edition_inventory(self.root)
+        self.assertTrue(result['pinned'])
+        self.assertEqual((result['editionRunId'], result['previousEditionRunId']), (self.EDITION_RUN, self.NEWER_RUN))
+        pointer = runner.json.loads((editions / 'latest-attempt.json').read_bytes())
+        self.assertEqual(pointer['runId'], self.EDITION_RUN)
+        self.assertEqual(pointer['currentReportSha256'], source_sha)
+        self.assertEqual(pointer['pinnedFromRunId'], self.NEWER_RUN)
+        self.assertEqual(pointer['pinnedHtmlRunId'], self.HTML_RUN)
+        self.assertEqual((editions / 'current.json').read_bytes(), source)
+
+    def test_html_edition_skew_without_archived_inventory_names_both_pairs(self):
+        editions, _, source_sha = self.edition_fixture(archived=False)
+        current_sha = runner.sha((editions / 'current.json').read_bytes())
+        with self.assertRaises(ValueError) as caught:
+            runner.pin_html_edition_inventory(self.root)
+        for value in (self.EDITION_RUN, self.NEWER_RUN, source_sha, current_sha):
+            self.assertIn(value, str(caught.exception))
+
+    def test_html_edition_skew_without_generation_names_both_pairs(self):
+        editions, _, source_sha = self.edition_fixture(generation=False)
+        current_sha = runner.sha((editions / 'current.json').read_bytes())
+        with self.assertRaises(ValueError) as caught:
+            runner.pin_html_edition_inventory(self.root)
+        for value in (self.EDITION_RUN, self.NEWER_RUN, source_sha, current_sha):
+            self.assertIn(value, str(caught.exception))
+
     def test_issuer_retry_keeps_the_pinned_inventory_for_the_coverage_reducer(self):
         instance = 'institution-coverage-1795935835924'
         standing = self.root / 'data/corpus/departmental-report-editions'
@@ -90,6 +169,7 @@ class InstitutionCoverageRunner(unittest.TestCase):
         with patch.multiple(runner, ROOT=self.root, SCRATCH=self.root / 'scratch', restore=lambda *_: None,
                             verify_ref=lambda *_: runner.canonical({'roots': runner.DEFAULT_ROOTS}),
                             hydrate_objects=lambda _: self.root / 'inputs.json', run_producer=acquire,
+                            pin_html_edition_inventory=lambda *_: {'pinned': False},
                             run_command=reduce, capture=lambda *_: {}, put_object=store), \
                 patch.object(runner.Handler, 'progress'):
             result = runner.run_coverage(request)

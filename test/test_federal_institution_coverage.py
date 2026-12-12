@@ -508,6 +508,29 @@ class InstitutionCoverageTests(unittest.TestCase):
             coverage.classify_sources(classified,{"departmental-plans":{"family":"planning"}})
             self.assertEqual(classified["departmental-report-html-plans"]["family"],"planning")
 
+    def test_html_receipt_must_bind_the_current_edition_inventory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            corpus=Path(temporary); root=corpus/"departmental-report-documents"
+            edition=corpus/"departmental-report-editions"
+            (root/"html-generations").mkdir(parents=True); (root/"inputs").mkdir(); edition.mkdir()
+            receipt_sha="a"*64
+            receipt={"runId":"html-run","sourceEditionRunId":"edition-run","sourceCurrentReportSha256":receipt_sha}
+            raw=json.dumps(receipt,sort_keys=True).encode()
+            (root/"html-generations/html-run.json").write_bytes(raw)
+            (root/"latest-html-attempt.json").write_text(json.dumps({"runId":"html-run",
+                "reportPath":"html-generations/html-run.json","reportSha256":hashlib.sha256(raw).hexdigest(),
+                "reportBytes":len(raw)}))
+            current=json.dumps({"collection":"departmental-report-editions-current","issuerPages":[]},sort_keys=True).encode()
+            (edition/"current.json").write_bytes(current)
+            current_sha=hashlib.sha256(current).hexdigest()
+            (edition/"latest-attempt.json").write_text(json.dumps({"runId":"newer-edition-run",
+                "currentReportPath":"current.json","currentReportSha256":current_sha}))
+            with self.assertRaises(ValueError) as caught:
+                coverage.count_html_report_documents(corpus,lambda *_: None,{}, {})
+            message=str(caught.exception)
+            for value in ("edition-run","newer-edition-run",receipt_sha,current_sha):
+                self.assertIn(value,message)
+
     def test_contracting_labels_require_published_name_and_same_language_abbreviation(self):
         row = {"Legal title": "Department of Works", "Appellation légale": "Ministère des Travaux",
                "Applied title": "Works Canada", "Titre d'usage": "Travaux Canada",
