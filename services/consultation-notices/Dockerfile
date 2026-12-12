@@ -22,6 +22,7 @@ COPY services/institution-coverage/container/snapshot.py ./services/institution-
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/html_tree.py
 COPY services/daily-checks/*.ts ./services/daily-checks/
 COPY services/house/archive.ts services/house/publish.ts ./services/house/
+COPY services/home/app/ ./services/home/app/
 COPY test/ ./test/
 COPY migrations/ ./migrations/
 COPY preview/ ./preview/
