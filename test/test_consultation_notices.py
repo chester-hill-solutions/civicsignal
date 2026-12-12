@@ -151,6 +151,15 @@ class NoticeParserTests(unittest.TestCase):
                              ("pending", "https://www.canada.ca" + path, None))
             self.assertEqual(notices.local_link({"kind": "official", "url": preview + "?other"})[0], "unrecognized-host")
 
+    def test_ec_preview_urls_resolve_to_the_public_equivalency_agreement_pages(self):
+        paths = ["/en/environment-climate-change/services/canadian-environmental-protection-act-registry/agreements/equivalency/agreement-equivalency-nova-scotia-federal-2027.html",
+                 "/fr/environnement-changement-climatique/services/registre-environnemental-loi-canadienne-protection/accords/equivalence/accord-equivalence-nouvelle-ecosse-federales-2027.html"]
+        for path in paths:
+            preview = "https://canada-preview.adobecqms.net" + path
+            self.assertEqual(notices.local_link({"kind": "official", "published": preview, "url": preview}),
+                             ("pending", "https://www.canada.ca" + path, None))
+            self.assertEqual(notices.local_link({"kind": "official", "url": preview + "?other"})[0], "unrecognized-host")
+
 
 class RefreshTests(unittest.TestCase):
     def setUp(self):
