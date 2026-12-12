@@ -218,9 +218,11 @@ def _html_receipt(root):
     if not pointer_path.is_file():
         raise ValueError('HTML acquisition has not published a receipt; the editions inventory cannot be bound')
     pointer = json.loads(pointer_path.read_bytes())
+    if not isinstance(pointer.get('runId'), str) or not re.fullmatch(r'[a-f0-9]{32}', pointer['runId']):
+        raise ValueError(f"HTML attempt pointer names an invalid run id: {pointer.get('runId')!r}")
     report_dir = root / 'html-generations'
     report_path = report_dir / (pointer['runId'] + '.json')
-    if report_path.parent != report_dir or str(report_path.relative_to(root)) != pointer['reportPath']:
+    if report_path.parent != report_dir or str(report_path.relative_to(root)) != pointer.get('reportPath'):
         raise ValueError(f"Unexpected HTML report generation path for receipt {pointer.get('runId')}")
     report_raw = report_path.read_bytes()
     if hashlib.sha256(report_raw).hexdigest() != pointer['reportSha256'] or len(report_raw) != pointer.get('reportBytes', len(report_raw)):

@@ -115,6 +115,15 @@ class InstitutionCoverageRunner(unittest.TestCase):
         self.assertEqual(pointer['pinnedHtmlRunId'], self.HTML_RUN)
         self.assertEqual((editions / 'current.json').read_bytes(), source)
 
+    def test_html_pointer_with_an_invalid_run_id_is_refused(self):
+        editions, _, _ = self.edition_fixture()
+        documents = self.root / 'data/corpus/departmental-report-documents'
+        (documents / 'latest-html-attempt.json').write_bytes(runner.canonical({
+            'runId': '../escape', 'reportPath': 'html-generations/../escape.json'}))
+        with self.assertRaises(ValueError) as caught:
+            runner.pin_html_edition_inventory(self.root)
+        self.assertIn('../escape', str(caught.exception))
+
     def test_html_edition_skew_without_archived_inventory_names_both_pairs(self):
         editions, _, source_sha = self.edition_fixture(archived=False)
         current_sha = runner.sha((editions / 'current.json').read_bytes())
