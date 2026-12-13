@@ -1,5 +1,4 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { updateSearchParams } from '@chester-hill-solutions/search-params';
 import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
 import { languageFromPath, localeHref, type AppLanguage } from './language-path';
 import { signInSurface } from './sign-in-copy';
@@ -67,8 +66,7 @@ export function CivicSignalShell({ children, section, signOut = false }: {
     return () => cancelAnimationFrame(frame);
   }, [routeKey]);
   const isFrench = language === 'fr';
-  const query = updateSearchParams(new URLSearchParams(search), { lang: isFrench ? 'en' : 'fr' });
-  const localePath = `${pathname}?${query}${hash}`;
+  const localePath = localeHref(`${pathname}${search}${hash}`, isFrench ? 'en' : 'fr');
   const localeProps = { className: 'locale', lang: isFrench ? 'en' : 'fr', 'aria-label': isFrench ? 'English' : 'Français' };
   const nav = section === 'admin' ? { href: localeHref('/admin', language), label: 'Admin' }
     : section === 'docs' ? { href: localeHref('/docs', language), label: isFrench ? 'Documentation API' : 'API Docs' }
