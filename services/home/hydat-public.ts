@@ -10,24 +10,19 @@
  * The station projection is whitelisted and a daily series is capped at a
  * calendar year (366 days), so the response cannot grow into a bulk export.
  */
+import { newCorrelationId } from '../../src/http';
+import {
+  HYDAT_MAX_YEAR, HYDAT_MIN_YEAR, HYDAT_ROUTE, HYDAT_SERIES, HYDAT_STATION, type HydatSeries,
+} from '../../src/routes/hydat-contract';
 import type { AppEnv } from './app/env.server';
 
 /** The binding path is a name, not a resolvable address; DAT-05 has no public URL. */
 export const DAT_05_ORIGIN = 'https://dat-05.internal';
-export const MIN_YEAR = 1800;
-export const MAX_YEAR = 2100;
-export const YEARS_PER_REQUEST = 1;
 export const MAX_DAYS = 366;
-export const SERIES_NAMES = ['flow', 'level'] as const;
-
-type Series = typeof SERIES_NAMES[number];
-
-const STATION = /^[0-9A-Z]{2}[0-9A-Z]{2}[0-9A-Z]{3}$/;
-const ROUTE = /^\/api\/hydat\/(station|series)\/([^/]+)$/;
 
 const JSON_TYPE = 'application/json; charset=utf-8';
 const CORS = { 'access-control-allow-origin': '*' };
-const YEAR_ERROR = `year must be exactly one integer between ${MIN_YEAR} and ${MAX_YEAR}`;
+const YEAR_ERROR = `year must be exactly one integer between ${HYDAT_MIN_YEAR} and ${HYDAT_MAX_YEAR}`;
 
 export interface HydatAttribution {
   byline: string;
@@ -62,8 +57,11 @@ function reply(request: Request, body: unknown, status: number, cache: string, e
   return new Response(request.method === 'HEAD' ? null : JSON.stringify(body), { status, headers: headers(cache, extra) });
 }
 
-function failure(request: Request, status: number, error: string, extra: Record<string, string> = {}): Response {
-  return reply(request, { error }, status, 'no-store', extra);
+/** The API error envelope: HYDAT failures carry a code, correlation id and timestamp. */
+function failure(request: Request, status: number, code: string, error: string, extra: Record<string, string> = {}): Response {
+  const correlationId = newCorrelationId();
+  return reply(request, { error, code, correlationId, timestamp: Date.now() }, status, 'no-store',
+    { 'x-correlation-id': correlationId, ...extra });
 }
 
 /** The station fields the public surface serves: a fixed, small projection. */
@@ -86,7 +84,7 @@ type UpstreamResult = { payload: unknown } | { response: Response };
 function projectStation(payload: UpstreamStation) {
   const station = payload.station ?? {};
   const series: Record<string, { firstYear: unknown; lastYear: unknown; years: unknown; days: unknown }> = {};
-  for (const name of SERIES_NAMES) {
+  for (const name of HYDAT_SERIES) {
     const item = payload.series?.[name];
     if (!item) continue;
     series[name] = { firstYear: item.firstYear, lastYear: item.lastYear, years: item.years, days: item.days };
@@ -102,7 +100,7 @@ function projectStation(payload: UpstreamStation) {
   };
 }
 
-function projectDaily(payload: UpstreamDaily, station: string, series: Series, year: number) {
+function projectDaily(payload: UpstreamDaily, station: string, series: HydatSeries, year: number) {
   const source = Array.isArray(payload.days) ? payload.days : null;
   if (!source || source.length > MAX_DAYS) return null;
   const days = source.map((day) => {
@@ -115,10 +113,40 @@ function projectDaily(payload: UpstreamDaily, station: string, series: Series, y
   };
 }
 
-function parseSeries(url: URL): Series | null {
+type Coverage = { firstYear: number; lastYear: number };
+
+/**
+ * The per-series coverage for a station, read from the same binding only when
+ * a year returned no days, so an empty year can say why it is empty.
+ */
+async function seriesCoverage(fetcher: Fetcher, station: string, series: HydatSeries): Promise<Coverage | null> {
+  try {
+    const upstream = await fetcher.fetch(new Request(`${DAT_05_ORIGIN}/stations/${encodeURIComponent(station)}`, {
+      method: 'GET', headers: { accept: JSON_TYPE }, signal: AbortSignal.timeout(10_000),
+    }));
+    if (!upstream.ok) return null;
+    const payload = await upstream.json() as UpstreamStation;
+    const item = payload.series?.[series];
+    const firstYear = item?.firstYear;
+    const lastYear = item?.lastYear;
+    return typeof firstYear === 'number' && typeof lastYear === 'number' ? { firstYear, lastYear } : null;
+  } catch {
+    return null;
+  }
+}
+
+function coverageNote(series: HydatSeries, year: number, coverage: Coverage | null): string {
+  if (!coverage) return `No daily ${series} values were returned for ${year}; this station's ${series} coverage could not be read.`;
+  if (year < coverage.firstYear || year > coverage.lastYear) {
+    return `${year} is outside this station's ${series} coverage (${coverage.firstYear}-${coverage.lastYear}); no daily values exist for it.`;
+  }
+  return `No daily ${series} values were published for ${year}; this station's ${series} coverage is ${coverage.firstYear}-${coverage.lastYear}.`;
+}
+
+function parseSeries(url: URL): HydatSeries | null {
   const requested = url.searchParams.getAll('series');
-  return requested.length === 1 && SERIES_NAMES.includes(requested[0] as Series)
-    ? requested[0] as Series
+  return requested.length === 1 && HYDAT_SERIES.includes(requested[0] as HydatSeries)
+    ? requested[0] as HydatSeries
     : null;
 }
 
@@ -126,7 +154,7 @@ function parseYear(url: URL): number | null {
   const years = url.searchParams.getAll('year');
   if (years.length !== 1 || !/^[0-9]{4}$/.test(years[0] ?? '')) return null;
   const year = Number(years[0]);
-  return Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR ? year : null;
+  return Number.isInteger(year) && year >= HYDAT_MIN_YEAR && year <= HYDAT_MAX_YEAR ? year : null;
 }
 
 async function readUpstream(request: Request, fetcher: Fetcher, target: string): Promise<UpstreamResult> {
@@ -138,17 +166,17 @@ async function readUpstream(request: Request, fetcher: Fetcher, target: string):
       signal: AbortSignal.timeout(10_000),
     }));
   } catch {
-    return { response: failure(request, 504, 'hydat service timed out') };
+    return { response: failure(request, 504, 'UPSTREAM_UNAVAILABLE', 'hydat service timed out') };
   }
-  if (upstream.status === 404) return { response: failure(request, 404, 'unknown station') };
-  if (!upstream.ok) return { response: failure(request, 502, 'hydat service error') };
+  if (upstream.status === 404) return { response: failure(request, 404, 'NOT_FOUND', 'unknown station') };
+  if (!upstream.ok) return { response: failure(request, 502, 'UPSTREAM_UNAVAILABLE', 'hydat service error') };
   try {
     const payload: unknown = await upstream.json();
     if (payload && typeof payload === 'object') return { payload };
   } catch {
     // Fall through to the contract error below.
   }
-  return { response: failure(request, 502, 'hydat service returned invalid JSON') };
+  return { response: failure(request, 502, 'UPSTREAM_UNAVAILABLE', 'hydat service returned invalid JSON') };
 }
 
 /**
@@ -167,17 +195,17 @@ export async function hydatPublicResponse(
     return new Response(null, { status: 204, headers: headers('no-store', { allow: 'GET, HEAD, OPTIONS' }) });
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    return failure(request, 405, 'method not allowed', { allow: 'GET, HEAD, OPTIONS' });
+    return failure(request, 405, 'METHOD_NOT_ALLOWED', 'method not allowed', { allow: 'GET, HEAD, OPTIONS' });
   }
 
-  const match = ROUTE.exec(url.pathname);
-  if (!match) return failure(request, 404, 'not found');
+  const match = HYDAT_ROUTE.exec(url.pathname);
+  if (!match) return failure(request, 404, 'NOT_FOUND', 'not found');
   const route = match[1] as 'station' | 'series';
   const station = match[2] ?? '';
-  if (!STATION.test(station)) return failure(request, 400, 'invalid station');
+  if (!HYDAT_STATION.test(station)) return failure(request, 400, 'INVALID_ARGUMENT', 'invalid station');
 
   const fetcher = env.DAT_05;
-  if (!fetcher) return failure(request, 503, 'hydat service unavailable');
+  if (!fetcher) return failure(request, 503, 'UPSTREAM_UNAVAILABLE', 'hydat service unavailable');
   const base = `${DAT_05_ORIGIN}/stations/${encodeURIComponent(station)}`;
 
   if (route === 'station') {
@@ -191,16 +219,22 @@ export async function hydatPublicResponse(
   }
 
   const series = parseSeries(url);
-  if (!series) return failure(request, 400, 'series must be exactly one of flow or level');
+  if (!series) return failure(request, 400, 'INVALID_ARGUMENT', 'series must be exactly one of flow or level');
   const year = parseYear(url);
-  if (year === null) return failure(request, 400, YEAR_ERROR);
+  if (year === null) return failure(request, 400, 'INVALID_ARGUMENT', YEAR_ERROR);
 
   const upstream = await readUpstream(request, fetcher, `${base}/daily?series=${series}&year=${year}`);
   if ('response' in upstream) return upstream.response;
   const data = projectDaily(upstream.payload as UpstreamDaily, station, series, year);
-  if (!data) return failure(request, 502, 'hydat service returned an out-of-bounds series');
+  if (!data) return failure(request, 502, 'UPSTREAM_UNAVAILABLE', 'hydat service returned an out-of-bounds series');
+  const empty = data.days.length === 0;
+  const coverage = empty ? await seriesCoverage(fetcher, station, series) : null;
   const cache = year >= new Date().getUTCFullYear()
     ? 'public, max-age=300, stale-while-revalidate=600'
     : 'public, max-age=86400, stale-while-revalidate=604800';
-  return reply(request, { schemaVersion: 1, data, attribution: hydatAttribution(station) }, 200, cache);
+  return reply(request, {
+    schemaVersion: 1,
+    data: { ...data, ...(coverage ? { coverage } : {}), ...(empty ? { coverageNote: coverageNote(series, year, coverage) } : {}) },
+    attribution: hydatAttribution(station),
+  }, 200, cache);
 }

@@ -52,13 +52,13 @@ const daily = {
   ],
 };
 
-function binding(response: (url: URL) => unknown = () => lookup) {
+function binding(response: (url: URL) => unknown = () => lookup, status = 200) {
   const calls: string[] = [];
   const fetcher = {
     fetch: async (request: Request) => {
       calls.push(request.url);
       return new Response(JSON.stringify(response(new URL(request.url))), {
-        status: 200, headers: { 'content-type': 'application/json' },
+        status, headers: { 'content-type': 'application/json' },
       });
     },
   } as unknown as Fetcher;
@@ -164,7 +164,14 @@ describe('public HYDAT bounds', () => {
     expect(response.status).toBe(status);
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(calls).toEqual([]);
-    expect(await response.json()).toHaveProperty('error');
+    const body = await response.json<Record<string, unknown>>();
+    expect(body).toMatchObject({
+      error: expect.any(String),
+      code: status === 404 ? 'NOT_FOUND' : 'INVALID_ARGUMENT',
+      correlationId: expect.stringMatching(/^req_/),
+      timestamp: expect.any(Number),
+    });
+    expect(response.headers.get('x-correlation-id')).toBe(body.correlationId);
   });
 
   it('caps a daily series at one calendar year', async () => {
@@ -174,13 +181,55 @@ describe('public HYDAT bounds', () => {
     const { fetcher } = binding(() => overflow);
     const response = await get(`/api/hydat/series/${station}?series=flow&year=1994`, fetcher);
     expect(response.status).toBe(502);
-    expect(await response.json()).toMatchObject({ error: 'hydat service returned an out-of-bounds series' });
+    expect(await response.json()).toMatchObject({
+      error: 'hydat service returned an out-of-bounds series', code: 'UPSTREAM_UNAVAILABLE',
+      correlationId: expect.stringMatching(/^req_/), timestamp: expect.any(Number),
+    });
   });
 
   it('fails closed when the DAT-05 binding is absent', async () => {
     const response = await get(`/api/hydat/station/${station}`);
     expect(response.status).toBe(503);
-    expect(await response.json()).toMatchObject({ error: 'hydat service unavailable' });
+    expect(await response.json()).toMatchObject({
+      error: 'hydat service unavailable', code: 'UPSTREAM_UNAVAILABLE',
+      correlationId: expect.stringMatching(/^req_/), timestamp: expect.any(Number),
+    });
+  });
+
+  it('answers an unknown station with the API envelope', async () => {
+    const { fetcher } = binding(() => ({ error: 'unknown station' }), 404);
+    const response = await get(`/api/hydat/station/${station}`, fetcher);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toMatchObject({
+      error: 'unknown station', code: 'NOT_FOUND',
+      correlationId: expect.stringMatching(/^req_/), timestamp: expect.any(Number),
+    });
+  });
+
+  it('explains an empty year with the station coverage bounds', async () => {
+    const { fetcher, calls } = binding((url) => url.pathname.endsWith('/daily') ? { ...daily, days: [] } : lookup);
+    const outside = await get(`/api/hydat/series/${station}?series=flow&year=1800`, fetcher);
+    expect(outside.status).toBe(200);
+    expect(await outside.json()).toMatchObject({
+      data: { station, series: 'flow', year: 1800, days: [], coverage: { firstYear: 1970, lastYear: 1994 },
+        coverageNote: expect.stringContaining('outside') },
+    });
+    expect(calls).toEqual([`${DAT_05_ORIGIN}/stations/${station}/daily?series=flow&year=1800`,
+      `${DAT_05_ORIGIN}/stations/${station}`]);
+    const inside = await get(`/api/hydat/series/${station}?series=flow&year=1994`, fetcher);
+    expect(await inside.json()).toMatchObject({
+      data: { year: 1994, days: [], coverage: { firstYear: 1970, lastYear: 1994 },
+        coverageNote: expect.stringContaining('published') },
+    });
+  });
+
+  it('still explains an empty year when coverage cannot be read', async () => {
+    const { fetcher } = binding((url) => url.pathname.endsWith('/daily') ? { ...daily, days: [] } : {});
+    const response = await get(`/api/hydat/series/${station}?series=flow&year=1994`, fetcher);
+    const body = await response.json<{ data: Record<string, unknown> }>();
+    expect(body.data).toMatchObject({ days: [], coverageNote: expect.stringContaining('could not be read') });
+    expect(body.data).not.toHaveProperty('coverage');
   });
 
   it('returns null for paths that are not HYDAT', async () => {
@@ -192,6 +241,7 @@ describe('public HYDAT bounds', () => {
     const response = await get(`/api/hydat/station/${station}`, fetcher, 'POST');
     expect(response.status).toBe(405);
     expect(response.headers.get('allow')).toContain('GET');
+    expect(await response.json()).toMatchObject({ code: 'METHOD_NOT_ALLOWED' });
   });
 });
 
