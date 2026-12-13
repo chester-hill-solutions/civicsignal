@@ -30,7 +30,7 @@ export async function loader({ context, request, params, url }: Route.LoaderArgs
   }
   const date = url.searchParams.get('date') ?? 'today';
   const wait = waitSeconds(url.searchParams.get('wait'));
-  const loaded = await loadSittingAnswer(env, params.workspaceId, {
+  const loaded = await loadSittingAnswer(env, {
     date, wait, etag: request.headers.get('if-none-match'),
   });
   if (loaded.status === 'unavailable') {

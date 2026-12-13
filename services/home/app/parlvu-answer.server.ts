@@ -8,7 +8,7 @@
  */
 import { readJsonBody } from '../../../src/http';
 import { isSittingAnswer, type SittingAnswer } from './parlvu-answer';
-import { workspaceApiRequest, type WorkspaceApiEnv } from './workspace-api.server';
+import { workspaceLiveRequest, type WorkspaceApiEnv } from './workspace-api.server';
 
 export type SittingLoad =
   | { status: 'ok'; answer: SittingAnswer; etag: string | null }
@@ -24,10 +24,9 @@ export interface SittingLoadOptions {
 
 export async function loadSittingAnswer(
   env: WorkspaceApiEnv,
-  workspaceId: string,
   options: SittingLoadOptions,
 ): Promise<SittingLoad> {
-  const request = workspaceApiRequest(env, workspaceId);
+  const request = workspaceLiveRequest(env);
   if (!request) return { status: 'unavailable' };
   const query: Record<string, string | number> = {};
   if (options.wait && options.wait > 0) query.wait = options.wait;

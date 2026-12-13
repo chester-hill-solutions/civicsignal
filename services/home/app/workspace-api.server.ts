@@ -75,5 +75,8 @@ export function workspaceApiRequest(env: WorkspaceApiEnv, workspaceId: string) {
  */
 export function workspaceLiveRequest(env: WorkspaceApiEnv) {
   const request = apiRequest(env, null);
-  return request ? (path: '/api/parlvu/live') => request(path) : null;
+  return request
+    ? (path: '/api/parlvu/live' | `/api/parlvu/sitting/${string}`,
+        query: Record<string, string | number> = {}, options: WorkspaceApiOptions = {}) => request(path, query, options)
+    : null;
 }

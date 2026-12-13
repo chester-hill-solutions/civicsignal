@@ -135,7 +135,7 @@ async function resolveSessionId(
 }
 
 async function loadAnswer(env: AppEnv, workspaceId: string, date: string) {
-  const loaded = await loadSittingAnswer(env, workspaceId, { date });
+  const loaded = await loadSittingAnswer(env, { date });
   return {
     answer: loaded.status === 'ok' ? loaded.answer : null,
     answerEtag: loaded.status === 'ok' ? loaded.etag : null,
