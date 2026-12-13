@@ -13,9 +13,8 @@ export const MAX_ACTIVE_KEYS = 10;
 /** Temporary keys live between one hour and thirty days. */
 export const MIN_TEMPORARY_KEY_MS = 60 * 60 * 1000;
 export const MAX_TEMPORARY_KEY_MS = 30 * 24 * 60 * 60 * 1000;
-/** Rotation overlap: a day by default, three days at most, zero revokes. */
-export const DEFAULT_ROTATE_OVERLAP_HOURS = 24;
-export const MAX_ROTATE_OVERLAP_HOURS = 72;
+import { DEFAULT_ROTATE_OVERLAP_HOURS, MAX_ROTATE_OVERLAP_HOURS } from './workspace-keys';
+export { DEFAULT_ROTATE_OVERLAP_HOURS, MAX_ROTATE_OVERLAP_HOURS };
 /** Audit rows older than this are pruned opportunistically on each write. */
 export const AUDIT_RETENTION_MS = 180 * 24 * 60 * 60 * 1000;
 

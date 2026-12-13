@@ -19,8 +19,9 @@ import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from 
 import { localeHref, useAppLanguage } from '../root';
 import { workspaceHref } from '../workspace-paths';
 import { workspaceReadError } from '../workspace.server';
+import { DEFAULT_ROTATE_OVERLAP_HOURS, MAX_ROTATE_OVERLAP_HOURS } from '../workspace-keys';
 import {
-  DEFAULT_ROTATE_OVERLAP_HOURS, KeyStoreError, listWorkspaceKeys, MAX_ROTATE_OVERLAP_HOURS,
+  KeyStoreError, listWorkspaceKeys,
   mintWorkspaceKey, revokeWorkspaceKey, rotateWorkspaceKey, type KeyErrorCode, type KeyReveal, type KeySummary,
 } from '../workspace-keys.server';
 import type { Route } from './+types/workspace-keys';
