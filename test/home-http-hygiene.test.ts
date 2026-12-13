@@ -1,9 +1,37 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, UNSAFE_ErrorResponseImpl } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ErrorBoundary } from '../services/home/app/root';
 import { errorPageCopy } from '../services/home/app/error-page-copy';
+
+// The Home entrypoint imports the react-router server build through a lazy
+// virtual module. Stub the render handler so the routes that run before
+// rendering can be exercised without a Vite build.
+vi.mock('react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-router')>();
+  return {
+    ...actual,
+    createRequestHandler: (() => async () => new Response('home app stub', {
+      status: 200,
+      headers: { 'Content-Type': 'text/html; charset=UTF-8' },
+    })) as unknown as typeof actual.createRequestHandler,
+    RouterContextProvider: (class {
+      private readonly values = new Map<unknown, unknown>();
+      set(key: unknown, value: unknown): void { this.values.set(key, value); }
+      get(key: unknown): unknown { return this.values.get(key); }
+    }) as unknown as typeof actual.RouterContextProvider,
+  };
+});
+
+import homeAppWorker from '../services/home/app-worker';
+import type { AppEnv } from '../services/home/app/env.server';
+
+const origin = 'https://civicsignal.test';
+
+function home(path: string, method = 'GET'): Promise<Response> {
+  return homeAppWorker.fetch(new Request(origin + path, { method }), {} as AppEnv);
+}
 
 describe('error page', () => {
   it('titles and explains a 404 in both languages', () => {
@@ -38,5 +66,17 @@ describe('error page', () => {
     expect(html).toContain('<h1>Page introuvable</h1>');
     expect(html).toContain('<p>Cette adresse ne correspond à aucune page de CivicSignal.</p>');
     expect(html).toContain('<a href="/">Retour</a>');
+  });
+});
+
+describe('HEAD on the Home-served root', () => {
+  it('mirrors GET / with no body', async () => {
+    const get = await home('/');
+    const head = await home('/', 'HEAD');
+    expect(get.status).toBe(200);
+    expect(head.status).toBe(200);
+    expect(head.headers.get('content-type')).toBe(get.headers.get('content-type'));
+    expect(head.headers.get('cache-control')).toBe(get.headers.get('cache-control'));
+    expect(await head.text()).toBe('');
   });
 });
