@@ -51,7 +51,8 @@ const previews: { path: string; config: Env; bindings?: Env }[] = [
 describe('public agent landing page', () => {
   it.each([
     { path: '/auth.md', expected: ['Authorization: Bearer', 'Every MCP request also requires the key',
-      'initialization and `tools/list`', 'civicsignal.retrieve', 'unknown, expired, or revoked keys'] },
+      'initialization and `tools/list`', 'civicsignal.retrieve', 'unknown, expired, or revoked keys',
+      '## Get access', '/sign-in', '/accept-invite', '/workspaces', 'There is no public self-signup'] },
     { path: '/docs/agents.md', expected: ['pre-alpha', 'Streamable HTTP', 'status `available`', 'Private staging archives',
       '`cite_provision`', '`statute_changes`', '`statute_lookup`', '`brief_topic`', '/api/pipelines', '/docs/pipelines.md'] },
   ])('serves the advertised guide $path anonymously on both deployments', async ({ path, expected }) => {

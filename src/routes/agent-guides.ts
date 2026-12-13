@@ -21,6 +21,13 @@ export function agentGuide(path: string, origin: string): string | undefined {
       '- HTTP 403 `WORKSPACE_DISABLED` means the workspace is disabled or suspended. HTTP 503 `AUTH_UNAVAILABLE` means the authentication backend could not be reached; retry.',
       `- Check ${manifest} for this deployment’s version, authentication details, pricing, and monthly allowance.`,
       '',
+      '## Get access',
+      '',
+      `1. Sign in at ${origin}/sign-in. CivicSignal staff use their Google Workspace account; email and password sign-in is available only where the operator has enabled it.`,
+      `2. Join a workspace. A workspace owner or admin adds you using your verified CivicSignal email, or sends an invitation link for ${origin}/accept-invite. There is no public self-signup.`,
+      `3. Get a key. Workspace owners and admins manage keys at ${origin}/workspaces → API keys when self-serve keys are enabled; otherwise ask the operator to provision a workspace key.`,
+      '4. Send the key as `Authorization: Bearer <workspace API key>`. The raw key is shown once, so store it in a secret manager.',
+      '',
       `[Agent guide](${origin}${AGENT_GUIDE})`,
       '',
     ].join('\n');

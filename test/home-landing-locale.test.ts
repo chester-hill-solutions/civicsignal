@@ -13,6 +13,8 @@ describe('landing page locale', () => {
     expect(html).toContain('<html lang="en">');
     expect(html).toContain('Canadian policy research, with sources.');
     expect(html).toContain('Skip to main content');
+    expect(html).toContain('Get access');
+    expect(html).toContain('href="https://civicsignal.test/auth.md#get-access"');
     expect(html).not.toContain('La recherche sur les politiques canadiennes');
   });
 
@@ -27,6 +29,7 @@ describe('landing page locale', () => {
       'Ressources pour agents',
       'Instructions pour agents',
       'Capacités du service (JSON)',
+      'Obtenir l’accès',
       'Documentation pour développeurs',
       'Approvisionnement',
       'Connexion',
@@ -46,6 +49,7 @@ describe('landing page locale', () => {
       'href="https://civicsignal.test/llms.txt"',
       'href="https://civicsignal.test/.well-known/civicsignal.json"',
       'href="https://civicsignal.test/auth.md"',
+      'href="https://civicsignal.test/auth.md#get-access"',
       'href="/docs"',
       'href="/procurement"',
       'href="/sign-in"',
