@@ -277,6 +277,7 @@ export function landingPageResponse(correlationId: string, options: LandingOptio
   return new Response(renderLanding(options), {
     headers: {
       ...securityHeaders(),
+      'Cache-Control': 'public, max-age=300',
       'Content-Type': 'text/html; charset=UTF-8',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
       ...(options.discovery && { Link: `<${options.discovery.instructions}>; rel="help"` }),
