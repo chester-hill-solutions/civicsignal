@@ -4,7 +4,7 @@
   "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
   "summary": {
     "verifiedFamilies": 7,
-    "degradedFamilies": 2,
+    "degradedFamilies": 3,
     "verifiedIds": [
       "health-canada-notices-of-compliance",
       "canadabuys-tender-notices",
@@ -15,7 +15,6 @@
       "parliament"
     ],
     "pendingIds": [
-      "institution-coverage",
       "federal-web-archive"
     ]
   },
@@ -96,6 +95,19 @@
         "status": "complete",
         "receiptKey": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1796740200000.json"
       }
+    },
+    {
+      "id": "institution-coverage-1797091200000",
+      "kind": "institution-coverage",
+      "collection": "institution-coverage",
+      "receipt": null,
+      "status": "errored",
+      "reason": "Refresh institution-coverage-1797091200000 status is errored (verifier, both attempts, empty output). Instance error: Coverage container failed: Coverage reducer exited with status 1 on pdftotext version 26.01.0: HTML acquisition is not bound to the current immutable publisher inventory.",
+      "lastGood": {
+        "instanceId": "institution-coverage-1796792940000",
+        "status": "degraded",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1796792940000.json"
+      }
     }
   ],
   "pending": [
@@ -109,5 +121,6 @@
       "reason": "GOV-24: next recurring slot 2026-12-13 17:00-23:00 UTC, operator-scheduled and capped at one per 24h. Not forced.",
       "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
     }
-  ]
+  ],
+  "note": " Sweep addendum 2026-12-13T02:01Z: no new binding publication occurrences without receipts (17 in window, all receipted); parliament-1797080400000 already receipted; institution-coverage-1797091200000 errored - verifier attempted twice, BOTH ATTEMPTS WROTE EMPTY FILES (reason: Refresh ... status is errored). Generation-skew fix and standard-3 disk are deployed; next scheduled run 2026-12-19T16:00Z is the proof."
 }
