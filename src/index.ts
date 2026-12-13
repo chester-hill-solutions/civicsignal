@@ -247,7 +247,11 @@ function publicResponse(request: Request, url: URL, env: Env, origin: string | n
 async function publicGet(url: URL, env: Env, origin: string | null, correlationId: string): Promise<Response> {
   switch (url.pathname) {
     case '/': return agentLandingResponse(correlationId, await deploymentCapabilities(env, url.origin));
-    case '/health': return jsonResponse({ ok: true, product: env.PRODUCT_NAME ?? 'CivicSignal' }, env, origin, correlationId);
+    case '/health': {
+      const health = jsonResponse({ ok: true, product: env.PRODUCT_NAME ?? 'CivicSignal' }, env, origin, correlationId);
+      health.headers.set('Cache-Control', 'no-store');
+      return health;
+    }
     case '/.well-known/civicsignal.json': return capabilitiesResponse(env, url.origin, correlationId);
     case AGENT_GUIDE:
     case AUTH_GUIDE:
@@ -264,9 +268,17 @@ async function publicGet(url: URL, env: Env, origin: string | null, correlationI
     case HANSARD_OPENAPI_PATH: return jsonResponse(hansardOpenApi(), env, origin, correlationId);
     case GAZETTE_OPENAPI_PATH: return jsonResponse(gazetteOpenApi(), env, origin, correlationId);
     case WRITTEN_QUESTIONS_OPENAPI_PATH: return jsonResponse(writtenQuestionOpenApi(), env, origin, correlationId);
-    case CORE_OPENAPI_PATH: return jsonResponse(coreOpenApi(url.origin), env, origin, correlationId);
+    case CORE_OPENAPI_PATH: {
+      const openapi = jsonResponse(coreOpenApi(url.origin), env, origin, correlationId);
+      openapi.headers.set('Cache-Control', 'public, max-age=300');
+      return openapi;
+    }
     default: return new Response(llmsTxt(await deploymentCapabilities(env, url.origin)), {
-      headers: { 'content-type': 'text/plain; charset=UTF-8', ...corsHeaders(env, origin, correlationId) },
+      headers: {
+        'content-type': 'text/plain; charset=UTF-8',
+        'Cache-Control': 'public, max-age=300',
+        ...corsHeaders(env, origin, correlationId),
+      },
     });
   }
 }

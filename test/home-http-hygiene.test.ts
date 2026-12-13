@@ -24,6 +24,7 @@ vi.mock('react-router', async (importOriginal) => {
   };
 });
 
+import worker from '../src/index';
 import homeAppWorker from '../services/home/app-worker';
 import type { AppEnv } from '../services/home/app/env.server';
 
@@ -31,6 +32,12 @@ const origin = 'https://civicsignal.test';
 
 function home(path: string, method = 'GET'): Promise<Response> {
   return homeAppWorker.fetch(new Request(origin + path, { method }), {} as AppEnv);
+}
+
+function api(path: string, method = 'GET'): Promise<Response> {
+  return worker.fetch(new Request(origin + path, { method }), {}, {
+    waitUntil() {}, passThroughOnException() {}, props: {},
+  });
 }
 
 describe('error page', () => {
@@ -78,5 +85,28 @@ describe('HEAD on the Home-served root', () => {
     expect(head.headers.get('content-type')).toBe(get.headers.get('content-type'));
     expect(head.headers.get('cache-control')).toBe(get.headers.get('cache-control'));
     expect(await head.text()).toBe('');
+  });
+});
+
+describe('public cache policy', () => {
+  it('serves the landing page as a short public cache', async () => {
+    for (const path of ['/', '/?lang=fr']) {
+      const response = await home(path);
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get('cache-control'), path).toBe('public, max-age=300');
+    }
+  });
+
+  it.each(['/llms.txt', '/.well-known/civicsignal.json', '/api/openapi.json'])(
+    'serves %s as a short public cache', async (path) => {
+      const response = await api(path);
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get('cache-control'), path).toBe('public, max-age=300');
+    });
+
+  it('never caches the health check', async () => {
+    const response = await api('/health');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
   });
 });

@@ -201,7 +201,11 @@ export async function deploymentCapabilities(env: Env, origin: string): Promise<
 
 export async function capabilitiesResponse(env: Env, origin: string, correlationId: string): Promise<Response> {
   return new Response(JSON.stringify(await deploymentCapabilities(env, origin), null, 2), {
-    headers: { 'content-type': 'application/json; charset=UTF-8', ...corsHeaders(env, null, correlationId) },
+    headers: {
+      'content-type': 'application/json; charset=UTF-8',
+      'Cache-Control': 'public, max-age=300',
+      ...corsHeaders(env, null, correlationId),
+    },
   });
 }
 
