@@ -1,4 +1,5 @@
 import { landingPageResponse } from '../../src/routes/landing-page';
+import { languageFromParams } from './app/language-path';
 import { homeSecurityHeaders } from './security-headers';
 
 /**
@@ -20,7 +21,9 @@ export default {
 
     const origin = url.origin;
     const discovery = { instructions: `${origin}/llms.txt`, capabilities: `${origin}/.well-known/civicsignal.json` };
-    const page = landingPageResponse(crypto.randomUUID(), { apiOrigin: origin, discovery });
+    const page = landingPageResponse(crypto.randomUUID(), {
+      apiOrigin: origin, discovery, language: languageFromParams(url.searchParams),
+    });
     return request.method === 'HEAD' ? new Response(null, { headers: page.headers }) : page;
   },
 } satisfies ExportedHandler;
