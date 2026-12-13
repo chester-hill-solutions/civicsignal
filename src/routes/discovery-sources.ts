@@ -16,6 +16,7 @@ import { HANSARD_OPENAPI_PATH, HANSARD_PATHS } from './hansard-contract';
 import { PARLIAMENT_OPENAPI_PATH } from './parliament-catalogue';
 import { WRITTEN_QUESTIONS_OPENAPI_PATH } from './written-questions-contract';
 import { SOURCE_FEED_PATHS } from './source-feed-contract';
+import { HYDAT_EXAMPLE_STATION, HYDAT_SOURCE_ID, hydatSeriesPath, hydatStationPath } from './hydat-contract';
 import freshwaterStudy from '../../preview/committees/envi-freshwater.json';
 
 export interface DiscoveryEdition {
@@ -169,6 +170,23 @@ function directory({ env, accessReady }: DiscoveryContext) {
     r => requestPath('/api/organizations', { lang: r.language, q: r.language === 'fr' ? 'Emploi' : 'Employment' })));
 }
 
+/**
+ * HYDAT is served keylessly by the Home surface, so it needs no workspace
+ * authentication; the release id is returned with each response, not here.
+ */
+function hydat(): DiscoverySource {
+  return {
+    id: HYDAT_SOURCE_ID,
+    name: 'HYDAT historical hydrometric data',
+    status: 'available',
+    question: 'What was the daily flow or level at a hydrometric station in a given year?',
+    editions: [
+      { scope: HYDAT_EXAMPLE_STATION, language: 'en', request: hydatStationPath(HYDAT_EXAMPLE_STATION) },
+      { scope: HYDAT_EXAMPLE_STATION, language: 'en', request: hydatSeriesPath(HYDAT_EXAMPLE_STATION, 'flow', 1994) },
+    ],
+  };
+}
+
 function hansard({ env, accessReady }: DiscoveryContext, chamber: keyof typeof HANSARD_PATHS) {
   return inspect(definition(hansardPolicy(chamber).id, chamber === 'house' ? 'House Hansard' : 'Senate Hansard',
       'What did members say about apprenticeship in debate?', HANSARD_OPENAPI_PATH), env.HANSARD_PREVIEW === 'on', accessReady, async () => {
@@ -234,7 +252,7 @@ export function discoverSources(context: DiscoveryContext) {
     consultations(context), departmentalPublications(context), committees(context), committeeCalls(context),
     parliament(context), writtenQuestions(context), directory(context),
     hansard(context, 'house'), hansard(context, 'senate'), gazetteIssues(context), billTrace(context), freshwater(context),
-    changes(context, 'gazette'), changes(context, 'house'), changes(context, 'senate'),
+    changes(context, 'gazette'), changes(context, 'house'), changes(context, 'senate'), hydat(),
   ]);
 }
 

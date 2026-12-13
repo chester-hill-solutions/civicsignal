@@ -7,6 +7,7 @@ import { corsHeaders } from '../http';
 import { CIVICSIGNAL_VERSION } from '../product-version';
 import type { Env } from '../types';
 import { discoveryContext, discoverSources, statuteSource, type DiscoverySource } from './discovery-sources';
+import { HYDAT_ENDPOINTS, HYDAT_SOURCE_ID } from './hydat-contract';
 import { apprenticeshipQuestions, type ResearchQuestion } from './discovery-questions';
 import { AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_DOC } from './agent-guides';
 import { MCP_TOOL_DESCRIPTIONS } from '../mcp/tool-descriptions';
@@ -101,7 +102,9 @@ export function advertisedMcpTools(env: Env, retrieval: Capabilities['retrieval'
 }
 
 function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Capabilities['retrieval'], authReady: boolean) {
-  const endpoints: Capabilities['endpoints'] = [];
+  // HYDAT is public and keyless: its parameterized routes are declared from the
+  // shared contract rather than derived from an example edition.
+  const endpoints: Capabilities['endpoints'] = HYDAT_ENDPOINTS.map(({ path, description }) => ({ path, description }));
   if (retrieval.exactCitations) {
     endpoints.push({ path: '/api/statutes', description: retrieval.semantic ? 'Look up a federal provision or search by topic.' : 'Look up an exact federal act and section.' });
     endpoints.push({ path: '/api/brief', description: 'Federal statute brief with explicit unavailable and excluded coverage. Exact citations are resolved structurally.' });
@@ -120,6 +123,8 @@ function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Cap
   }
   const listed = new Set(endpoints.map(endpoint => endpoint.path));
   for (const source of sources) {
+    // HYDAT's endpoints are declared above; its editions are examples.
+    if (source.id === HYDAT_SOURCE_ID) continue;
     for (const edition of source.editions) {
       const path = edition.request.split('?')[0];
       if (path && !listed.has(path)) {

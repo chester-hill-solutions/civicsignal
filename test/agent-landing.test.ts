@@ -79,7 +79,9 @@ describe('public agent landing page', () => {
     expect(html).toContain('Authorization: Bearer &lt;workspace API key&gt;');
     expect(html).toContain('<code>/mcp</code>');
     expect(html).toContain('curl "$CIVICSIGNAL_URL/.well-known/civicsignal.json"');
-    expect(html).not.toContain('Available HTTP sources');
+    // HYDAT is public and keyless, so it is listed even with no API bindings.
+    expect(html).toContain('Available HTTP sources');
+    expect(html).toContain('<li>HYDAT historical hydrometric data</li>');
     expect(html).not.toContain('/openapi.json');
     expect(html).not.toContain('<script');
     for (const path of ['/docs', '/procurement', '/sign-in']) {
@@ -147,7 +149,10 @@ describe('public agent landing page', () => {
     const enabled = await request('/', 'GET', { ...config, ...bindings });
     const html = await enabled.text();
     expect(html).not.toContain(`href="${path}"`);
-    expect(html).not.toContain('href="#sources"');
+    // HYDAT is public and keyless, so a sources section exists even when every
+    // preview source is withheld; only the withheld path must be absent.
+    expect(html).toContain('href="#sources"');
+    expect(html).toContain('HYDAT historical hydrometric data');
     expect(html).toContain('href="#http-example"');
 
     const resource = await request(path);

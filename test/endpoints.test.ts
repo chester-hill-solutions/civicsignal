@@ -33,6 +33,7 @@ import type { Env } from '../src/types';
 import { testD1 } from './helpers/d1';
 import { acquiredParliamentInventory, acquiredWrittenCoverage, archivedSenateVote } from './helpers/parliament-archives';
 import { ErrorEnvelopeSchema } from '../src/http';
+import { HYDAT_ENDPOINTS } from '../src/routes/hydat-contract';
 import { prepareWorkspaceKey } from '../src/key-operations';
 import { workspaceStatuteLookup } from '../services/home/app/workspace-statute.server';
 import { COMPACT_CORPUS_SCHEMA, COMPACT_STATUTE_COLUMNS, INSERT_COMPACT_STATUTE_SQL, applyCompactRestorePage, compactPageDigest } from '../src/corpora/compact-restore';
@@ -1764,7 +1765,9 @@ describe('HTTP and MCP access and metering', () => {
     expect(match.status).toBe(503);
     const capabilities = await fixture.send('/.well-known/civicsignal.json', {}, false);
     const capabilityBody = await capabilities.text();
-    expect(JSON.parse(capabilityBody)).toMatchObject({ endpoints: [], mcp: { tools: [{ name: 'list_publication_pipelines' }] } });
+    const capability = JSON.parse(capabilityBody) as { endpoints: { path: string }[] };
+    expect(capability.endpoints.map((endpoint) => endpoint.path)).toEqual(HYDAT_ENDPOINTS.map((endpoint) => endpoint.path));
+    expect(capability).toMatchObject({ mcp: { tools: [{ name: 'list_publication_pipelines' }] } });
     for (const path of ['/api/workspace/feed', '/api/workspace/related', '/api/workspace/record'])
       expect(capabilityBody).not.toContain(path);
     expect(await (await fixture.rpc('tools/list')).text()).not.toContain('cite_provision');
