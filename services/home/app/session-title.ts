@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createElement, type ReactNode } from 'react';
 import type { AppLanguage } from './language-path';
 
 /**
@@ -12,5 +12,5 @@ import type { AppLanguage } from './language-path';
  */
 export function sourceTitle(title: string | null, language: AppLanguage, fallback: string): ReactNode {
   if (title === null) return fallback;
-  return language === 'fr' ? <span lang="en">{title}</span> : title;
+  return language === 'fr' ? createElement('span', { lang: 'en' }, title) : title;
 }
