@@ -553,7 +553,7 @@ export function TranscriptPanel({ read, toggle = [], activeTrack, playerUrl, ses
         <time dateTime={`PT${Math.floor(read.transcript.coverage.publishedThroughMs / 1_000)}S`}>
           {formatClock(read.transcript.coverage.publishedThroughMs)}
         </time>
-        {' · '}{Math.round(read.transcript.coverage.transcribedMs / 60_000)} {t.coverage.minutes}
+        {' · '}{Math.floor(read.transcript.coverage.transcribedMs / 60_000)} {t.coverage.minutes}
         {!read.transcript.coverage.complete && ` · ${t.coverage.status[read.transcript.coverage.runStatus]}`}
       </p>
       <div className="parlvu-follow-bar">

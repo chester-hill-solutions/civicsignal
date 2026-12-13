@@ -195,6 +195,50 @@ describe('capture-store read path', () => {
     }
   });
 
+  it('reports the published edge against the audio total, not the capture total', async () => {
+    const h = captureHarness();
+    try {
+      // The 2026-12-13 UAT sitting: 5:24:08 of audio captured, 3:04:48 published.
+      h.insertRun({ status: 'complete', audio_ms: 19_424_860, published_through_ms: 11_088_210 });
+      h.insertSegment(1, 0, 11_000_000, 'A long passage from the sitting.');
+      h.insertSegment(2, 11_000_000, 11_088_210, 'Thank you.');
+      const result = await loadParlvuCaptions({ db: h.db, sessionId: SESSION, uiLanguage: 'en', now: NOW });
+      expect(result.read.state).toBe('ready');
+      if (result.read.state !== 'ready') throw new Error('expected ready');
+      expect(result.read.transcript.coverage).toEqual({
+        transcribedMs: 11_088_210,
+        publishedThroughMs: 11_088_210,
+        audioMs: 19_424_860,
+        partial: true,
+        complete: false,
+        runStatus: 'complete',
+      });
+    } finally {
+      h.close();
+    }
+  });
+
+  it('is complete when the published edge reaches the audio total', async () => {
+    const h = captureHarness();
+    try {
+      h.insertRun({ status: 'complete', audio_ms: 34_881_994, published_through_ms: 34_881_994 });
+      h.insertSegment(1, 0, 34_881_994, 'The whole sitting, transcribed.');
+      const result = await loadParlvuCaptions({ db: h.db, sessionId: SESSION, uiLanguage: 'en', now: NOW });
+      expect(result.read.state).toBe('ready');
+      if (result.read.state !== 'ready') throw new Error('expected ready');
+      expect(result.read.transcript.coverage).toEqual({
+        transcribedMs: 34_881_994,
+        publishedThroughMs: 34_881_994,
+        audioMs: 34_881_994,
+        partial: false,
+        complete: true,
+        runStatus: 'complete',
+      });
+    } finally {
+      h.close();
+    }
+  });
+
   it('reports no run as not-available, a missing binding as degraded, and a missing table as degraded', async () => {
     const h = captureHarness();
     try {

@@ -76,11 +76,15 @@ export interface ParlvuCaptionTrackInfo {
   updatedAt: number;
 }
 
+/** Coverage is complete within this fraction of the audio, never rounded up. */
+export const PARLVU_COVERAGE_COMPLETE_RATIO = 0.995;
+
 /**
- * Coverage is never rounded up. `transcribedMs` is the audio capture actually
- * transcribed; `publishedThroughMs` is the live edge on the player clock. A
- * run that has not completed is always partial, even if its last segment is
- * close to the live edge.
+ * Coverage is never rounded up. `transcribedMs` is how far the published
+ * transcript actually reaches (the published-through edge, never the capture
+ * run's audio total); `audioMs` is the audio that exists for the event. A run
+ * that has not completed is always partial, even if its last segment is close
+ * to the live edge.
  */
 export interface ParlvuCaptionCoverage {
   transcribedMs: number;
@@ -312,16 +316,22 @@ export function buildTranscriptView(args: {
   language: ParlvuCaptionLanguage;
   generatedAt: number;
   runStatus: ParlvuCaptionRunStatus;
-  transcribedMs: number;
+  /** The capture run's audio total: the audio that exists for the event. */
+  audioMs: number;
   publishedThroughMs: number | null;
   segments: readonly unknown[];
 }): ParlvuTranscriptView | null {
   const segments = normalizeCaptionSegments(args.segments);
   if (segments.length === 0) return null;
   const lastEnd = segments[segments.length - 1].endMs;
-  const transcribedMs = Math.max(0, Math.round(args.transcribedMs));
+  const audioMs = Math.max(0, Math.round(args.audioMs));
+  // The published-through edge is how far the transcript reaches: the capture's
+  // marker, never before the last cue that is actually shown.
   const publishedThroughMs = Math.max(0, Math.round(args.publishedThroughMs ?? lastEnd), lastEnd);
-  const complete = args.runStatus === 'complete';
+  const transcribedMs = publishedThroughMs;
+  const complete = args.runStatus === 'complete'
+    && audioMs > 0
+    && transcribedMs >= audioMs * PARLVU_COVERAGE_COMPLETE_RATIO;
   return {
     schemaVersion: PARLVU_CAPTION_SCHEMA_VERSION,
     sessionId: args.sessionId,
@@ -333,7 +343,7 @@ export function buildTranscriptView(args: {
     coverage: {
       transcribedMs,
       publishedThroughMs,
-      audioMs: transcribedMs,
+      audioMs,
       partial: !complete,
       complete,
       runStatus: args.runStatus,

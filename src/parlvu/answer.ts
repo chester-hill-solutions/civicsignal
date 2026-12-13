@@ -10,6 +10,7 @@
  * verbatim: this module never writes prose. The only generated text in the
  * response is state and coverage copy, never a claim about what was said.
  */
+import { PARLVU_COVERAGE_COMPLETE_RATIO } from './captions';
 import type { ParlvuChannelKind } from './discovery.server';
 import type { ParlvuStatus } from './parse';
 import { clockFromMs, torontoWallToMs } from './time';
@@ -415,7 +416,7 @@ export function computeCoverage(input: CoverageInput): SittingCoverage {
   const transcribedMs = coverageTranscribedMs(input);
   const percent = audioMs > 0 ? Math.min(1, transcribedMs / audioMs) : (transcribedMs > 0 ? 1 : 0);
   const ended = input.state === 'ended-awaiting-hansard' || input.state === 'hansard-published';
-  const complete = ended && (input.audioEndKnown ?? true) && percent >= 0.995;
+  const complete = ended && (input.audioEndKnown ?? true) && percent >= PARLVU_COVERAGE_COMPLETE_RATIO;
   return {
     track: input.segments[0]?.track ?? null,
     transcribedMs,
@@ -426,7 +427,7 @@ export function computeCoverage(input: CoverageInput): SittingCoverage {
     audioMinutes: Math.floor(audioMs / 60_000),
     percent,
     complete,
-    partial: !complete && (transcribedMs > 0 || audioMs > 0),
+    partial: !complete,
     transcribedToMs: input.liveEdgeMs,
     transcribedToClock: input.liveEdgeMs === null ? null : clockFromMs(input.liveEdgeMs),
     audioClock: clockFromMs(audioMs),

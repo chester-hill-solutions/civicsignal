@@ -97,6 +97,39 @@ describe('coverage honesty', () => {
     expect(coverage.partial).toBe(false);
   });
 
+  it('derives percent and completion from the published edge, never the capture total', () => {
+    // The 2026-12-13 UAT sitting: the capture run transcribed 5:24:08 of audio
+    // but published only through 3:04:48, so the answer must say partial.
+    const ended = session({ status: 'adjourned', actualEndAt: '2026-12-09T17:05:46' });
+    const segments = [segment(0, 11_088_210, 'The published transcript')];
+    const coverage = computeCoverage({
+      session: ended, segments, state: 'ended-awaiting-hansard',
+      liveEdgeMs: 11_088_210, expectedLiveMs: 11_146_000,
+      transcribedMs: 11_088_210, audioMs: 11_146_000, audioEndKnown: true,
+    });
+    expect(coverage.transcribedMs).toBe(11_088_210);
+    expect(coverage.audioMs).toBe(11_146_000);
+    expect(coverage.percent).toBeCloseTo(11_088_210 / 11_146_000, 8);
+    expect(coverage.complete).toBe(false);
+    expect(coverage.partial).toBe(true);
+    expect(coverage.transcribedToMs).toBe(11_088_210);
+  });
+
+  it('is complete when the published edge reaches the sitting audio', () => {
+    const ended = session({ status: 'adjourned', actualEndAt: '2026-12-09T15:00:00' });
+    const segments = [segment(0, 3_600_000, 'The whole sitting')];
+    const coverage = computeCoverage({
+      session: ended, segments, state: 'ended-awaiting-hansard',
+      liveEdgeMs: 3_600_000, expectedLiveMs: 3_600_000,
+      transcribedMs: 3_600_000, audioMs: 3_600_000, audioEndKnown: true,
+    });
+    expect(coverage.transcribedMs).toBe(3_600_000);
+    expect(coverage.audioMs).toBe(3_600_000);
+    expect(coverage.percent).toBe(1);
+    expect(coverage.complete).toBe(true);
+    expect(coverage.partial).toBe(false);
+  });
+
   it('shows a live answer as partial while audio keeps growing', () => {
     const live = session();
     const segments = [segment(0, 20 * 60_000, 'Twenty minutes so far')];

@@ -84,8 +84,9 @@ R2 area is untouched and remains the capture team's business. Home's old
 
 ## 3. Coverage is never rounded up
 
-`caption_run.audio_ms` is the audio capture actually transcribed;
-`published_through_ms` is the live edge. The public view carries:
+`caption_run.audio_ms` is the audio that exists for the event;
+`published_through_ms` is how far the transcript has actually published. The
+public view carries:
 
 ```json
 {
@@ -100,8 +101,13 @@ R2 area is untouched and remains the capture team's business. Home's old
 }
 ```
 
-- `complete` is true only when the capture run itself is `complete`. A running
-  run is always `partial`, even if its newest cue is close to the live edge.
+- `transcribedMs` is the published-through edge (`published_through_ms`, never
+  before the last cue shown). It is never the capture run's `audio_ms`.
+- `audioMs` is `caption_run.audio_ms`: the audio that exists for the event.
+- `complete` is true only when the capture run is `complete` and the published
+  edge reaches at least 99.5% of `audioMs`. A running run is always `partial`,
+  even if its newest cue is close to the live edge; a completed run whose
+  transcript ends early is `partial` too.
 - The panel always prints "Partial transcript - transcribed through HH:MM:SS ·
   N minutes transcribed · capture running" while partial, and the complete
   sentence only when the run completed.

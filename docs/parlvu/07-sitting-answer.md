@@ -38,7 +38,7 @@ One row per event + date + track. The answer reads:
 | `media_start_at` | Player 0 in America/Toronto wall time. |
 | `pre_roll_ms` | Recorded, not re-applied: `caption_segment.start_ms` is already player time. |
 | `published_through_ms` | The live edge on the player clock. |
-| `audio_ms` | Audio transcribed, used as `coverage.transcribedMs`. |
+| `audio_ms` | Audio total for the run; the public transcript's `coverage.audioMs`, never the transcribed edge. |
 | `speech_ms`, `segments` | Diagnostics only. |
 | `first_published_at`, `updated_at`, `ended_at` | Provenance; `ended_at` is not treated as the House adjourning. |
 
@@ -101,14 +101,15 @@ even when no row changes.
 `transcribedMinutes`, `audioSeconds`, `audioMinutes`, `percent`, `partial` and
 `complete`.
 
-- `transcribedMs` is `caption_run.audio_ms` (falling back to the sum of segment
-  durations). It is the audio the transcript actually covers.
+- `transcribedMs` is the live edge (`published_through_ms`, or the newest
+  segment's end). It is how far the transcript actually reaches, never
+  `caption_run.audio_ms`.
 - `audioMs` is the sitting audio so far: the wall-clock live position while
   live, the actual end when ended, less the sitting start on the player clock.
-- `complete` is true only when the sitting has ended and at least 99.5% of the
-  audio is covered. A live answer is never complete.
-- `partial` is stated whenever coverage is below complete, including when there
-  are zero segments.
+- `percent` is `transcribedMs / audioMs`, clamped to 0..1.
+- `complete` is true only when the sitting has ended, the audio end is known,
+  and at least 99.5% of the audio is covered. A live answer is never complete.
+- `partial` is `!complete`.
 - The UI prints "transcribed to HH:MM:SS, N seconds behind live" while live and
   "X of Y minutes of audio" with an explicit "partial transcript" label.
 
