@@ -430,13 +430,14 @@ interface CoverageFor {
 
 function coverageFor(input: CoverageFor) {
   const { primary, segments, run, state, liveEdgeMs, expected } = input;
-  const transcribedMs = run ? run.audioMs
-    : segments.reduce((total, segment) => total + Math.max(0, segment.endMs - segment.startMs), 0);
   const liveAudioMs = state === 'live' || state === 'captions-stalled'
     ? (expected === null ? null : Math.max(0, expected)) : null;
   return computeCoverage({
     session: primary, segments, state, liveEdgeMs, expectedLiveMs: expected,
-    transcribedMs, audioMs: liveAudioMs,
+    // The transcript reaches the live edge (published through, or the newest
+    // segment end), never the capture run's audio total.
+    transcribedMs: liveEdgeMs,
+    audioMs: liveAudioMs,
     audioEndKnown: primary.actualEndAt !== null || run?.status === 'complete',
   });
 }

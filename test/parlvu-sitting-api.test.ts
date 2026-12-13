@@ -94,7 +94,7 @@ describe('sitting answer endpoint (capture-service fixture)', () => {
     const h = harness();
     try {
       seedSession(h.civic.sqlite);
-      seedRun(h.captions.sqlite, { publishedThroughMs: 1_140_000, audioMs: 100_000, segments: 2 });
+      seedRun(h.captions.sqlite, { publishedThroughMs: 1_140_000, audioMs: 1_200_000, segments: 2 });
       seedSegment(h.captions.sqlite, { seq: 1, startMs: 900_000, endMs: 960_000,
         text: 'Does the minister agree that the housing program is failing the families it was meant to serve?' });
       seedSegment(h.captions.sqlite, { seq: 2, startMs: 1_100_000, endMs: 1_140_000,
@@ -116,7 +116,7 @@ describe('sitting answer endpoint (capture-service fixture)', () => {
       expect(body.behindSeconds).toBe(60);
       expect(body.coverage.partial).toBe(true);
       expect(body.coverage.complete).toBe(false);
-      expect(body.coverage.transcribedSeconds).toBe(100);
+      expect(body.coverage.transcribedSeconds).toBe(1140);
       expect(body.liveEdge).toMatchObject({ ms: 1_140_000 });
       expect(body.highlights.length).toBeGreaterThan(0);
       expect(body.highlights.every((highlight: { transcript: string }) => highlight.transcript === 'asr')).toBe(true);
@@ -199,6 +199,52 @@ describe('sitting answer endpoint (capture-service fixture)', () => {
       expect(body.coverage.complete).toBe(false);
       expect(body.coverage.partial).toBe(true);
       expect(body.notices.en).toContain('only record so far');
+    } finally {
+      h.close();
+    }
+  });
+
+  it('reports the published edge against the sitting audio, not the capture total', async () => {
+    const h = harness();
+    try {
+      // The 2026-12-13 UAT sitting: the capture run transcribed 5:24:08 but the
+      // transcript ends at 3:04:48, inside a 3:05:46 sitting window.
+      seedSession(h.civic.sqlite, { status: 'adjourned', actualEndAt: '2026-12-09T17:05:46' });
+      seedRun(h.captions.sqlite, { status: 'complete', publishedThroughMs: 11_088_210, audioMs: 19_424_860,
+        segments: 2, endedAt: NOW - 60_000 });
+      seedSegment(h.captions.sqlite, { seq: 1, startMs: 0, endMs: 11_000_000,
+        text: 'A long passage from the sitting, transcribed by the capture service.' });
+      seedSegment(h.captions.sqlite, { seq: 2, startMs: 11_000_000, endMs: 11_088_210, text: 'Thank you.' });
+      const response = await call(envFor(h.civic.db, h.captions.db));
+      const body = await response.json() as any;
+      expect(body.state).toBe('ended-awaiting-hansard');
+      expect(body.coverage.transcribedMs).toBe(11_088_210);
+      expect(body.coverage.audioMs).toBe(11_146_000);
+      expect(body.coverage.percent).toBeCloseTo(11_088_210 / 11_146_000, 8);
+      expect(body.coverage.complete).toBe(false);
+      expect(body.coverage.partial).toBe(true);
+      expect(body.coverage.transcribedToMs).toBe(11_088_210);
+      expect(body.coverage.transcribedToClock).toBe('03:04:48');
+    } finally {
+      h.close();
+    }
+  });
+
+  it('is complete when the published edge reaches the sitting audio', async () => {
+    const h = harness();
+    try {
+      seedSession(h.civic.sqlite, { status: 'adjourned', actualEndAt: '2026-12-09T17:05:46' });
+      seedRun(h.captions.sqlite, { status: 'complete', publishedThroughMs: 11_146_000, audioMs: 11_146_000,
+        segments: 1, endedAt: NOW - 60_000 });
+      seedSegment(h.captions.sqlite, { seq: 1, startMs: 0, endMs: 11_146_000,
+        text: 'The whole sitting, transcribed for the test.' });
+      const response = await call(envFor(h.civic.db, h.captions.db));
+      const body = await response.json() as any;
+      expect(body.coverage.transcribedMs).toBe(11_146_000);
+      expect(body.coverage.audioMs).toBe(11_146_000);
+      expect(body.coverage.percent).toBe(1);
+      expect(body.coverage.complete).toBe(true);
+      expect(body.coverage.partial).toBe(false);
     } finally {
       h.close();
     }

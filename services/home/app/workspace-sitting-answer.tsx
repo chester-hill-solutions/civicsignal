@@ -228,7 +228,7 @@ function CoverageBlock({ coverage, liveEdge, behind, language }: {
 }) {
   const t = answerCopy[language];
   const transcribed = minutes(coverage.transcribedSeconds);
-  const audio = Math.max(transcribed, minutes(coverage.audioSeconds));
+  const audio = minutes(coverage.audioSeconds);
   const line = coverage.transcribedMs === 0 ? t.noCaptions
     : t.coverage(transcribed, audio, coverage.transcribedToClock ?? '—');
   return <>

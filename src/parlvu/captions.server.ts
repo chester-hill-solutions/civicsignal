@@ -288,7 +288,7 @@ export async function loadParlvuCaptions(options: {
     language: run.track,
     generatedAt: run.updatedAt || now,
     runStatus: run.status,
-    transcribedMs: run.audioMs,
+    audioMs: run.audioMs,
     publishedThroughMs: run.publishedThroughMs,
     segments,
   });
