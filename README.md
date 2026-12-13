@@ -1,9 +1,10 @@
 # CivicSignal
 
-CivicSignal is in pre-alpha. It retrieves cited Canadian federal statutes and regulations in English and French. The repository also includes HTTP previews for parliamentary proceedings, federal programs, and official publications.
-The hosted API uses Cloudflare Workers, D1, Vectorize, and an encoder container.
+CivicSignal is in pre-alpha. It is a civic data platform on Cloudflare: it retrieves cited Canadian federal statutes and regulations, archives federal publications, and follows parliamentary proceedings, in English and French.
 
-The API provides workspace keys, shared usage limits, exact citations, semantic search, BYOK chat, and an observed change feed.
+There is exactly one public surface, [https://civicsignal.chesterhillsolutions.ca](https://civicsignal.chesterhillsolutions.ca). Everything else - pipelines, containers, archives, databases and the control plane - is private and reachable only through it or through Cloudflare's own tooling. [The surface record](docs/PUBLIC-SURFACE.md) lists what answers publicly and how that is enforced.
+
+The platform runs on Cloudflare Workers, D1, R2, Workflows, Containers, Vectorize and Workers AI. The API provides workspace keys, shared usage limits, exact citations, semantic search, BYOK chat, and an observed change feed.
 Clients should discover available HTTP sources and MCP tools from the deployed manifest. Routes, response fields, and tools can change between pre-alpha deployments.
 
 ## Project status
@@ -17,6 +18,15 @@ Read [the release evidence ledger](docs/V1-RELEASE.md) for requirement checks an
 Read [the operations procedure](docs/V1-OPERATIONS.md) before any remote migration or deployment.
 Local tests do not establish production accuracy or performance.
 
+## What it actually does today
+
+- **Statutes and regulations.** Cited retrieval over the federal corpus, exact provisions, briefs, semantic search and a change feed, in English and French.
+- **Federal publications.** 113 pipeline families archive official publications with immutable receipts and content-addressed originals. [The pipeline inventory](docs/PIPELINE-INVENTORY.md) records each family's real state, and [the refresh runbook](docs/REFRESH.md) explains how to operate them. A control plane now starts and observes the work for the families it owns instead of each family carrying its own trigger.
+- **Parliamentary proceedings.** ParlVu live sessions are followed while the House sits, and machine transcripts (ASR) are produced from the floor, English and French audio. A sitting answer returns timestamped, attributable passages with links to the official player, labelled as a machine transcript until Hansard publishes the official record. Captions are public at `/{en|fr}/parlvu/{sessionId}` with WebVTT and JSON transcripts. [Live operations](docs/parlvu/05-live-operations.md) · [Sitting answer](docs/parlvu/07-sitting-answer.md)
+- **Hydrometric data.** The HYDAT bulk lane keeps Environment and Climate Change Canada's water data and serves a station lookup and year-scoped daily series, with ECCC attribution under the Open Government Licence - Canada. Raw archive bytes are never emitted. [DAT-05 lane](docs/DAT-05-HYDAT-HOSTED.md)
+
+Scheduled source archives and the federal institution coverage report are private Cloudflare work. The discovery manifest describes the serving deployment. [Private archive inventory](docs/AGENT-DISCOVERY.md#private-scheduled-archives)
+
 ## Validate a change
 
 Use Bun 1.3.5, Node 24 or later, and Python 3.14. Run the full check locally before deploying.
@@ -29,6 +39,9 @@ bash scripts/validate-workers-build.sh
 Refresh the local source previews with `bun run refresh:consultations`, `bun run refresh:committee-calls` or `bun run refresh:daily`; each writes a receipt with additions, removals and field-level changes. [Refresh runbook](docs/REFRESH.md)
 
 GitHub Actions runs TypeScript and API/MCP smoke tests against local fixtures. Use `bash scripts/validate-workers-build.sh` for full validation in Cloudflare Workers Builds or locally. Collection, publishing and hosted serving checks run in Cloudflare Workflows. [Basic CI](.github/workflows/basic-ci.yml) · [Validation and build commands](docs/V1-OPERATIONS.md#local-and-cloudflare-build-checks)
+
+Nothing is done because it was deployed. [The verification standard](docs/VERIFICATION-STANDARD.md) says what counts as proof: a status code reproduced from outside, a receipt read back from storage, or a rendered state - never a workflow's own success message.
+
 Vendored CHS packages include their runtime files and a pinned [file manifest](vendor/chs-manifest.json).
 Run `bun run check:vendor` to check their fingerprints.
 
@@ -52,15 +65,23 @@ The local source patch is not a published upstream release. The workspace URL
 and form utilities have a separate CHS source pin. Add `--workspace-utilities`
 to either command to work with that pin.
 
+## Deploying
+
+Deploy the public surface only through the deploy script, from a clean checkout that contains `origin/main`:
+
+```sh
+scripts/deploy-cf.sh --execute --only home
+```
+
+It verifies the public surface after deploying and fails when the host disagrees. Direct `wrangler deploy` or `cf deploy` against the public host is forbidden: twice an older Home build shipped over the surface from a stale branch and silently reverted it. Services without a project manifest deploy through their own `wrangler deploy --config services/<service>/wrangler.jsonc`; `cf` is the house Cloudflare CLI elsewhere.
+
 ## HTTP and MCP
 
-The CivicSignal homepage links to the public discovery manifest, agent instructions, and authentication guide. The manifest reports the deployed API version, HTTP sources, and available MCP tools. [Public homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Deployment and discovery guide](docs/AGENT-DISCOVERY.md#public-deployment)
+The CivicSignal homepage links to the public discovery manifest, agent instructions, and authentication guide. The manifest reports the deployed API version, HTTP sources, and available MCP tools. [Public homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Deployment and discovery guide](docs/AGENT-DISCOVERY.md#public-deployment)
 
 The serving source builds a manifest `retrieval` object for the configured topic mode, policy, and reranker. It appears after the next serving deployment; the live manifest does not report it yet. Authenticated responses carry the per-request observation. [Retrieval policy](docs/AGENT-DISCOVERY.md#retrieval-policy)
 
 The source inventory reports queryable editions, dates, example requests and collection OpenAPI documents. Search live `sources[]` for an `available` edition before using a preview. [HTTP source inventory](docs/AGENT-DISCOVERY.md#http-source-inventory)
-
-Scheduled source archives and the federal institution coverage report are private Cloudflare work. The discovery manifest describes the serving deployment. [Private archive inventory](docs/AGENT-DISCOVERY.md#private-scheduled-archives)
 
 ### API contract
 
@@ -83,12 +104,16 @@ Keep workspace API keys in server code.
 | `GET /api/changes?after=0&limit=50` | Observed additions, changes and removals; metadata and citations |
 | `POST /api/chat` | Cited answers with the caller's generation key |
 | `POST /api/match` | Nearest vectors under the published encoder contract; no answerability claim |
+| `GET /api/parlvu/live` | Today's ParlVu sessions: metadata, status and official player links; never media URLs |
+| `GET /api/parlvu/sitting/<date\|today\|yesterday>` | A sitting's answer: coverage, timestamped passages, machine-transcript labels, Hansard handoff |
+| `GET /api/hydat/station/<id>` | HYDAT station record and series availability, with attribution |
+| `GET /api/hydat/series/<id>?series=flow\|level&year=YYYY` | One year of daily values for one station and series |
 | `/mcp` | Streamable HTTP with workspace-key authentication |
 
 Search parameters accept `topic`, repeated `keyword`, `language`, `limit`, `act`, and `section`.
-Supply `act` and `section` together. The HTTP limit is 1–50.
+Supply `act` and `section` together. The HTTP limit is 1-50.
 The only supported jurisdiction is `CA`. Use `/api/changes` for dated changes to federal statutes and regulations.
-The change feed accepts `after`, `limit` (1–100), `since`, `until`, and `change`.
+The change feed accepts `after`, `limit` (1-100), `since`, `until`, and `change`.
 Its dates describe source revisions, not legal commencement dates.
 
 Use the workspace key to initialize the MCP session and call `tools/list`. `list_publication_pipelines` filters and counts the dated CivicSignal inventory at zero workspace units. `cite_provision`, `statute_changes`, `statute_lookup`, and `brief_topic` are available when their corpus and backends are ready. Parliamentary, Gazette, and departmental previews use HTTP. [MCP guide](docs/AGENT-DISCOVERY.md#mcp)
@@ -101,7 +126,7 @@ The [paid model table](https://opencode.ai/v2/docs/console/models/) lists that m
 The generation key goes only to the selected provider.
 The CivicSignal key authorizes corpus access separately.
 
-For chat retrieval, an explicit `topic` takes precedence. For “And how long is it?”, chat can use the previous user question when it identifies one subject. Semantic search sends both questions to its search providers in one query. Supply a topic when the conversation compares subjects or changes language. Chat uses the final question alone when it cannot identify suitable context.
+For chat retrieval, an explicit `topic` takes precedence. For "And how long is it?", chat can use the previous user question when it identifies one subject. Semantic search sends both questions to its search providers in one query. Supply a topic when the conversation compares subjects or changes language. Chat uses the final question alone when it cannot identify suitable context.
 
 The chat response keeps `answer` as text and lists retrieved material in `cited`.
 That list does not establish factual support for each generated statement.
@@ -118,6 +143,10 @@ When retrieval returns no material, chat gives a fixed insufficient-evidence ans
 This successful retrieval consumes one unit.
 The response includes `generation: {"status":"skipped","reason":"no-retrieved-material"}`.
 The `provider` and `model` fields identify the selection, even when chat skips generation.
+
+## Captions and the parliamentary record
+
+Machine transcripts are not quotations. They carry a Word Error Rate - around 10% on clean chamber audio in the December measurement - so every passage is labelled "Machine transcript - may contain errors" and rendered as prose, never as a blockquote. Hansard is the official record: when it publishes, the answer switches to it, with its citation, and the machine label disappears. Until then the answer says ParlVu is the only record so far, with the time it was checked. [Caption contract](docs/parlvu/06-captions.md) · [Rights and terms](docs/parlvu/02-rights-terms.md)
 
 ## Corpus and search checks
 
