@@ -4,6 +4,7 @@ import { isValidSessionId, type ParlvuCaptionLanguage } from '../../../../src/pa
 import { appEnv } from '../env.server';
 import { TranscriptPanel, type TranscriptSession } from '../parlvu-transcript';
 import { CivicSignalShell, useAppLanguage } from '../root';
+import { sourceTitle } from '../session-title';
 import { loadParlvuPublic, type ParlvuPublicData } from './parlvu-public.server';
 import type { Route } from './+types/parlvu-public';
 
@@ -93,10 +94,13 @@ export default function ParlvuPublic({ loaderData }: Route.ComponentProps) {
   const date = session === null ? null : new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
     dateStyle: 'medium', timeZone: 'America/Toronto',
   }).format(new Date(`${session.eventDate}T12:00:00Z`));
+  // The session title is English source data (the live index or the capture
+  // run). A French page marks that switch; it never invents a translation.
+  const title = sourceTitle(session?.title ?? null, language, t.title);
   return <CivicSignalShell>
     <div className="workspace-surface">
       <header className="workspace-surface-header"><div>
-        <h1>{session?.title ?? t.title}</h1>
+        <h1>{title}</h1>
         <p className="workspace-surface-description">{t.description}</p>
       </div></header>
       <section className="workspace-section" aria-label={t.session}>

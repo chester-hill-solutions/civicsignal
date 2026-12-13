@@ -10,6 +10,31 @@ import { homeSecurityHeaders } from './security-headers';
 const render = createRequestHandler(() => import('virtual:react-router/server-build'), import.meta.env.MODE);
 
 /**
+ * Canonical locale redirects for the landing and docs paths.
+ *
+ * `/fr` and `/fr/docs` are not route families: French there is `?lang=fr`
+ * (`/en` and `/en/docs` are the English spelling of the same pages). The
+ * /en|/fr segment stays canonical only where it is a route parameter
+ * (ParlVu, record, brief). Other query parameters are preserved.
+ */
+function canonicalLocaleRedirect(url: URL): Response | null {
+  const match = /^\/(en|fr)(\/docs)?\/?$/.exec(url.pathname);
+  if (!match) return null;
+  const french = match[1] === 'fr';
+  const pathname = match[2] ? '/docs' : '/';
+  const params = new URLSearchParams();
+  if (french) params.set('lang', 'fr');
+  for (const [name, value] of url.searchParams) {
+    if (name !== 'lang') params.append(name, value);
+  }
+  const query = params.toString();
+  return new Response(null, {
+    status: 302,
+    headers: { Location: `${pathname}${query ? `?${query}` : ''}`, 'Cache-Control': 'no-store' },
+  });
+}
+
+/**
  * Apply the Home security headers, and — unless the route owns its own cache
  * contract — the app's private default and noindex.
  */
@@ -35,6 +60,8 @@ function applyHomeHeaders(
 export default {
   async fetch(request: Request, env: AppEnv): Promise<Response> {
     const url = new URL(request.url);
+    const localeRedirect = canonicalLocaleRedirect(url);
+    if (localeRedirect) return localeRedirect;
     const { pathname, searchParams } = url;
     if (pathname === '/') return publicHome.fetch(request);
 

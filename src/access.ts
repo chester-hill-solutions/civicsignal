@@ -40,12 +40,28 @@ export class AccessError extends Error {
   }
 }
 
+/** The two 401 messages in French; every other error (403, 503, …) stays English. */
+const AUTH_401_FR = {
+  KEY_REQUIRED: 'Une clé API Bearer est requise.',
+  KEY_INVALID: 'La clé API est invalide, expirée ou révoquée.',
+} as const;
+
+/**
+ * The only localized API error text. Accept-Language decides French for fr or
+ * fr-*; anything else keeps the English message. `code`, correlationId and
+ * timestamp are untouched because only the message changes.
+ */
+function authErrorMessage(request: Request, code: keyof typeof AUTH_401_FR, english: string): string {
+  const accepted = request.headers.get('Accept-Language')?.split(',')[0]?.trim().split(';')[0]?.trim().toLowerCase() ?? '';
+  return accepted === 'fr' || accepted.startsWith('fr-') ? AUTH_401_FR[code] : english;
+}
+
 export async function authenticateRequest(env: Env, request: Request): Promise<RetrievalIdentity> {
   const authorization = request.headers.get('Authorization');
-  if (!authorization) throw new AccessError('KEY_REQUIRED', 'A Bearer API key is required.', 401);
+  if (!authorization) throw new AccessError('KEY_REQUIRED', authErrorMessage(request, 'KEY_REQUIRED', 'A Bearer API key is required.'), 401);
   const secret = /^Bearer\s+(\S+)$/i.exec(authorization)?.[1];
-  if (!secret) throw new AccessError('KEY_INVALID', 'The authorization header is invalid.', 401);
-  if (isExpiredTemporaryKey(secret)) throw new AccessError('KEY_INVALID', 'The temporary key has expired or is invalid.', 401);
+  if (!secret) throw new AccessError('KEY_INVALID', authErrorMessage(request, 'KEY_INVALID', 'The authorization header is invalid.'), 401);
+  if (isExpiredTemporaryKey(secret)) throw new AccessError('KEY_INVALID', authErrorMessage(request, 'KEY_INVALID', 'The temporary key has expired or is invalid.'), 401);
   if (secret.startsWith('pk_')) {
     throw new AccessError('WRONG_KEY_KIND', 'A public browser key cannot authorize this route.', 403);
   }
@@ -56,7 +72,7 @@ export async function authenticateRequest(env: Env, request: Request): Promise<R
   const actor = await verifyApiKey(db, secret).catch(() => {
     throw new AccessError('AUTH_UNAVAILABLE', 'Authorization is unavailable.', 503);
   });
-  if (!actor) throw new AccessError('KEY_INVALID', 'The API key is unknown or revoked.', 401);
+  if (!actor) throw new AccessError('KEY_INVALID', authErrorMessage(request, 'KEY_INVALID', 'The API key is unknown or revoked.'), 401);
   try {
     requireActorCapability(actor, RETRIEVE_CAPABILITY);
   } catch {
@@ -73,14 +89,14 @@ export async function authenticateRequest(env: Env, request: Request): Promise<R
       throw new AccessError('AUTH_UNAVAILABLE', 'Authorization is unavailable.', 503);
     });
   // The key vanished between verification and this read.
-  if (!row) throw new AccessError('KEY_INVALID', 'The API key is unknown or revoked.', 401);
+  if (!row) throw new AccessError('KEY_INVALID', authErrorMessage(request, 'KEY_INVALID', 'The API key is unknown or revoked.'), 401);
   if (row.plan === null || row.enabled === null || !row.enabled) {
     throw new AccessError('WORKSPACE_DISABLED', 'The workspace is unavailable.', 403);
   }
   // A recorded expiry is enforced even when the hash verified. Same answer as
   // a revoked key, so the response does not distinguish the states.
   if (row.expires_at !== null && row.expires_at <= Date.now()) {
-    throw new AccessError('KEY_INVALID', 'The API key is unknown or revoked.', 401);
+    throw new AccessError('KEY_INVALID', authErrorMessage(request, 'KEY_INVALID', 'The API key is unknown or revoked.'), 401);
   }
   return {
     actor,
