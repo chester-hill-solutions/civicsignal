@@ -117,6 +117,7 @@ describe('public agent landing page', () => {
     if (path === '/llms.txt') {
       const text = await resource.text();
       expect(text).toContain('CivicSignal is in pre-alpha');
+      expect(text).toContain('ParlVu caption pages: https://civicsignal.test/{en|fr}/parlvu/<sessionId> (session ids like 46229:2026-12-07), with transcript.json and transcript.vtt?track=fl|en|fr.');
       expect(text).toContain('Topic retrieval: unavailable (unavailable); reranker: disabled. The manifest reports the configured topic policy; authenticated responses report the policy and provider outcomes actually used for the request.');
     } else {
       expect(await resource.json()).toMatchObject({
