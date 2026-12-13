@@ -258,21 +258,17 @@ async function publicGet(url: URL, env: Env, origin: string | null, correlationI
       return new Response(agentGuide(url.pathname, url.origin), {
         headers: { 'content-type': 'text/markdown; charset=UTF-8', ...corsHeaders(env, origin, correlationId) },
       });
-    case GEDS_OPENAPI_PATH: return jsonResponse(buildGedsOpenApi(url.origin, env.PRODUCT_NAME), env, origin, correlationId);
-    case FUNDING_OPENAPI_PATH: return jsonResponse(fundingOpenApi(), env, origin, correlationId);
-    case DEPARTMENTAL_OPENAPI_PATH: return jsonResponse(departmentalOpenApi(), env, origin, correlationId);
-    case CONSULTATIONS_OPENAPI_PATH: return jsonResponse(consultationsOpenApi(), env, origin, correlationId);
-    case PARLIAMENT_OPENAPI_PATH: return jsonResponse(parliamentCatalogueOpenApi(), env, origin, correlationId);
-    case BILL_OPENAPI_PATH: return jsonResponse(billTraceOpenApi(), env, origin, correlationId);
-    case COMMITTEE_OPENAPI_PATH: return jsonResponse(committeeStudyOpenApi(), env, origin, correlationId);
-    case HANSARD_OPENAPI_PATH: return jsonResponse(hansardOpenApi(), env, origin, correlationId);
-    case GAZETTE_OPENAPI_PATH: return jsonResponse(gazetteOpenApi(), env, origin, correlationId);
-    case WRITTEN_QUESTIONS_OPENAPI_PATH: return jsonResponse(writtenQuestionOpenApi(), env, origin, correlationId);
-    case CORE_OPENAPI_PATH: {
-      const openapi = jsonResponse(coreOpenApi(url.origin), env, origin, correlationId);
-      openapi.headers.set('Cache-Control', 'public, max-age=300');
-      return openapi;
-    }
+    case GEDS_OPENAPI_PATH: return publicDocumentResponse(buildGedsOpenApi(url.origin, env.PRODUCT_NAME), env, origin, correlationId);
+    case FUNDING_OPENAPI_PATH: return publicDocumentResponse(fundingOpenApi(), env, origin, correlationId);
+    case DEPARTMENTAL_OPENAPI_PATH: return publicDocumentResponse(departmentalOpenApi(), env, origin, correlationId);
+    case CONSULTATIONS_OPENAPI_PATH: return publicDocumentResponse(consultationsOpenApi(), env, origin, correlationId);
+    case PARLIAMENT_OPENAPI_PATH: return publicDocumentResponse(parliamentCatalogueOpenApi(), env, origin, correlationId);
+    case BILL_OPENAPI_PATH: return publicDocumentResponse(billTraceOpenApi(), env, origin, correlationId);
+    case COMMITTEE_OPENAPI_PATH: return publicDocumentResponse(committeeStudyOpenApi(), env, origin, correlationId);
+    case HANSARD_OPENAPI_PATH: return publicDocumentResponse(hansardOpenApi(), env, origin, correlationId);
+    case GAZETTE_OPENAPI_PATH: return publicDocumentResponse(gazetteOpenApi(), env, origin, correlationId);
+    case WRITTEN_QUESTIONS_OPENAPI_PATH: return publicDocumentResponse(writtenQuestionOpenApi(), env, origin, correlationId);
+    case CORE_OPENAPI_PATH: return publicDocumentResponse(coreOpenApi(url.origin), env, origin, correlationId);
     default: return new Response(llmsTxt(await deploymentCapabilities(env, url.origin)), {
       headers: {
         'content-type': 'text/plain; charset=UTF-8',
@@ -281,6 +277,16 @@ async function publicGet(url: URL, env: Env, origin: string | null, correlationI
       },
     });
   }
+}
+
+/**
+ * A public JSON document: the shared JSON response plus the short public cache
+ * every OpenAPI document uses. /health is the exception and stays no-store.
+ */
+function publicDocumentResponse(body: unknown, env: Env, origin: string | null, correlationId: string): Response {
+  const response = jsonResponse(body, env, origin, correlationId);
+  response.headers.set('Cache-Control', 'public, max-age=300');
+  return response;
 }
 
 function corpusContext(env: Env, publication: D1CorpusPublication, onRetrieval?: (observation: RetrievalObservation) => void, fresh = false): CorpusContext {

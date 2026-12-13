@@ -97,7 +97,21 @@ describe('public cache policy', () => {
     }
   });
 
-  it.each(['/llms.txt', '/.well-known/civicsignal.json', '/api/openapi.json'])(
+  it.each([
+    '/llms.txt',
+    '/.well-known/civicsignal.json',
+    '/api/openapi.json',
+    '/api/geds/openapi.json',
+    '/api/funding-programs/openapi.json',
+    '/api/departmental-publications/openapi.json',
+    '/api/consultations/openapi.json',
+    '/api/parliament/openapi.json',
+    '/api/bills/openapi.json',
+    '/api/committees/openapi.json',
+    '/api/debates/openapi.json',
+    '/api/gazette/openapi.json',
+    '/api/written-questions/openapi.json',
+  ])(
     'serves %s as a short public cache', async (path) => {
       const response = await api(path);
       expect(response.status, path).toBe(200);
