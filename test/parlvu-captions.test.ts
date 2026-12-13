@@ -376,6 +376,101 @@ describe('follow mode and segment selection', () => {
   });
 });
 
+
+
+describe('track selection', () => {
+  async function requestData(db: D1Database, kind: 'vtt' | 'json', track: string): Promise<Response> {
+    const match = matchParlvuPublicPath(`/en/parlvu/${encodeURIComponent(SESSION)}/transcript.${kind}`);
+    if (!match) throw new Error('expected match');
+    return parlvuDataResponse(envFor(db), match, new Request(
+      `https://civicsignal.test/en/parlvu/${encodeURIComponent(SESSION)}/transcript.${kind}?track=${track}`,
+    ));
+  }
+
+  it('serves each existing track its own bytes and its own NOTE language', async () => {
+    const h = captureHarness();
+    try {
+      h.insertRun();
+      h.insertRun({ id: `${SESSION}:en`, track: 'en' });
+      h.insertRun({ id: `${SESSION}:fr`, track: 'fr' });
+      h.insertThreeCues();
+      h.insertSegment(1, 0, 4_000, 'English interpretation passage.', `${SESSION}:en`);
+      h.insertSegment(1, 0, 4_000, 'Passage de l’interprétation française.', `${SESSION}:fr`);
+      const bodies = new Map<string, string>();
+      for (const track of ['en', 'fr', 'fl'] as const) {
+        const response = await requestData(h.db, 'vtt', track);
+        expect(response.status).toBe(200);
+        const body = await response.text();
+        expect(body).toContain(`language ${track}`);
+        bodies.set(track, body);
+      }
+      expect(new Set(bodies.values()).size).toBe(3);
+      expect(bodies.get('en')).toContain('English interpretation passage.');
+      expect(bodies.get('fr')).toContain('interprétation française');
+      expect(bodies.get('fl')).toContain('The Honourable Secretary of State');
+    } finally {
+      h.close();
+    }
+  });
+
+  it('labels the track it serves and lists the available tracks when the request cannot be met', async () => {
+    const h = captureHarness();
+    try {
+      h.insertRun();
+      h.insertRun({ id: `${SESSION}:en`, track: 'en' });
+      h.insertThreeCues();
+      h.insertSegment(1, 0, 4_000, 'English only passage.', `${SESSION}:en`);
+      const response = await requestData(h.db, 'vtt', 'fr');
+      expect(response.status).toBe(200);
+      const body = await response.text();
+      expect(body).toContain('language en');
+      expect(body).toContain('Requested track fr is not available; serving en. Available tracks: en, fl.');
+      expect(body).not.toContain('language fr');
+
+      const json = await requestData(h.db, 'json', 'fr');
+      expect(json.status).toBe(200);
+      expect(await json.json()).toMatchObject({ language: 'en', requestedTrack: 'fr', languages: ['en', 'fl'] });
+
+      const page = await loadParlvuPublic(envFor(h.db), { sessionId: SESSION, uiLanguage: 'en' }, {
+        requestedLanguage: 'fr', now: NOW,
+      });
+      expect(page.read).toMatchObject({ state: 'ready', language: 'en', requested: 'fr', available: ['en', 'fl'] });
+      expect(page.activeTrack).toBe('en');
+    } finally {
+      h.close();
+    }
+  });
+});
+
+describe('bounded first page', () => {
+  it('sends one window of cues and never the VTT body in loader data', async () => {
+    const h = captureHarness();
+    try {
+      h.insertRun();
+      for (let index = 0; index < 1_098; index += 1) {
+        h.insertSegment(index, index * 3_000, index * 3_000 + 2_900,
+          `Passage ${index}: a full sentence of machine-transcribed text from the sitting.`);
+      }
+      const page = await loadParlvuPublic(envFor(h.db), { sessionId: SESSION, uiLanguage: 'en' }, { now: NOW });
+      if (page.read.state !== 'ready') throw new Error('expected ready');
+      expect(page.read.transcript.segments).toHaveLength(500);
+      expect(page.read.window).toEqual({ start: 598, total: 1_098 });
+      const payload = JSON.stringify(page);
+      expect(payload).not.toContain('WEBVTT');
+      expect(payload).not.toContain('Passage 0:');
+      const captions = await loadParlvuCaptions({ db: h.db, sessionId: SESSION, uiLanguage: 'en', now: NOW });
+      const vttBytes = captions.read.state === 'ready' ? captions.read.vtt.length : 0;
+      // Before this change the same fixture serialised 439,706 B (all 1,098 cues
+      // plus the 212,039 B VTT); now it is 102,793 B and smaller than the VTT.
+      expect(vttBytes).toBeGreaterThan(0);
+      expect(payload.length).toBeLessThan(vttBytes);
+      expect(payload.length).toBeLessThan(150_000);
+    } finally {
+      h.close();
+    }
+  });
+});
+
 describe('retired 0017 tables', () => {
   it('leaves the old corpus tables in place but no longer reads them', () => {
     const corpus = testD1();

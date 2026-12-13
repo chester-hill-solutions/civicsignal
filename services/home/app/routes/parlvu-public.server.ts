@@ -10,8 +10,11 @@ import { officialEventPageUrl, officialPlayerUrl } from '../../../../src/parlvu/
 import {
   captionEtag,
   captionJsonBody,
+  captionReadView,
   loadParlvuCaptions,
   readCaptionSession,
+  type CaptionReadState,
+  type CaptionReadView,
   type CaptionSessionView,
 } from '../../../../src/parlvu/captions.server';
 import { isValidSessionId, torontoWallClockMs, type ParlvuCaptionLanguage } from '../../../../src/parlvu/captions';
@@ -55,7 +58,8 @@ export interface ParlvuPublicSession {
 export interface ParlvuPublicData {
   match: ParlvuPublicMatch;
   session: ParlvuPublicSession | null;
-  read: Awaited<ReturnType<typeof loadParlvuCaptions>>['read'];
+  /** Page-safe read: bounded transcript window, no VTT body. */
+  read: CaptionReadView;
   toggle: ParlvuCaptionLanguage[];
   activeTrack: ParlvuCaptionLanguage | null;
   timelineStartMs: number | null;
@@ -161,7 +165,7 @@ function mergeSession(
 export async function loadParlvuPublic(
   env: AppEnv,
   match: Pick<ParlvuPublicMatch, 'sessionId' | 'uiLanguage'>,
-  options: { requestedLanguage?: unknown; now?: number } = {},
+  options: { requestedLanguage?: unknown; now?: number; transcriptLimit?: number | null } = {},
 ): Promise<ParlvuPublicData> {
   const now = options.now ?? Date.now();
   const [live, caption, captions] = await Promise.all([
@@ -182,7 +186,11 @@ export async function loadParlvuPublic(
   return {
     match: { ...match, kind: 'page' },
     session,
-    read: captions.read,
+    read: captionReadView(captions.read, {
+      requested: captions.requested,
+      available: captions.available,
+      limit: options.transcriptLimit,
+    }),
     toggle: captions.toggle,
     activeTrack,
     timelineStartMs: torontoWallClockMs(session?.mediaStartAt ?? null),
@@ -190,13 +198,13 @@ export async function loadParlvuPublic(
   };
 }
 
-function statusFor(read: ParlvuPublicData['read']): number {
+function statusFor(read: CaptionReadState): number {
   if (read.state === 'ready') return 200;
   if (read.state === 'degraded' || read.state === 'failed') return 503;
   return 404;
 }
 
-function captionHeaders(read: ParlvuPublicData['read']): Headers {
+function captionHeaders(read: CaptionReadState): Headers {
   const headers = new Headers({
     'X-CivicSignal-Captions': read.state,
     'X-Content-Type-Options': 'nosniff',
@@ -222,26 +230,36 @@ export async function parlvuDataResponse(
   request: Request,
 ): Promise<Response> {
   const requestedLanguage = new URL(request.url).searchParams.get('track') ?? undefined;
-  const data = await loadParlvuPublic(env, match, { requestedLanguage });
-  const status = statusFor(data.read);
-  const headers = captionHeaders(data.read);
+  // The data endpoints need only the capture read: no live index, no session
+  // merge, and the VTT stays here instead of entering any loader payload.
+  const captions = await loadParlvuCaptions({
+    db: env.CAPTIONS_DB,
+    sessionId: match.sessionId,
+    requestedLanguage,
+    uiLanguage: match.uiLanguage,
+  });
+  const status = statusFor(captions.read);
+  const headers = captionHeaders(captions.read);
   const head = request.method === 'HEAD';
 
   if (match.kind === 'vtt') {
     headers.set('Content-Type', 'text/vtt; charset=utf-8');
-    if (data.read.state === 'ready') {
-      return new Response(head ? null : data.read.vtt, { status: 200, headers });
+    if (captions.read.state === 'ready') {
+      return new Response(head ? null : captions.read.vtt, { status: 200, headers });
     }
-    const message = data.read.state === 'pending'
-      ? 'Transcript not available yet.'
-      : data.read.state === 'degraded' || data.read.state === 'failed'
-        ? 'Transcript temporarily unavailable.'
-        : 'Transcript not available.';
+    const trackLine = captions.requested === null
+      ? ''
+      : ` Requested track: ${captions.requested}. Available tracks: ${captions.available.join(', ') || 'none'}.`;
+    const message = captions.read.state === 'pending'
+      ? `Transcript not available yet.${trackLine}`
+      : captions.read.state === 'degraded' || captions.read.state === 'failed'
+        ? `Transcript temporarily unavailable.${trackLine}`
+        : `Transcript not available.${trackLine}`;
     headers.set('Content-Type', 'text/plain; charset=utf-8');
     return new Response(head ? null : message, { status, headers });
   }
 
   headers.set('Content-Type', 'application/json; charset=utf-8');
-  const body = `${JSON.stringify(captionJsonBody(match.sessionId, data, match.uiLanguage))}\n`;
+  const body = `${JSON.stringify(captionJsonBody(match.sessionId, captions, match.uiLanguage))}\n`;
   return new Response(head ? null : body, { status, headers });
 }

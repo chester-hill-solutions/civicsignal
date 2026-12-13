@@ -166,7 +166,8 @@ describe('accessibility source sweep', () => {
     expect(tsx).toContain('aria-current={position === active');
     expect(tsx).toContain('tabIndex={0}');
     expect(tsx).toContain('type="button" className="parlvu-earlier-button"');
-    expect(tsx).toContain('{t.showEarlier}');
+    expect(tsx).toContain('t.showEarlier}');
+    expect(tsx).toContain('t.showEarlierLoading');
   });
 
   it('gives the history control a touch target and never a colour-only status', () => {

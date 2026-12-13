@@ -1,15 +1,25 @@
 import { ExternalLink } from 'lucide-react';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useId, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import {
   activeSegmentIndex,
+  boundedSegments,
   formatClock,
   followReducer,
+  normalizeCaptionSegments,
   scrollTarget,
+  TRANSCRIPT_WINDOW_LINES,
+  type BoundedSegments,
   type ParlvuCaptionLanguage,
   type ParlvuCaptionSegment,
+  type ParlvuTranscriptWindow,
 } from '../../../src/parlvu/captions';
-import type { CaptionReadState } from '../../../src/parlvu/captions.server';
+import type { CaptionReadView } from '../../../src/parlvu/captions.server';
 import { liveCopy, liveState, displayStatus, type LiveStatus } from './calendar-live';
+
+// The window helpers live in the client-safe captions module so the server
+// route can bound loader data with the same implementation the panel renders.
+export { TRANSCRIPT_WINDOW_LINES, boundedSegments };
+export type { BoundedSegments };
 
 /**
  * The transcript panel shared by the workspace live route and the public
@@ -50,6 +60,13 @@ export const transcriptCopy = {
     announceOff: 'New lines are not announced',
     segmentLink: 'Open in the official ParlVu player at',
     showEarlier: 'Show earlier lines',
+    showEarlierLoading: 'Loading earlier lines…',
+    showEarlierError: 'Earlier lines could not be loaded. Try again.',
+    skipTranscript: 'Skip transcript',
+    transcriptEnd: 'End of transcript',
+    fullTranscript: 'Full transcript',
+    requestedUnavailable: (requested: string, served: string, available: string) =>
+      `Requested ${requested} is not available. Showing ${served}. Available: ${available}.`,
     coverage: {
       complete: 'Transcript covers the captured audio through',
       partial: 'Partial transcript - transcribed through',
@@ -97,6 +114,13 @@ export const transcriptCopy = {
     announceOff: 'Les nouvelles lignes ne sont pas annoncées',
     segmentLink: 'Ouvrir dans le lecteur ParlVu officiel à',
     showEarlier: 'Afficher les lignes précédentes',
+    showEarlierLoading: 'Chargement des lignes précédentes…',
+    showEarlierError: 'Les lignes précédentes n’ont pas pu être chargées. Réessayez.',
+    skipTranscript: 'Passer la transcription',
+    transcriptEnd: 'Fin de la transcription',
+    fullTranscript: 'Transcription complète',
+    requestedUnavailable: (requested: string, served: string, available: string) =>
+      `${requested} n’est pas disponible. Affichage de ${served}. Disponible : ${available}.`,
     coverage: {
       complete: 'La transcription couvre l\u2019audio capté jusqu\u2019à',
       partial: 'Transcription partielle - transcrite jusqu\u2019à',
@@ -189,7 +213,7 @@ export function writeAnnouncePreference(storage: StorageLike | null, announce: b
  * coverage is the edge when no segment has been published yet. Non-ready
  * reads have no timeline to be behind.
  */
-export function transcriptLagFor(read: CaptionReadState, session: TranscriptSession, nowMs: number, timelineStartMs: number | null): number | null {
+export function transcriptLagFor(read: CaptionReadView, session: TranscriptSession, nowMs: number, timelineStartMs: number | null): number | null {
   if (read.state !== 'ready' || timelineStartMs === null) return null;
   const segments = read.transcript.segments;
   const lastSegmentEndMs = segments.length > 0
@@ -222,40 +246,35 @@ export function segmentLang(track: ParlvuCaptionLanguage): 'en' | 'fr' | undefin
   return undefined;
 }
 
-/** The transcript keeps the most recent 500 lines; history expands in pages of 500. */
-export const TRANSCRIPT_WINDOW_LINES = 500;
-
-export interface BoundedSegments {
-  /** The visible slice, contiguous and in order. */
-  segments: ParlvuCaptionSegment[];
-  /** Index of the first visible segment in the full list. */
-  start: number;
-  /** True when lines before the window exist and can be requested. */
-  hasEarlier: boolean;
+/**
+ * The next roving tab stop for a transcript line link: arrows move one line,
+ * Home/End jump to the edges, any other key keeps the current line. Roving
+ * tabindex is why 500 rendered lines are one tab stop, not 500.
+ */
+export function rovingNext(current: number, key: string, count: number): number | null {
+  if (count <= 0) return null;
+  const last = count - 1;
+  const from = Math.max(0, Math.min(current, last));
+  if (key === 'ArrowDown') return Math.min(from + 1, last);
+  if (key === 'ArrowUp') return Math.max(from - 1, 0);
+  if (key === 'Home') return 0;
+  if (key === 'End') return last;
+  return null;
 }
 
-/**
- * The visible transcript window. It is the tail of `shown` lines, shifted back
- * just enough to keep the active line visible when the reader has paused on an
- * older line; a normal following position is always inside the tail. The
- * returned array is a fresh slice, so a caller never retains the full sitting.
- */
-export function boundedSegments(
-  segments: readonly ParlvuCaptionSegment[],
-  limit = TRANSCRIPT_WINDOW_LINES,
-  shown = limit,
-  activeIndex = -1,
-): BoundedSegments {
-  const requested = Math.max(1, Math.floor(shown));
-  const tailStart = Math.max(0, segments.length - requested);
-  const start = activeIndex >= 0 && activeIndex < segments.length
-    ? Math.min(activeIndex, tailStart)
-    : tailStart;
-  return { segments: segments.slice(start, start + requested), start, hasEarlier: start > 0 };
+/** The VTT/JSON endpoints for a session page, or null when there is no id. */
+export function transcriptDataUrls(
+  sessionId: string | null,
+  uiLanguage: UiLanguage,
+  track: ParlvuCaptionLanguage,
+): { vtt: string; json: string } | null {
+  if (sessionId === null) return null;
+  const base = `/${uiLanguage}/parlvu/${encodeURIComponent(sessionId)}/transcript`;
+  return { vtt: `${base}.vtt?track=${track}`, json: `${base}.json?track=${track}` };
 }
 
 export interface TranscriptPanelProps {
-  read: CaptionReadState;
+  read: CaptionReadView;
   toggle?: ParlvuCaptionLanguage[];
   activeTrack: ParlvuCaptionLanguage | null;
   playerUrl: string | null;
@@ -267,7 +286,25 @@ export interface TranscriptPanelProps {
   uiLanguage: UiLanguage;
 }
 
-function SegmentList({ segments, playerUrl, language, trackLanguage, announce, following, timelineStartMs, nowMs, onUserScroll }: {
+/**
+ * Fetches lines older than the server-rendered page and merges them into one
+ * ordered list. A full response repeats the loaded tail; normalisation drops
+ * the repeats because a duplicate cue truncates to zero length.
+ */
+export async function fetchEarlierSegments(url: string, current: readonly ParlvuCaptionSegment[]): Promise<ParlvuCaptionSegment[] | null> {
+  try {
+    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!response.ok) return null;
+    const body = await response.json() as { segments?: unknown };
+    const fetched = normalizeCaptionSegments(Array.isArray(body.segments) ? body.segments : []);
+    if (fetched.length === 0) return null;
+    return normalizeCaptionSegments([...fetched, ...current]);
+  } catch {
+    return null;
+  }
+}
+
+function SegmentList({ segments, playerUrl, language, trackLanguage, announce, following, timelineStartMs, nowMs, onUserScroll, sessionId, transcriptWindow }: {
   segments: readonly ParlvuCaptionSegment[];
   playerUrl: string | null;
   language: UiLanguage;
@@ -277,15 +314,29 @@ function SegmentList({ segments, playerUrl, language, trackLanguage, announce, f
   timelineStartMs: number | null;
   nowMs: number;
   onUserScroll: () => void;
+  sessionId: string | null;
+  /** Where the server-rendered page sits in the whole sitting. */
+  transcriptWindow: ParlvuTranscriptWindow | null;
 }) {
   const t = transcriptCopy[language];
   const scrollRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
   const autoScrolling = useRef(0);
+  const endId = useId();
   const [positionMs, setPositionMs] = useState(() => timelineStartMs === null ? 0 : Math.max(0, nowMs - timelineStartMs));
   const [shown, setShown] = useState(TRANSCRIPT_WINDOW_LINES);
-  const active = activeSegmentIndex(segments, positionMs);
+  const [loaded, setLoaded] = useState<ParlvuCaptionSegment[] | null>(null);
+  const [earlierState, setEarlierState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [roving, setRoving] = useState(0);
+  // Following reads the fresh loader window; browsing history reads the full
+  // list fetched on demand. Clicking "show earlier" pauses following.
+  const source = following ? segments : loaded ?? segments;
+  const earlier = (following || loaded !== null) ? 0 : transcriptWindow?.start ?? 0;
+  const active = activeSegmentIndex(source, positionMs);
   const target = scrollTarget(following ? 'following' : 'paused', active);
-  const windowed = boundedSegments(segments, TRANSCRIPT_WINDOW_LINES, shown, active);
+  const windowed = boundedSegments(source, TRANSCRIPT_WINDOW_LINES, shown, active);
+  const canShowEarlier = windowed.hasEarlier || earlier > 0;
+  const rovingPosition = windowed.segments.length === 0 ? 0 : Math.min(roving, windowed.segments.length - 1);
 
   useEffect(() => {
     if (target === null) return;
@@ -307,11 +358,47 @@ function SegmentList({ segments, playerUrl, language, trackLanguage, announce, f
     return () => window.clearInterval(timer);
   }, [following, timelineStartMs]);
 
+  async function showEarlier() {
+    onUserScroll();
+    if (windowed.hasEarlier) {
+      setShown((value) => value + TRANSCRIPT_WINDOW_LINES);
+      return;
+    }
+    const urls = transcriptDataUrls(sessionId, language, trackLanguage);
+    if (urls === null || earlierState === 'loading') return;
+    setEarlierState('loading');
+    const merged = await fetchEarlierSegments(urls.json, source);
+    if (merged === null) {
+      setEarlierState('error');
+      return;
+    }
+    setLoaded(merged);
+    setShown((value) => value + TRANSCRIPT_WINDOW_LINES);
+    setEarlierState('idle');
+  }
+
+  function moveFocus(index: number) {
+    const count = windowed.segments.length;
+    if (count === 0) return;
+    const next = Math.max(0, Math.min(index, count - 1));
+    setRoving(next);
+    listRef.current?.querySelectorAll<HTMLAnchorElement>('a.parlvu-segment-time')[next]?.focus();
+  }
+
+  function onLineKeyDown(event: KeyboardEvent<HTMLAnchorElement>, index: number) {
+    const next = rovingNext(index, event.key, windowed.segments.length);
+    if (next === null) return;
+    event.preventDefault();
+    moveFocus(next);
+  }
+
   return <div className="parlvu-transcript-window">
-    {windowed.hasEarlier && <button type="button" className="parlvu-earlier-button"
-      onClick={() => setShown((value) => value + TRANSCRIPT_WINDOW_LINES)}>
-      {t.showEarlier}
+    {canShowEarlier && <button type="button" className="parlvu-earlier-button" onClick={showEarlier}
+      disabled={earlierState === 'loading'}>
+      {earlierState === 'loading' ? t.showEarlierLoading : t.showEarlier}
     </button>}
+    {earlierState === 'error' && <p className="parlvu-earlier-error" role="status">{t.showEarlierError}</p>}
+    <a className="parlvu-skip" href={`#${endId}`}>{t.skipTranscript}</a>
     <div ref={scrollRef} className="parlvu-transcript-scroll"
       tabIndex={0}
       onWheel={onUserScroll}
@@ -322,7 +409,7 @@ function SegmentList({ segments, playerUrl, language, trackLanguage, announce, f
       onScroll={() => {
         if (Date.now() - autoScrolling.current > 150) onUserScroll();
       }}>
-      <ol className="parlvu-transcript-list" aria-label={t.heading} role="log" aria-live={announcementLive(announce)}>
+      <ol ref={listRef} className="parlvu-transcript-list" aria-label={t.heading} role="log" aria-live={announcementLive(announce)}>
         {windowed.segments.map((segment, index) => {
           const position = windowed.start + index;
           const label = formatClock(segment.startMs);
@@ -330,7 +417,10 @@ function SegmentList({ segments, playerUrl, language, trackLanguage, announce, f
           return <li key={`${segment.startMs}-${position}`} className="parlvu-segment" lang={segmentLang(trackLanguage)} aria-current={position === active ? 'true' : undefined}>
             <a className="parlvu-segment-time" href={href ?? undefined} target={href ? '_blank' : undefined}
               rel={href ? 'noopener noreferrer' : undefined} aria-disabled={href ? undefined : 'true'}
-              aria-label={`${t.segmentLink} ${label}`}>
+              aria-label={`${t.segmentLink} ${label}`}
+              tabIndex={index === rovingPosition ? 0 : -1}
+              onFocus={() => setRoving(index)}
+              onKeyDown={(event) => onLineKeyDown(event, index)}>
               <time dateTime={`PT${Math.floor(segment.startMs / 1_000)}S`}>{label}</time>
               {href && <ExternalLink aria-hidden="true" size={12} />}
             </a>
@@ -339,7 +429,37 @@ function SegmentList({ segments, playerUrl, language, trackLanguage, announce, f
         })}
       </ol>
     </div>
+    <p id={endId} tabIndex={-1} className="parlvu-transcript-end">{t.transcriptEnd}</p>
   </div>;
+}
+
+type ReadyCaptionRead = Extract<CaptionReadView, { state: 'ready' }>;
+
+/** Track honesty and the full-data links for a ready read. */
+function TranscriptAside({ read, language }: { read: CaptionReadView; language: UiLanguage }) {
+  const t = transcriptCopy[language];
+  if (read.state !== 'ready') return null;
+  const urls = transcriptDataUrls(read.transcript.sessionId, language, read.language);
+  return <>
+    <TrackNotice read={read} language={language} />
+    {urls && <p className="parlvu-downloads">
+      {t.fullTranscript}: <a href={urls.vtt}>WebVTT</a> · <a href={urls.json}>JSON</a>
+    </p>}
+  </>;
+}
+
+/** Says which track is served when the request named one that is absent. */
+function TrackNotice({ read, language }: { read: ReadyCaptionRead; language: UiLanguage }) {
+  const t = transcriptCopy[language];
+  if (read.requested === null || read.requested === read.language) return null;
+  const available = read.available.length > 0 ? read.available : [read.language];
+  return <p className="parlvu-track-notice" role="status">
+    {t.requestedUnavailable(
+      t.languageName[read.requested],
+      t.languageName[read.language],
+      available.map((track) => t.languageName[track]).join(', '),
+    )}
+  </p>;
 }
 
 function EmptyState({ title, body }: { title: string; body: string }) {
@@ -455,10 +575,12 @@ export function TranscriptPanel({ read, toggle = [], activeTrack, playerUrl, ses
         </span>
       </div>
       {lagSeconds !== null && <p className="parlvu-lag" role="status">{t.lag(lagSeconds)}</p>}
+      <TranscriptAside read={read} language={uiLanguage} />
       <SegmentList segments={read.transcript.segments} playerUrl={playerUrl} language={uiLanguage}
         trackLanguage={read.transcript.language} announce={announce}
         following={follow === 'following'} timelineStartMs={timelineStartMs} nowMs={nowMs}
-        onUserScroll={() => dispatch('user-scroll')} />
+        onUserScroll={() => dispatch('user-scroll')}
+        sessionId={read.transcript.sessionId} transcriptWindow={read.window} />
     </>}
     {state === 'hansard-published' && !session.hansard && <p className="parlvu-transcript-note">{t.official.unavailable}</p>}
     <p className="parlvu-transcript-source">

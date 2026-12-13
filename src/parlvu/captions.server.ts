@@ -11,19 +11,23 @@
  * failure apart from a session that has genuinely not been captured.
  */
 import {
+  boundedSegments,
   buildTranscriptView,
   buildWebVtt,
   captionLanguageToggle,
+  captionTrackOrder,
   isCaptionLanguage,
   isCaptionRunStatus,
   parseSessionId,
   selectCaptionTrack,
   PARLVU_CAPTION_FRESH_MS,
+  TRANSCRIPT_WINDOW_LINES,
   type ParlvuCaptionLanguage,
   type ParlvuCaptionRunStatus,
   type ParlvuCaptionTrackInfo,
   type ParlvuCaptionTrackStatus,
   type ParlvuTranscriptView,
+  type ParlvuTranscriptWindow,
 } from './captions';
 
 export type CaptionReadState =
@@ -46,6 +50,52 @@ export interface CaptionReadResult {
   read: CaptionReadState;
   /** Offered only when both official-language tracks exist. */
   toggle: ParlvuCaptionLanguage[];
+  /** The track `?track=` named, when it named a known track. */
+  requested: ParlvuCaptionLanguage | null;
+  /** Every track with a capture run for this session, in canonical order. */
+  available: ParlvuCaptionLanguage[];
+}
+
+/**
+ * The page-safe read: the VTT body belongs to the data endpoints, never to
+ * loader data, and the transcript is one bounded window instead of the whole
+ * sitting. `requested` records what the reader asked for so the page can say
+ * which track is actually being served.
+ */
+export type CaptionReadView =
+  | Exclude<CaptionReadState, { state: 'ready' }>
+  | (Omit<Extract<CaptionReadState, { state: 'ready' }>, 'vtt'> & {
+      window: ParlvuTranscriptWindow;
+      requested: ParlvuCaptionLanguage | null;
+      available: ParlvuCaptionLanguage[];
+    });
+
+/**
+ * Bounds a ready read for loader data and strips the VTT body. `limit: null`
+ * keeps every cue for callers that need the whole sitting (clip excerpts);
+ * the default is the panel's window.
+ */
+export function captionReadView(read: CaptionReadState, options: {
+  requested?: ParlvuCaptionLanguage | null;
+  available?: ParlvuCaptionLanguage[];
+  limit?: number | null;
+} = {}): CaptionReadView {
+  if (read.state !== 'ready') return read;
+  const limit = options.limit === undefined ? TRANSCRIPT_WINDOW_LINES : options.limit;
+  const bounded = limit === null
+    ? { segments: read.transcript.segments, start: 0, hasEarlier: false }
+    : boundedSegments(read.transcript.segments, limit);
+  return {
+    state: 'ready',
+    tracks: read.tracks,
+    language: read.language,
+    track: read.track,
+    transcript: { ...read.transcript, segments: bounded.segments },
+    vttSource: read.vttSource,
+    window: { start: bounded.start, total: read.transcript.segments.length },
+    requested: options.requested ?? null,
+    available: options.available ?? captionTrackOrder(read.tracks.map((track) => track.language)),
+  };
 }
 
 /** One `caption_run` row, restricted to the columns this surface may read. */
@@ -196,37 +246,41 @@ export async function loadParlvuCaptions(options: {
 }): Promise<CaptionReadResult> {
   const { db, sessionId, uiLanguage } = options;
   const now = options.now ?? Date.now();
-  if (!db) return { read: { state: 'degraded', tracks: [], reason: 'storage', language: null }, toggle: [] };
+  const requested = isCaptionLanguage(options.requestedLanguage) ? options.requestedLanguage : null;
+  const empty = { requested, available: [] as ParlvuCaptionLanguage[] };
+  if (!db) return { read: { state: 'degraded', tracks: [], reason: 'storage', language: null }, toggle: [], ...empty };
 
   const identity = parseSessionId(sessionId);
-  if (!identity) return { read: { state: 'not-available', tracks: [] }, toggle: [] };
+  if (!identity) return { read: { state: 'not-available', tracks: [] }, toggle: [], ...empty };
 
   const runs = await readCaptionRuns(db, identity.contentEntityId, identity.eventDate);
-  if (runs === null) return { read: { state: 'degraded', tracks: [], reason: 'storage', language: null }, toggle: [] };
+  if (runs === null) return { read: { state: 'degraded', tracks: [], reason: 'storage', language: null }, toggle: [], ...empty };
   const tracks = runs.map(trackInfo);
-  if (runs.length === 0) return { read: { state: 'not-available', tracks }, toggle: [] };
+  const available = captionTrackOrder(tracks.map((entry) => entry.language));
+  if (runs.length === 0) return { read: { state: 'not-available', tracks }, toggle: [], ...empty };
 
   const run = chooseRun(runs, options.requestedLanguage, uiLanguage);
-  if (!run) return { read: { state: 'not-available', tracks }, toggle: captionLanguageToggle(tracks) };
+  if (!run) return { read: { state: 'not-available', tracks }, toggle: captionLanguageToggle(tracks), requested, available };
   const track = trackInfo(run);
   const toggle = captionLanguageToggle(tracks);
 
+  const meta = { requested, available };
   const segments = await readSegments(db, run.id);
   if (segments === null) {
-    return { read: { state: 'degraded', tracks, reason: 'storage', language: run.track }, toggle };
+    return { read: { state: 'degraded', tracks, reason: 'storage', language: run.track }, toggle, ...meta };
   }
   if (segments.length === 0) {
     // The run recorded published segments but none are stored: the transcript
     // text was pruned by the retention window. It reads as unavailable, never
     // as an in-progress or empty transcript.
     if (run.segments > 0) {
-      return { read: { state: 'degraded', tracks, reason: 'empty', language: run.track }, toggle };
+      return { read: { state: 'degraded', tracks, reason: 'empty', language: run.track }, toggle, ...meta };
     }
-    if (run.status === 'failed') return { read: { state: 'failed', tracks, language: run.track, track }, toggle };
+    if (run.status === 'failed') return { read: { state: 'failed', tracks, language: run.track, track }, toggle, ...meta };
     if (run.status === 'pending' || run.status === 'running') {
-      return { read: { state: 'pending', tracks, language: run.track, track }, toggle };
+      return { read: { state: 'pending', tracks, language: run.track, track }, toggle, ...meta };
     }
-    return { read: { state: 'degraded', tracks, reason: 'empty', language: run.track }, toggle };
+    return { read: { state: 'degraded', tracks, reason: 'empty', language: run.track }, toggle, ...meta };
   }
 
   const transcript = buildTranscriptView({
@@ -239,7 +293,7 @@ export async function loadParlvuCaptions(options: {
     segments,
   });
   if (!transcript) {
-    return { read: { state: 'degraded', tracks, reason: 'empty', language: run.track }, toggle };
+    return { read: { state: 'degraded', tracks, reason: 'empty', language: run.track }, toggle, ...meta };
   }
 
   return {
@@ -249,10 +303,11 @@ export async function loadParlvuCaptions(options: {
       language: run.track,
       track,
       transcript,
-      vtt: buildWebVtt(sessionId, run.track, transcript.segments),
+      vtt: buildWebVtt(sessionId, run.track, transcript.segments, { requested, available }),
       vttSource: 'generated',
     },
     toggle,
+    ...meta,
   };
 }
 
@@ -268,12 +323,13 @@ export function captionJsonBody(
   result: CaptionReadResult,
   uiLanguage: 'en' | 'fr' = 'en',
 ): Record<string, unknown> {
-  const { read, toggle } = result;
+  const { read } = result;
   if (read.state === 'ready') {
     return {
       ...read.transcript,
       vttUrl: `/${uiLanguage}/parlvu/${encodeURIComponent(sessionId)}/transcript.vtt?track=${read.language}`,
-      languages: toggle.length > 0 ? toggle : [read.language],
+      requestedTrack: result.requested,
+      languages: result.available.length > 0 ? result.available : [read.language],
     };
   }
   return {
@@ -283,7 +339,8 @@ export function captionJsonBody(
     available: false,
     ...(read.state === 'degraded' ? { reason: read.reason } : {}),
     ...(read.state === 'pending' || read.state === 'failed' ? { language: read.language, trackStatus: read.track.status } : {}),
-    languages: toggle,
+    requestedTrack: result.requested,
+    languages: result.available,
     segments: [],
   };
 }

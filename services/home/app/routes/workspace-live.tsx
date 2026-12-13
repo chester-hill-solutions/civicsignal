@@ -5,7 +5,7 @@ import { createPolicyClips, type ClipExcerptInput } from '../../../../src/web/po
 import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
 import { WorkspaceAccessError } from '../../../../src/web/workspace-access.server';
 import { isValidSessionId, type ParlvuCaptionLanguage } from '../../../../src/parlvu/captions';
-import type { CaptionReadState } from '../../../../src/parlvu/captions.server';
+import type { CaptionReadView } from '../../../../src/parlvu/captions.server';
 import { isoDate, torontoDate } from '../../../../src/parlvu/discovery.server';
 import { officialPlayerUrl } from '../../../../src/parlvu/official-url';
 import { readParlvuLiveSessions } from '../../../../src/parlvu/store.server';
@@ -90,7 +90,7 @@ interface LiveShellData {
   workspaceName: string | null;
   playerUrl: string | null;
   session: ParlvuPublicSession | null;
-  read: CaptionReadState;
+  read: CaptionReadView;
   toggle: ParlvuCaptionLanguage[];
   activeTrack: ParlvuCaptionLanguage | null;
   timelineStartMs: number | null;
@@ -110,7 +110,7 @@ interface LiveShellData {
 /** How many policy files the save selector offers; the full list lives on Files. */
 const POLICY_FILE_OPTIONS_LIMIT = 100;
 
-function emptyRead(): { read: CaptionReadState; toggle: ParlvuCaptionLanguage[] } {
+function emptyRead(): { read: CaptionReadView; toggle: ParlvuCaptionLanguage[] } {
   return { read: { state: 'not-available', tracks: [] }, toggle: [] };
 }
 
@@ -293,6 +293,9 @@ async function readClipContext(env: AppEnv, fields: SaveFields, url: URL): Promi
   try {
     surface = await loadParlvuPublic(env, {
       sessionId: fields.sessionId, uiLanguage: languageFromParams(url.searchParams),
+    }, {
+      // A mark can sit anywhere in the sitting, so excerpt lookup needs every cue.
+      transcriptLimit: null,
     });
   } catch {
     return { state: 'unavailable' };
