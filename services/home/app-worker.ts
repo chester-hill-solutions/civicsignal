@@ -30,7 +30,7 @@ function canonicalLocaleRedirect(url: URL): Response | null {
   const query = params.toString();
   return new Response(null, {
     status: 302,
-    headers: { Location: `${pathname}${query ? `?${query}` : ''}` },
+    headers: { Location: `${pathname}${query ? `?${query}` : ''}`, 'Cache-Control': 'no-store' },
   });
 }
 

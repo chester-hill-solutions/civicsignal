@@ -39,6 +39,7 @@ describe('canonical locale redirects', () => {
     const response = await fetch(from);
     expect(response.status).toBe(302);
     expect(response.headers.get('location')).toBe(to);
+    expect(response.headers.get('cache-control')).toBe('no-store');
   });
 
   it('preserves other query parameters and drops a contradictory lang', async () => {
