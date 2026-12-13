@@ -1,0 +1,107 @@
+{
+  "scope": "civicsignal",
+  "date": "2026-12-13",
+  "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
+  "summary": {
+    "verifiedFamilies": 7,
+    "degradedFamilies": 2,
+    "verifiedIds": [
+      "canadabuys-tender-notices",
+      "health-canada-recalls",
+      "cihr-funding-opportunities",
+      "house-business-status",
+      "crtc-proceedings",
+      "health-canada-notices-of-compliance",
+      "parliament-business-status"
+    ],
+    "pendingIds": [
+      "federal-web-archive"
+    ]
+  },
+  "verified": [
+    {
+      "id": "publication-canadabuys-tender-notices-1797172200000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-13/publication-canadabuys-tender-notices-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-recalls-1797172200000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-13/publication-health-canada-recalls-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1797172200000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-13/publication-cihr-funding-opportunities-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-house-business-status-1797172200000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-13/publication-house-business-status-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-crtc-proceedings-1797172200000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-13/publication-crtc-proceedings-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1797172200000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-13/publication-health-canada-notices-of-compliance-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-parliament-business-status-1797172200000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-13/publication-parliament-business-status-1797172200000.json",
+      "status": "complete"
+    }
+  ],
+  "degraded": [
+    {
+      "id": "publication-federal-announcements-1797172200000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-13/publication-federal-announcements-1797172200000.json",
+      "status": "degraded",
+      "reason": "verify: Canada.ca returned an older federal announcements feed: health-en",
+      "lastGood": {
+        "instanceId": "publication-federal-announcements-1796740200000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1796740200000.json"
+      }
+    },
+    {
+      "id": "institution-coverage-1797091200000",
+      "kind": "institution-coverage",
+      "collection": "institution-coverage",
+      "receipt": null,
+      "status": "errored",
+      "reason": "Refresh institution-coverage-1797091200000 status is errored (verifier, both attempts, empty output). Instance error: Coverage container failed: Coverage reducer exited with status 1 on pdftotext version 26.01.0: HTML acquisition is not bound to the current immutable publisher inventory.",
+      "lastGood": {
+        "instanceId": "institution-coverage-1796792940000",
+        "status": "degraded",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1796792940000.json"
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "federal-web-archive",
+      "reason": "GOV-24: probe window is Sunday 2026-12-13 17:00-23:00 UTC (today), operator-scheduled and capped at one per 24h; not yet run at sweep time (15:31Z). Not forced.",
+      "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
+    }
+  ]
+}
