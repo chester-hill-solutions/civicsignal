@@ -1,8 +1,7 @@
-import { createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, UNSAFE_ErrorResponseImpl } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { ErrorBoundary } from '../services/home/app/root';
 import { errorPageCopy } from '../services/home/app/error-page-copy';
 
 // The Home entrypoint imports the react-router server build through a lazy
@@ -28,6 +27,12 @@ import worker from '../src/index';
 import homeAppWorker from '../services/home/app-worker';
 import type { AppEnv } from '../services/home/app/env.server';
 
+type RootModule = { ErrorBoundary: (props: { error: unknown }) => ReactNode };
+
+// The boundary is a .tsx module and this test is .ts, so load it through Vite
+// without a static JSX specifier, as test/session-expiry.test.ts does.
+const { ErrorBoundary } = await vi.importActual('../services/home/app/root.tsx') as RootModule;
+
 const origin = 'https://civicsignal.test';
 
 function home(path: string, method = 'GET'): Promise<Response> {
@@ -37,7 +42,7 @@ function home(path: string, method = 'GET'): Promise<Response> {
 function api(path: string, method = 'GET'): Promise<Response> {
   return worker.fetch(new Request(origin + path, { method }), {}, {
     waitUntil() {}, passThroughOnException() {}, props: {},
-  });
+  } as unknown as ExecutionContext);
 }
 
 describe('error page', () => {
