@@ -30,6 +30,46 @@ export interface ParlvuCaptionSegment {
   text: string;
 }
 
+/** The transcript keeps the most recent 500 lines; history expands in pages of 500. */
+export const TRANSCRIPT_WINDOW_LINES = 500;
+
+export interface BoundedSegments {
+  /** The visible slice, contiguous and in order. */
+  segments: ParlvuCaptionSegment[];
+  /** Index of the first visible segment in the full list. */
+  start: number;
+  /** True when lines before the window exist and can be requested. */
+  hasEarlier: boolean;
+}
+
+/**
+ * The visible transcript window. It is the tail of `shown` lines, shifted back
+ * just enough to keep the active line visible when the reader has paused on an
+ * older line; a normal following position is always inside the tail. The
+ * returned array is a fresh slice, so a caller never retains the full sitting.
+ */
+export function boundedSegments(
+  segments: readonly ParlvuCaptionSegment[],
+  limit = TRANSCRIPT_WINDOW_LINES,
+  shown = limit,
+  activeIndex = -1,
+): BoundedSegments {
+  const requested = Math.max(1, Math.floor(shown));
+  const tailStart = Math.max(0, segments.length - requested);
+  const start = activeIndex >= 0 && activeIndex < segments.length
+    ? Math.min(activeIndex, tailStart)
+    : tailStart;
+  return { segments: segments.slice(start, start + requested), start, hasEarlier: start > 0 };
+}
+
+/** Where a bounded transcript page sits inside the whole sitting. */
+export interface ParlvuTranscriptWindow {
+  /** Cues before the first segment in this page. */
+  start: number;
+  /** Cues in the whole sitting. */
+  total: number;
+}
+
 export interface ParlvuCaptionTrackInfo {
   language: ParlvuCaptionLanguage;
   status: ParlvuCaptionTrackStatus;
@@ -149,24 +189,44 @@ function escapeCueText(text: string): string {
   return text.replace(/&/gu, '&amp;').replace(/</gu, '&lt;').replace(/>/gu, '&gt;');
 }
 
+/** Canonical track listing order: English, French, Floor. */
+export function captionTrackOrder(tracks: readonly ParlvuCaptionLanguage[]): ParlvuCaptionLanguage[] {
+  return PARLVU_CAPTION_LANGUAGES.filter((language) => tracks.includes(language));
+}
+
+export interface WebVttTrackNote {
+  /** The track the request named, when it named a known track. */
+  requested?: ParlvuCaptionLanguage | null;
+  /** Every track with a capture run for this session. */
+  available?: readonly ParlvuCaptionLanguage[];
+}
+
 /**
  * Build a deterministic WebVTT document. The NOTE is deliberately plain: it
  * states the session, the track and that the transcript is unofficial, so a
- * cached copy never loses its caveat.
+ * cached copy never loses its caveat. When the requested track is not the one
+ * served, a second NOTE says so and lists what is available: bytes are never
+ * labelled as a track they did not come from.
  */
 export function buildWebVtt(
   sessionId: string,
   language: ParlvuCaptionLanguage,
   segments: readonly ParlvuCaptionSegment[],
+  trackNote: WebVttTrackNote = {},
 ): string {
   const cues = normalizeCaptionSegments(segments);
   const lines = [
     'WEBVTT',
     '',
     `NOTE ParlVu machine transcript - unofficial - session ${sessionId} - language ${language}`,
-    'NOTE Hansard is the official record of proceedings.',
-    '',
   ];
+  const requested = trackNote.requested ?? null;
+  if (requested !== null && requested !== language) {
+    const available = captionTrackOrder(trackNote.available ?? []);
+    const listed = (available.length > 0 ? available : [language]).join(', ');
+    lines.push(`NOTE Requested track ${requested} is not available; serving ${language}. Available tracks: ${listed}.`);
+  }
+  lines.push('NOTE Hansard is the official record of proceedings.', '');
   for (const [index, cue] of cues.entries()) {
     lines.push(
       `${index + 1}`,
