@@ -1,6 +1,7 @@
 import { createSearchParams, getOptionalStringParam } from '@chester-hill-solutions/search-params';
 import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 import { data, Link } from 'react-router';
+import { parlvuPublicPagePath } from '../../../../src/parlvu/captions';
 import { authorizeWorkspace } from '../../../../src/web/workspace-access.server';
 import { readWorkspaceCalendar, type CalendarWeek } from '../../../../src/web/workspace-calendar';
 import { Button, buttonVariants } from '../../components/ui/button';
@@ -200,6 +201,9 @@ export function LiveProceedings({ live, language, scheduledToday }: { live: Cale
               <a href={session.playerUrl} target="_blank" rel="noopener noreferrer"
                 aria-label={`${t.openEvent}: ${session.title}`}>
                 {t.watch}<ExternalLink aria-hidden="true" size={13} />
+              </a>
+              <a href={parlvuPublicPagePath(session.id, language)} aria-label={`${t.captions}: ${session.title}`}>
+                {t.captions}
               </a>
               {session.hansard && <a href={session.hansard.citationUrl} target="_blank" rel="noopener noreferrer">
                 {t.hansardOpen}<ExternalLink aria-hidden="true" size={13} />

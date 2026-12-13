@@ -122,6 +122,11 @@ export function isValidSessionId(value: unknown): value is string {
   return typeof value === 'string' && PARLVU_SESSION_ID_PATTERN.test(value);
 }
 
+/** The public caption page for one session: `/en/parlvu/46229:2026-12-07`. */
+export function parlvuPublicPagePath(sessionId: string, uiLanguage: 'en' | 'fr'): string {
+  return `/${uiLanguage}/parlvu/${encodeURIComponent(sessionId)}`;
+}
+
 /** `46229:2026-12-07` -> the capture run's identity fields. */
 export function parseSessionId(value: string): { contentEntityId: string; eventDate: string } | null {
   if (!isValidSessionId(value)) return null;

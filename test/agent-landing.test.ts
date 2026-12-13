@@ -51,7 +51,8 @@ const previews: { path: string; config: Env; bindings?: Env }[] = [
 describe('public agent landing page', () => {
   it.each([
     { path: '/auth.md', expected: ['Authorization: Bearer', 'Every MCP request also requires the key',
-      'initialization and `tools/list`', 'civicsignal.retrieve', 'unknown, expired, or revoked keys'] },
+      'initialization and `tools/list`', 'civicsignal.retrieve', 'unknown, expired, or revoked keys',
+      '## Get access', '/sign-in', '/accept-invite', '/workspaces', 'There is no public self-signup'] },
     { path: '/docs/agents.md', expected: ['pre-alpha', 'Streamable HTTP', 'status `available`', 'Private staging archives',
       '`cite_provision`', '`statute_changes`', '`statute_lookup`', '`brief_topic`', '/api/pipelines', '/docs/pipelines.md'] },
   ])('serves the advertised guide $path anonymously on both deployments', async ({ path, expected }) => {
@@ -116,6 +117,7 @@ describe('public agent landing page', () => {
     if (path === '/llms.txt') {
       const text = await resource.text();
       expect(text).toContain('CivicSignal is in pre-alpha');
+      expect(text).toContain('ParlVu caption pages: https://civicsignal.test/{en|fr}/parlvu/<sessionId> (session ids like 46229:2026-12-07), with transcript.json and transcript.vtt?track=fl|en|fr.');
       expect(text).toContain('Topic retrieval: unavailable (unavailable); reranker: disabled. The manifest reports the configured topic policy; authenticated responses report the policy and provider outcomes actually used for the request.');
     } else {
       expect(await resource.json()).toMatchObject({

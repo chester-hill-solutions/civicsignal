@@ -84,10 +84,6 @@ export function matchParlvuPublicPath(pathname: string): ParlvuPublicMatch | nul
   return { uiLanguage: match[1] === 'fr' ? 'fr' : 'en', sessionId, kind };
 }
 
-export function parlvuPublicPagePath(sessionId: string, uiLanguage: 'en' | 'fr'): string {
-  return `/${uiLanguage}/parlvu/${encodeURIComponent(sessionId)}`;
-}
-
 async function readLiveSession(env: AppEnv, sessionId: string, now: number): Promise<ParlvuLiveSessionView | null> {
   const db = optionalProcurementStore(env);
   if (!db) return null;

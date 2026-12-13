@@ -232,6 +232,8 @@ describe('calendar live panel states', () => {
     expect(html).toContain('Awaiting Hansard');
     expect(html).toContain('https://parlvu.parl.gc.ca/Harmony/en/PowerBrowser/PowerBrowserV2?fk=');
     expect(html).toContain('Watch on ParlVu');
+    expect(html).toContain('href="/en/parlvu/46265%3A2026-12-08"');
+    expect(html).toContain('Caption page');
   });
 
   it('renders empty as an empty day, with the scheduled variant kept distinct', () => {

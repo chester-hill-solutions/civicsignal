@@ -34,6 +34,7 @@ const landingCopy = {
     agentInstructions: 'Agent instructions',
     liveCapabilities: 'Live capabilities (JSON)',
     apiGuide: 'API and MCP guide',
+    getAccess: 'Get access',
     developerDocs: 'Developer documentation',
     procurement: 'Procurement',
     signIn: 'Sign in',
@@ -63,6 +64,7 @@ const landingCopy = {
     agentInstructions: 'Instructions pour agents',
     liveCapabilities: 'Capacités du service (JSON)',
     apiGuide: 'Guide de l’API et de MCP',
+    getAccess: 'Obtenir l’accès',
     developerDocs: 'Documentation pour développeurs',
     procurement: 'Approvisionnement',
     signIn: 'Connexion',
@@ -233,6 +235,7 @@ function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools =
         <a class="action primary" href="${discovery.instructions}">${copy.agentInstructions}</a>
         <a class="action secondary" href="${discovery.capabilities}">${copy.liveCapabilities}</a>
         <a class="action secondary" href="${apiOrigin ?? ''}${AGENT_GUIDE}">${copy.apiGuide}</a>
+        <a class="action secondary" href="${apiOrigin ?? ''}${AUTH_GUIDE}#get-access">${copy.getAccess}</a>
         <a class="action secondary" href="/docs">${copy.developerDocs}</a>
         <a class="action secondary" href="/procurement">${copy.procurement}</a>
         <a class="action secondary" href="/sign-in">${copy.signIn}</a>

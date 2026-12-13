@@ -220,6 +220,7 @@ export function llmsTxt(caps: Capabilities): string {
     'CivicSignal is in pre-alpha. API and MCP contracts can change between deployments.',
     `Start with [live capabilities](${caps.baseUrl}/.well-known/civicsignal.json). Resolve request paths on this API origin.`,
     `[Agent guide](${caps.baseUrl}${AGENT_GUIDE}) and [authentication](${caps.baseUrl}${AUTH_GUIDE}).`,
+    `ParlVu caption pages: ${caps.baseUrl}/{en|fr}/parlvu/<sessionId> (session ids like 46229:2026-12-07), with transcript.json and transcript.vtt?track=fl|en|fr.`,
     'Use only available editions. Dates describe the stored records. Recheck the official source for later changes.',
     'Discovery is public and free. Retrieval requires Authorization: Bearer <workspace API key> with civicsignal.retrieve.',
     caps.pricing.note,
