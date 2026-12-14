@@ -1,0 +1,70 @@
+{
+  "instanceId": "publication-federal-web-archive-1797264300000",
+  "scheduledTime": 1797264300000,
+  "receiptKey": "weekly/publication-federal-web-archive/runs/publication-federal-web-archive-1797264300000.json",
+  "status": "degraded",
+  "reason": "verify: federal-web-archive has incomplete publisher evidence: {'complete': False, 'scope': 'Pinned federal web captures and exact-URL archive lookup controls', 'exactUrlLookups': 4, 'exactUrlLookupsServed': 0, 'lookups': [{'key': 'cisti', 'status': 'throttled', 'checkedAt': '2026-12-14T16:05:51.395341+00:00'}, {'key': 'budget-en', 'status': 'throttled', 'checkedAt': '2026-12-14T16:05:51.395341+00:00'}, {'key': 'crops-en', 'status': 'throttled', 'checkedAt': '2026-12-14T16:05:51.395341+00:00'}, {'key': 'crops-fr', 'status': 'throttled', 'checkedAt': '2026-12-14T16:05:51.395341+00:00'}], 'capturePagesVerified': 0, 'capturePagesThrottled': ['cisti', 'cisti-en', 'cisti-fr', 'budget-en', 'budget-fr', 'crops-fr'], 'originalPdfsRecovered': 0, 'degradedReason': 'LAC rate limited 4 of 4 exact-URL lookups at 2026-12-14T16:05:51.395341+00:00'}",
+  "reportKey": "weekly/publication-federal-web-archive/reports/a436222d9436593986b937c2c51dad4bc8ba0996f7e9f96ecccc97fcbc8b8401.json",
+  "report": {
+    "collection": "federal-web-archive",
+    "complete": false,
+    "inputState": {
+      "bytes": 357,
+      "key": "weekly/publication-federal-web-archive/manifests/af6d3ed3ef59532cb7ee98b7adf25938c196032ce7566bec3239d24a08661706.json",
+      "sha256": "af6d3ed3ef59532cb7ee98b7adf25938c196032ce7566bec3239d24a08661706"
+    },
+    "manifestSha256": "2095f5bec94161ef130dd6410f836d2c1e3ca1e8c45e91688f53f77dcc8d9324",
+    "observedAt": "2026-12-14T16:05:51.395341+00:00",
+    "phase": "verify",
+    "reason": "verify: federal-web-archive has incomplete publisher evidence: {'complete': False, 'scope': 'Pinned federal web captures and exact-URL archive lookup controls', 'exactUrlLookups': 4, 'exactUrlLookupsServed': 0, 'lookups': [{'key': 'cisti', 'status': 'throttled', 'checkedAt': '2026-12-14T16:05:51.395341+00:00'}, {'key': 'budget-en', 'status': 'throttled', 'checkedAt': '2026-12-14T16:05:51.395341+00:00'}, {'key': 'crops-en', 'status': 'throttled', 'checkedAt': '2026-12-14T16:05:51.395341+00:00'}, {'key': 'crops-fr', 'status': 'throttled', 'checkedAt': '2026-12-14T16:05:51.395341+00:00'}], 'capturePagesVerified': 0, 'capturePagesThrottled': ['cisti', 'cisti-en', 'cisti-fr', 'budget-en', 'budget-fr', 'crops-fr'], 'originalPdfsRecovered': 0, 'degradedReason': 'LAC rate limited 4 of 4 exact-URL lookups at 2026-12-14T16:05:51.395341+00:00'}",
+    "records": 4,
+    "scheduledTime": 1797264300000,
+    "sources": 13,
+    "verification": {
+      "collection": "federal-web-archive",
+      "coverage": {
+        "capturePagesThrottled": [
+          "cisti",
+          "cisti-en",
+          "cisti-fr",
+          "budget-en",
+          "budget-fr",
+          "crops-fr"
+        ],
+        "capturePagesVerified": 0,
+        "complete": false,
+        "degradedReason": "LAC rate limited 4 of 4 exact-URL lookups at 2026-12-14T16:05:51.395341+00:00",
+        "exactUrlLookups": 4,
+        "exactUrlLookupsServed": 0,
+        "lookups": [
+          {
+            "checkedAt": "2026-12-14T16:05:51.395341+00:00",
+            "key": "cisti",
+            "status": "throttled"
+          },
+          {
+            "checkedAt": "2026-12-14T16:05:51.395341+00:00",
+            "key": "budget-en",
+            "status": "throttled"
+          },
+          {
+            "checkedAt": "2026-12-14T16:05:51.395341+00:00",
+            "key": "crops-en",
+            "status": "throttled"
+          },
+          {
+            "checkedAt": "2026-12-14T16:05:51.395341+00:00",
+            "key": "crops-fr",
+            "status": "throttled"
+          }
+        ],
+        "originalPdfsRecovered": 0,
+        "scope": "Pinned federal web captures and exact-URL archive lookup controls"
+      },
+      "manifestSha256": "2095f5bec94161ef130dd6410f836d2c1e3ca1e8c45e91688f53f77dcc8d9324",
+      "sourcesVerified": 13
+    }
+  },
+  "note": "Second consecutive GOV-24 probe, run 24h after the 2026-12-13 throttled one (one per 24h cap). LAC throttled all four exact-URL lookups again (checkedAt 2026-12-14T16:05:51Z). No same-day retry. latest-complete still absent. Two consecutive throttled probes suggest LAC is rate-limiting this client; spacing probes out (or waiting for a rate-limit reset) is more respectful than daily retries.",
+  "lastGood": null
+}
