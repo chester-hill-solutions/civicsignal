@@ -3,7 +3,7 @@
   "date": "2026-12-14",
   "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
   "summary": {
-    "verifiedFamilies": 6,
+    "verifiedFamilies": 7,
     "degradedFamilies": 3,
     "verifiedIds": [
       "health-canada-recalls",
@@ -11,7 +11,8 @@
       "crtc-proceedings",
       "health-canada-notices-of-compliance",
       "house-business-status",
-      "parliament-business-status"
+      "parliament-business-status",
+      "statcan-daily"
     ],
     "pendingIds": [
       "federal-web-archive"
@@ -58,6 +59,13 @@
       "kind": "publications",
       "collection": "parliament-business-status",
       "receipt": "docs/evidence/2026-12-14/publication-parliament-business-status-1797258600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-statcan-daily-1797270300000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-14/publication-statcan-daily-1797270300000.json",
       "status": "complete"
     }
   ],
@@ -108,5 +116,6 @@
       "reason": "The 2026-12-13 probe was throttled by LAC on all four exact-URL lookups; the 24h-capped retry is scheduled 2026-12-14 16:05 UTC and had not fired at sweep time (15:31Z).",
       "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
     }
-  ]
+  ],
+  "note": " Addendum 2026-12-15T02:01Z: statcan-daily 1797270300000 verified complete; no new parliament or institution-coverage occurrences in the window."
 }
