@@ -1,0 +1,92 @@
+{
+  "scope": "civicsignal",
+  "date": "2026-12-15",
+  "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
+  "summary": {
+    "verifiedFamilies": 6,
+    "degradedFamilies": 1,
+    "verifiedIds": [
+      "cihr-funding-opportunities",
+      "crtc-proceedings",
+      "canadabuys-tender-notices",
+      "health-canada-recalls",
+      "parliament-business-status",
+      "health-canada-notices-of-compliance"
+    ],
+    "pendingIds": [
+      "federal-web-archive",
+      "institution-coverage"
+    ]
+  },
+  "verified": [
+    {
+      "id": "publication-cihr-funding-opportunities-1797345000000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-15/publication-cihr-funding-opportunities-1797345000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-crtc-proceedings-1797345000000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-15/publication-crtc-proceedings-1797345000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-canadabuys-tender-notices-1797345000000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-15/publication-canadabuys-tender-notices-1797345000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-recalls-1797345000000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-15/publication-health-canada-recalls-1797345000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-parliament-business-status-1797345000000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-15/publication-parliament-business-status-1797345000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1797345000000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-15/publication-health-canada-notices-of-compliance-1797345000000.json",
+      "status": "complete"
+    }
+  ],
+  "degraded": [
+    {
+      "id": "publication-federal-announcements-1797345000000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-15/publication-federal-announcements-1797345000000.json",
+      "status": "degraded",
+      "reason": "verify: Canada.ca returned an older federal announcements feed: health-en",
+      "lastGood": {
+        "instanceId": "publication-federal-announcements-1796740200000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1796740200000.json"
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "federal-web-archive",
+      "reason": "Two consecutive probes (2026-12-13, 2026-12-14) were throttled by LAC on all four exact-URL lookups; the cap is one per 24h. Not retried daily.",
+      "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
+    },
+    {
+      "id": "institution-coverage",
+      "reason": "No binding occurrence in the window. The next scheduled run is 2026-12-19T16:00Z and carries the generation pin and the 16 GB disk.",
+      "lastGood": "weekly/institution-coverage/runs/institution-coverage-1796792940000.json (status degraded)"
+    }
+  ]
+}
