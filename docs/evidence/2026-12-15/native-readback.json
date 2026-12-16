@@ -3,7 +3,7 @@
   "date": "2026-12-15",
   "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
   "summary": {
-    "verifiedFamilies": 6,
+    "verifiedFamilies": 7,
     "degradedFamilies": 1,
     "verifiedIds": [
       "cihr-funding-opportunities",
@@ -11,7 +11,8 @@
       "canadabuys-tender-notices",
       "health-canada-recalls",
       "parliament-business-status",
-      "health-canada-notices-of-compliance"
+      "health-canada-notices-of-compliance",
+      "statcan-daily"
     ],
     "pendingIds": [
       "federal-web-archive",
@@ -60,6 +61,13 @@
       "collection": "health-canada-notices-of-compliance",
       "receipt": "docs/evidence/2026-12-15/publication-health-canada-notices-of-compliance-1797345000000.json",
       "status": "complete"
+    },
+    {
+      "id": "publication-statcan-daily-1797356700000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-15/publication-statcan-daily-1797356700000.json",
+      "status": "complete"
     }
   ],
   "degraded": [
@@ -88,5 +96,6 @@
       "reason": "No binding occurrence in the window. The next scheduled run is 2026-12-19T16:00Z and carries the generation pin and the 16 GB disk.",
       "lastGood": "weekly/institution-coverage/runs/institution-coverage-1796792940000.json (status degraded)"
     }
-  ]
+  ],
+  "note": " Addendum 2026-12-16T02:01Z: statcan-daily 1797356700000 verified complete; no new parliament or institution-coverage occurrences."
 }
