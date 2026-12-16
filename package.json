@@ -119,13 +119,13 @@
     "cf": "1.0.0-beta.10",
     "esbuild": "0.28.2",
     "eslint": "9.39.5",
-    "miniflare": "5.20261019.1-beta",
+    "miniflare": "5.20261207.1",
     "railway": "^3.16.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5.7.3",
-    "vite": "8.4.0",
+    "vite": "8.4.2",
     "vitest": "^2.1.8",
-    "wrangler": "4.170.0"
+    "wrangler": "4.172.1"
   },
   "workspaces": [
     "vendor/@chester-hill-solutions/*"
