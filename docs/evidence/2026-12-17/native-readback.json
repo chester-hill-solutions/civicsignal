@@ -1,0 +1,94 @@
+{
+  "scope": "civicsignal",
+  "date": "2026-12-17",
+  "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
+  "summary": {
+    "verifiedFamilies": 8,
+    "degradedFamilies": 0,
+    "verifiedIds": [
+      "parliament-business-status",
+      "house-business-status",
+      "canadabuys-tender-notices",
+      "health-canada-recalls",
+      "health-canada-notices-of-compliance",
+      "cihr-funding-opportunities",
+      "federal-announcements",
+      "crtc-proceedings"
+    ],
+    "pendingIds": [
+      "federal-web-archive",
+      "institution-coverage"
+    ]
+  },
+  "verified": [
+    {
+      "id": "publication-parliament-business-status-1797517800000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-17/publication-parliament-business-status-1797517800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-house-business-status-1797517800000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-17/publication-house-business-status-1797517800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-canadabuys-tender-notices-1797517800000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-17/publication-canadabuys-tender-notices-1797517800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-recalls-1797517800000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-17/publication-health-canada-recalls-1797517800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1797517800000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-17/publication-health-canada-notices-of-compliance-1797517800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1797517800000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-17/publication-cihr-funding-opportunities-1797517800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-announcements-1797517800000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-17/publication-federal-announcements-1797517800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-crtc-proceedings-1797517800000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-17/publication-crtc-proceedings-1797517800000.json",
+      "status": "complete"
+    }
+  ],
+  "degraded": [],
+  "pending": [
+    {
+      "id": "federal-web-archive",
+      "reason": "GOV-24 is parked by owner decision: LAC throttled both 24h-capped probes on all four exact-URL lookups. No further probes are scheduled.",
+      "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
+    },
+    {
+      "id": "institution-coverage",
+      "reason": "No binding occurrence in the window. The next scheduled run is 2026-12-19T16:00Z and carries the generation pin and the 16 GB disk.",
+      "lastGood": "weekly/institution-coverage/runs/institution-coverage-1796792940000.json (status degraded)"
+    }
+  ]
+}
