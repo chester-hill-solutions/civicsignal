@@ -45,6 +45,14 @@ policy file, brief.
 
 ## 2. Product intent — what it is aiming to become
 
+**Monitoring execution (2026-12-16):** [Daily federal monitoring desk](MONITORING-STRATEGY.md)
+is the active local G-12 work order. Within §10 item 15, address trust, durable
+monitoring and journey friction (M01–M18) before scheduled delivery, then expanded
+AI and onboarding. All route-changing product choices are locked in the strategy's
+§11; [JOURNEYS](product/monitoring/JOURNEYS.md) and [FRICTION](product/monitoring/FRICTION.md)
+are the product map. Other work and release gates stand. See the delivery record
+for owners and evidence.
+
 **Long-term:** an affordable Canadian policy research and monitoring service.
 **Build order is backend-first:** AI agents are the primary clients and do
 research for staffers/policy teams through HTTP and MCP; customer applications
@@ -73,6 +81,10 @@ A distinct line in the same repo/data layer — not a fork. Legislative product:
 "what was said or enacted." Procurement product: "what is being bought, what
 changed, and can I still act." **They index the purchase; we index the change**
 (BRIEF controls; AURION-FRAME's "index the reason" is the M2 layer).
+**Procurement programme (16 Dec 2026):** [PROGRAMME.md](product/procurement/PROGRAMME.md)
+is the active local programme for chains of traceability, vendor lists and daily use,
+with ten coordinated agents. It preserves the M1 identity, D-08, no-spend-total and
+V5.3-blocked gates; no hosted or release authority is implied.
 
 - **Wedge:** DND defence procurement (AURION reports DND $36.97B / 5,059 chains;
   retained replay 4,795 DND-involved chains — quote AURION numbers as AURION's).

@@ -1,0 +1,219 @@
+import { createSearchParams, getOptionalStringParam, updateSearchParams } from '@chester-hill-solutions/search-params';
+import {
+  feedSourceKeys, isoDateOnly,
+  type FeedCoverage, type FeedFlag, type FeedMatchReason, type FeedMeta, type FeedObservation, type FeedSource,
+} from './policy-file-feed';
+
+export type WorkspaceFeedLanguage = 'en' | 'fr';
+
+/** Source-stated metadata only; derived or unknown values stay absent. */
+export type WorkspaceFeedMeta = Pick<FeedMeta,
+  'type' | 'subtype' | 'date' | 'dateISO' | 'language' | 'deadline' | 'deadlineAt' | 'deadlineDateISO' |
+  'deadlineState' | 'chamber' | 'speaker' | 'committee' | 'committeeCode' | 'study' | 'meeting' | 'time' |
+  'sitting' | 'reportNumber' | 'saved'> & {
+  /** Source rights/licence notice from meta.body for funding and consultations only. */
+  attribution?: string;
+};
+
+export type WorkspaceFeedRow = {
+  fileId: string;
+  fileTitle: string;
+  recordKey: string;
+  source: FeedSource;
+  kind: string;
+  title: string;
+  meta: WorkspaceFeedMeta;
+  /** Validated HTTPS official link, or null when the source did not provide one. */
+  officialUrl: string | null;
+  matchReasons: FeedMatchReason[];
+  /** Actor flags already stored for this record; irrelevant rows stay filtered out. */
+  flags: FeedFlag[];
+  /** Whether this record is dismissed for the file's current term. Dismissed rows are excluded. */
+  dismissed: boolean;
+  saved: boolean;
+  tracked: boolean;
+};
+
+export type WorkspaceFeedFile = {
+  id: string;
+  title: string;
+  state: 'available' | 'unavailable';
+  hasCriteria: boolean;
+  coverage: FeedCoverage[];
+  observation: FeedObservation | null;
+  checkedAt: string | null;
+  /** Eligible, non-dismissed records returned for this file before the cross-file row cap. */
+  rowCount: number;
+  /** The per-file collection cap hid some eligible records. */
+  truncated: boolean;
+  /** Records hidden by this file's exclusion terms. */
+  hiddenExclusionCount: number;
+  /** Records hidden because an actor dismissed them for the file's current term. */
+  dismissedCount: number;
+};
+
+export type WorkspaceFeedResult = {
+  files: WorkspaceFeedFile[];
+  rows: WorkspaceFeedRow[];
+  fileCount: number;
+  fileLimit: number;
+  filesTruncated: boolean;
+  rowLimit: number;
+  totalRowCount: number;
+  rowsTruncated: boolean;
+  language: WorkspaceFeedLanguage;
+  generatedAt: string;
+};
+
+/** Flags offered as Feed filters; irrelevant rows are hidden by the reader instead. */
+export const workspaceFeedFilterFlags = ['priority', 'review', 'follow-up'] as const;
+export type WorkspaceFeedFilterFlag = typeof workspaceFeedFilterFlags[number];
+export type WorkspaceFeedSavedFilter = 'all' | 'saved' | 'tracked';
+
+export type WorkspaceFeedFilters = {
+  fileId: string;
+  source: 'all' | FeedSource;
+  language: 'all' | 'en' | 'fr';
+  flag: 'all' | WorkspaceFeedFilterFlag;
+  saved: WorkspaceFeedSavedFilter;
+  from: string;
+  to: string;
+};
+
+export const defaultWorkspaceFeedFilters: WorkspaceFeedFilters = {
+  fileId: 'all', source: 'all', language: 'all', flag: 'all', saved: 'all', from: '', to: '',
+};
+
+export const workspaceFeedFilterParamKeys = ['file', 'source', 'language', 'flag', 'saved', 'from', 'to'] as const;
+export type WorkspaceFeedFilterParamKey = typeof workspaceFeedFilterParamKeys[number];
+
+export function workspaceFeedRowDate(row: Pick<WorkspaceFeedRow, 'meta'>): string | null {
+  return row.meta.dateISO ?? isoDateOnly(row.meta.date) ?? null;
+}
+
+function dateParam(params: URLSearchParams, key: string) {
+  const value = getOptionalStringParam(params, key);
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return '';
+  return isoDateOnly(value) === value ? value : '';
+}
+
+/** Parse URL filter params with safe fallbacks; unknown or invalid values never throw. */
+export function readWorkspaceFeedFilters(params: URLSearchParams, options: { fileIds?: readonly string[] } = {}): WorkspaceFeedFilters {
+  const rawFileId = getOptionalStringParam(params, 'file');
+  const fileId = rawFileId && rawFileId.length <= 160 && (!options.fileIds || options.fileIds.includes(rawFileId))
+    ? rawFileId : 'all';
+  const rawSource = getOptionalStringParam(params, 'source');
+  const source = rawSource && (feedSourceKeys as readonly string[]).includes(rawSource)
+    ? rawSource as FeedSource : 'all';
+  const rawLanguage = getOptionalStringParam(params, 'language');
+  const language = rawLanguage === 'en' || rawLanguage === 'fr' ? rawLanguage : 'all';
+  const rawFlag = getOptionalStringParam(params, 'flag');
+  const flag = rawFlag && (workspaceFeedFilterFlags as readonly string[]).includes(rawFlag)
+    ? rawFlag as WorkspaceFeedFilterFlag : 'all';
+  const rawSaved = getOptionalStringParam(params, 'saved');
+  const saved = rawSaved === 'saved' || rawSaved === 'tracked' ? rawSaved : 'all';
+  return {
+    fileId, source, language, flag, saved,
+    from: dateParam(params, 'from'),
+    to: dateParam(params, 'to'),
+  };
+}
+
+/** URL updates for every filter key: null clears defaults so reset keeps non-filter params like lang. */
+export function workspaceFeedFilterUpdates(filters: WorkspaceFeedFilters): Record<WorkspaceFeedFilterParamKey, string | null> {
+  return {
+    file: filters.fileId === 'all' ? null : filters.fileId,
+    source: filters.source === 'all' ? null : filters.source,
+    language: filters.language === 'all' ? null : filters.language,
+    flag: filters.flag === 'all' ? null : filters.flag,
+    saved: filters.saved === 'all' ? null : filters.saved,
+    from: filters.from || null,
+    to: filters.to || null,
+  };
+}
+
+export function workspaceFeedFilterParams(filters: WorkspaceFeedFilters): URLSearchParams {
+  return createSearchParams(workspaceFeedFilterUpdates(filters));
+}
+
+export function workspaceFeedFilterSearchParams(current: URLSearchParams, filters: WorkspaceFeedFilters): URLSearchParams {
+  return updateSearchParams(current, workspaceFeedFilterUpdates(filters));
+}
+
+/** Source states across the authorized preview, preferring the strongest recorded state. */
+export function workspaceFeedSourceStates(files: readonly WorkspaceFeedFile[]) {
+  const rank: Record<FeedCoverage['state'], number> = { covered: 4, partial: 3, 'not-covered': 2, unavailable: 1 };
+  const states = new Map<FeedSource, FeedCoverage['state']>();
+  for (const source of feedSourceKeys) {
+    let best: FeedCoverage['state'] | null = null;
+    for (const file of files) for (const item of file.coverage) {
+      if (item.source !== source) continue;
+      if (!best || rank[item.state] > rank[best]) best = item.state;
+    }
+    states.set(source, best ?? 'unavailable');
+  }
+  return states;
+}
+
+/** Sources that can honestly be offered as connected filters: covered/partial or carrying rows. */
+export function workspaceFeedConnectedSources(
+  files: readonly WorkspaceFeedFile[], rows: readonly Pick<WorkspaceFeedRow, 'source'>[] = [],
+) {
+  const states = workspaceFeedSourceStates(files);
+  const present = new Set(rows.map(row => row.source));
+  return feedSourceKeys.filter(source => {
+    const state = states.get(source);
+    return state === 'covered' || state === 'partial' || present.has(source);
+  });
+}
+
+function relevanceRank(row: Pick<WorkspaceFeedRow, 'saved' | 'tracked' | 'matchReasons'>) {
+  if (row.saved || row.tracked || row.matchReasons.includes('structural-link')) return 3;
+  if (row.matchReasons.includes('term')) return 2;
+  if (row.matchReasons.includes('question')) return 1;
+  return 0;
+}
+
+/**
+ * Newest source-stated date first; undated records stay after dated ones.
+ * Ties prefer saved/tracked/linked records, then exact date, title, file and key
+ * so the bounded preview order is deterministic across requests.
+ */
+export function compareWorkspaceFeedRows(left: WorkspaceFeedRow, right: WorkspaceFeedRow) {
+  const leftDate = workspaceFeedRowDate(left);
+  const rightDate = workspaceFeedRowDate(right);
+  if (leftDate !== rightDate) {
+    if (!leftDate) return 1;
+    if (!rightDate) return -1;
+    return rightDate.localeCompare(leftDate);
+  }
+  const relevance = relevanceRank(right) - relevanceRank(left);
+  if (relevance !== 0) return relevance;
+  const exact = (right.meta.date ?? '').localeCompare(left.meta.date ?? '');
+  if (exact !== 0) return exact;
+  return left.title.localeCompare(right.title)
+    || left.fileTitle.localeCompare(right.fileTitle)
+    || left.fileId.localeCompare(right.fileId)
+    || left.recordKey.localeCompare(right.recordKey);
+}
+
+export function workspaceFeedRowMatchesFilters(row: WorkspaceFeedRow, filters: WorkspaceFeedFilters) {
+  if (filters.fileId !== 'all' && row.fileId !== filters.fileId) return false;
+  if (filters.source !== 'all' && row.source !== filters.source) return false;
+  if (filters.language !== 'all' && row.meta.language !== filters.language) return false;
+  if (filters.flag !== 'all' && !row.flags.includes(filters.flag)) return false;
+  if (filters.saved === 'saved' && !row.saved) return false;
+  if (filters.saved === 'tracked' && !row.tracked) return false;
+  const date = workspaceFeedRowDate(row);
+  if (filters.from && (!date || date < filters.from)) return false;
+  if (filters.to && (!date || date > filters.to)) return false;
+  return true;
+}
+
+export function filterWorkspaceFeedRows(rows: readonly WorkspaceFeedRow[], filters: WorkspaceFeedFilters) {
+  return rows.filter(row => workspaceFeedRowMatchesFilters(row, filters));
+}
+
+export function activeWorkspaceFeedFilterCount(filters: WorkspaceFeedFilters) {
+  return Object.values(workspaceFeedFilterUpdates(filters)).filter(value => value !== null).length;
+}

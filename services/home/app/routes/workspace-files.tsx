@@ -1,24 +1,21 @@
-import { useId } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { data, Link, useActionData, useFetcher } from 'react-router';
+import { data, Link, useFetcher } from 'react-router';
 import { createPolicyFiles } from '../../../../src/web/policy-files.server';
 import { createPolicySetups } from '../../../../src/web/policy-setup.server';
-import { Button, buttonVariants } from '../../components/ui/button';
+import { buttonVariants } from '../../components/ui/button';
 import { featureMiddleware, featureState, requireFeature, workspaceGate } from '../middleware.server';
-import { Input } from '../../components/ui/input';
 import { setupCopy } from '../policy-setup-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyFileHref, policySetupHref, workspaceFilesHref } from '../workspace-copy';
-import { createWorkspacePolicyFile } from '../workspace-file-create.server';
+import { WorkspaceOnboardingNotice } from '../workspace-onboarding';
+import { discardWorkspacePolicySetupDraft } from '../workspace-draft-discard.server';
 import { workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/workspace-files';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.policy_files')];
 
 const copy = {
-  en: { files: 'Policy files', description: 'Open a file to review its notes, evidence and briefings.', empty: 'No policy files yet.', name: 'Policy file name (required)',
-    create: 'Create policy file', saving: 'Creating…', invalid: 'Enter a policy file name of 1 to 160 characters.',
-    unavailable: 'Couldn’t create the file. Try again.', forbidden: 'Your role can read policy files.', resubmit: 'Reload the page and try again.',
+  en: { files: 'Policy files', description: 'Open a file to review its notes, evidence and briefings.', empty: 'No policy files yet.',
     drafts: 'Drafts', draftsDescription: 'Saved setups that have not become shared files yet.', sharedFiles: 'Shared files', draftStep: 'Step', draftEdit: 'Draft', draftReview: 'Review',
     lastSaved: 'Last saved', resume: 'Resume', discard: 'Discard', discarding: 'Discarding…', discarded: 'Draft discarded.',
     discardConfirm: 'Discard this draft?', discardFailed: 'This draft changed or was already used. Reload the page.',
@@ -26,9 +23,7 @@ const copy = {
     plan_upgrade_required: 'Policy files are not included in the current plan.',
     workspace_disabled: 'This workspace is disabled.',
     quota_exhausted: 'This workspace has reached its plan limit.' },
-  fr: { files: 'Dossiers', description: 'Ouvrez un dossier pour consulter ses notes, ses sources et ses notes de breffage.', empty: 'Aucun dossier pour le moment.', name: 'Nom du dossier (obligatoire)',
-    create: 'Créer un dossier', saving: 'Création…', invalid: 'Saisissez un nom de dossier de 1 à 160 caractères.',
-    unavailable: 'Impossible de créer le dossier. Réessayez.', forbidden: 'Votre rôle permet de consulter les dossiers.', resubmit: 'Rechargez la page et réessayez.',
+  fr: { files: 'Dossiers', description: 'Ouvrez un dossier pour consulter ses notes, ses sources et ses notes de breffage.', empty: 'Aucun dossier pour le moment.',
     drafts: 'Brouillons', draftsDescription: 'Configurations enregistrées qui ne sont pas encore devenues des dossiers partagés.', sharedFiles: 'Dossiers partagés', draftStep: 'Étape', draftEdit: 'Brouillon', draftReview: 'Vérification',
     lastSaved: 'Dernier enregistrement', resume: 'Reprendre', discard: 'Supprimer', discarding: 'Suppression…', discarded: 'Brouillon supprimé.',
     discardConfirm: 'Supprimer ce brouillon ?', discardFailed: 'Ce brouillon a changé ou a déjà été utilisé. Rechargez la page.',
@@ -51,7 +46,7 @@ export async function loader({ context }: Route.LoaderArgs) {
     const draftsAllowed = featureState(context, 'workspace.drafts').allowed;
     const drafts = result.workspace.canWritePolicy && draftsAllowed
       ? await createPolicySetups(gate.database).listDrafts(actor) : [];
-    return data({ ...result, drafts, operationId: crypto.randomUUID(), denied: null }, { headers: gate.headers });
+    return data({ ...result, drafts, denied: null }, { headers: gate.headers });
   } catch (error) {
     return workspaceReadError(error, gate.headers);
   }
@@ -59,7 +54,7 @@ export async function loader({ context }: Route.LoaderArgs) {
 
 export function action(args: Route.ActionArgs) {
   requireFeature(args.context, 'workspace.policy_files');
-  return createWorkspacePolicyFile(args);
+  return discardWorkspacePolicySetupDraft(args);
 }
 
 export function headers({ loaderHeaders, actionHeaders, parentHeaders }: Route.HeadersArgs) {
@@ -69,24 +64,6 @@ export function headers({ loaderHeaders, actionHeaders, parentHeaders }: Route.H
 export function meta({ location }: Route.MetaArgs) {
   const language = languageFromParams(new URLSearchParams(location.search));
   return [{ title: `${copy[language].files} · CivicSignal` }];
-}
-
-function CreateFileForm({ operationId, language, destination }: { operationId: string; language: Language; destination: string }) {
-  const t = copy[language];
-  const fetcher = useFetcher<typeof action>();
-  const documentResult = useActionData<typeof action>();
-  const busy = fetcher.state !== 'idle';
-  const result = busy ? undefined : fetcher.data ?? documentResult;
-  const id = useId();
-  return <fetcher.Form id="create-policy-file" className="workspace-form" method="post" action={destination} aria-labelledby={`${id}-title`} tabIndex={-1}
-    aria-busy={busy || undefined} onSubmit={event => { if (busy) event.preventDefault(); }}>
-    <h2 id={`${id}-title`}>{t.create}</h2>
-    <input type="hidden" name="operationId" value={operationId} />
-    <label htmlFor={`${id}-name`}>{t.name}</label>
-    <Input id={`${id}-name`} name="title" required maxLength={160} size="touch" />
-    <Button type="submit" size="touch" aria-disabled={busy || undefined}>{busy ? t.saving : t.create}</Button>
-    <p role="status">{result && 'error' in result ? t[result.error] : ''}</p>
-  </fetcher.Form>;
 }
 
 type DraftSummary = { id: string; title: string; updatedAt: number; stage: 'edit' | 'review' };
@@ -142,26 +119,22 @@ export default function WorkspaceFiles({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
   if (loaderData.denied) return <FeatureDenied denial={loaderData.denied.denial} language={language} />;
   // The success branch always has denied: null.
-  const { workspace, files, drafts, operationId } = loaderData;
+  const { workspace, files, drafts } = loaderData;
   const t = copy[language];
   const path = workspaceFilesHref(workspace.id);
   return <section className="workspace-surface" aria-labelledby="workspace-title">
     <header className="workspace-surface-header">
       <div><h1 id="workspace-title">{t.files}</h1><p className="workspace-surface-description">{t.description}</p></div>
-      {workspace.canWritePolicy && <Link to={localeHref(policySetupHref(workspace.id), language)} data-slot="button"
+      {workspace.canWritePolicy && <Link id="create-policy-file" to={localeHref(policySetupHref(workspace.id), language)} data-slot="button"
         className={buttonVariants({ size: 'touch', className: 'whitespace-normal' })}>{setupCopy[language].setupLink}</Link>}
     </header>
     {workspace.canWritePolicy && drafts.map(draft => <DraftRow key={draft.id} draft={draft} language={language}
       workspaceId={workspace.id} destination={localeHref(path, language)} />)}
-    <div className={workspace.canWritePolicy ? 'workspace-files-layout' : undefined}>
-      {files.length ? <ul className="workspace-editorial-list">{files.map(file => <li className="workspace-editorial-row" key={file.id}>
-        <Link className="workspace-editorial-title workspace-file-list-link" to={localeHref(policyFileHref(workspace.id, file.id), language)}>
-          {file.title}<ArrowRight aria-hidden="true" size={16} />
-        </Link>
-      </li>)}</ul> : <p className="workspace-surface-empty">{t.empty}</p>}
-      {workspace.canWritePolicy && <aside>
-        <CreateFileForm operationId={operationId} language={language} destination={localeHref(path, language)} />
-      </aside>}
-    </div>
+    {files.length ? <ul className="workspace-editorial-list">{files.map(file => <li className="workspace-editorial-row" key={file.id}>
+      <Link className="workspace-editorial-title workspace-file-list-link" to={localeHref(policyFileHref(workspace.id, file.id), language)}>
+        {file.title}<ArrowRight aria-hidden="true" size={16} />
+      </Link>
+    </li>)}</ul> : <WorkspaceOnboardingNotice kind="files-empty" language={language}
+      workspaceId={workspace.id} canWrite={workspace.canWritePolicy} />}
   </section>;
 }

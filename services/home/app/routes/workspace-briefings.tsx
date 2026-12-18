@@ -8,6 +8,7 @@ import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime, savedBriefCopy } from '../saved-brief-copy';
 import { policyFileHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref } from '../workspace-copy';
 import { WorkspaceLibraryPagination } from '../workspace-library';
+import { WorkspaceOnboardingNotice } from '../workspace-onboarding';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-briefings';
 
@@ -25,13 +26,15 @@ const copy = {
 };
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.brief');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
+  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: gate.headers });
   const { user, headers, database } = await workspaceRequest(context.get(appEnv), request, url);
   const page = getIntParam(url.searchParams, 'page', { min: 1, max: workspaceLibraryMaxPage }) ?? 1;
   try {
     const result = await readWorkspaceBriefings(database, { userId: user.id, workspaceId: params.workspaceId }, page);
-    return data({ ...result, page, workspaceId: params.workspaceId, denied: null }, { headers });
+    return data({ ...result, page, workspaceId: params.workspaceId, denied: null, canWritePolicy: gate.canWritePolicy },
+      { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }
@@ -71,17 +74,17 @@ function BriefingList({ items, language, workspaceId }: {
 export default function WorkspaceBriefings({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} />;
-  const { items, workspaceId, page, hasNext } = loaderData;
+  const { items, workspaceId, page, hasNext, canWritePolicy } = loaderData;
   const t = copy[language];
   return <section className="workspace-surface" aria-labelledby="workspace-briefings-title">
     <header className="workspace-surface-header"><div>
       <h1 id="workspace-briefings-title">{t.title}</h1>
       <p className="workspace-surface-description">{t.description}</p>
     </div></header>
-    {items.length ? <BriefingList items={items} language={language} workspaceId={workspaceId} /> : <div className="workspace-surface-empty">
-      <p>{page === 1 ? t.empty : t.emptyPage}</p>
-      {page === 1 && <Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{t.files}</Link>}
-    </div>}
+    {items.length ? <BriefingList items={items} language={language} workspaceId={workspaceId} />
+      : page === 1 ? <WorkspaceOnboardingNotice kind="briefings-empty" language={language} workspaceId={workspaceId}
+        canWrite={canWritePolicy} secondary={{ href: localeHref(workspaceFilesHref(workspaceId), language), label: t.files }} />
+        : <p className="workspace-surface-empty">{t.emptyPage}</p>}
     <WorkspaceLibraryPagination path={workspaceBriefingsHref(workspaceId)} language={language} page={page} hasNext={hasNext} />
   </section>;
 }

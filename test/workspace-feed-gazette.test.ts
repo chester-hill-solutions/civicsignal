@@ -1,14 +1,14 @@
-import { readFile, readdir } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { Miniflare } from 'miniflare';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/types';
 import { prepareWorkspaceFeed, WORKSPACE_FEED_PATH } from '../src/routes/workspace-feed';
 import { createPolicyGazette } from '../src/web/policy-gazette.server';
 import { createPolicySetups } from '../src/web/policy-setup.server';
 import { readPolicyFileFeed } from '../src/web/policy-file-feed.server';
-import type { FeedRecord } from '../src/web/policy-file-feed';
+import { defaultFeedCoverage, type FeedCoverage, type FeedRecord } from '../src/web/policy-file-feed';
 import { testD1 } from './helpers/d1';
+import { applyHomeAuthMigrations } from './helpers/home-migrations';
 
 const gazetteSchema = [
   readFileSync('preview/gazette/migrations/0001_gazette.sql', 'utf8'),
@@ -43,8 +43,10 @@ async function feed(db: D1Database, query: string) {
   const prepare = prepareWorkspaceFeed(new URL('https://example.test' + WORKSPACE_FEED_PATH + '?' + query));
   if (!prepare) throw new Error('feed route did not match');
   return await prepare({ GAZETTE_PREVIEW: 'on', GAZETTE_DB: db } as Env, 'workspace-a')() as {
-    records: Array<{ source: string; title: string; excerpt?: string; meta: Record<string, unknown>; reader: { contentState: string } }>;
+    records: Array<{ recordKey: string; source: string; title: string; excerpt?: string;
+      meta: Record<string, unknown> & { officialUrl?: string }; reader: { contentState: string } }>;
     coverage: Array<{ source: string; state: string; note?: string }>;
+    hiddenExclusionCount: number;
   };
 }
 
@@ -109,6 +111,89 @@ describe('workspace feed live Gazette adapter', () => {
       .toContain('not checked: no bounded date range supplied');
   });
 
+  it('applies conflicting language exclusions only to their configured language lane', async () => {
+    const terms = 'termEn=cosmetic&termFr=cosm%C3%A9tique'
+      + '&exclusionsEn=Cosmetics%20guidance&exclusionsFr=aucun';
+    const range = '&gazetteSince=2026-11-16&gazetteUntil=2026-11-20';
+    const en = await feed(gazetteDb(), terms + '&language=en' + range);
+    const fr = await feed(gazetteDb(), terms + '&language=fr' + range);
+    expect(en.records.map(record => record.title)).toContain('Mise a jour des cosmetiques');
+    expect(en.records.map(record => record.title)).not.toContain('Cosmetics guidance update');
+    expect(fr.records.map(record => record.recordKey).sort()).toEqual(en.records.map(record => record.recordKey).sort());
+    expect(fr.records.map(record => record.title).sort()).toEqual(en.records.map(record => record.title).sort());
+  });
+
+  it('does not infer a missing explicit term language', async () => {
+    const range = '&gazetteSince=2026-11-16&gazetteUntil=2026-11-20';
+    const enByEn = await feed(gazetteDb(), 'termEn=cosmetic&language=en' + range);
+    const enByFr = await feed(gazetteDb(), 'termEn=cosmetic&language=fr' + range);
+    const frByEn = await feed(gazetteDb(), 'termFr=cosm%C3%A9tique&language=en' + range);
+    const frByFr = await feed(gazetteDb(), 'termFr=cosm%C3%A9tique&language=fr' + range);
+
+    expect(enByFr.records.map(record => record.recordKey).sort()).toEqual(enByEn.records.map(record => record.recordKey).sort());
+    expect(frByFr.records.map(record => record.recordKey).sort()).toEqual(frByEn.records.map(record => record.recordKey).sort());
+    for (const result of [enByEn, enByFr]) {
+      expect(result.records.length).toBeGreaterThan(0);
+      expect(result.records.every(record => record.meta.language === 'en')).toBe(true);
+      expect(result.records.map(record => record.title)).not.toContain('Mise a jour des cosmetiques');
+      const note = result.coverage.find(item => item.source === 'gazette')?.note ?? '';
+      expect(note).toContain('(en, exact term)');
+      expect(note).not.toContain('(en/fr, exact term)');
+    }
+    for (const result of [frByEn, frByFr]) {
+      expect(result.records.length).toBeGreaterThan(0);
+      expect(result.records.every(record => record.meta.language === 'fr')).toBe(true);
+      expect(result.records.map(record => record.title)).not.toContain('Cosmetics guidance update');
+      const note = result.coverage.find(item => item.source === 'gazette')?.note ?? '';
+      expect(note).toContain('(fr, exact term)');
+      expect(note).not.toContain('(en/fr, exact term)');
+    }
+  });
+
+  it('searches question-only terms in the detected language, independent of interface language', async () => {
+    const enByEn = await feed(gazetteDb(), 'question=guidance&language=en&gazetteSince=2026-11-16&gazetteUntil=2026-11-20');
+    const enByFr = await feed(gazetteDb(), 'question=guidance&language=fr&gazetteSince=2026-11-16&gazetteUntil=2026-11-20');
+    const frByEn = await feed(gazetteDb(), 'question=cosm%C3%A9tique&language=en&gazetteSince=2026-11-16&gazetteUntil=2026-11-20');
+    const frByFr = await feed(gazetteDb(), 'question=cosm%C3%A9tique&language=fr&gazetteSince=2026-11-16&gazetteUntil=2026-11-20');
+
+    for (const result of [enByEn, enByFr]) {
+      const english = result.records.find(record => record.title === 'Cosmetics guidance update');
+      expect(english?.recordKey).toBe('gazette:gazette:pii:en:2026-11-18:v160:n23:inside');
+      expect(english?.meta.officialUrl).toBe('https://gazette.gc.ca/rp-pr/p2/2026/2026-11-18/html/inside-eng.html');
+      expect(result.records.map(record => record.title)).not.toContain('Mise a jour des cosmetiques');
+      expect(result.records.every(record => record.meta.language === 'en')).toBe(true);
+      const note = result.coverage.find(item => item.source === 'gazette')?.note ?? '';
+      expect(note).toContain('(en, exact term)');
+      expect(note).not.toContain('(en/fr, exact term)');
+    }
+    for (const result of [frByEn, frByFr]) {
+      const french = result.records.find(record => record.title === 'Mise a jour des cosmetiques');
+      expect(french?.recordKey).toBe('gazette:gazette:pii:fr:2026-11-18:v160:n23:inside');
+      expect(french?.meta.officialUrl).toBe('https://gazette.gc.ca/rp-pr/p2/2026/2026-11-18/html/inside-fra.html');
+      expect(result.records.map(record => record.title)).not.toContain('Cosmetics guidance update');
+      expect(result.records.every(record => record.meta.language === 'fr')).toBe(true);
+      const note = result.coverage.find(item => item.source === 'gazette')?.note ?? '';
+      expect(note).toContain('(fr, exact term)');
+      expect(note).not.toContain('(en/fr, exact term)');
+    }
+  });
+
+  it('applies question-only exclusions from the detected term language only', async () => {
+    const english = await feed(gazetteDb(), 'question=guidance&exclusionsEn=Cosmetics%20guidance'
+      + '&exclusionsFr=aucun&gazetteSince=2026-11-16&gazetteUntil=2026-11-20');
+    expect(english.records.map(record => record.title)).not.toContain('Cosmetics guidance update');
+    expect(english.hiddenExclusionCount).toBeGreaterThan(0);
+
+    const french = await feed(gazetteDb(), 'question=cosm%C3%A9tique&exclusionsEn=Mise%20a%20jour%20des%20cosmetiques'
+      + '&gazetteSince=2026-11-16&gazetteUntil=2026-11-20');
+    expect(french.records.map(record => record.title)).toContain('Mise a jour des cosmetiques');
+
+    const frenchExcluded = await feed(gazetteDb(), 'question=cosm%C3%A9tique&exclusionsFr=Mise%20a%20jour%20des%20cosmetiques'
+      + '&gazetteSince=2026-11-16&gazetteUntil=2026-11-20');
+    expect(frenchExcluded.records.map(record => record.title)).not.toContain('Mise a jour des cosmetiques');
+    expect(frenchExcluded.hiddenExclusionCount).toBeGreaterThan(0);
+  });
+
   it('rejects partial, inverted, impossible, and over-long ranges', () => {
     expect(() => prepareWorkspaceFeed(new URL('https://example.test' + WORKSPACE_FEED_PATH + '?termEn=x&gazetteSince=2026-11-16')))
       .toThrow(/both gazetteSince and gazetteUntil/);
@@ -122,9 +207,12 @@ describe('workspace feed live Gazette adapter', () => {
 });
 
 function expectPhase5Feed(feedResult: Awaited<ReturnType<typeof readPolicyFileFeed>>, firstRow: FeedRecord | undefined) {
-  // Phase-5: checkedAt falls back to the latest record date when the
-  // preview check time is absent, and the week-change contract is present.
-  expect(feedResult.checkedAt).toBe('2026-11-18');
+  // A document date is evidence, not a monitoring check.
+  expect(feedResult.checkedAt).toBe(feedResult.observation.lastSuccessAt);
+  expect(feedResult.checkedAt).not.toBeNull();
+  expect(feedResult.observation).toMatchObject({ outcome: 'partial', attemptedAt: expect.any(String),
+    lastSuccessAt: expect.any(String),
+    latestDocumentAt: '2026-11-18', monitoredLanguages: ['en', 'fr'] });
   expect(feedResult.reviewedAt).toBeNull();
   expect(feedResult.weekChange.contract).toBe('civicsignal.policy-file.week-change.v1');
   expect(feedResult.weekChange.coverage).toEqual(feedResult.coverage);
@@ -138,6 +226,13 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
   const viewer = { ...owner, userId: 'viewer' };
   let fileId = '';
 
+  async function setFeedQuestion(question: string) {
+    const setup = await createPolicySetups(db).readFileSetup({ ...owner, fileId });
+    if (!setup) throw new Error('expected confirmed setup');
+    await db.prepare('UPDATE policy_file_setup SET draft_json=?1 WHERE workspace_id=?2 AND id=?3')
+      .bind(JSON.stringify({ ...setup.draft, question }), owner.workspaceId, fileId).run();
+  }
+
   beforeAll(async () => {
     const name = 'workspace-feed-gazette-test';
     worker = new Miniflare({ telemetry: { enabled: false }, workers: [{ config: {
@@ -147,11 +242,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
       } } },
     } }] });
     db = await worker.getD1Database('DB', name);
-    const directory = 'services/home/auth-migrations';
-    for (const file of (await readdir(directory)).filter(path => path.endsWith('.sql')).sort()) {
-      const ddl = await readFile(directory + '/' + file, 'utf8');
-      await db.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => db.prepare(statement)));
-    }
+    await applyHomeAuthMigrations(db);
     await db.batch([
       db.prepare("INSERT INTO workspace(id,name) VALUES ('gazfeed','Gazette feed')"),
       db.prepare("INSERT INTO user(id,name,email,email_verified) VALUES ('owner','Owner','owner@example.test',1),('viewer','Viewer','viewer@example.test',1)"),
@@ -160,7 +251,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     const setups = createPolicySetups(db);
     const draftId = crypto.randomUUID();
     const draft = { title: 'Cosmetics', question: 'cosmetics regulation', termEn: 'cosmetic',
-      termFr: 'cosmétique', exclusionsEn: [], exclusionsFr: [] };
+      termFr: 'cosmétique', exclusionsEn: ['advertising'], exclusionsFr: ['publicité'] };
     await setups.save({ ...owner, draftId, expectedVersion: null, draft });
     const confirmed = await setups.confirm({ ...owner, draftId, expectedVersion: 1,
       gazetteAvailable: true, reviewedGazetteAvailable: true });
@@ -204,7 +295,229 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     expectPhase5Feed(feedResult, rows[0]);
   });
 
-  it('saves a live record once by deterministic reference identity', async () => {
+  it('sends both configured language criteria and records one shared success scope', async () => {
+    await setFeedQuestion('M01 shared success scope');
+    const covered: FeedCoverage[] = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
+    const successAt = '2026-12-01T12:00:00.000Z';
+    const response = (checkedAt: string | null, coverage: FeedCoverage[] = covered) => Response.json({ records: [], coverage,
+      hiddenExclusionCount: 0, checkedAt });
+    const call = (request: (path: string, query: Record<string, string | number>) => Promise<Response>) =>
+      readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: request });
+    let sent: Record<string, string | number> = {};
+    const failedBeforeSuccess = await call(async () => new Response('unavailable', { status: 503 }));
+    expect(failedBeforeSuccess.rows.some(row => row.meta.dateISO === '2026-11-18')).toBe(true);
+    expect(failedBeforeSuccess.observation).toMatchObject({ outcome: 'failed', lastSuccessAt: null,
+      coverageThrough: null, latestDocumentAt: '2026-11-18', monitoredLanguages: ['en', 'fr'] });
+    const success = await call(async (_path, query) => { sent = query; return response(successAt); });
+    expect(sent).toMatchObject({ termEn: 'cosmetic', termFr: 'cosmétique', exclusionsEn: 'advertising', exclusionsFr: 'publicité' });
+    expect(success.observation).toMatchObject({ outcome: 'success', attemptedAt: expect.any(String), lastSuccessAt: expect.any(String),
+      coverageThrough: null, monitoredLanguages: ['en', 'fr'] });
+    expect(success.observation.lastSuccessAt).not.toBe(successAt);
+    expect(Date.parse(success.observation.lastSuccessAt ?? '')).toBeGreaterThanOrEqual(
+      Date.parse(success.observation.attemptedAt ?? ''));
+    const frCheckedAt = '2026-12-01T12:01:00.000Z';
+    const frView = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'fr',
+      committeeRequest: async () => response(frCheckedAt) });
+    expect(frView.observation.lastSuccessAt).not.toBe(frCheckedAt);
+  }, 15_000);
+
+  it('keeps partial success through later failed retrievals', async () => {
+    await setFeedQuestion('M01 partial retention scope');
+    const covered: FeedCoverage[] = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
+    const response = (checkedAt: string | null, coverage: FeedCoverage[] = covered) => Response.json({ records: [], coverage,
+      hiddenExclusionCount: 0, checkedAt });
+    const call = (request: (path: string, query: Record<string, string | number>) => Promise<Response>) =>
+      readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: request });
+    const partialCoverage = covered.map(item => item.source === 'gazette' ? { ...item, state: 'partial' as const } : item);
+    const staleCheckedAt = '2001-01-01T00:00:00.000Z';
+    const partial = await call(async () => response(staleCheckedAt, partialCoverage));
+    expect(partial.observation).toMatchObject({ outcome: 'partial', attemptedAt: expect.any(String),
+      lastSuccessAt: expect.any(String) });
+    expect(partial.observation.lastSuccessAt).not.toBe(staleCheckedAt);
+    const partialSuccessAt = partial.observation.lastSuccessAt;
+    const failed = await call(async () => new Response('unavailable', { status: 503 }));
+    expect(failed.observation).toMatchObject({ outcome: 'failed', attemptedAt: expect.any(String),
+      lastSuccessAt: partialSuccessAt });
+    expect(failed.checkedAt).toBeNull();
+    for (const request of [
+      async () => { throw new Error('timeout'); },
+      async () => new Response('{not-json', { status: 200 }),
+    ]) {
+      const unavailable = await call(request);
+      expect(unavailable.observation).toMatchObject({ outcome: 'failed', attemptedAt: expect.any(String),
+        lastSuccessAt: partialSuccessAt });
+      expect(unavailable.checkedAt).toBeNull();
+    }
+  }, 15_000);
+
+  it('does not infer success for unavailable sources and isolates changed and question-only scopes', async () => {
+    const covered: FeedCoverage[] = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
+    const response = (checkedAt: string | null, coverage: FeedCoverage[] = covered) => Response.json({ records: [], coverage,
+      hiddenExclusionCount: 0, checkedAt });
+    const call = (request: (path: string, query: Record<string, string | number>) => Promise<Response>) =>
+      readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: request });
+    await setFeedQuestion('M01 unavailable-source retention scope');
+    const initialSuccess = await call(async () => response('2001-01-01T00:00:00.000Z'));
+    const historicalLastSuccessAt = initialSuccess.observation.lastSuccessAt;
+    const allUnavailable = await call(async () => response('2026-12-03T12:00:00.000Z',
+      defaultFeedCoverage().map(item => ({ ...item, state: 'unavailable' as const }))));
+    expect(allUnavailable.checkedAt).toBeNull();
+    expect(allUnavailable.observation).toMatchObject({ outcome: 'unknown', lastSuccessAt: historicalLastSuccessAt,
+      coverageThrough: null });
+
+    const setup = await createPolicySetups(db).readFileSetup({ ...owner, fileId });
+    if (!setup) throw new Error('expected confirmed setup');
+    await db.prepare('UPDATE policy_file_setup SET draft_json=?1 WHERE workspace_id=?2 AND id=?3')
+      .bind(JSON.stringify({ ...setup.draft, question: 'changed rule scope' }), owner.workspaceId, fileId).run();
+    const changedScope = await call(async () => new Response('unavailable', { status: 503 }));
+    expect(changedScope.observation).toMatchObject({ outcome: 'failed', lastSuccessAt: null,
+      monitoredLanguages: ['en', 'fr'] });
+
+    const questionSetup = await createPolicySetups(db).readFileSetup({ ...owner, fileId });
+    if (!questionSetup) throw new Error('expected confirmed setup');
+    await db.prepare('UPDATE policy_file_setup SET draft_json=?1 WHERE workspace_id=?2 AND id=?3')
+      .bind(JSON.stringify({ ...questionSetup.draft, question: 'Cosmetics guidance', termEn: '', termFr: '',
+        exclusionsEn: ['guidance'], exclusionsFr: ['publicité'] }), owner.workspaceId, fileId).run();
+    let questionQuery: Record<string, string | number> = {};
+    const questionObservation = await readPolicyFileFeed(db, { ...owner, fileId }, {
+      language: 'fr', committeeRequest: async (_path, query) => { questionQuery = query; return new Response('unavailable', { status: 503 }); },
+    });
+    expect(questionQuery).toMatchObject({ question: 'Cosmetics guidance', termEn: '', termFr: '',
+      exclusionsEn: 'guidance', exclusionsFr: 'publicité' });
+    expect(questionObservation.observation).toMatchObject({ outcome: 'failed', monitoredLanguages: ['en'] });
+  }, 15_000);
+
+  it('persists partial success at local response-body completion, not the attempt or remote check time', async () => {
+    await setFeedQuestion('M01 partial completion timestamp scope');
+    const partialCoverage: FeedCoverage[] = defaultFeedCoverage().map(item => item.source === 'gazette'
+      ? { ...item, state: 'partial' as const }
+      : { ...item, state: 'unavailable' as const });
+    const payload = JSON.stringify({ records: [], coverage: partialCoverage, hiddenExclusionCount: 0,
+      checkedAt: '2001-01-01T00:00:00.000Z' });
+    let finishBody!: () => void;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        finishBody = () => {
+          controller.enqueue(new TextEncoder().encode(payload));
+          controller.close();
+        };
+      },
+    });
+    let signalRequest!: () => void;
+    const requestStarted = new Promise<void>(resolve => { signalRequest = resolve; });
+    const pending = readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: async () => {
+      signalRequest();
+      return new Response(body, { headers: { 'content-type': 'application/json' } });
+    } });
+    await requestStarted;
+    await new Promise<void>(resolve => setTimeout(resolve, 25));
+    const bodyCompletionTime = Date.now();
+    finishBody();
+    const result = await pending;
+    const parsedAt = Date.now();
+
+    expect(result.observation).toMatchObject({ outcome: 'partial', attemptedAt: expect.any(String),
+      lastSuccessAt: expect.any(String), monitoredLanguages: ['en'] });
+    expect(result.checkedAt).toBe(result.observation.lastSuccessAt);
+    expect(result.checkedAt).not.toBe('2001-01-01T00:00:00.000Z');
+    expect(result.weekChange.checkedAt).toBe(result.checkedAt);
+    expect(Date.parse(result.observation.lastSuccessAt ?? ''))
+      .toBeGreaterThan(Date.parse(result.observation.attemptedAt ?? ''));
+    expect(Date.parse(result.observation.lastSuccessAt ?? '')).toBeGreaterThanOrEqual(bodyCompletionTime);
+    expect(Date.parse(result.observation.lastSuccessAt ?? '')).toBeLessThanOrEqual(parsedAt);
+    const persisted = await db.prepare(`SELECT outcome,last_success_at AS lastSuccessAt
+      FROM policy_file_feed_observation WHERE workspace_id=?1 AND file_id=?2 AND last_success_at=?3`)
+      .bind(owner.workspaceId, fileId, result.observation.lastSuccessAt)
+      .first<{ outcome: string; lastSuccessAt: string | null }>();
+    expect(persisted).toMatchObject({ outcome: 'partial', lastSuccessAt: result.observation.lastSuccessAt });
+  }, 15_000);
+
+  it('returns unknown without a request while retaining success across EN and FR views', async () => {
+    await setFeedQuestion('M01 no-request observation scope');
+    const covered: FeedCoverage[] = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
+    const response = (checkedAt: string) => Response.json({ records: [], coverage: covered,
+      hiddenExclusionCount: 0, checkedAt });
+    const success = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en',
+      committeeRequest: async () => response('2001-01-01T00:00:00.000Z') });
+    expect(success.observation.outcome).toBe('success');
+    const historicalLastSuccessAt = success.observation.lastSuccessAt;
+    expect(historicalLastSuccessAt).toBeTruthy();
+
+    const noAdapterFr = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'fr' });
+    expect(noAdapterFr.observation).toMatchObject({ outcome: 'unknown', attemptedAt: null,
+      lastSuccessAt: historicalLastSuccessAt, monitoredLanguages: ['en'] });
+
+    const failed = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'fr',
+      committeeRequest: async () => new Response('unavailable', { status: 503 }) });
+    expect(failed.observation).toMatchObject({ outcome: 'failed', lastSuccessAt: historicalLastSuccessAt });
+    expect(failed.observation.attemptedAt).toEqual(expect.any(String));
+
+    const noAdapterEn = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en' });
+    expect(noAdapterEn.observation).toMatchObject({ outcome: 'unknown', attemptedAt: null,
+      lastSuccessAt: historicalLastSuccessAt, monitoredLanguages: ['en'] });
+  }, 15_000);
+
+  it('keeps newer verified success when older failed and partial requests complete later', async () => {
+    await setFeedQuestion('M01 stale completion ordering scope');
+    const baseTime = new Date('2038-05-06T07:08:09.000Z');
+    vi.useFakeTimers({ now: baseTime });
+    try {
+      const fullCoverage: FeedCoverage[] = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
+      const partialCoverage: FeedCoverage[] = defaultFeedCoverage().map(item => item.source === 'gazette'
+        ? { ...item, state: 'partial' as const }
+        : { ...item, state: 'unavailable' as const });
+      const gate = <T,>() => {
+        let resolve!: (value: T) => void;
+        const promise = new Promise<T>(done => { resolve = done; });
+        return { promise, resolve };
+      };
+      const failStarted = gate<void>();
+      const partialStarted = gate<void>();
+      const successStarted = gate<void>();
+      const failResponse = gate<Response>();
+      const partialResponse = gate<Response>();
+      const successResponse = gate<Response>();
+
+      const failedAttempt = readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en',
+        committeeRequest: async () => { failStarted.resolve(undefined); return failResponse.promise; } });
+      await failStarted.promise;
+      const partialAttempt = readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en',
+        committeeRequest: async () => { partialStarted.resolve(undefined); return partialResponse.promise; } });
+      await partialStarted.promise;
+      const newerSuccess = readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en',
+        committeeRequest: async () => { successStarted.resolve(undefined); return successResponse.promise; } });
+      await successStarted.promise;
+
+      const newerSuccessTime = new Date(baseTime.getTime() + 2_000).toISOString();
+      vi.setSystemTime(new Date(newerSuccessTime));
+      successResponse.resolve(Response.json({ records: [], coverage: fullCoverage, hiddenExclusionCount: 0,
+        checkedAt: newerSuccessTime }));
+      const verified = await newerSuccess;
+      expect(verified.observation).toMatchObject({ outcome: 'success', attemptedAt: baseTime.toISOString(),
+        lastSuccessAt: newerSuccessTime });
+
+      failResponse.resolve(new Response('unavailable', { status: 503 }));
+      const staleFailure = await failedAttempt;
+      partialResponse.resolve(Response.json({ records: [], coverage: partialCoverage, hiddenExclusionCount: 0,
+        checkedAt: '2001-01-01T00:00:00.000Z' }));
+      const stalePartial = await partialAttempt;
+      expect(staleFailure.observation).toMatchObject({ outcome: 'success', attemptedAt: baseTime.toISOString(),
+        lastSuccessAt: newerSuccessTime });
+      expect(stalePartial.observation).toMatchObject({ outcome: 'success', attemptedAt: baseTime.toISOString(),
+        lastSuccessAt: newerSuccessTime });
+
+      const persisted = await db.prepare(`SELECT outcome,attempted_at AS attemptedAt,last_success_at AS lastSuccessAt
+        FROM policy_file_feed_observation WHERE workspace_id=?1 AND file_id=?2 AND last_success_at=?3`)
+        .bind(owner.workspaceId, fileId, newerSuccessTime)
+        .first<{ outcome: string; attemptedAt: string; lastSuccessAt: string }>();
+      expect(persisted).toMatchObject({ outcome: 'success', attemptedAt: baseTime.toISOString(),
+        lastSuccessAt: newerSuccessTime });
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 30_000);
+
+  it('fails closed without writing when asked to save a legacy live record', async () => {
     const gazette = createPolicyGazette(db);
     const input = {
       recordId: 'gazette:pii:en:2026-11-18:v160:n23:live1', title: 'Live record to save',
@@ -212,11 +525,12 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
       part: 'II' as const, publicationDate: '2026-11-18',
     };
     await expect(gazette.saveLiveReference({ ...viewer, fileId }, input)).rejects.toMatchObject({ status: 403 });
-    expect(await gazette.saveLiveReference({ ...owner, fileId }, input)).toBe('saved');
-    expect(await gazette.saveLiveReference({ ...owner, fileId }, input)).toBe('already-saved');
+    await expect(gazette.saveLiveReference({ ...owner, fileId }, input)).rejects.toMatchObject({ status: 400 });
+    await expect(gazette.saveLiveReference({ ...owner, fileId }, input)).rejects.toMatchObject({ status: 400 });
     const refs = await gazette.references({ ...viewer, fileId });
-    expect(refs.filter(ref => ref.citation === 'Live record to save')).toHaveLength(1);
+    expect(refs.filter(ref => ref.citation === 'Live record to save')).toHaveLength(0);
     await expect(gazette.saveLiveReference({ ...owner, fileId }, { ...input,
       citationUrl: 'https://example.test/not-gazette' })).rejects.toMatchObject({ status: 400 });
-  });
+    expect((await gazette.references({ ...viewer, fileId })).filter(ref => ref.citation === 'Live record to save')).toHaveLength(0);
+  }, 15_000);
 });

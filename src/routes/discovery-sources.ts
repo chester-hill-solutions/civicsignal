@@ -92,8 +92,8 @@ function funding({ env, accessReady }: DiscoveryContext, source: typeof FundingS
         'Which grants support applied research partnerships with colleges?', FUNDING_OPENAPI_PATH), env.FUNDING_PREVIEW === 'on', accessReady,
       () => editions(env.FUNDING_DB ?? env.CIVIC_DB, languages + `SELECT c.source AS scope, l.language, c.observed_at AS observedAt, c.revision
       FROM funding_catalogues c CROSS JOIN languages l WHERE c.source=? AND EXISTS
-      (SELECT 1 FROM funding_editions e LEFT JOIN funding_sections s USING (source,id,language)
-       WHERE e.source=c.source AND e.language=l.language)`,
+      (SELECT 1 FROM funding_editions e
+       WHERE e.source=c.source AND e.language=l.language AND length(trim(e.title))>0)`,
       r => requestPath('/api/funding-programs', { source, language: r.language, query: esdc
         ? (r.language === 'fr' ? 'expansion des infrastructures' : 'infrastructure expansion')
         : (r.language === 'fr' ? 'recherche et développement appliquée' : 'applied research and development') }), [source]));

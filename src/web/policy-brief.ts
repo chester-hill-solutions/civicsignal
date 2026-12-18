@@ -1,9 +1,17 @@
 import type { SavedPolicyEvidence } from './policy-evidence.server';
 import type { GazetteReference } from './policy-gazette';
 import { publicationPredatesWatchWindow, type CompletedProvisionCheck } from './policy-watch';
+import { policyBriefSourceKey, policyRevisionBasisLabel, type PolicyEvidenceReference,
+  type PolicyRevisionBasis } from './policy-source-evidence';
+
+export { policyBriefSourceKey, policyRevisionBasisLabel };
 
 export type BriefNote = { id: string; author: string | null; body: string; sourceUrl: string | null; citation: string | null };
-export type BriefReferenceSource = Pick<SavedPolicyEvidence, 'sourceId' | 'language' | 'citation' | 'sourceUrl'> & { gazette?: GazetteReference['gazette'] };
+export type BriefReferenceSource = Pick<SavedPolicyEvidence, 'sourceId' | 'language' | 'citation' | 'sourceUrl'> &
+  Partial<Pick<PolicyEvidenceReference, 'source' | 'revisionId' | 'revisionBasis' | 'officialUrl' | 'excerpt' | 'anchors' | 'attribution'>> & {
+  gazette?: GazetteReference['gazette'];
+  sourceEvent?: { position: number; nativeId: string; metadataFingerprint: string; eventKind: GazetteReference['gazette']['kind'] };
+};
 
 export const briefSkeletonMaxSections = 8;
 export const briefSkeletonMaxBullets = 6;
@@ -14,10 +22,6 @@ export type BriefSkeletonBullet = { text: string; sourceKey?: string; reference?
 export type BriefSkeletonSection = { heading: string; bullets: BriefSkeletonBullet[] };
 export type BriefSkeleton = { sections: BriefSkeletonSection[] };
 type Language = 'en' | 'fr';
-
-export function policyBriefSourceKey(source: BriefReferenceSource) {
-  return JSON.stringify([Boolean(source.gazette), source.sourceId, source.language]);
-}
 
 export function policyBriefCheckKey(check: CompletedProvisionCheck) {
   return JSON.stringify([check.id, check.lastCheck.checkedAt]);
@@ -30,9 +34,11 @@ export async function policyBriefFingerprint(text: string) {
 
 const copy = {
   en: { notes: 'Notes', analysis: 'Staff analysis', references: 'References', gazette: 'Canada Gazette metadata', part: 'Part',
-    published: 'Published', observed: 'Observed', added: 'Added', corrected: 'Corrected', removed: 'Removed' },
+    published: 'Published', observed: 'Observed', added: 'Source feed reported added', corrected: 'Source feed reported corrected',
+    removed: 'Source feed reported removed', revisionBasis: 'Identity basis', language: 'Source language', excerpt: 'Bounded source excerpt', attribution: 'Attribution' },
   fr: { notes: 'Notes', analysis: 'Analyse du personnel', references: 'Références', gazette: 'Métadonnées de la Gazette du Canada', part: 'Partie',
-    published: 'Publié', observed: 'Observé', added: 'Ajout', corrected: 'Correction', removed: 'Retrait' },
+    published: 'Publié', observed: 'Observé', added: 'Ajout indiqué par le fil source', corrected: 'Correction indiquée par le fil source',
+    removed: 'Retrait indiqué par le fil source', revisionBasis: 'Base d’identité', language: 'Langue source', excerpt: 'Extrait source délimité', attribution: 'Attribution' },
 };
 
 export const briefChecksCopy = {
@@ -130,8 +136,13 @@ export function assemblePolicyBrief({ title, language, sources, notes, checks = 
   if (references.length) {
     const entries = references.map(({ number, source }) => [
       `[${number}] ${source.citation}`,
+      `${labels.language} · ${source.language}`,
+      `${labels.revisionBasis} · ${policyRevisionBasisLabel(source.revisionBasis ??
+        (source.sourceEvent ? 'source-feed-metadata-fingerprint-v1' : 'legacy-source-id'), language)}`,
       ...(source.gazette ? [gazetteBriefMetadata(source.gazette, language)] : []),
-      source.sourceUrl,
+      ...(source.attribution ? [`${labels.attribution} · ${source.attribution}`] : []),
+      ...(source.excerpt ? [`${labels.excerpt}\n${source.excerpt}`] : []),
+      source.officialUrl ?? source.sourceUrl,
     ].join('\n'));
     sections.push(`${labels.references}\n\n${entries.join('\n\n')}`);
   }

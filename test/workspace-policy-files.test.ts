@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPolicyFiles, policyNoteForm, type PolicySourceEvidence } from '../src/web/policy-files.server';
@@ -6,6 +5,7 @@ import { createPolicyGazette } from '../src/web/policy-gazette.server';
 import type { GazettePage } from '../src/web/policy-gazette';
 import { createWorkspaceAccess } from '../src/web/workspace-access.server';
 import { watchWindow, type SavedWatchCheck } from '../src/web/policy-watch';
+import { applyHomeAuthMigrations } from './helpers/home-migrations';
 
 const owner = { workspaceId: 'workspace-a', userId: 'owner' };
 const writer = { workspaceId: 'workspace-a', userId: 'writer' };
@@ -28,27 +28,30 @@ async function proofFor(files: ReturnType<typeof createPolicyFiles>, actor: type
 }
 
 function beforeEvidenceInsert(db: D1Database, interleave: () => Promise<unknown>): D1Database {
+  const evidenceStatements = new WeakSet<object>();
   return new Proxy(db, {
     get(database, property) {
-      if (property !== 'prepare') return Reflect.get(database, property);
-      return (query: string) => {
+      if (property === 'prepare') return (query: string) => {
         const statement = database.prepare(query);
         if (!query.includes('INSERT INTO policy_file_evidence')) return statement;
+        evidenceStatements.add(statement);
         return new Proxy(statement, {
           get(prepared, name) {
-            if (name !== 'bind') return Reflect.get(prepared, name);
-            return (...values: Parameters<D1PreparedStatement['bind']>) => new Proxy(prepared.bind(...values), {
-              get(bound, method) {
-                if (method !== 'first') return Reflect.get(bound, method);
-                return async () => {
-                  await interleave();
-                  return bound.first();
-                };
-              },
-            });
+            if (name !== 'bind') return Reflect.get(prepared, name, prepared);
+            return (...values: Parameters<D1PreparedStatement['bind']>) => {
+              const bound = prepared.bind(...values);
+              evidenceStatements.add(bound);
+              return bound;
+            };
           },
         });
       };
+      if (property === 'batch') return async (statements: D1PreparedStatement[]) => {
+        if (statements.some(statement => evidenceStatements.has(statement))) await interleave();
+        return database.batch(statements);
+      };
+      const value = Reflect.get(database, property, database);
+      return typeof value === 'function' ? value.bind(database) : value;
     },
   });
 }
@@ -67,11 +70,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
       } } },
     } }] });
     db = await worker.getD1Database('DB', name);
-    for (const file of ['0001_browser_auth.sql', '0002_workspace_membership.sql', '0003_workspace_policy_files.sql',
-      '0004_policy_file_evidence.sql', '0005_policy_file_watch.sql', '0006_policy_file_gazette.sql']) {
-      const ddl = await readFile(`services/home/auth-migrations/${file}`, 'utf8');
-      await db.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => db.prepare(statement)));
-    }
+    await applyHomeAuthMigrations(db);
     await db.batch([
       db.prepare("INSERT INTO workspace(id, name) VALUES ('workspace-a', 'Research'), ('workspace-b', 'Other')"),
       db.prepare(`INSERT INTO user(id, name, email, email_verified) VALUES
@@ -149,10 +148,15 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
     const fileId = await files.create({ ...owner, operationId: crypto.randomUUID(), title: 'Change permission during save' });
     const target = { ...writer, fileId };
     const proof = await proofFor(files, target);
-    const changed = beforeEvidenceInsert(db, () => db.prepare("UPDATE workspace_member SET role_id = 'viewer' WHERE id = 'writer-a'").run());
+    let demotedBeforeInsert = false;
+    const changed = beforeEvidenceInsert(db, async () => {
+      await db.prepare("UPDATE workspace_member SET role_id = 'viewer' WHERE id = 'writer-a'").run();
+      demotedBeforeInsert = true;
+    });
     const afterDemotion = createPolicyFiles(changed, { evidenceSecret, evidenceClock: () => evidenceDate });
     try {
       await expect(afterDemotion.saveEvidence({ ...target, proof })).rejects.toMatchObject({ status: 403 });
+      expect(demotedBeforeInsert).toBe(true);
       expect(await files.read({ ...owner, fileId })).toMatchObject({ evidence: [] });
     } finally {
       await db.prepare("UPDATE workspace_member SET role_id = 'member' WHERE id = 'writer-a'").run();
@@ -225,9 +229,17 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
     const page: GazettePage = { language: 'en', term: terms.en, baseline: true, hasMore: false, checkedAt: '2026-12-03T18:00:00Z',
       editions: [{ part: 'I', editionCount: 1, latest: '2026-04-18' }, { part: 'II', editionCount: 1, latest: '2026-04-22' }],
       events: [{ eventKey, label: 'Updated turkey regulations', citationUrl: sourceUrl, kind: 'corrected', part: 'II', editionId: 'part-ii',
-        publicationDate: '2026-04-22', observedAt: '2026-12-03T18:00:00Z', matches: { before: true, after: false } }],
+        publicationDate: '2026-04-22', observedAt: '2026-12-03T18:00:00Z', matches: { before: true, after: false },
+        durableIdentity: { position: 1 } }],
       attribution: 'Source: Canada Gazette, Government of Canada.' };
     expect(await gazette.finish({ ...lane, leaseId }, 'NextPage', page)).toBe(true);
+    await db.prepare(`INSERT INTO policy_file_event(event_id,workspace_id,file_id,position,source,native_id,language,
+        revision_fingerprint,event_kind,source_url,published_at,published_precision,first_observed_at,payload_json,provenance_json)
+      VALUES (?1,?2,?3,1,'gazette','gazette-event-1','en',?4,'corrected',?5,'2026-04-22','day',
+        '2026-12-03T18:00:00Z',?6,?7)`)
+      .bind(crypto.randomUUID(), owner.workspaceId, fileId, 'a'.repeat(64), sourceUrl,
+        JSON.stringify({ citationUrl: sourceUrl, editionId: 'part-ii', label: 'Updated turkey regulations',
+          part: 'II', publicationDate: '2026-04-22' }), JSON.stringify({ adapter: 'fixture' })).run();
     const saved = { ...lane, pageId: leaseId, eventKey };
     await expect(gazette.saveReference({ ...saved, eventKey: 'f'.repeat(64) })).rejects.toMatchObject({ status: 409 });
     await Promise.all([gazette.saveReference(saved), gazette.saveReference(saved)]);

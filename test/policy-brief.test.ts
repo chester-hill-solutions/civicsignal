@@ -30,8 +30,9 @@ describe('policy brief text', () => {
     expect(result.notes).toEqual([{ note, reference: 2 }, { note: staff, reference: null }]);
     expect(result.text).toBe([
       'Policy file', 'Notes', `[2] · Avery\n${note.body}`, `Staff analysis · Morgan\n${staff.body}`,
-      'References', `[1] ${priorSource.citation}\n${priorSource.sourceUrl}`,
-      `[2] ${source.citation}\n${source.sourceUrl}`, `[3] ${alternate.citation}\n${alternate.sourceUrl}`,
+      'References', `[1] ${priorSource.citation}\nSource language · en\nIdentity basis · Legacy source ID (revision detail unavailable)\nAttribution · Justice Laws Website\nBounded source excerpt\nSelected excerpt.\n${priorSource.sourceUrl}`,
+      `[2] ${source.citation}\nSource language · en\nIdentity basis · Legacy source ID (revision detail unavailable)\nAttribution · Justice Laws Website\nBounded source excerpt\nSelected excerpt.\n${source.sourceUrl}`,
+      `[3] ${alternate.citation}\nSource language · en\nIdentity basis · Legacy source ID (revision detail unavailable)\nAttribution · Justice Laws Website\nBounded source excerpt\nSelected excerpt.\n${alternate.sourceUrl}`,
     ].join('\n\n'));
     expect(result.text).not.toContain(staff.sourceUrl);
     expect(result.text).not.toContain(note.citation);
@@ -48,7 +49,7 @@ describe('policy brief text', () => {
   it('renders the selection even with only sources and leaves empty selections as just the title', () => {
     const french = { ...source, language: 'fr' as const, citation: 'Loi canadienne sur la santé, art. 8',
       sourceUrl: 'https://laws-lois.justice.gc.ca/fra/lois/C-6/article-8.html' };
-    expect(brief('fr', [french], []).text).toBe(`Policy file\n\nRéférences\n\n[1] ${french.citation}\n${french.sourceUrl}`);
+    expect(brief('fr', [french], []).text).toBe(`Policy file\n\nRéférences\n\n[1] ${french.citation}\nLangue source · fr\nBase d’identité · Ancien identifiant source (détail de révision indisponible)\nAttribution · Justice Laws Website\nExtrait source délimité\nSelected excerpt.\n${french.sourceUrl}`);
     expect(brief('en', [], [])).toEqual({ references: [], notes: [], provisionChecks: [], skeleton: { sections: [] }, text: 'Policy file' });
     expect(brief('en', [source], [{ ...note, sourceUrl: null }]).notes[0].reference).toBeNull();
   });
@@ -59,8 +60,18 @@ describe('policy brief text', () => {
       gazette: { part: 'II', kind: 'corrected', publicationDate: '2026-04-22', observedAt: '2026-12-03T18:00:00Z' } };
     const result = assemblePolicyBrief({ title: 'Dossier', language: 'fr', sources: [gazette], notes: [{ ...note, sourceUrl: gazette.sourceUrl }] });
     expect(result.notes[0]?.reference).toBeNull();
-    expect(result.text).toContain('Métadonnées de la Gazette du Canada · Partie II · Correction · Publié 2026-04-22 · Observé 2026-12-03T18:00:00Z');
+    expect(result.text).toContain('Métadonnées de la Gazette du Canada · Partie II · Correction indiquée par le fil source · Publié 2026-04-22 · Observé 2026-12-03T18:00:00Z');
     expect(result.text).toContain(gazette.sourceUrl);
+  });
+
+  it('keys exact source revisions and labels metadata fingerprints as metadata, never as content revisions', () => {
+    const first = { ...source, source: 'statute' as const, revisionId: 'metadata-a', revisionBasis: 'metadata-fingerprint-v1' as const };
+    const second = { ...first, revisionId: 'metadata-b' };
+    expect(JSON.parse(policyBriefSourceKey(first))).toEqual([
+      'statute', source.sourceId, 'metadata-a', 'metadata-fingerprint-v1', 'en',
+    ]);
+    expect(policyBriefSourceKey(first)).not.toBe(policyBriefSourceKey(second));
+    expect(brief('en', [first], []).text).toContain('Metadata fingerprint v1 (metadata only; not a content revision)');
   });
 
   it('exports only the selected completed checks and keeps their coverage distinct from staff analysis', () => {

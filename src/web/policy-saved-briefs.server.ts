@@ -1,46 +1,37 @@
 import { z } from 'zod';
-import { assemblePolicyBrief, briefSkeletonMaxBulletLength, briefSkeletonMaxBullets, briefSkeletonMaxHeadingLength, briefSkeletonMaxSections, policyBriefCheckKey, policyBriefFingerprint, policyBriefSourceKey, type BriefSkeleton } from './policy-brief';
+import { assemblePolicyBrief, policyBriefCheckKey, policyBriefFingerprint, policyBriefSourceKey } from './policy-brief';
 import { generateBriefSkeleton, type BriefAiRunner, type BriefSkeletonNote, type BriefSkeletonReference } from './policy-brief-skeleton.server';
 import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
 import { createPolicyGazette } from './policy-gazette.server';
+import { policyEvidenceSources, policyRevisionBases } from './policy-source-evidence';
+import {
+  briefSkeletonRequestInput,
+  savePolicyBriefInput,
+  skeletonKeysInSelection,
+  type SavePolicyBriefInput,
+} from './policy-saved-briefs';
+
+export {
+  briefRevisionReasonInput,
+  briefRevisionReasonMaxLength,
+  briefSkeletonRequestInput,
+  policyBriefSkeletonInput,
+  savePolicyBriefInput,
+  skeletonKeysInSelection,
+  type SavePolicyBriefInput,
+} from './policy-saved-briefs';
 
 const language = z.enum(['en', 'fr']);
 const uuid = z.uuid();
-const sourceKey = z.tuple([z.boolean(), z.string().min(1).max(240), language]);
+const sourceKey = z.tuple([
+  z.enum(policyEvidenceSources), z.string().min(1).max(500), z.string().min(1).max(500),
+  z.enum(policyRevisionBases), language,
+]);
 const checkKey = z.tuple([uuid, z.iso.datetime()]);
-const unique = (keys: string[]) => new Set(keys).size === keys.length;
 const pageSize = 20;
 const maximumBriefBytes = 256 * 1024;
 
-export const savePolicyBriefInput = z.object({
-  operationId: uuid,
-  language,
-  sourceKeys: z.array(z.string().min(1).max(1500)).min(1).max(24).refine(unique),
-  noteIds: z.array(uuid).max(20).refine(unique),
-  checkKeys: z.array(z.string().min(1).max(100)).max(10).refine(unique),
-  skeleton: z.object({ sections: z.array(z.object({
-    heading: z.string().trim().min(1).max(briefSkeletonMaxHeadingLength),
-    bullets: z.array(z.object({
-      text: z.string().trim().min(1).max(briefSkeletonMaxBulletLength),
-      sourceKey: z.string().min(1).max(1500).optional(),
-    })).max(briefSkeletonMaxBullets),
-  })).max(briefSkeletonMaxSections) }).optional(),
-  expectedFingerprint: z.string().regex(/^[a-f0-9]{64}$/u),
-});
-
-export const briefSkeletonRequestInput = z.object({
-  language,
-  sourceKeys: z.array(z.string().min(1).max(1500)).min(1).max(24).refine(unique),
-  noteIds: z.array(uuid).max(20).refine(unique),
-});
-
-function skeletonKeysInSelection(skeleton: BriefSkeleton, sourceKeys: readonly string[]): boolean {
-  const allowed = new Set(sourceKeys);
-  return skeleton.sections.every(section => section.bullets.every(bullet => !bullet.sourceKey || allowed.has(bullet.sourceKey)));
-}
-
 type FileActor = { workspaceId: string; userId: string; fileId: string };
-export type SavePolicyBriefInput = z.infer<typeof savePolicyBriefInput>;
 export type SavedPolicyBriefSummary = { id: string; title: string; firstLine: string; sourceCount: number; noteCount: number;
   language: z.infer<typeof language>; author: string; savedAt: number };
 export type SavedPolicyBrief = SavedPolicyBriefSummary & {
@@ -50,6 +41,10 @@ type BriefRow = SavedPolicyBriefSummary & { text: string; snapshotJson: string }
 
 const readable = allowedPolicyFileMember('workspace.read');
 const writable = `${readable} AND ${allowedPolicyFileMember('workspace.policy.write')}`;
+const revisionParentExists = `EXISTS (
+  SELECT 1 FROM policy_file_saved_brief AS parent
+  WHERE parent.workspace_id = ?1 AND parent.file_id = ?3 AND parent.id = ?4
+)`;
 const summaryColumns = `id, title, language, author_name AS author, saved_at AS savedAt,
   COALESCE(NULLIF(json_extract(snapshot_json, '$.references[0].source.citation'), ''),
     NULLIF(substr(json_extract(snapshot_json, '$.notes[0].note.body'), 1, 140), ''), title) AS firstLine,
@@ -103,32 +98,51 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
       .bind(...actorArgs(actor), actor.briefId).first<BriefRow>();
     if (!row) throw new PolicyFileError('not-found');
     const { snapshotJson, ...brief } = row;
-    const snapshot: SavedPolicyBrief['snapshot'] = JSON.parse(snapshotJson);
+    const storedSnapshot = JSON.parse(snapshotJson) as Record<string, unknown>;
+    const version = storedSnapshot['snapshotVersion'] ?? 1;
+    if (version !== 1 && version !== 2) throw new PolicyFileError('invalid');
+    // Expose the same snapshot shape for both versions without rewriting the stored row.
+    delete storedSnapshot['snapshotVersion'];
+    const snapshot: SavedPolicyBrief['snapshot'] = storedSnapshot as SavedPolicyBrief['snapshot'];
     return { ...brief, snapshot };
   }
 
-  async function replay(actor: FileActor, id: string, fingerprint: string) {
+  async function requireRevisionParent(actor: FileActor, parentBriefId: string) {
+    const parent = await database.prepare(`SELECT 1 WHERE ${revisionParentExists} AND ${writable}`)
+      .bind(...actorArgs(actor), parentBriefId).first();
+    if (!parent) {
+      await files.requireLookupAccess(actor);
+      throw new PolicyFileError('not-found');
+    }
+  }
+
+  async function replay(actor: FileActor, id: string, fingerprint: string, parentBriefId: string | null) {
     const prior = await database.prepare(`SELECT author_id AS authorId, request_fingerprint AS fingerprint
-      FROM policy_file_saved_brief WHERE workspace_id = ?1 AND file_id = ?3 AND id = ?4 AND ${writable}`)
-      .bind(...actorArgs(actor), id).first<{ authorId: string; fingerprint: string }>();
+      FROM policy_file_saved_brief WHERE workspace_id = ?1 AND file_id = ?3 AND id = ?4 AND ${writable}
+      AND (?5 IS NULL OR EXISTS (
+        SELECT 1 FROM policy_brief_revision AS revision
+        JOIN policy_file_saved_brief AS parent ON parent.workspace_id = revision.workspace_id
+          AND parent.file_id = revision.file_id AND parent.id = revision.parent_brief_id
+        WHERE revision.workspace_id = ?1 AND revision.file_id = ?3 AND revision.parent_brief_id = ?5
+          AND revision.child_brief_id = ?4 AND revision.created_by = ?2
+      ))`)
+      .bind(...actorArgs(actor), id, parentBriefId).first<{ authorId: string; fingerprint: string }>();
     if (!prior) return null;
     if (prior.authorId !== actor.userId || prior.fingerprint !== fingerprint) throw new PolicyFileError('already-submitted');
     return { id, outcome: 'existing' as const };
   }
 
-  async function assembleSelection(actor: FileActor, selection: SavePolicyBriefInput, sources: z.infer<typeof sourceKey>[],
-    checkIds: string[]) {
-    const statuteIds = sources.filter(([isGazette]) => !isGazette).map(([, id]) => id);
-    const gazetteIds = sources.filter(([isGazette]) => isGazette).map(([, id]) => id);
-    const [{ file, evidence, notes }, observations, checkResults] = await Promise.all([
-      files.read(actor, { sourceIds: statuteIds, noteIds: selection.noteIds }),
-      gazetteIds.length > 0 ? gazette.references(actor, gazetteIds) : [],
+  async function assembleSelection(actor: FileActor, selection: SavePolicyBriefInput, checkIds: string[]) {
+    const [{ file, notes }, evidence, observations, checkResults] = await Promise.all([
+      files.read(actor, { noteIds: selection.noteIds }),
+      files.typedEvidence(actor),
+      gazette.typedReferences(actor),
       checkIds.length > 0 ? files.readSelectedCheckResults(actor, checkIds) : [],
     ]);
     const checks = selectedRows(selection.checkKeys, checkResults, ({ watch }) => policyBriefCheckKey(watch));
+    const references = selectedRows(selection.sourceKeys, [...evidence, ...observations], policyBriefSourceKey);
     const brief = assemblePolicyBrief({ title: file.title, language: selection.language,
-      sources: selectedRows(selection.sourceKeys, [...evidence.map(({ sourceId, language: sourceLanguage, citation, sourceUrl }) =>
-        ({ sourceId, language: sourceLanguage, citation, sourceUrl })), ...observations], policyBriefSourceKey),
+      sources: references,
       notes: selectedRows(selection.noteIds, notes.map(({ id, author, body, sourceUrl, citation }) =>
         ({ id, author, body, sourceUrl, citation })), note => note.id),
       checks: checks.map(({ watch }) => watch), skeleton: selection.skeleton });
@@ -140,38 +154,74 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
     const input = savePolicyBriefInput.safeParse(actor);
     if (!input.success) throw new PolicyFileError('invalid');
     const selection = input.data;
+    const revision = selection.revision;
+    const parentBriefId = revision?.parentBriefId ?? null;
+    if (parentBriefId === selection.operationId) throw new PolicyFileError('invalid');
+    if (parentBriefId !== null) await requireRevisionParent(actor, parentBriefId);
+
     const keys = parseKeys(selection.sourceKeys, sourceKey);
     const checks = parseKeys(selection.checkKeys, checkKey);
     if (selection.skeleton && !skeletonKeysInSelection(selection.skeleton, selection.sourceKeys)) {
       throw new PolicyFileError('invalid');
     }
-    const fingerprint = await policyBriefFingerprint(JSON.stringify([1, selection.language, selection.expectedFingerprint,
-      [...selection.sourceKeys].sort(), [...selection.noteIds].sort(), [...selection.checkKeys].sort(), selection.skeleton ?? null]));
-    const existing = await replay(actor, selection.operationId, fingerprint);
+    const requestFields = [selection.language, selection.expectedFingerprint,
+      [...selection.sourceKeys].sort(), [...selection.noteIds].sort(), [...selection.checkKeys].sort(), selection.skeleton ?? null];
+    const fingerprint = await policyBriefFingerprint(JSON.stringify(revision
+      ? [2, revision.parentBriefId, revision.reason, ...requestFields]
+      : [1, ...requestFields]));
+    const existing = await replay(actor, selection.operationId, fingerprint, parentBriefId);
     if (existing) return existing;
 
-    const { title, text, checkResults, ...snapshot } = await assembleSelection(actor, selection, keys, checks.map(([id]) => id));
-    const snapshotJson = JSON.stringify(snapshot);
+    const { title, text, checkResults, ...snapshot } = await assembleSelection(actor, selection, checks.map(([id]) => id));
+    const snapshotJson = JSON.stringify({ snapshotVersion: 2, ...snapshot });
     if (new TextEncoder().encode(text).byteLength + new TextEncoder().encode(snapshotJson).byteLength > maximumBriefBytes) {
       throw new PolicyFileError('invalid');
     }
     if (await policyBriefFingerprint(text) !== selection.expectedFingerprint) throw new PolicyFileError('already-submitted');
 
     // Check file, actor, and current selections in the same statement that creates the immutable snapshot.
-    const inserted = await database.prepare(`INSERT INTO policy_file_saved_brief(
+    const savedAt = Date.now();
+    const insert = database.prepare(`INSERT INTO policy_file_saved_brief(
         workspace_id, file_id, id, title, language, author_id, author_name, saved_at, request_fingerprint, copy_text, snapshot_json)
       SELECT file.workspace_id, file.id, ?4, file.title, ?5, author.id, author.name, ?6, ?7, ?8, ?9
       FROM policy_file AS file JOIN user AS author ON author.id = ?2
       WHERE file.workspace_id = ?1 AND file.id = ?3 AND file.title = ?10 AND ${writable}
-      AND NOT EXISTS (SELECT 1 FROM json_each(?11) AS source
-        WHERE CASE json_extract(source.value, '$[0]')
-          WHEN 1 THEN NOT EXISTS (SELECT 1 FROM policy_file_gazette_reference AS reference
-            WHERE reference.workspace_id = ?1 AND reference.file_id = ?3 AND reference.event_key = json_extract(source.value, '$[1]')
-              AND reference.language = json_extract(source.value, '$[2]'))
-          ELSE NOT EXISTS (SELECT 1 FROM policy_file_evidence AS evidence
-            WHERE evidence.workspace_id = ?1 AND evidence.file_id = ?3 AND evidence.corpus_id = 'statutes-canada'
-              AND evidence.source_id = json_extract(source.value, '$[1]') AND evidence.language = json_extract(source.value, '$[2]'))
-        END)
+      AND NOT EXISTS (SELECT 1 FROM json_each(?11) AS selected
+        LEFT JOIN (
+          SELECT 'statute' AS source, source_id AS sourceId, revision_id AS revisionId,
+              revision_basis AS revisionBasis, language
+            FROM policy_file_evidence WHERE workspace_id=?1 AND file_id=?3 AND corpus_id='statutes-canada'
+          UNION ALL
+          SELECT 'statute', source_id, revision_id, revision_basis, language
+            FROM policy_file_evidence_revision WHERE workspace_id=?1 AND file_id=?3 AND corpus_id='statutes-canada'
+          UNION ALL
+          SELECT source, source_id, revision_id, revision_basis, language
+            FROM policy_file_source_evidence WHERE workspace_id=?1 AND file_id=?3
+          UNION ALL
+          SELECT 'gazette', event.native_id, event.revision_fingerprint, 'source-feed-metadata-fingerprint-v1', event.language
+            FROM policy_file_gazette_reference_event_link AS link
+            JOIN policy_file_event AS event ON event.workspace_id=link.workspace_id AND event.file_id=link.file_id
+              AND event.position=link.position AND event.source='gazette'
+            JOIN policy_file_gazette_reference AS reference ON reference.workspace_id=link.workspace_id
+              AND reference.file_id=link.file_id AND reference.event_key=link.event_key
+            WHERE link.workspace_id=?1 AND link.file_id=?3
+          UNION ALL
+          SELECT 'gazette', reference.event_key, NULL, NULL, reference.language
+            FROM policy_file_gazette_reference AS reference
+            WHERE reference.workspace_id=?1 AND reference.file_id=?3
+              AND NOT EXISTS (SELECT 1 FROM policy_file_gazette_reference_event_link AS link
+                WHERE link.workspace_id=reference.workspace_id AND link.file_id=reference.file_id
+                  AND link.event_key=reference.event_key)
+        ) AS available
+          ON available.source=json_extract(selected.value, '$[0]')
+            AND available.sourceId=json_extract(selected.value, '$[1]')
+            AND available.language=json_extract(selected.value, '$[4]')
+            AND ((available.revisionId=json_extract(selected.value, '$[2]')
+                AND available.revisionBasis=json_extract(selected.value, '$[3]'))
+              OR (available.revisionId IS NULL AND available.revisionBasis IS NULL
+                AND json_extract(selected.value, '$[3]') IN (
+                  'legacy-metadata-fingerprint-v1', 'legacy-opaque-gazette-key-metadata-fingerprint-v1')))
+        WHERE available.source IS NULL)
       AND NOT EXISTS (SELECT 1 FROM json_each(?12) AS picked
         WHERE NOT EXISTS (SELECT 1 FROM policy_file_note AS note
           WHERE note.workspace_id = ?1 AND note.file_id = ?3 AND note.id = picked.value))
@@ -179,12 +229,43 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
         WHERE NOT EXISTS (SELECT 1 FROM policy_file_watch AS watch
           WHERE watch.workspace_id = ?1 AND watch.file_id = ?3 AND watch.id = json_extract(picked.value, '$[0]')
             AND watch.last_result = json_extract(picked.value, '$[1]')))
+      AND (?14 IS NULL OR (
+        EXISTS (SELECT 1 FROM policy_file_saved_brief AS parent
+          WHERE parent.workspace_id = ?1 AND parent.file_id = ?3 AND parent.id = ?14)
+        AND NOT EXISTS (SELECT 1 FROM policy_brief_revision WHERE child_brief_id = ?4)
+      ))
       ON CONFLICT(workspace_id, file_id, id) DO NOTHING RETURNING id`)
-      .bind(...actorArgs(actor), selection.operationId, selection.language, Date.now(), fingerprint, text, snapshotJson, title,
-        JSON.stringify(keys), JSON.stringify(selection.noteIds), JSON.stringify(checkResults)).first<{ id: string }>();
+      .bind(...actorArgs(actor), selection.operationId, selection.language, savedAt, fingerprint, text, snapshotJson, title,
+        JSON.stringify(keys), JSON.stringify(selection.noteIds), JSON.stringify(checkResults), parentBriefId);
+    let inserted: { id: string } | null;
+    if (revision) {
+      // D1 executes the batch in order in a single transaction. Each append
+      // requires the previous insert to have happened in this batch.
+      const [child] = await database.batch<{ id: string }>([
+        insert,
+        database.prepare(`INSERT INTO policy_brief_revision(
+            workspace_id, file_id, created_by, parent_brief_id, child_brief_id, created_at)
+          SELECT ?1, ?3, ?2, parent.id, child.id, ?6
+          FROM policy_file_saved_brief AS parent JOIN policy_file_saved_brief AS child USING (workspace_id, file_id)
+          WHERE parent.workspace_id = ?1 AND parent.file_id = ?3 AND parent.id = ?4 AND child.id = ?5
+            AND changes() = 1 AND ${writable}`)
+          .bind(...actorArgs(actor), revision.parentBriefId, selection.operationId, savedAt),
+        database.prepare(`INSERT INTO policy_brief_share_audit(
+            id, workspace_id, file_id, brief_id, share_id, actor_user_id, action, reason, created_at)
+          SELECT ?7, ?1, ?3, revision.parent_brief_id, NULL, ?2, 'revision.created', ?8, ?6
+          FROM policy_brief_revision AS revision
+          WHERE revision.workspace_id = ?1 AND revision.file_id = ?3 AND revision.parent_brief_id = ?4
+            AND revision.child_brief_id = ?5 AND revision.created_by = ?2 AND changes() = 1 AND ${writable}`)
+          .bind(...actorArgs(actor), revision.parentBriefId, selection.operationId, savedAt, crypto.randomUUID(), revision.reason),
+      ]);
+      inserted = child?.results[0] ?? null;
+    } else {
+      inserted = await insert.first<{ id: string }>();
+    }
     if (inserted) return { id: inserted.id, outcome: 'saved' as const };
     await files.requireLookupAccess(actor);
-    const concurrent = await replay(actor, selection.operationId, fingerprint);
+    if (parentBriefId !== null) await requireRevisionParent(actor, parentBriefId);
+    const concurrent = await replay(actor, selection.operationId, fingerprint, parentBriefId);
     if (concurrent) return concurrent;
     throw new PolicyFileError('already-submitted');
   }
@@ -194,10 +275,10 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
     const parsed = briefSkeletonRequestInput.safeParse(input);
     if (!parsed.success) throw new PolicyFileError('invalid');
     const { language, sourceKeys, noteIds } = parsed.data;
-    const keys = parseKeys(sourceKeys, sourceKey);
+    parseKeys(sourceKeys, sourceKey);
     const stub = { operationId: crypto.randomUUID(), language, sourceKeys, noteIds,
       checkKeys: [] as string[], expectedFingerprint: '0'.repeat(64) };
-    const loaded = await assembleSelection(actor, stub, keys, []);
+    const loaded = await assembleSelection(actor, stub, []);
     const references: BriefSkeletonReference[] = loaded.references.map(({ number, source }) => ({
       number, sourceKey: policyBriefSourceKey(source), citation: source.citation,
       sourceUrl: source.sourceUrl, gazette: Boolean(source.gazette),
@@ -206,5 +287,25 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
     return generateBriefSkeleton({ ai, language, title: loaded.title, references, notes: skeletonNotes });
   }
 
-  return { list, read, save, skeleton };
+  /** Resolve client-visible keys back to immutable server rows before an Add-to-brief selection. */
+  async function resolveBriefSelection(actor: FileActor, sourceKeys: readonly string[]) {
+    await files.requireLookupAccess(actor);
+    parseKeys(sourceKeys, sourceKey);
+    const [evidence, gazetteReferences] = await Promise.all([files.typedEvidence(actor), gazette.typedReferences(actor)]);
+    const resolved = selectedRows(sourceKeys, [...evidence, ...gazetteReferences], policyBriefSourceKey);
+    return resolved.map(policyBriefSourceKey);
+  }
+
+  /** Feed-row Add is stricter for Gazette: only a durable event-position key is selectable. */
+  async function resolveAddToBrief(actor: FileActor, sourceKeyValue: string) {
+    const [key] = parseKeys([sourceKeyValue], sourceKey);
+    if (!key) throw new PolicyFileError('invalid');
+    if (key[0] === 'gazette' && key[3] !== 'source-feed-metadata-fingerprint-v1') {
+      throw new PolicyFileError('invalid');
+    }
+    const [canonical] = await resolveBriefSelection(actor, [sourceKeyValue]);
+    return canonical;
+  }
+
+  return { list, read, save, skeleton, resolveBriefSelection, resolveAddToBrief };
 }

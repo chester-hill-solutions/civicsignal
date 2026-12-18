@@ -1,21 +1,40 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Form, Link, useFetcher, useSearchParams } from 'react-router';
-import { readFeedFilters, relevanceFor, type FeedCoverage, type FeedRecord, type FeedSource, type FeedFlag, type FeedWeekChange } from '../../../src/web/policy-file-feed';
+import { Form, Link, useFetcher, useLocation, useSearchParams } from 'react-router';
+import { feedAttributionFor, readFeedFilters, relevanceFor, type FeedCoverage, type FeedObservation, type FeedRecord, type FeedSource, type FeedFlag, type FeedWeekChange } from '../../../src/web/policy-file-feed';
 import { Button, buttonVariants } from '../components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../components/ui/empty';
-import { copy, formatDate, deadlineLineFor, readerDeadlineFor, weekChangeCopyFor, weekChangeStatusSegment, type WeekChangeStripView } from './policy-file-feed-copy';
+import { copy, formatDate, deadlineLineFor, readerDeadlineFor, observationLine, languageCoveragePrompt, weekChangeCopyFor, weekChangeStatusSegment, weekChangeVisible, type WeekChangeStripView } from './policy-file-feed-copy';
 import { normalizeForSearch } from '../../../src/text';
-import type { ReaderRecord } from '../../../src/web/policy-reader';
-import { PolicyReaderSheet } from './policy-reader-sheet';
+import { safeHttpsSourceUrl, type ReaderRecord } from '../../../src/web/policy-reader';
+import { PolicyFileEvidenceActions, PolicyReaderSheet, type EditableFeedEvidenceActions } from './policy-reader-sheet';
 
 type Language = 'en' | 'fr';
 type Criteria = { question: string; termEn: string; termFr: string };
 type Dismissal = { recordKey: string; term: string; reason: 'off-topic' | 'term-ambiguity' | 'wrong-subject';
   createdBy: string; createdAt: number };
 type FeedData = { rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
-  comingUpKeys: string[]; dismissals: Dismissal[]; checkedAt: string | null; weekChange: FeedWeekChange };
+  comingUpKeys: string[]; dismissals: Dismissal[]; checkedAt: string | null; observation?: FeedObservation | null; weekChange: FeedWeekChange };
 type ReviewFileResult = { state: 'reviewed'; reviewedAt: string } | { state: 'unavailable' };
 type FlagResult = { state: 'saved' | 'cleared' | 'invalid' | 'unavailable'; flag?: FeedFlag; recordKey?: string; reason?: string };
+
+export function editableFeedEvidenceActions(record: FeedRecord, canWrite: boolean, action: string,
+  canBrief: boolean): EditableFeedEvidenceActions | undefined {
+  if (!canWrite || !action) return undefined;
+  const proofSource = record.source === 'committee' || record.source === 'committee-report'
+    || record.source === 'hansard' || record.source === 'bill';
+  const canSave = proofSource && Boolean(record.evidenceProof);
+  const savedStatute = record.source === 'evidence' && record.kind === 'Provision' && record.saved;
+  const linkedSavedGazette = record.source === 'gazette' && record.saved
+    && record.kind !== 'Gazette watch term' && Boolean(record.gazetteEvent);
+  const canAdd = canBrief && Boolean(record.sourceKey) && (savedStatute || canSave || linkedSavedGazette);
+  if (!canSave && !canAdd) return undefined;
+  return { action, proof: record.evidenceProof, sourceKey: record.sourceKey,
+    canSave: canSave && !record.saved, canAdd, saved: canSave && record.saved };
+}
+
+export function feedActionPath(pathname: string, search: string) {
+  return `${pathname}${search}`;
+}
 
 const sourceLabels: Record<Language, Record<FeedSource, string>> = {
   en: {
@@ -115,6 +134,11 @@ function committeeMeta(record: FeedRecord, language: Language, subtype: string, 
 }
 
 function metaSegments(record: FeedRecord, language: Language) {
+  if (record.source === 'bill') {
+    const bill = copy[language].bill;
+    const date = record.bill?.firstReadingDate;
+    return [bill.type, bill.attribution, date ? formatDate(date, language) : undefined].filter(Boolean);
+  }
   const subtype = subtypeLabel(record.meta.subtype ?? record.meta.type, language);
   if (record.source === 'hansard') return hansardMeta(record, language);
   if (record.source === 'committee' || record.source === 'committee-report') {
@@ -279,21 +303,51 @@ function readerMetadata(record: FeedRecord, language: Language, gazetteMetadata:
 export function buildReader(record: FeedRecord, language: Language,
   coverage?: FeedCoverage[], checkedAt?: string | null): ReaderRecord {
   const fr = language === 'fr';
+  if (record.source === 'bill') {
+    const bill = copy[language].bill;
+    const metadata: ReaderRecord['metadata'] = [];
+    if (record.bill) {
+      const { status, firstReadingDate } = record.bill;
+      metadata.push({ label: bill.status, value: status });
+      if (firstReadingDate) metadata.push({ label: bill.firstReading, value: formatDate(firstReadingDate, language) });
+    }
+    const billDate = record.meta.date ?? record.bill?.firstReadingDate;
+    return {
+      language, sourceLanguage: record.meta.language, sourceType: bill.type,
+      sourceDate: billDate ? formatDate(billDate, language) : undefined,
+      recordKey: record.recordKey, title: record.title, caption: bill.type, meta: bill.attribution,
+      notice: bill.notice, contentState: 'metadata-only', body: null, metadata,
+      related: [], officialUrl: record.meta.officialUrl ?? null,
+    };
+  }
   const isGazette = record.source === 'gazette';
+  const citeOnly = record.source === 'hansard' || record.source === 'committee' || record.source === 'committee-report';
   const gazetteCoverageNote = coverage?.find(item => item.source === 'gazette')?.note;
   const gazetteMetadata = isGazette ? gazetteReaderMetadata(record, language, gazetteCoverageNote, checkedAt) : [];
+  const statedDeadline = record.meta.deadlineState === 'stated' ? readerDeadlineFor(record, language)?.value : undefined;
+  const attribution = feedAttributionFor(record.source, record.meta);
   return {
     language,
+    sourceLanguage: record.meta.language,
+    sourceType: subtypeLabel(record.meta.subtype ?? record.meta.type, language),
+    sourceDate: record.meta.date ? formatDate(record.meta.date, language) : undefined,
+    deadline: statedDeadline,
+    attribution,
     notice: isGazette
       ? (fr ? 'Métadonnées seulement — CivicSignal n’a pas enregistré le texte de la Gazette. Lisez l’avis officiel.'
            : 'Metadata only — CivicSignal has not saved the Gazette text. Read the official notice.')
+      : citeOnly ? (record.source === 'hansard'
+        ? (fr ? 'Référence seulement — le texte du Hansard n’est pas enregistré ici. Consultez la source officielle.'
+          : 'Citation only — Hansard text is not stored here. Read the official source.')
+        : (fr ? 'Métadonnées seulement — le texte du comité n’est pas enregistré ici. Consultez la source officielle.'
+          : 'Metadata only — committee text is not stored here. Read the official source.'))
       : undefined,
     recordKey: record.recordKey,
     caption: `${sourceLabels[language][record.source]} · ${readerKindLabel(record, language)}`,
     title: record.title,
     meta: readerMetaLine(record, language),
-    contentState: record.reader.contentState,
-    body: isGazette ? null : (record.excerpt ?? null),
+    contentState: isGazette || citeOnly ? 'metadata-only' : record.reader.contentState,
+    body: isGazette || citeOnly ? null : (record.excerpt ?? null),
     metadata: readerMetadata(record, language, gazetteMetadata),
     related: [], officialUrl: record.meta.officialUrl ?? null,
     primaryAction: record.source === 'gazette' && record.meta.officialUrl
@@ -425,13 +479,13 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
         const record = recordFor(result);
         return <li key={result.recordKey}>
           <button type="button" className="feed-row-open" onClick={event => open(record, event.currentTarget)}>
-            <strong>{result.title}</strong>
+            <strong lang={result.language}>{result.title}</strong>
           </button>
           <p className="muted">{sourceLabels[language][result.source]} · {result.kind}
             {result.date ? ' · ' + result.date : ''} · {result.method === 'lexical' ? t.termMatch
               : result.score === null ? result.label : t.relatedScore(result.score)}</p>
           {result.matchedQuery && <p className="muted">{t.relatedMatched(result.matchedQuery)}</p>}
-          <p>{result.excerpt}</p>
+          <p lang={result.language}>{result.excerpt}</p>
           <div className="semantic-related-actions">
             {result.citationUrl && <save.Form method="post">
               <input type="hidden" name="intent" value="related-save" />
@@ -448,12 +502,13 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
     {search.data?.state === 'ok' && <p className="muted">{search.data.data.note ?? t.relatedNote}</p>}
     {save.data?.state === 'saved' && <p role="status">{t.relatedSaved}</p>}
     {save.data?.state === 'invalid' && <p role="alert">{t.relatedSaveInvalid}</p>}
-    <PolicyReaderSheet open={Boolean(readerRecord)} record={readerRecord} onClose={() => setReaderRecord(null)} returnFocus={returnFocus} />
+    <PolicyReaderSheet open={Boolean(readerRecord)} record={readerRecord} onClose={() => setReaderRecord(null)}
+      returnFocus={returnFocus} language={language} />
   </details>;
 }
 
 function weekChangeStripVisible(feed: FeedData) {
-  return feed.hasCriteria && feed.rows.length > 0;
+  return weekChangeVisible(feed.hasCriteria, feed.observation?.outcome);
 }
 
 export function WeekChangeStripView({ view, language, reviewFailed, children }: {
@@ -514,14 +569,17 @@ function NewFileEmpty({ language, canWrite, lookupAvailable, setupHref, briefRea
   </div>;
 }
 
-export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, setupHref, canWrite, lookupAvailable, briefReady }: {
+export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, setupHref, canWrite, canBrief, lookupAvailable, briefReady }: {
   feed: FeedData; criteria: Criteria; language: Language; flagsEnabled: boolean; readerEnabled: boolean;
-  setupHref: string; canWrite: boolean; lookupAvailable: boolean; briefReady: boolean;
+  setupHref: string; canWrite: boolean; canBrief: boolean; lookupAvailable: boolean; briefReady: boolean;
 }) {
   const t = copy[language];
+  const { pathname, search } = useLocation();
+  const actionPath = feedActionPath(pathname, search);
   const [params, setParams] = useSearchParams();
   const filters = readFeedFilters(params);
   const readerKey = params.get('reader');
+  const requestedOfficialUrl = safeHttpsSourceUrl(params.get('official'));
   const [returnFocus, setReturnFocus] = useState<HTMLElement | null>(null);
   useEffect(() => {
     if (sessionStorage.getItem('civicsignal.feed.focus') !== 'dismissed') return;
@@ -536,7 +594,8 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
 
   const [showAllLikely, setShowAllLikely] = useState(false);
   const visible = shownRows(feed.rows, filters);
-  const readerRecord = readerKey ? visible.find(record => record.recordKey === readerKey) : undefined;
+  const readerRecord = readerEnabled && readerKey ? feed.rows.find(record => record.recordKey === readerKey) : undefined;
+  const readerUnavailable = Boolean(readerEnabled && readerKey && !readerRecord);
   const activeFilters = [filters.flag !== 'all', filters.language !== 'all', filters.includeExcluded].filter(Boolean).length;
   const coverageSummary = coverageLine(feed.coverage, language);
   const range = rangeLabel(filters, language);
@@ -551,7 +610,6 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const passing = classified.filter(item => !item.dismissal && item.relevance === 'passing');
   const dismissed = classified.filter((item): item is typeof item & { dismissal: Dismissal } => Boolean(item.dismissal));
   const covered = feed.coverage.some(item => item.state === 'covered' || item.state === 'partial');
-  const checkedSources = feed.coverage.filter(item => item.state === 'covered' || item.state === 'partial').length;
   const unavailableNote = feed.coverage.find(item => item.state === 'not-covered' || item.state === 'unavailable')?.note;
   const onAdjustTerms = () => { if (!openDetails('file-settings-watch')) window.location.assign(setupHref); };
 
@@ -568,23 +626,34 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     if (!readerEnabled) return;
     setReturnFocus(element);
     const next = new URLSearchParams(params);
+    next.delete('official');
     next.set('reader', record.recordKey);
     setParams(next);
   };
   const closeReader = () => {
-    if (!readerKey) return;
+    if (!readerKey && !params.has('official')) return;
     const next = new URLSearchParams(params);
     next.delete('reader');
+    next.delete('official');
     setParams(next, { replace: true });
   };
   const reader = readerRecord ? buildReader(readerRecord, language, feed.coverage, feed.checkedAt) : null;
+  const missingLanguage = feed.hasCriteria
+    ? languageCoveragePrompt(feed.observation?.monitoredLanguages, language) : null;
 
   return <section className="workspace-section policy-file-feed" aria-labelledby="policy-file-feed-title">
     <header className="policy-file-feed-head">
-      <div><h2 id="policy-file-feed-title">{t.heading}</h2><p className="muted">{feed.checkedAt
-        ? t.statusLine(visible.length, formatDate(feed.checkedAt, language)) : t.statusUnchecked(visible.length)}</p></div>
+      <div>
+        <h2 id="policy-file-feed-title">{t.heading}</h2>
+        <p className="muted">{observationLine(feed.observation, language, visible.length)}</p>
+        {missingLanguage && <div>
+          <p className="muted">{missingLanguage.status}</p>
+          {canWrite && <Button type="button" size="touch" variant="outline" onPress={onAdjustTerms}>{missingLanguage.action}</Button>}
+        </div>}
+      </div>
       <span className="policy-file-feed-count">{visible.length}</span>
-      <p className="sr-only" role="status" aria-live="polite">{t.status(likelyAll.length, passing.length, dismissed.length)}{weekChangeStatusSegment(feed.weekChange, language)}</p>
+      <p className="sr-only" role="status" aria-live="polite">{t.status(likelyAll.length, passing.length, dismissed.length)}{weekChangeVisible(feed.hasCriteria, feed.observation?.outcome)
+        ? weekChangeStatusSegment(feed.weekChange, language) : ''}</p>
     </header>
     {!feed.hasCriteria ? <NewFileEmpty language={language} canWrite={canWrite} lookupAvailable={lookupAvailable} setupHref={setupHref} briefReady={briefReady} />
       : <>
@@ -625,28 +694,32 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     {weekChangeStripVisible(feed) && <WeekChangeStrip change={feed.weekChange} language={language} />}
     {visible.length === 0 ? <div className="feed-relevance-empty">
         <p className="workspace-surface-empty">{filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all'
-          ? t.filtersOnly : covered ? (feed.checkedAt ? t.nothingNew(checkedSources, formatDate(feed.checkedAt, language)) : t.noMatches(range)) : t.notChecked}</p>
+          ? t.filtersOnly : t.previewEmpty}</p>
         {!covered && unavailableNote && <p className="muted">{unavailableNote}</p>}
         <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
         <div className="feed-empty-actions"><button type="button" className="feed-show-all" onClick={onAdjustTerms}>{t.adjustTerms}</button></div>
       </div>
         : <FeedResults likely={likely} likelyAll={likelyAll} passing={passing} dismissed={dismissed} visible={visible}
           showAllLikely={showAllLikely} onShowAll={() => setShowAllLikely(true)} criteria={criteria} language={language}
-          readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader} onAdjustTerms={onAdjustTerms} />}
+          readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader} onAdjustTerms={onAdjustTerms}
+          canWrite={canWrite} canBrief={canBrief} action={actionPath} />}
     <SemanticRelated criteria={criteria} language={language} readerEnabled={readerEnabled} />
       </>}
-    <PolicyReaderSheet open={Boolean(reader)} record={reader} onClose={closeReader} returnFocus={returnFocus} />
+    <PolicyReaderSheet open={Boolean(reader) || readerUnavailable} record={reader} onClose={closeReader} returnFocus={returnFocus}
+      language={language}
+      unavailable={readerUnavailable ? { officialUrl: requestedOfficialUrl } : undefined}
+      editableFeedActions={readerRecord ? editableFeedEvidenceActions(readerRecord, canWrite, actionPath, canBrief) : undefined} />
   </section>;
 }
 
 function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLikely, onShowAll, criteria, language,
-  readerKey, flagsEnabled, range, onOpen, onAdjustTerms }: {
+  readerKey, flagsEnabled, range, onOpen, onAdjustTerms, canWrite, canBrief, action }: {
   likely: FeedRecord[]; likelyAll: FeedRecord[];
   passing: Array<{ record: FeedRecord; term: string; dismissal?: Dismissal; relevance: 'likely' | 'passing' }>;
   dismissed: Array<{ record: FeedRecord; term: string; dismissal: Dismissal; relevance: 'likely' | 'passing' }>;
   visible: FeedRecord[]; showAllLikely: boolean; onShowAll: () => void; criteria: Criteria; language: Language;
   readerKey: string | null; flagsEnabled: boolean; range: string; onOpen: (record: FeedRecord, element: HTMLButtonElement) => void;
-  onAdjustTerms: () => void;
+  onAdjustTerms: () => void; canWrite: boolean; canBrief: boolean; action: string;
 }) {
   const t = copy[language];
   return <>
@@ -667,7 +740,7 @@ function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLi
       </div>
       <ul>{likely.map(record => <FeedRow key={`likely-${record.recordKey}`} record={record} criteria={criteria}
         language={language} selected={readerKey === record.recordKey} flagsEnabled={flagsEnabled}
-        term={recordTerm(record, criteria, language)} relevance="likely"
+        term={recordTerm(record, criteria, language)} relevance="likely" canWrite={canWrite} canBrief={canBrief} action={action}
         onOpen={element => onOpen(record, element)} />)}</ul>
       {likelyAll.length > likely.length && <button type="button" className="feed-show-all" onClick={onShowAll}>
         {t.showAll(likelyAll.length)}
@@ -679,72 +752,51 @@ function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLi
       <p className="feed-passing-note">{t.passingRule}</p>
       <ul>{passing.map(item => <FeedRow key={`passing-${item.record.recordKey}`} record={item.record} criteria={criteria}
         language={language} selected={readerKey === item.record.recordKey} flagsEnabled={flagsEnabled}
-        term={item.term} relevance="passing" onOpen={element => onOpen(item.record, element)} />)}</ul>
+        term={item.term} relevance="passing" canWrite={canWrite} canBrief={canBrief} action={action} onOpen={element => onOpen(item.record, element)} />)}</ul>
     </details>}
     {dismissed.length > 0 && <details className="feed-dismissed">
       <summary>{t.dismissed} · {dismissed.length}</summary>
       <ul>{dismissed.map(item => <DismissedRow key={`dismissed-${item.record.recordKey}`} record={item.record}
-        dismissal={item.dismissal} term={item.term} language={language} />)}</ul>
+        dismissal={item.dismissal} term={item.term} language={language} canWrite={canWrite} canBrief={canBrief} action={action} />)}</ul>
     </details>}
     <details className="feed-all">
       <summary>{t.allMatchesAudit} · {visible.length}</summary>
       <ul>{visible.map(record => <FeedRow key={`all-${record.recordKey}`} record={record} criteria={criteria}
         language={language} selected={readerKey === record.recordKey} flagsEnabled={flagsEnabled}
-        term={recordTerm(record, criteria, language)} onOpen={element => onOpen(record, element)} />)}</ul>
+        term={recordTerm(record, criteria, language)} canWrite={canWrite} canBrief={canBrief} action={action}
+        onOpen={element => onOpen(record, element)} />)}</ul>
     </details>
   </>;
 }
 
-function DismissedRow({ record, dismissal, term, language }: {
-  record: FeedRecord; dismissal: Dismissal; term: string; language: Language;
+function DismissedRow({ record, dismissal, term, language, canWrite, canBrief, action }: {
+  record: FeedRecord; dismissal: Dismissal; term: string; language: Language; canWrite: boolean; canBrief: boolean; action: string;
 }) {
   const t = copy[language];
   const segments = metaSegments(record, language);
+  const evidenceActions = editableFeedEvidenceActions(record, canWrite, action, canBrief);
   return <li className="feed-row feed-row-dismissed">
     <div className="feed-row-main">
-      <span className="feed-row-title">{record.title}</span>
+      <span className="feed-row-title" lang={record.meta.language}>{record.title}</span>
       <span className="feed-row-meta">{segments.join(' · ')}</span>
       <span className="feed-row-why">{dismissalReasonLabels[language][dismissal.reason]} · {t.dismissedBy(dismissal.createdBy)}</span>
     </div>
-    <Form method="post">
-      <input type="hidden" name="recordKey" value={record.recordKey} />
-      <input type="hidden" name="term" value={term} />
-      <input type="hidden" name="intent" value="undismiss" />
-      <button type="submit" className="feed-undo">{t.undo}</button>
-    </Form>
+    <div className="feed-row-aside">
+      {evidenceActions && <PolicyFileEvidenceActions actions={evidenceActions} language={language} />}
+      <Form method="post">
+        <input type="hidden" name="recordKey" value={record.recordKey} />
+        <input type="hidden" name="term" value={term} />
+        <input type="hidden" name="intent" value="undismiss" />
+        <button type="submit" className="feed-undo">{t.undo}</button>
+      </Form>
+    </div>
   </li>;
 }
 
-type GazetteSaveResult = { state: 'saved' | 'already-saved' | 'invalid' | 'unavailable' };
-
-function gazettePartOf(record: FeedRecord): 'I' | 'II' | null {
-  const match = /Part(?:ie)? (II|I)/u.exec(record.meta.subtype ?? '');
-  return match?.[1] === 'II' || match?.[1] === 'I' ? match[1] : null;
-}
-
-function GazetteSaveControl({ record, language }: { record: FeedRecord; language: Language }) {
-  const t = copy[language];
-  const save = useFetcher<GazetteSaveResult>();
-  const part = gazettePartOf(record);
-  const recordId = record.recordKey.startsWith('gazette:') ? record.recordKey.slice('gazette:'.length) : '';
-  const publicationDate = record.meta.date?.slice(0, 10) ?? '';
-  if (record.saved || !part || !recordId || !record.meta.officialUrl || !publicationDate) return null;
-  const label = language === 'fr' ? 'Enregistrer dans le dossier' : 'Save to file';
-  return <save.Form method="post">
-    <input type="hidden" name="intent" value="save-gazette-record" />
-    <input type="hidden" name="recordId" value={recordId} />
-    <input type="hidden" name="title" value={record.title} />
-    <input type="hidden" name="citationUrl" value={record.meta.officialUrl} />
-    <input type="hidden" name="part" value={part} />
-    <input type="hidden" name="publicationDate" value={publicationDate} />
-    <button type="submit" className="feed-flag-option" disabled={save.state !== 'idle'}>{label}</button>
-    {(save.data?.state === 'saved' || save.data?.state === 'already-saved') ? <span role="status">{t.savedToFile}</span> : null}
-  </save.Form>;
-}
-
-function FeedRow({ record, criteria, language, selected, flagsEnabled, term, relevance, onOpen }: {
+function FeedRow({ record, criteria, language, selected, flagsEnabled, term, relevance, canWrite, canBrief, action, onOpen }: {
   record: FeedRecord; criteria: Criteria; language: Language; selected: boolean; flagsEnabled: boolean;
-  term: string; relevance?: 'likely' | 'passing'; onOpen: (element: HTMLButtonElement) => void;
+  term: string; relevance?: 'likely' | 'passing'; canWrite: boolean; canBrief: boolean; action: string;
+  onOpen: (element: HTMLButtonElement) => void;
 }) {
   const t = copy[language];
   const segments = metaSegments(record, language);
@@ -754,11 +806,12 @@ function FeedRow({ record, criteria, language, selected, flagsEnabled, term, rel
   const marker = record.meta.language?.toUpperCase();
   const flagged = record.flags.length > 0;
   const tag = relevance === 'passing' ? (record.matchReasons.includes('term') ? t.tagTermOnly : t.tagOneMention) : null;
+  const evidenceActions = editableFeedEvidenceActions(record, canWrite, action, canBrief);
   return <li className="feed-row" data-selected={selected || undefined} data-flagged={flagged || undefined}>
     {flagged && <span className="feed-flag-dot" aria-hidden="true" />}
     <div className="feed-row-main">
       <button type="button" className="feed-row-open" onClick={event => onOpen(event.currentTarget)}>
-        <span className="feed-row-title">{record.title}</span>
+        <span className="feed-row-title" lang={record.meta.language}>{record.title}</span>
         <span className="feed-row-meta">
           <span className="feed-meta-full">{metaParts(segments)}</span>
           <span className="feed-meta-short">{metaParts(mobileSegments)}</span>
@@ -769,11 +822,11 @@ function FeedRow({ record, criteria, language, selected, flagsEnabled, term, rel
         <p>{t.passingWhy}</p>
       </details> : why && <span className="feed-row-why">{why}</span>}
     </div>
-    <span className="feed-row-aside">
+    <div className="feed-row-aside">
       {state && <span className="feed-row-state">{state}</span>}
       {marker && <span className="feed-row-lang">{marker}</span>}
-      {record.source === 'gazette' && <GazetteSaveControl record={record} language={language} />}
+      {evidenceActions && <PolicyFileEvidenceActions actions={evidenceActions} language={language} />}
       <RowFlags record={record} language={language} enabled={flagsEnabled} term={term} />
-    </span>
+    </div>
   </li>;
 }

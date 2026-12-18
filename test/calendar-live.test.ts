@@ -1,5 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { displayStatus, liveCopy, loadCalendarLive, mapLiveResponse, type LiveSession } from '../services/home/app/calendar-live.server';
+import { testD1 } from './helpers/d1';
+import { applyHomeAuthMigrations } from './helpers/home-migrations';
+
+const auth = testD1({ schema: '' });
+beforeAll(() => applyHomeAuthMigrations(auth.db));
+afterAll(auth.close);
 
 const workspace = 'test-parlvu-workspace';
 const fakeKey = 'test-only-parlvu-key';
@@ -22,7 +28,8 @@ const adjournedSession = {
 };
 
 function envFor(fetch: (input: RequestInfo | URL) => Promise<Response>) {
-  return { CIVICSIGNAL_API: { fetch }, WORKSPACE_STATUTE_LOOKUP_ID: workspace, WORKSPACE_STATUTE_LOOKUP_KEY: fakeKey };
+  return { APP_AUTH_DB: auth.db, CIVICSIGNAL_API: { fetch }, WORKSPACE_STATUTE_LOOKUP_ID: workspace, WORKSPACE_STATUTE_LOOKUP_KEY: fakeKey,
+    WORKSPACE_GATE_OVERRIDES: JSON.stringify({ workspaces: { [workspace]: { features: { 'workspace.parlvu': true } } } }) };
 }
 
 describe('calendar live mapping', () => {

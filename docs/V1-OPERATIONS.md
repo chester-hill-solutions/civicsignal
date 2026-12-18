@@ -29,14 +29,32 @@ and rollback. If the auth store is unavailable, retrieval returns HTTP 503. [Cor
 
 ## Workspace citation pilot
 
-The Home Worker can enable exact policy-file lookup for one workspace through
-`WORKSPACE_STATUTE_LOOKUP_ID` and the server secret `WORKSPACE_STATUTE_LOOKUP_KEY`.
-Use the existing API workspace ID and a key with `civicsignal.retrieve`. The
-Home Worker uses the existing API binding. Its exact statutes request includes
-the intended workspace ID, and the API checks the key's issuing workspace
-before admitting retrieval. Verify these contracts on the intended builds
-before enabling the pilot. With the settings absent, the policy file still
-supports shared notes and manually linked citations.
+Hosted workspace retrieval credentials are provisioned through the authenticated
+M19 admin portal at `/admin/settings` (Workspace retrieval credentials). The
+portal lists each workspace's credential status, metadata and audit history,
+and lets authorized staff issue, replace or revoke the server-side key. Keys are
+generated server-side, stored encrypted in CHS Vault (`vault_secret` in
+`civicsignal-app-auth` via migration `0027`), and never returned to the
+browser or written to logs. The Home Worker requires the write-only
+`VAULT_MASTER_KEY` secret and the `API_AUTH_DB` binding to
+`civicsignal-api-auth`. A replacement keeps the previous active key working
+until the new key is stored and cut over; failure compensation preserves the
+working credential. Revocation deletes the encrypted secret and revokes the
+API key. Issuing a credential also ensures the API auth workspace/billing row
+exists without overwriting existing billing settings.
+
+The exact policy-file lookup API checks the key's issuing workspace before
+admitting retrieval and includes the intended workspace ID in the request.
+Local tests and preview builds may still use the legacy
+`WORKSPACE_STATUTE_LOOKUP_ID`/`WORKSPACE_STATUTE_LOOKUP_KEY` and
+`WORKSPACE_API_CREDENTIALS` seams; they are not hosted provisioning or
+rotation controls. The legacy map is keyed by exact workspace ID, each entry
+must contain the same `id` and a distinct key with only
+`civicsignal.retrieve`, and malformed maps fail closed. Runtime resolution
+uses Vault first and falls back to the legacy map only when no Vault secret is
+configured. Do not reuse keys across workspaces or put prompts, credentials or
+raw keys in logs, tickets, or operator output. With no credential configured,
+the policy file still supports shared notes and manually linked citations.
 
 The lookup uses the workspace's existing allowance. A successful exact lookup
 uses one unit even when it returns no matches. If usage is uncertain, keep the
@@ -59,21 +77,26 @@ units. Rotating the Home auth secret invalidates outstanding receipts. Stored
 evidence remains available to members with access to the file.
 
 The Followed provisions page requires Home migration `0005_policy_file_watch.sql`.
-It uses the existing lookup binding and pilot workspace configuration. Verify
-that the deployed API accepts workspace-scoped `/api/changes` before enabling
-the pilot. Each explicit check reads one provision and up to 20 recorded events
-under the existing allowance. Share the last completed check with policy file
-readers. Partial responses, transport errors and uncertain settlements leave
-the most recent complete check available for comparison.
+The Vault-backed workspace credential and runtime feature gates govern hosted
+access; local/preview bootstrap environment settings remain test seams only.
+Check workspace-scoped `/api/changes` in local/preview tests. Each explicit
+check reads one provision and up to 20
+recorded events under the existing allowance. Share the last completed check
+with policy file readers. Partial responses, transport errors and uncertain
+settlements leave the most recent complete check available for comparison.
 
 Apply Home migration `0006_policy_file_gazette.sql` before deploying a Home
-build with Gazette watch terms. Enable `WORKSPACE_GAZETTE_WATCH=on` only for a
-qualified rollout with verified Gazette Parts I and II feed coverage, the
-matching workspace key and compatible workspace-guarded API. A writer's
-explicit check reads one language and one page of at most 20 matches. A
-successful page uses one unit, including an empty page. Confirm the next cursor
-only after the page is stored. A term change starts a fresh baseline for that
-language. Saved Gazette references remain available for the brief.
+build with Gazette watch terms. Manual Gazette checks are opt-in through the
+M19 authenticated admin portal runtime feature gate
+`workspace.gazette_watch`; no plan enables the capability by default and the
+legacy `WORKSPACE_GAZETTE_WATCH` environment flag is not a runtime switch.
+A change takes effect on the next request; the current workspace role,
+feature entitlement and Vault-backed workspace retrieval credential are
+rechecked before any request. A writer's explicit check reads one language
+and one page of at most 20 matches. A successful page uses one unit, including
+an empty page. Confirm the next cursor only after the page is stored. A term
+change starts a fresh baseline for that language. Saved Gazette references
+remain available for the brief.
 
 Apply Home migration `0007_policy_file_saved_briefs.sql` before deploying a
 build with Saved briefs. A writer must select at least one saved source. The

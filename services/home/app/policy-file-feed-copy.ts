@@ -1,14 +1,121 @@
-import type { FeedRecord, FeedWeekChange } from '../../../src/web/policy-file-feed';
+import type { FeedObservation, FeedRecord, FeedWeekChange } from '../../../src/web/policy-file-feed';
+import type { PolicyFileEventKind, PolicyFileEventMatchReasonCode } from '../../../src/web/policy-file-events.server';
 
 export type FeedLanguage = 'en' | 'fr';
+
+const historyEventKindLabels: Record<FeedLanguage, Record<PolicyFileEventKind, string>> = {
+  en: {
+    added: 'Source feed reported added',
+    corrected: 'Source feed reported corrected',
+    removed: 'Source feed reported removed',
+    published: 'Source-reported event: publication',
+    changed: 'Source-reported event: change',
+    withdrawn: 'Source-reported event: withdrawal',
+    translated: 'Source-reported event: translation',
+    'status-change': 'Source-reported event: status change',
+  },
+  fr: {
+    added: 'Le fil source signale : ajouté',
+    corrected: 'Le fil source signale : corrigé',
+    removed: 'Le fil source signale : retiré',
+    published: 'Événement déclaré par le fil source : publication',
+    changed: 'Événement déclaré par le fil source : changement',
+    withdrawn: 'Événement déclaré par le fil source : retrait',
+    translated: 'Événement déclaré par le fil source : traduction',
+    'status-change': 'Événement déclaré par le fil source : changement de statut',
+  },
+};
+
+export function historyEventKindLabel(kind: PolicyFileEventKind, language: FeedLanguage) {
+  return historyEventKindLabels[language][kind];
+}
+
+const historyMatchReasonLabels: Record<FeedLanguage, Record<PolicyFileEventMatchReasonCode, string>> = {
+  en: {
+    'watch-term-before': 'Source-reported match on previous metadata side',
+    'watch-term-after': 'Source-reported match on current metadata side',
+  },
+  fr: {
+    'watch-term-before': 'Correspondance déclarée par la source du côté des métadonnées précédentes',
+    'watch-term-after': 'Correspondance déclarée par la source du côté des métadonnées actuelles',
+  },
+};
+
+export function historyMatchReasonLabel(reason: PolicyFileEventMatchReasonCode, language: FeedLanguage) {
+  return historyMatchReasonLabels[language][reason];
+}
+
+const historyPrecisionLabels: Record<FeedLanguage, Record<string, string>> = {
+  en: { instant: 'instant (source-reported time)', day: 'day', month: 'month', year: 'year' },
+  fr: { instant: 'instant (heure déclarée par la source)', day: 'jour', month: 'mois', year: 'année' },
+};
+
+export function historyPrecisionLabel(precision: string, language: FeedLanguage) {
+  return historyPrecisionLabels[language][precision] ?? precision;
+}
+
+export function weekChangeVisible(hasCriteria: boolean, outcome: FeedObservation['outcome'] | null | undefined) {
+  return hasCriteria && (outcome === 'success' || outcome === 'partial');
+}
+
+export function observationLine(observation: FeedObservation | null | undefined, language: FeedLanguage, count: number) {
+  const fr = language === 'fr';
+  const shown = fr ? `${count} document${count === 1 ? '' : 's'} affiché${count === 1 ? '' : 's'}`
+    : `${count} ${count === 1 ? 'record' : 'records'} shown`;
+  const preview = fr ? 'Aperçu en direct limité à 20 documents' : 'Live preview limited to 20 records';
+  const notChecked = fr ? 'Non vérifié' : 'Not checked';
+  if (!observation) return `${shown} · ${preview} · ${fr ? 'État de vérification inconnu' : 'Check status unknown'} · ${notChecked}`;
+  const languages = observation.monitoredLanguages.map(item => item === 'fr' ? 'FR' : 'EN').join(', ') || (fr ? 'aucune langue' : 'no languages');
+  const lastSuccess = observation.lastSuccessAt ? `${fr ? 'Dernière vérification réussie' : 'Last successful check'} ${formatDate(observation.lastSuccessAt, language)}` : notChecked;
+  const status = observation.outcome === 'unknown'
+    ? `${fr ? 'État de vérification inconnu' : 'Check status unknown'} · ${lastSuccess}`
+    : observation.outcome === 'failed'
+      ? `${fr ? 'Échec de la vérification' : 'Check failed'}${observation.attemptedAt ? ` ${formatDate(observation.attemptedAt, language)}` : ''} · ${lastSuccess}`
+      : observation.outcome === 'partial'
+        ? `${fr ? 'Vérification partielle — aucune confirmation d’absence de nouveautés' : 'Partial check — no all-clear'} · ${lastSuccess}`
+        : lastSuccess;
+  if (observation.outcome === 'unknown' || observation.outcome === 'failed') {
+    return [shown, preview, status, `${fr ? 'Langues surveillées' : 'Monitored languages'}: ${languages}`].join(' · ');
+  }
+  const coverage = observation.coverageThrough ? `${fr ? 'Couverture jusqu’au' : 'Coverage through'} ${formatDate(observation.coverageThrough, language)}` : '';
+  const latest = observation.latestDocumentAt ? `${fr ? 'Document le plus récent' : 'Latest document'} ${formatDate(observation.latestDocumentAt, language)}` : '';
+  return [shown, preview, status, coverage, latest, `${fr ? 'Langues surveillées' : 'Monitored languages'}: ${languages}`].filter(Boolean).join(' · ');
+}
+
+export function languageCoveragePrompt(monitoredLanguages: FeedObservation['monitoredLanguages'] | null | undefined,
+  language: FeedLanguage): { status: string; action: string } | null {
+  if (monitoredLanguages == null) return null;
+  const missing = (['en', 'fr'] as const).filter(item => !monitoredLanguages.includes(item));
+  if (missing.length === 0) return null;
+
+  const missingEnglish = missing.includes('en');
+  const missingFrench = missing.includes('fr');
+  if (language === 'fr') {
+    const status = missingEnglish && missingFrench
+      ? 'L’anglais et le français ne sont pas surveillés pour ce dossier.'
+      : missingEnglish ? 'L’anglais n’est pas surveillé pour ce dossier.'
+        : 'Le français n’est pas surveillé pour ce dossier.';
+    const action = missingEnglish && missingFrench
+      ? 'Ajouter des termes en anglais ou en français'
+      : missingEnglish ? 'Ajouter des termes en anglais' : 'Ajouter des termes en français';
+    return { status, action };
+  }
+
+  const status = missingEnglish && missingFrench
+    ? 'English and French are not monitored for this file.'
+    : missingEnglish ? 'English is not monitored for this file.'
+      : 'French is not monitored for this file.';
+  const action = missingEnglish && missingFrench
+    ? 'Add English or French terms'
+    : missingEnglish ? 'Add English terms' : 'Add French terms';
+  return { status, action };
+}
 
 export const copy = {
   en: {
     heading: 'What’s new',
-    statusLine: (count: number, date: string) => `${count} ${count === 1 ? 'record' : 'records'} · last checked ${date}`,
-    statusUnchecked: (count: number) => `${count} ${count === 1 ? 'record' : 'records'} · not checked yet`,
     newFileTitle: 'This file starts with a feed.',
-    newFileDescription: 'Set watch terms once; matching committee, Hansard and Gazette records collect here. Save what matters as evidence, then prepare a brief.',
+    newFileDescription: 'Set watch terms once; matching bills, committee, Hansard and Gazette records collect here. Save what matters as evidence, then prepare a brief.',
     setupSteps: 'File steps', stepWatch: 'Set watch terms', stepEvidence: 'Save evidence', stepBrief: 'Prepare brief',
     setWatchTerms: 'Set watch terms', findProvision: 'Find a provision', writeNote: 'Write a note',
     briefHint: 'Add a source before preparing a brief.',
@@ -17,7 +124,6 @@ export const copy = {
     hidden: (count: number) => `${count} excluded ${count === 1 ? 'record' : 'records'}`,
     filters: 'Filters', include: 'Include excluded', allTypes: 'All types', allFlags: 'All flags', allLanguages: 'All languages',
     coverageSummary: 'Coverage summary', coverageList: 'Coverage',
-    nothingNew: (count: number, date: string) => `Nothing new matched yet. We checked ${count} ${count === 1 ? 'source' : 'sources'} on ${date}.`,
     from: 'From', to: 'To',
     saved: 'Saved / tracked', flagged: 'Flagged', comingUp: 'Coming up', allMatches: 'All matches',
     flag: 'Flag options', undo: 'Undo', savedMark: 'Saved', trackedMark: 'Tracked',
@@ -27,8 +133,7 @@ export const copy = {
     passingRule: 'The term appears; the record is not about this file.', tagTermOnly: 'Term only', tagOneMention: 'One mention',
     passingWhy: 'The term appears in the text, but the record is not about this file.',
     noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'record mentions' : 'records mention'} these terms${range}. None appear to be about this file.`,
-    noMatches: (range: string) => `No records mention these terms${range}.`,
-    notChecked: 'Not checked — no covered source returned these terms.',
+    previewEmpty: 'No matching records in this preview.',
     reviewPassing: 'Review passing mentions', adjustTerms: 'Adjust terms',
     dismiss: 'Irrelevant', dismissReason: 'Reason', dismissOffTopic: 'Off topic', dismissTermAmbiguity: 'Term ambiguity',
     dismissWrongSubject: 'Wrong subject', dismissedBy: (name: string) => `Dismissed by ${name}`,
@@ -38,14 +143,16 @@ export const copy = {
     linkedToStudy: 'Linked to study', linkedToFile: 'Linked to this file', savedToFile: 'Saved to this file', due: 'Due',
     dueNotStated: 'Due: not stated',
     weekNewSince: (count: number, date: string) => `${count} new since ${date}`,
-    weekQuietSince: (date: string) => `No new records since ${date}.`,
+    weekQuietSince: (date: string) => `No new records in the live preview since ${date}; saved records are shown separately.`,
     weekNewLast7: (count: number, from: string, to: string) => `${count} new in the last 7 days (${from}–${to})`,
-    weekQuietLast7: (from: string, to: string) => `No new records in the last 7 days (${from}–${to}).`,
+    weekQuietLast7: (from: string, to: string) => `No new records in the live preview in the last 7 days (${from}–${to}); saved records are shown separately.`,
     weekBaselineNote: 'Reviewed moves the baseline to now. It does not delete this week.',
     weekUnavailable: 'Week change unavailable — coverage was not checked.',
     weekUndated: (count: number) => `${count} records have no date and are not counted.`,
     reviewed: 'Reviewed', reviewError: 'Couldn’t move the baseline. Try again.',
     house: 'House of Commons', senate: 'Senate', sitting: 'Sitting', issue: 'Issue',
+    bill: { type: 'Bill', attribution: 'Parliament of Canada (LEGISinfo)', status: 'Catalogue status', firstReading: 'First reading',
+      notice: 'Metadata only — CivicSignal has not saved the bill text. Read the official bill on LEGISinfo.' },
     reader: { type: 'Type', committee: 'Committee', study: 'Study', witness: 'Witness', speaker: 'Speaker', chamber: 'Chamber', sitting: 'Sitting',
       date: 'Date', time: 'Time', deadline: 'Deadline', deadlineNotStated: 'Not stated in this record' },
     relatedTitle: 'Search related records', relatedHint: 'Semantic preview · untrusted · never merged into Likely related',
@@ -62,10 +169,8 @@ export const copy = {
   },
   fr: {
     heading: 'Nouveautés',
-    statusLine: (count: number, date: string) => `${count} document${count === 1 ? '' : 's'} · dernière vérification le ${date}`,
-    statusUnchecked: (count: number) => `${count} document${count === 1 ? '' : 's'} · pas encore vérifié`,
     newFileTitle: 'Ce dossier commence par un fil.',
-    newFileDescription: 'Définissez les termes de veille une fois; les documents correspondants des comités, du hansard et de la Gazette s’y rassemblent. Enregistrez ce qui compte comme source, puis préparez une note de breffage.',
+    newFileDescription: 'Définissez les termes de veille une fois; les projets de loi et les documents correspondants des comités, du hansard et de la Gazette s’y rassemblent. Enregistrez ce qui compte comme source, puis préparez une note de breffage.',
     setupSteps: 'Étapes du dossier', stepWatch: 'Définir les termes de veille', stepEvidence: 'Enregistrer des sources', stepBrief: 'Préparer une note de breffage',
     setWatchTerms: 'Définir les termes de veille', findProvision: 'Trouver une disposition', writeNote: 'Écrire une note',
     briefHint: 'Ajoutez une source avant de préparer une note de breffage.',
@@ -74,7 +179,6 @@ export const copy = {
     hidden: (count: number) => `${count} ${count === 1 ? 'document exclu' : 'documents exclus'}`,
     filters: 'Filtres', include: 'Inclure les exclus', allTypes: 'Tous les types', allFlags: 'Tous les drapeaux', allLanguages: 'Toutes les langues',
     coverageSummary: 'Résumé de la couverture', coverageList: 'Couverture',
-    nothingNew: (count: number, date: string) => `Rien de nouveau pour le moment. Nous avons vérifié ${count} source${count === 1 ? '' : 's'} le ${date}.`,
     from: 'Du', to: 'Au',
     saved: 'Enregistré / suivi', flagged: 'Drapeaux', comingUp: 'À venir', allMatches: 'Tous les résultats',
     flag: 'Options de drapeau', undo: 'Annuler', savedMark: 'Enregistré', trackedMark: 'Suivi',
@@ -84,8 +188,7 @@ export const copy = {
     passingRule: 'Le terme apparaît; le document ne porte pas sur ce dossier.', tagTermOnly: 'Terme seulement', tagOneMention: 'Une mention',
     passingWhy: 'Le terme apparaît dans le texte, mais le document ne porte pas sur ce dossier.',
     noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'document mentionne' : 'documents mentionnent'} ces termes${range}. Aucun ne semble porter sur ce dossier.`,
-    noMatches: (range: string) => `Aucun document ne mentionne ces termes${range}.`,
-    notChecked: 'Non vérifié — aucune source couverte ne fournit ces termes.',
+    previewEmpty: 'Aucun document correspondant dans cet aperçu.',
     reviewPassing: 'Examiner les mentions', adjustTerms: 'Ajuster les termes',
     dismiss: 'Non pertinent', dismissReason: 'Raison', dismissOffTopic: 'Hors sujet', dismissTermAmbiguity: 'Terme ambigu',
     dismissWrongSubject: 'Mauvais sujet', dismissedBy: (name: string) => `Écarté par ${name}`,
@@ -95,14 +198,16 @@ export const copy = {
     linkedToStudy: 'Lié à une étude', linkedToFile: 'Lié à ce dossier', savedToFile: 'Enregistré dans ce dossier', due: 'Échéance',
     dueNotStated: 'Échéance : non indiquée',
     weekNewSince: (count: number, date: string) => `${count} nouveaux depuis le ${date}`,
-    weekQuietSince: (date: string) => `Aucun nouveau document depuis le ${date}.`,
+    weekQuietSince: (date: string) => `Aucun nouveau document dans l’aperçu en direct depuis le ${date}; les documents enregistrés sont affichés séparément.`,
     weekNewLast7: (count: number, from: string, to: string) => `${count} nouveaux dans les 7 derniers jours (${from}–${to})`,
-    weekQuietLast7: (from: string, to: string) => `Aucun nouveau document dans les 7 derniers jours (${from}–${to}).`,
+    weekQuietLast7: (from: string, to: string) => `Aucun nouveau document dans l’aperçu en direct des 7 derniers jours (${from}–${to}); les documents enregistrés sont affichés séparément.`,
     weekBaselineNote: 'Examiné déplace la base à maintenant. Cela ne supprime pas cette semaine.',
     weekUnavailable: 'Changement de la semaine indisponible — la couverture n’a pas été vérifiée.',
     weekUndated: (count: number) => `${count} documents n’ont pas de date et ne sont pas comptés.`,
     reviewed: 'Examiné', reviewError: 'Impossible de déplacer la base. Réessayez.',
     house: 'Chambre des communes', senate: 'Sénat', sitting: 'Séance', issue: 'Numéro',
+    bill: { type: 'Projet de loi', attribution: 'Parlement du Canada (LEGISinfo)', status: 'État au catalogue', firstReading: 'Première lecture',
+      notice: 'Métadonnées seulement — CivicSignal n’a pas enregistré le texte du projet de loi. Consultez le projet de loi officiel sur LEGISinfo.' },
     reader: { type: 'Type', committee: 'Comité', study: 'Étude', witness: 'Témoin', speaker: 'Orateur', chamber: 'Chambre', sitting: 'Séance',
       date: 'Date', time: 'Heure', deadline: 'Échéance', deadlineNotStated: 'Non indiquée dans ce document' },
     relatedTitle: 'Rechercher des documents connexes', relatedHint: 'Aperçu sémantique · non fiable · jamais fusionné avec les résultats probables',
@@ -116,6 +221,130 @@ export const copy = {
     relatedMatched: (query: string) => `Correspond à « ${query} »`,
     saveRelated: 'Enregistrer en note', relatedSaved: 'Enregistré dans les notes partagées.',
     relatedSaveInvalid: 'Ce résultat n’a pas de source HTTPS officielle à enregistrer.',
+  },
+};
+
+/** Copy for the durable event history; intentionally separate from the bounded live preview. */
+export const historyCopy = {
+  en: {
+    heading: 'Durable file-event history',
+    previewBoundary: 'Separate from the live preview above, which is limited to 20 records.',
+    sourceCoverage: 'Source coverage shown here is source-reported and has not been independently verified. An independent source head is required before completeness can be claimed.',
+    noEvents: 'No timeline events yet. This file may not have a connected source.',
+    emptyCaveat: 'An empty history does not confirm that no changes occurred.',
+    loading: 'Loading earlier events…',
+    unread: 'Unread for you',
+    read: 'Read by you',
+    eventKind: 'Source-reported event kind',
+    noLegalEffect: 'This label is source-reported and is not an assessment of legal effect.',
+    source: 'Source',
+    citation: 'Official source citation',
+    nativeId: 'Source record ID',
+    language: 'Source language',
+    published: 'Source-reported publication date',
+    effective: 'Source-reported effective date',
+    eventDate: 'Source-reported event date',
+    firstObserved: 'First observed by CivicSignal',
+    observedTimeZone: 'America/Toronto time',
+    precision: (value: string, timezone: string | null) => `Precision: ${value}${timezone ? ` · Time zone: ${timezone}` : ''}`,
+    before: 'Source-reported previous value',
+    after: 'Source-reported current value',
+    unavailableSide: 'Not available in this event.',
+    comparison: 'Source-reported before/after comparison',
+    comparisonBoundary: 'Values are shown as source-reported event data. This comparison is not an assessment of legal effect.',
+    comparisonUnavailable: 'Comparison unavailable: no previous value was captured for this event. Check the official source.',
+    comparisonValueField: 'Value',
+    removedValue: 'Removed — previous value',
+    addedValue: 'Added — current value',
+    noComparisonChanges: 'The source-reported previous and current values match.',
+    viewOfficialSource: 'Open the official source',
+    emptyValue: 'Empty value',
+    nullValue: 'Not stated',
+    yes: 'Yes',
+    no: 'No',
+    matchObservations: (count: number, truncated: boolean) => `Source-reported rule-match observations (${truncated ? `at least ${count}` : count})`,
+    noMatchObservations: 'No rule-match observation is recorded for this event in the captured history snapshot.',
+    matchExplanationBoundary: 'These source-provided reason codes identify a metadata side only; they are not a full explanation of matched content.',
+    matchObservationsBound: 'The list shows the newest observation per rule revision and, when needed, is capped at the 20 most recent rule revisions for this event.',
+    matchDetails: 'Match observation details',
+    ruleRevision: 'Rule revision identifier',
+    observationId: 'Source observation identifier',
+    matchObservationEnded: 'Local observation end time',
+    payload: 'Source-reported event details',
+    provenance: 'Source provenance',
+    pagination: 'File history pages',
+    older: 'Load earlier events',
+    refresh: 'Refresh history for newer events',
+    fixedSnapshot: 'This page uses a fixed snapshot. Events recorded after it are not included; refresh history to start a newer snapshot.',
+    markShownRead: (count: number) => `Mark ${count} shown ${count === 1 ? 'event' : 'events'} read for me`,
+    marking: 'Marking shown events read…',
+    marked: (count: number) => `Marked ${count} shown ${count === 1 ? 'event' : 'events'} read for you. This changes only your read state.`,
+    markedSome: (newCount: number, existingCount: number) => `Marked ${newCount} shown ${newCount === 1 ? 'event' : 'events'} read for you; ${existingCount} ${existingCount === 1 ? 'was' : 'were'} already read. This changes only your read state.`,
+    alreadyRead: 'The shown events were already read for you. This changes only your read state.',
+    invalid: 'Couldn’t confirm the displayed history page. Nothing was changed. Reload this page and try again.',
+    stale: 'This history snapshot is no longer available. Nothing was changed. Reload the page and try again.',
+    unavailable: 'Couldn’t update your read state. Nothing was changed. Try again.',
+    historyUnavailable: 'Durable history is unavailable right now. This does not confirm that no events occurred. Try again later.',
+  },
+  fr: {
+    heading: 'Historique durable des événements du dossier',
+    previewBoundary: 'Distinct de l’aperçu en direct ci-dessus, limité à 20 documents.',
+    sourceCoverage: 'La couverture affichée ici est déclarée par les sources et n’a pas été vérifiée indépendamment. Une source de référence indépendante est nécessaire avant de pouvoir affirmer que la couverture est complète.',
+    noEvents: 'Aucun événement dans la chronologie. Aucune source n’est peut-être reliée à ce dossier.',
+    emptyCaveat: 'Un historique vide ne confirme pas qu’aucun changement n’a eu lieu.',
+    loading: 'Chargement des événements antérieurs…',
+    unread: 'Non lu pour vous',
+    read: 'Lu par vous',
+    eventKind: 'Type d’événement déclaré par la source',
+    noLegalEffect: 'Cette étiquette est déclarée par la source et ne constitue pas une évaluation de son effet juridique.',
+    source: 'Source',
+    citation: 'Référence de la source officielle',
+    nativeId: 'Identifiant du document source',
+    language: 'Langue de la source',
+    published: 'Date de publication déclarée par la source',
+    effective: 'Date d’entrée en vigueur déclarée par la source',
+    eventDate: 'Date de l’événement déclarée par la source',
+    firstObserved: 'Première observation par CivicSignal',
+    observedTimeZone: 'heure d’America/Toronto',
+    precision: (value: string, timezone: string | null) => `Précision : ${value}${timezone ? ` · Fuseau horaire : ${timezone}` : ''}`,
+    before: 'Valeur précédente déclarée par la source',
+    after: 'Valeur actuelle déclarée par la source',
+    unavailableSide: 'Non disponible pour cet événement.',
+    comparison: 'Comparaison avant/après déclarée par la source',
+    comparisonBoundary: 'Les valeurs sont présentées telles que déclarées par la source. Cette comparaison ne constitue pas une évaluation de l’effet juridique.',
+    comparisonUnavailable: 'Comparaison indisponible : aucune valeur précédente n’a été saisie pour cet événement. Consultez la source officielle.',
+    comparisonValueField: 'Valeur',
+    removedValue: 'Retiré — valeur précédente',
+    addedValue: 'Ajouté — valeur actuelle',
+    noComparisonChanges: 'Les valeurs précédente et actuelle déclarées par la source correspondent.',
+    viewOfficialSource: 'Ouvrir la source officielle',
+    emptyValue: 'Valeur vide',
+    nullValue: 'Non indiqué',
+    yes: 'Oui',
+    no: 'Non',
+    matchObservations: (count: number, truncated: boolean) => `Correspondances de règle déclarées par la source (${truncated ? `au moins ${count}` : count})`,
+    noMatchObservations: 'Aucune observation de correspondance de règle n’est enregistrée pour cet événement dans l’instantané affiché.',
+    matchExplanationBoundary: 'Ces codes de motif fournis par la source indiquent seulement le côté des métadonnées; ils n’expliquent pas complètement le contenu correspondant.',
+    matchObservationsBound: 'La liste montre la dernière observation par révision de règle et, au besoin, se limite aux 20 révisions les plus récentes pour cet événement.',
+    matchDetails: 'Détails de l’observation de correspondance',
+    ruleRevision: 'Identifiant de révision de règle',
+    observationId: 'Identifiant de l’observation source',
+    matchObservationEnded: 'Heure locale de fin de l’observation',
+    payload: 'Détails de l’événement déclarés par la source',
+    provenance: 'Provenance de la source',
+    pagination: 'Pages de l’historique du dossier',
+    older: 'Charger les événements antérieurs',
+    refresh: 'Actualiser l’historique pour voir les nouveaux événements',
+    fixedSnapshot: 'Cette page utilise un instantané fixe. Les événements enregistrés après celui-ci ne sont pas inclus; actualisez l’historique pour commencer un nouvel instantané.',
+    markShownRead: (count: number) => `Marquer ${count} ${count === 1 ? 'événement affiché' : 'événements affichés'} comme lus pour moi`,
+    marking: 'Marquage des événements affichés comme lus…',
+    marked: (count: number) => `${count} ${count === 1 ? 'événement affiché marqué' : 'événements affichés marqués'} comme lus pour vous. Cela ne modifie que votre état de lecture.`,
+    markedSome: (newCount: number, existingCount: number) => `${newCount} ${newCount === 1 ? 'événement affiché marqué' : 'événements affichés marqués'} comme lus pour vous; ${existingCount} ${existingCount === 1 ? 'était déjà lu' : 'étaient déjà lus'}. Cela ne modifie que votre état de lecture.`,
+    alreadyRead: 'Les événements affichés étaient déjà lus pour vous. Cela ne modifie que votre état de lecture.',
+    invalid: 'Impossible de confirmer la page d’historique affichée. Rien n’a été modifié. Rechargez la page et réessayez.',
+    stale: 'Cet instantané d’historique n’est plus disponible. Rien n’a été modifié. Rechargez la page et réessayez.',
+    unavailable: 'Impossible de mettre à jour votre état de lecture. Rien n’a été modifié. Réessayez.',
+    historyUnavailable: 'L’historique durable est indisponible pour le moment. Cela ne confirme pas l’absence d’événements. Réessayez plus tard.',
   },
 };
 
@@ -143,6 +372,21 @@ export function formatDate(value: string, language: FeedLanguage) {
     return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(french);
   }
   return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(parsed);
+}
+
+export function formatDateTime(value: string, language: FeedLanguage, timeZone?: string | null) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return formatDate(value, language);
+  const locale = language === 'fr' ? 'fr-CA' : 'en-CA';
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      dateStyle: 'medium', timeStyle: 'short', timeZone: timeZone || 'America/Toronto',
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat(locale, {
+      dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
+    }).format(date);
+  }
 }
 
 function deadlineDateValue(record: FeedRecord) {
@@ -181,6 +425,10 @@ export function weekChangeCopyFor(change: FeedWeekChange, language: FeedLanguage
   const from = change.since ? formatDate(change.since, language) : '';
   const until = change.until ? formatDate(change.until, language) : '';
   const baseline = change.baseline ? formatDate(change.baseline, language) : '';
+  if (change.state === 'partial-coverage' && change.count === 0) {
+    return { text: language === 'fr' ? 'Vérification partielle — aucune confirmation d’absence de nouveautés.'
+      : 'Partial check — no all-clear.', showReviewed: false };
+  }
   const text = change.usingBaseline
     ? (change.count > 0 ? t.weekNewSince(change.count, baseline) : t.weekQuietSince(baseline))
     : (change.count > 0 ? t.weekNewLast7(change.count, from, until) : t.weekQuietLast7(from, until));

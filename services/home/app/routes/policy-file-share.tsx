@@ -1,19 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { data, Link, useSearchParams } from 'react-router';
-import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
-import { createPolicySetups } from '../../../../src/web/policy-setup.server';
-import { createPolicyFileShares } from '../../../../src/web/policy-file-share.server';
-import { readPolicyFileFeed } from '../../../../src/web/policy-file-feed.server';
-import { relevanceFor, type FeedRecord } from '../../../../src/web/policy-file-feed';
+import type { FeedRecord } from '../../../../src/web/policy-file-feed';
 import type { ReaderRecord } from '../../../../src/web/policy-reader';
-import { normalizeForSearch } from '../../../../src/text';
 import { appEnv } from '../env.server';
 import { PolicyFileEvidence } from '../policy-file-evidence';
 import { PolicyReaderSheet } from '../policy-reader-sheet';
+import { loadPolicyFileShareView } from '../policy-file-share-view.server';
 import { buildReader } from '../policy-file-feed';
 import { CivicSignalShell, languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyFileHref } from '../workspace-copy';
-import { workspaceApiRequest } from '../workspace-api.server';
 import { workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-file-share';
 
@@ -81,48 +76,10 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   const { user, database } = await workspaceRequest(env, request, url);
   const language = languageFromParams(url.searchParams);
   const responseHeaders = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
-  try {
-    const resolved = await createPolicyFileShares(database).resolve(params.token, user.id);
-    if (resolved.state === 'expired') return data({ view: 'expired' as const, expiresAt: resolved.expiresAt }, { headers: responseHeaders });
-    if (resolved.state !== 'ok') return data({ view: resolved.state }, { headers: responseHeaders });
-    const actor = { workspaceId: resolved.workspaceId, fileId: resolved.fileId, userId: user.id };
-    const [feed, gazette, setup] = await Promise.all([
-      readPolicyFileFeed(database, actor, {
-        committeeRequest: workspaceApiRequest(env, resolved.workspaceId) ?? undefined, language,
-      }).catch(() => null),
-      createPolicyGazette(database).references(actor).catch(() => []),
-      createPolicySetups(database).readFileSetup(actor).catch(() => null),
-    ]);
-    const draft = setup?.draft;
-    const termFor = (row: FeedRecord) => (row.meta.language === 'fr' ? draft?.termFr : draft?.termEn)
-      || (language === 'fr' ? draft?.termFr : draft?.termEn) || '';
-    const dismissedKeys = new Set((feed?.dismissals ?? []).map(item =>
-      item.recordKey + '|' + normalizeForSearch(item.term)));
-    const groupOf = (row: FeedRecord): 'likely' | 'passing' | 'dismissed' => {
-      if (dismissedKeys.has(row.recordKey + '|' + normalizeForSearch(termFor(row)))) return 'dismissed';
-      return relevanceFor(row, termFor(row));
-    };
-    const { record } = resolved;
-    return data({
-      view: 'ok' as const,
-      file: record.file, notes: record.notes, evidence: record.evidence,
-      expiresAt: resolved.share.expiresAt, workspaceId: resolved.workspaceId, fileId: resolved.fileId,
-      checkedAt: feed?.checkedAt ?? null,
-      groups: {
-        likely: (feed?.rows ?? []).filter(row => groupOf(row) === 'likely'),
-        passing: (feed?.rows ?? []).filter(row => groupOf(row) === 'passing'),
-        dismissed: (feed?.rows ?? []).filter(row => groupOf(row) === 'dismissed'),
-      },
-      coverage: feed?.coverage ?? [],
-      gazetteRefs: gazette.map(ref => ({
-        sourceId: ref.sourceId, citation: ref.citation, sourceUrl: ref.sourceUrl,
-        part: ref.gazette.part, publicationDate: ref.gazette.publicationDate,
-      })),
-    }, { headers: responseHeaders });
-  } catch (error) {
-    if (error instanceof Response) throw error;
-    return data({ view: 'unavailable' as const }, { headers: responseHeaders });
-  }
+  const view = await loadPolicyFileShareView({ database, env, token: params.token, userId: user.id, language });
+  if (view.view === 'feature-disabled') return data(view, { status: 403, headers: responseHeaders });
+  if (view.view === 'unavailable') return data(view, { status: 503, headers: responseHeaders });
+  return data(view, { headers: responseHeaders });
 }
 
 export function headers() {
@@ -138,7 +95,7 @@ export function meta({ location }: Route.MetaArgs) {
 }
 
 function ShareStatePanel({ loaderData, language }: {
-  loaderData: Extract<Route.ComponentProps['loaderData'], { view: 'expired' | 'revoked' | 'invalid' | 'not-entitled' | 'unavailable' }>;
+  loaderData: Extract<Route.ComponentProps['loaderData'], { view: 'expired' | 'revoked' | 'invalid' | 'not-entitled' | 'feature-disabled' | 'unavailable' }>;
   language: 'en' | 'fr';
 }) {
   const t = copy[language];
@@ -199,7 +156,7 @@ export default function PolicyFileShare({ loaderData }: Route.ComponentProps) {
     {rows.map(row => <li key={row.recordKey}>
       <button type="button" className="feed-row-open" data-record-key={row.recordKey}
         onClick={event => openRow(row, event.currentTarget)}>
-        <span className="feed-row-title">{row.title}</span>
+        <span className="feed-row-title" lang={row.meta.language}>{row.title}</span>
         <span className="feed-row-meta"><span>{[row.meta.subtype ?? row.meta.type,
           row.meta.date, row.saved ? t.savedMark : '', row.tracked ? t.trackedMark : '']
           .filter(Boolean).join(' · ')}</span></span>
@@ -254,7 +211,7 @@ export default function PolicyFileShare({ loaderData }: Route.ComponentProps) {
       </ul>
     </section>}
     <PolicyReaderSheet open={Boolean(readerRecord)} record={readerRecord}
-      onClose={() => setReaderRecord(null)} returnFocus={returnFocus} />
+      onClose={() => setReaderRecord(null)} returnFocus={returnFocus} language={language} />
   </section>;
 }
 

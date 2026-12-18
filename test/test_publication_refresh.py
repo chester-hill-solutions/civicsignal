@@ -10,8 +10,8 @@ import unittest
 from unittest.mock import patch
 
 from services.publications.run import (
-    orders_search_options, preserve_orders_in_council, record_count, refresh, statcan_release_day,
-    validate_candidate, verify,
+    hydrometric_changes, orders_search_options, preserve_orders_in_council, record_count, refresh,
+    statcan_release_day, validate_candidate, verify,
 )
 
 
@@ -50,6 +50,29 @@ class OrdersWindowTests(unittest.TestCase):
         self.assertEqual(orders_search_options(scheduled, window("2026-11-14", "2026-11-27"))[-1], "21")
         with self.assertRaisesRegex(ValueError, "dated catch-up after 2026-11-20"):
             orders_search_options(scheduled, window("2026-11-07", "2026-11-20"))
+
+
+class HydrometricChangeTests(unittest.TestCase):
+    def station(self, number, status="Active"):
+        return {"stationNumber": number, "name": "RIVER", "jurisdiction": "ON",
+                "statusEn": status, "statusFr": status, "realTime": 0}
+
+    def test_reports_status_and_membership_changes(self):
+        previous = {"schemaVersion": 3, "records": [self.station("01AA001"), self.station("01AA002")]}
+        current = {"schemaVersion": 3, "records": [self.station("01AA001", "Discontinued"),
+                                                   self.station("01AA003")]}
+        report = hydrometric_changes(previous, current)
+        self.assertEqual(report["count"], 4)
+        self.assertFalse(report["truncated"])
+        self.assertIn({"stationNumber": "01AA001", "change": "statusEn", "from": "Active",
+                       "to": "Discontinued"}, report["changes"])
+        self.assertEqual([change["change"] for change in report["changes"]
+                          if change["stationNumber"] == "01AA003"], ["added"])
+
+    def test_returns_an_empty_baseline_without_a_matching_previous_run(self):
+        self.assertEqual(hydrometric_changes(None, {"schemaVersion": 3, "records": []})["count"], 0)
+        self.assertEqual(hydrometric_changes({"schemaVersion": 2, "records": []},
+                                             {"schemaVersion": 3, "records": []})["count"], 0)
 
 
 class PublicationCandidateTests(unittest.TestCase):

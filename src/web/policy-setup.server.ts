@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { gazetteLanguages, type GazetteLanguage } from './policy-gazette';
 import { allowedPolicyFileMember, PolicyFileError } from './policy-files.server';
+import { criteriaFromSetupDraft, eligiblePolicyCriteriaGazetteLanguages, policyCriteriaJson } from './policy-criteria';
 import { policySetupDraftSchema, readyPolicySetupDraftSchema, type PolicySetupDraft } from './policy-setup';
 import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
 
@@ -43,10 +44,7 @@ function decode(row: SetupRow): PolicySetupRecord {
 }
 
 function eligibleLocales(draft: PolicySetupDraft, gazetteAvailable: boolean): GazetteLanguage[] {
-  if (!gazetteAvailable) return [];
-  const terms = { en: draft.termEn, fr: draft.termFr };
-  const exclusions = { en: draft.exclusionsEn, fr: draft.exclusionsFr };
-  return gazetteLanguages.filter(language => terms[language] && exclusions[language].length === 0);
+  return gazetteAvailable ? eligiblePolicyCriteriaGazetteLanguages(criteriaFromSetupDraft(draft)) : [];
 }
 
 export function createPolicySetups(database: D1Database) {
@@ -103,6 +101,8 @@ export function createPolicySetups(database: D1Database) {
 
   async function commit(actor: DraftActor, current: SetupRow, createdLocales: GazetteLanguage[]) {
     const token = crypto.randomUUID();
+    const revisionId = crypto.randomUUID();
+    const criteriaJson = policyCriteriaJson(criteriaFromSetupDraft(JSON.parse(current.draftJson) as PolicySetupDraft));
     const now = Date.now();
     const keys = [...actorKeys(actor), actor.draftId, token] as const;
     await database.batch([
@@ -113,12 +113,23 @@ export function createPolicySetups(database: D1Database) {
       database.prepare(`INSERT INTO policy_file(workspace_id, id, title, created_by, created_at)
         SELECT setup.workspace_id, setup.id, json_extract(setup.draft_json, '$.title'), setup.created_by, setup.confirmed_at
         FROM policy_file_setup AS setup WHERE ${claimedDraft}`).bind(...keys),
-      database.prepare(`INSERT INTO policy_file_gazette_watch(workspace_id, file_id, language, term, version)
+      database.prepare(`INSERT INTO policy_file_criteria_revision(
+          workspace_id,file_id,revision_id,sequence,previous_revision_id,criteria_json,origin,actor_user_id,created_at,reason,operation_id)
+        SELECT setup.workspace_id,setup.id,?5,1,NULL,?6,'setup',setup.created_by,setup.confirmed_at,
+          'Initial guided policy setup confirmation.',?4
+        FROM policy_file_setup AS setup WHERE ${claimedDraft}`)
+        .bind(...keys, revisionId, criteriaJson),
+      database.prepare(`INSERT INTO policy_file_criteria_head(workspace_id,file_id,current_revision_id,version)
+        SELECT workspace_id,file_id,revision_id,sequence FROM policy_file_criteria_revision
+        WHERE workspace_id=?1 AND file_id=?3 AND revision_id=?5 AND origin='setup'
+        ON CONFLICT(workspace_id,file_id) DO NOTHING`).bind(...keys, revisionId),
+      database.prepare(`INSERT INTO policy_file_gazette_watch(
+          workspace_id, file_id, language, term, version, criteria_revision_id)
         SELECT setup.workspace_id, setup.id, lane.value,
           json_extract(setup.draft_json, CASE lane.value WHEN 'en' THEN '$.termEn' ELSE '$.termFr' END),
-          CASE lane.value WHEN 'en' THEN ?5 ELSE ?6 END
+          CASE lane.value WHEN 'en' THEN ?5 ELSE ?6 END, ?7
         FROM policy_file_setup AS setup JOIN json_each(setup.created_locales) AS lane WHERE ${claimedDraft}`)
-        .bind(...keys, crypto.randomUUID(), crypto.randomUUID()),
+        .bind(...keys, crypto.randomUUID(), crypto.randomUUID(), revisionId),
     ]);
   }
 

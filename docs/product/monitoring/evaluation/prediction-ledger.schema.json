@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civicsignal.invalid/schemas/m12-prediction-ledger.schema.json",
+  "title": "M12 prediction ledger",
+  "description": "Serving-side observations in M12Prediction shape. Copy reconciled predictions into the frozen dataset predictions array.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "predictions"],
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "predictions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/prediction" }
+    }
+  },
+  "$defs": {
+    "prediction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseId", "reachedCorrectFile", "onTime", "channel", "actionable", "useful", "ingestedAt", "acceptedAt"],
+      "properties": {
+        "caseId": { "type": "string", "minLength": 1 },
+        "reachedCorrectFile": { "type": ["boolean", "null"] },
+        "onTime": { "type": ["boolean", "null"] },
+        "channel": { "enum": ["urgent", "digest", "none", "unknown"] },
+        "actionable": { "type": ["boolean", "null"] },
+        "useful": { "type": ["boolean", "null"] },
+        "ingestedAt": {
+          "oneOf": [
+            { "type": "string", "format": "date-time" },
+            { "type": "null" }
+          ]
+        },
+        "acceptedAt": {
+          "oneOf": [
+            { "type": "string", "format": "date-time" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  }
+}

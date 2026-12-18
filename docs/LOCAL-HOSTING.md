@@ -129,7 +129,7 @@ readback.
 
 | Family | Collection | Cron | Hosted preflight | Native readback |
 |---|---|---|---|---|
-| DAT-05 | `federal-hydrometric-data` | Sun 21:00 | **passed isolated preflight**. One cold-start API occurrence verified 8,057 stations per language and 25 sources through a private R2 restore and offline replay. Historical HYDAT stayed outside the catalogue. [Private station-catalogue proof](evidence/2026-12-03/dat-05-private-catalogue-staging.json) | Scheduled receipt pending |
+| DAT-05 | `federal-hydrometric-data` | 1st 21:00 (monthly) | **passed isolated preflight**. One cold-start API occurrence verified 8,057 stations per language and 25 sources through a private R2 restore and offline replay. Historical HYDAT stayed outside the catalogue. The lane now retains a compact station projection and records status and identity changes in the receipt. [Private station-catalogue proof](evidence/2026-12-03/dat-05-private-catalogue-staging.json) | Dec 6 21:00 receipt passed; first monthly occurrence due Jan 1 |
 | GOV-23 | `federal-corporations` | Sun 21:00 | **passed** — 1,583,736 paired, 19 sources, 12 chunks. 585 MB download once a week. [evidence](evidence/2026-12-02/preflight-federal-corporations-hosted.json) | Dec 6 21:00 UTC |
 | DAT-08 | `federal-open-data-catalogue` | Sun 21:00 | **passed** — 36,331 records, 5 sources; manifest 94 MiB, 17 chunks, 272 MB workspace. [evidence](evidence/2026-12-02/preflight-federal-open-data-catalogue-hosted.json) | Dec 6 21:00 UTC |
 | PAR-04 | `parliament-bills` | Sun 21:00 | **passed** — 467 records (207+207+53), 14 sources. Pinned to 45-1/C-5; the session is explicit in `args`. [evidence](evidence/2026-12-02/preflight-parliament-bills-hosted.json) | Dec 6 21:00 UTC |
@@ -405,7 +405,7 @@ Use the [private December 5–6 checklist](../ops/december-5-6-readbacks/README.
 | FIN-03 | Appropriation Workflow reusing Publications inputs; `special-warrants.py` alone is an A slice |
 | REG-08 | Qualify the Gazette lifecycle phase on its standing occurrence using the merged volume 156 bootstrap. Wider historical coverage and the read model remain open. |
 | GOV-23 | Bulk runner, preferably Institution coverage; ~585 MB originals and 1.58M paired IDs |
-| DAT-05 | Station catalogue as A; full HYDAT needs a separate bulk lane and disk budget |
+| DAT-05 | Monthly compact station projection as A; full HYDAT needs a separate bulk lane and disk budget |
 | DAT-08 | Shared partitioned/versioned open-data catalogue lane, preferably Institution coverage |
 
 ### C — primary-source access limit for the outstanding scope

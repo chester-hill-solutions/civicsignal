@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { foldAccents } from '../text';
 
 export const gazettePageLimit = 20;
+const gazetteGapCountLimit = 100;
 export const gazetteLanguages = ['en', 'fr'] as const;
 export type GazetteLanguage = typeof gazetteLanguages[number];
 
@@ -40,10 +41,12 @@ const gazetteEvent = z.object({
   kind: gazetteMetadataKind, part: gazettePart, editionId: z.string().min(1).max(300),
   publicationDate: z.iso.date(), observedAt: z.iso.datetime(),
   matches: z.object({ before: z.boolean(), after: z.boolean() }),
+  durableIdentity: z.object({ position: z.number().int().positive() }).optional(),
 });
 
 export const gazettePage = z.object({
   term, language: z.enum(gazetteLanguages), baseline: z.boolean(), hasMore: z.boolean(), checkedAt: z.iso.datetime(),
+  gapCount: z.number().int().min(0).max(gazetteGapCountLimit).optional(),
   editions: z.tuple([gazettePartSummary('I'), gazettePartSummary('II')]), events: z.array(gazetteEvent).max(gazettePageLimit),
   attribution: z.string().min(1).max(350),
 });

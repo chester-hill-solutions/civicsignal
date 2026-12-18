@@ -1,0 +1,221 @@
+import type { FeedCoverage, FeedFlag, FeedSource } from '../../../src/web/policy-file-feed';
+import type { WorkspaceFeedMeta } from '../../../src/web/workspace-feed';
+import { formatDate } from './policy-file-feed-copy';
+
+type Language = 'en' | 'fr';
+
+const sourceLabelsEn: Record<FeedSource, string> = {
+  committee: 'Committees', 'committee-report': 'Committee reports', hansard: 'Hansard', gazette: 'Gazette',
+  evidence: 'Evidence', note: 'Notes', bill: 'Bills', consultation: 'Consultations', publication: 'Publications',
+  funding: 'Funding', 'written-question': 'Written questions',
+};
+const sourceLabelsFr: Record<FeedSource, string> = {
+  committee: 'Comités', 'committee-report': 'Rapports du comité', hansard: 'Hansard', gazette: 'Gazette',
+  evidence: 'Preuves', note: 'Notes', bill: 'Projets de loi', consultation: 'Consultations', publication: 'Publications',
+  funding: 'Financement', 'written-question': 'Questions écrites',
+};
+
+const flagLabelsEn: Record<FeedFlag, string> = {
+  priority: 'Priority', review: 'Review', 'follow-up': 'Follow-up', irrelevant: 'Irrelevant',
+};
+const flagLabelsFr: Record<FeedFlag, string> = {
+  priority: 'Priorité', review: 'À revoir', 'follow-up': 'Relance', irrelevant: 'Non pertinent',
+};
+
+const coverageLabels: Record<Language, Record<FeedCoverage['state'], string>> = {
+  en: { covered: 'Covered', partial: 'Partial', 'not-covered': 'Not covered', unavailable: 'Unavailable' },
+  fr: { covered: 'Couvert', partial: 'Partiel', 'not-covered': 'Non connecté', unavailable: 'Indisponible' },
+};
+
+const fileStateLabels = {
+  en: {
+    available: 'Available', unavailable: 'Unavailable', success: 'Checked', partial: 'Partial check — no all-clear',
+    failed: 'Check failed', unknown: 'Not checked',
+  },
+  fr: {
+    available: 'Disponible', unavailable: 'Indisponible', success: 'Vérifié',
+    partial: 'Vérification partielle — aucune confirmation d’absence de nouveautés',
+    failed: 'Échec de la vérification', unknown: 'Non vérifié',
+  },
+};
+
+export type WorkspaceFeedFileState = keyof typeof fileStateLabels.en;
+export type WorkspaceFeedSourceState = FeedCoverage['state'];
+
+const en = {
+  title: 'Feed',
+  description: 'Everything happening across the policy files you can read, in one bounded live view.',
+  loading: 'Checking your authorized files…',
+  retry: 'Try again',
+  boundary: 'Bounded live preview: this page reads up to 12 authorized policy files and shows at most 60 records. Each file’s live preview is limited to 20 records; saved items appear alongside them. A quiet or partial view is not an all-clear.',
+  filesBound: (shown: number, total: number) => `Showing ${shown} of ${total} readable policy files; other authorized files are outside this bounded preview.`,
+  rowsBound: (shown: number, total: number) => `Showing the newest ${shown} of ${total} records collected in this bounded preview. Open a file for its full preview and history.`,
+  fileRowsBound: 'More records exist in this file than are shown here.',
+  resultCount: (shown: number, total: number) => shown === total
+    ? `${shown} ${shown === 1 ? 'record' : 'records'}`
+    : `${shown} of ${total} records`,
+  filterTitle: 'Filter feed', filterFile: 'Policy file', filterSource: 'Source family', filterLanguage: 'Source language',
+  filterFlag: 'Flag', filterSaved: 'Saved / tracked', fromDate: 'From date', toDate: 'To date',
+  allFiles: 'All policy files', allSources: 'All source families', allLanguages: 'All source languages',
+  allFlags: 'All flags', allSaved: 'All records', savedOption: 'Saved', trackedOption: 'Tracked',
+  unconnectedSources: 'Not connected sources',
+  clearFilters: 'Clear filters', filtersApplied: (count: number) => `${count} ${count === 1 ? 'filter' : 'filters'} applied`,
+  hiddenExclusions: (count: number) => `${count} ${count === 1 ? 'record' : 'records'} hidden by file exclusions`,
+  dismissedRecords: (count: number) => `${count} dismissed ${count === 1 ? 'record' : 'records'} hidden`,
+  sourceLabels: sourceLabelsEn,
+  flags: flagLabelsEn,
+  languages: { en: 'English', fr: 'French', unknown: 'Language not stated' },
+  coverageTitle: 'Coverage and availability',
+  coverageBoundary: 'Coverage reflects stored source observations and configured file criteria. Partial, unavailable or not connected sources are never an all-clear.',
+  coverageSummary: (files: number, partial: number, notCovered: number, unavailable: number, unavailableFiles: number) =>
+    `${files} ${files === 1 ? 'file' : 'files'} in this preview · ${partial} partial ${partial === 1 ? 'source' : 'sources'} · ${notCovered} not covered · ${unavailable} unavailable · ${unavailableFiles} ${unavailableFiles === 1 ? 'file' : 'files'} unavailable`,
+  coverageNoGaps: 'No partial, not covered or unavailable source is recorded for this file.',
+  coverageUnknown: 'Coverage is unknown for this file.',
+  coverageEmpty: 'No stored coverage observations are available for this file.',
+  sourceStates: coverageLabels.en,
+  fileStates: fileStateLabels.en,
+  fileNoCriteria: 'No watch criteria are configured yet, so there is no live match.',
+  fileUnavailable: 'This file’s feed could not be loaded. Other files remain available.',
+  fileNoRows: 'No records in this bounded preview.',
+  monitoredLanguages: (languages: string) => `Monitored languages: ${languages}`,
+  missingLanguage: (language: 'en' | 'fr'): string => language === 'en' ? 'English not monitored' : 'French not monitored',
+  noMonitoredTitle: 'No policy files yet',
+  noMonitored: 'No files are being monitored yet. Set up a file to see matching changes here.',
+  openFiles: 'Policy files',
+  emptyTitle: 'Nothing in this bounded preview',
+  empty: 'No records are available across your authorized policy files in this bounded preview. Coverage above shows what was checked; this is not proof that nothing changed.',
+  emptyFilteredTitle: 'No matching records',
+  emptyFiltered: 'No items match these filters. Clear filters to check the full feed.',
+  errorTitle: 'Feed unavailable',
+  errorAll: 'We couldn’t load the feed across your authorized files. Your saved files and briefs are unchanged. Try again.',
+  partialNotice: (shown: number, limitedFiles: number) =>
+    `${shown} ${shown === 1 ? 'record is' : 'records are'} shown, but ${limitedFiles} ${limitedFiles === 1 ? 'source check or file is' : 'source checks or files are'} incomplete or unavailable; this is not an all-clear.`,
+  recordsTitle: 'Latest records',
+  groupCount: (shown: number, total: number) => `${shown} of ${total} ${total === 1 ? 'record' : 'records'} shown`,
+  openInFile: 'Open in file',
+  officialSource: 'Official source',
+  noOfficialSource: 'No official source link provided',
+  attribution: 'Rights notice',
+  sourceDate: 'Source-reported date',
+  deadline: 'Deadline',
+  deadlineNotStated: 'Deadline: not stated in this record',
+  saved: 'Saved in file',
+  tracked: 'Tracked',
+  languageLabel: 'Source language',
+  chamber: { house: 'House of Commons', senate: 'Senate' },
+};
+
+export type WorkspaceFeedCopy = {
+  [K in Exclude<keyof typeof en, 'sourceLabels' | 'sourceStates' | 'fileStates' | 'languages' | 'chamber' | 'flags'>]: typeof en[K];
+} & {
+  flags: Record<FeedFlag, string>;
+  sourceLabels: Record<FeedSource, string>;
+  sourceStates: Record<FeedCoverage['state'], string>;
+  fileStates: Record<WorkspaceFeedFileState, string>;
+  languages: Record<'en' | 'fr' | 'unknown', string>;
+  chamber: Record<'house' | 'senate', string>;
+};
+
+const fr: WorkspaceFeedCopy = {
+  title: 'Fil',
+  description: 'Tout ce qui se passe dans les dossiers de politiques que vous pouvez consulter, dans un aperçu en direct limité.',
+  loading: 'Vérification de vos dossiers autorisés…',
+  retry: 'Réessayer',
+  boundary: 'Aperçu en direct limité : cette page lit jusqu’à 12 dossiers autorisés et affiche au plus 60 documents. L’aperçu en direct de chaque dossier est limité à 20 documents; les éléments enregistrés apparaissent à côté. Un aperçu calme ou partiel ne confirme pas l’absence de changements.',
+  filesBound: (shown, total) => `Affichage de ${shown} des ${total} dossiers consultables; d’autres dossiers autorisés se trouvent hors de cet aperçu limité.`,
+  rowsBound: (shown, total) => `Affichage des ${shown} documents les plus récents sur ${total} recueillis dans cet aperçu limité. Ouvrez un dossier pour son aperçu complet et son historique.`,
+  fileRowsBound: 'D’autres documents existent dans ce dossier que ceux affichés ici.',
+  resultCount: (shown, total) => shown === total
+    ? `${shown} ${shown === 1 ? 'document' : 'documents'}`
+    : `${shown} ${shown === 1 ? 'document' : 'documents'} sur ${total}`,
+  filterTitle: 'Filtrer le fil', filterFile: 'Dossier', filterSource: 'Famille de source', filterLanguage: 'Langue de la source',
+  filterFlag: 'Drapeau', filterSaved: 'Enregistré / suivi', fromDate: 'Date de début', toDate: 'Date de fin',
+  allFiles: 'Tous les dossiers', allSources: 'Toutes les familles de sources', allLanguages: 'Toutes les langues de source',
+  allFlags: 'Tous les drapeaux', allSaved: 'Tous les documents', savedOption: 'Enregistré', trackedOption: 'Suivi',
+  unconnectedSources: 'Sources non connectées',
+  clearFilters: 'Effacer les filtres', filtersApplied: count => `${count} ${count === 1 ? 'filtre appliqué' : 'filtres appliqués'}`,
+  hiddenExclusions: count => `${count} ${count === 1 ? 'document masqué' : 'documents masqués'} par les exclusions du dossier`,
+  dismissedRecords: count => `${count} ${count === 1 ? 'document écarté masqué' : 'documents écartés masqués'}`,
+  sourceLabels: sourceLabelsFr,
+  flags: flagLabelsFr,
+  languages: { en: 'Anglais', fr: 'Français', unknown: 'Langue non indiquée' },
+  coverageTitle: 'Couverture et disponibilité',
+  coverageBoundary: 'La couverture repose sur les observations enregistrées des sources et les critères configurés des dossiers. Une source partielle, indisponible ou non connectée ne confirme jamais l’absence de changements.',
+  coverageSummary: (files, partial, notCovered, unavailable, unavailableFiles) =>
+    `${files} ${files === 1 ? 'dossier' : 'dossiers'} dans cet aperçu · ${partial} ${partial === 1 ? 'source partielle' : 'sources partielles'} · ${notCovered} non connectée${notCovered === 1 ? '' : 's'} · ${unavailable} indisponible${unavailable === 1 ? '' : 's'} · ${unavailableFiles} ${unavailableFiles === 1 ? 'dossier indisponible' : 'dossiers indisponibles'}`,
+  coverageNoGaps: 'Aucune source partielle, non connectée ou indisponible n’est consignée pour ce dossier.',
+  coverageUnknown: 'La couverture est inconnue pour ce dossier.',
+  coverageEmpty: 'Aucune observation de couverture enregistrée n’est disponible pour ce dossier.',
+  sourceStates: coverageLabels.fr,
+  fileStates: fileStateLabels.fr,
+  fileNoCriteria: 'Aucun critère de veille n’est configuré; aucune correspondance en direct n’est possible.',
+  fileUnavailable: 'Le fil de ce dossier n’a pas pu être chargé. Les autres dossiers restent disponibles.',
+  fileNoRows: 'Aucun document dans cet aperçu limité.',
+  monitoredLanguages: languages => `Langues surveillées : ${languages}`,
+  missingLanguage: language => language === 'en' ? 'L’anglais n’est pas surveillé' : 'Le français n’est pas surveillé',
+  noMonitoredTitle: 'Aucun dossier pour le moment',
+  noMonitored: 'Aucun dossier n’est encore surveillé. Configurez un dossier pour voir les changements correspondants ici.',
+  openFiles: 'Dossiers',
+  emptyTitle: 'Rien dans cet aperçu limité',
+  empty: 'Aucun document n’est disponible dans vos dossiers autorisés pour cet aperçu limité. La couverture ci-dessus indique ce qui a été vérifié; cela ne prouve pas que rien n’a changé.',
+  emptyFilteredTitle: 'Aucun document correspondant',
+  emptyFiltered: 'Aucun élément ne correspond à ces filtres. Effacez-les pour consulter tout le fil.',
+  errorTitle: 'Fil indisponible',
+  errorAll: 'Impossible de charger le fil dans vos dossiers autorisés. Vos dossiers et notes enregistrés sont inchangés. Réessayez.',
+  partialNotice: (shown, limitedFiles) =>
+    `${shown} ${shown === 1 ? 'document est affiché' : 'documents sont affichés'}, mais ${limitedFiles} ${limitedFiles === 1 ? 'vérification de source ou dossier est incomplet ou indisponible' : 'vérifications de sources ou dossiers sont incomplets ou indisponibles'}; ce n’est pas une confirmation d’absence de nouveautés.`,
+  recordsTitle: 'Documents récents',
+  groupCount: (shown, total) => `${shown} sur ${total} ${total === 1 ? 'document affiché' : 'documents affichés'}`,
+  openInFile: 'Ouvrir dans le dossier',
+  officialSource: 'Source officielle',
+  noOfficialSource: 'Aucun lien vers la source officielle fourni',
+  attribution: 'Avis sur les droits',
+  sourceDate: 'Date déclarée par la source',
+  deadline: 'Échéance',
+  deadlineNotStated: 'Échéance : non indiquée dans ce document',
+  saved: 'Enregistré dans le dossier',
+  tracked: 'Suivi',
+  languageLabel: 'Langue de la source',
+  chamber: { house: 'Chambre des communes', senate: 'Sénat' },
+};
+
+export const workspaceFeedCopy = { en, fr };
+
+export function workspaceFeedDeadline(meta: WorkspaceFeedMeta, language: Language) {
+  const t = workspaceFeedCopy[language];
+  if (meta.deadlineState === 'not-stated') return t.deadlineNotStated;
+  if (meta.deadlineState !== 'stated') return null;
+  const value = meta.deadlineDateISO ?? meta.deadlineAt ?? meta.deadline;
+  return value ? `${t.deadline} ${formatDate(value, language)}` : null;
+}
+
+export function workspaceFeedMetaDetails(meta: WorkspaceFeedMeta, language: Language) {
+  const t = workspaceFeedCopy[language];
+  const parts: string[] = [];
+  if (meta.subtype ?? meta.type) parts.push(meta.subtype ?? meta.type);
+  if (meta.committeeCode || meta.committee) parts.push([meta.committeeCode, meta.committee].filter(Boolean).join(' '));
+  if (meta.study) parts.push(meta.study);
+  if (meta.speaker) parts.push(meta.speaker);
+  if (meta.chamber) parts.push(t.chamber[meta.chamber]);
+  if (meta.sitting) parts.push(meta.sitting);
+  if (meta.meeting) parts.push(meta.meeting);
+  if (meta.time) parts.push(meta.time);
+  if (meta.reportNumber) parts.push(meta.reportNumber);
+  return parts;
+}
+
+export function workspaceFeedFileStateKey(file: {
+  state: 'available' | 'unavailable';
+  observation: { outcome: 'success' | 'partial' | 'failed' | 'unknown' } | null;
+}): WorkspaceFeedFileState {
+  if (file.state === 'unavailable') return 'unavailable';
+  return file.observation?.outcome ?? 'unknown';
+}
+
+export function workspaceFeedSourceCoverageState(file: {
+  state: 'available' | 'unavailable';
+  coverage: readonly { source: FeedSource; state: FeedCoverage['state'] }[];
+} | undefined, source: FeedSource): WorkspaceFeedSourceState {
+  if (!file || file.state === 'unavailable') return 'unavailable';
+  return file.coverage.find(item => item.source === source)?.state ?? 'unavailable';
+}

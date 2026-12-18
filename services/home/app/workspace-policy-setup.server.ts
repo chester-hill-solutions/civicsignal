@@ -9,7 +9,7 @@ import { policySetupDraftSchema, readyPolicySetupDraftSchema, type PolicySetupDr
 import { WorkspaceAccessError } from '../../../src/web/workspace-access.server';
 import { readWorkspaceSetupSources } from '../../../src/web/workspace-library.server';
 import { appEnv } from './env.server';
-import { featureDenial, requireFeature } from './middleware.server';
+import { featureDenial, requireFeature, workspaceGate } from './middleware.server';
 import { languageFromParams, localeHref } from './root';
 import { policyFileHref, policySetupHref } from './workspace-copy';
 import { workspaceGazetteRequest } from './workspace-gazette.server';
@@ -56,7 +56,7 @@ export async function loadPolicySetup({ context, params, request, url }: LoaderF
     if (saved?.confirmation) return redirect(localeHref(policyFileHref(workspaceId, saved.confirmation.fileId), language), { headers });
     const wantsReview = url.searchParams.get('step') === 'review';
     const stage: SetupStage = wantsReview && readyPolicySetupDraftSchema.safeParse(saved?.draft).success ? 'review' : 'edit';
-    const gazetteAvailable = Boolean(workspaceGazetteRequest(env, workspaceId));
+    const gazetteAvailable = Boolean(await workspaceGazetteRequest(env, workspaceGate(context)));
     const preview = stage === 'review' && saved ? await reviewPolicySetup(database, actor, saved.draft) : null;
     const denied = featureDenial(context, 'workspace.setup');
     if (denied) return data({ denied, workspaceId }, { headers });
@@ -119,7 +119,7 @@ export async function submitPolicySetup({ context, params, request, url }: Actio
       const parsed = confirmSchema.safeParse(object);
       if (!parsed.success || parsed.data.version === null) return data<SetupResponse>({ error: 'invalid' }, { status: 400, headers });
       const confirmed = await setups.confirm({ ...actor, draftId: parsed.data.draftId, expectedVersion: parsed.data.version,
-        gazetteAvailable: Boolean(workspaceGazetteRequest(env, workspaceId)), reviewedGazetteAvailable: parsed.data.reviewedGazette });
+        gazetteAvailable: Boolean(await workspaceGazetteRequest(env, workspaceGate(context))), reviewedGazetteAvailable: parsed.data.reviewedGazette });
       return redirect(localeHref(policyFileHref(workspaceId, confirmed.fileId), language), { status: 303, headers });
     }
     fields = inputFields(form);

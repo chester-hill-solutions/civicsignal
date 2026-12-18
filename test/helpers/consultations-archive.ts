@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { gunzipSync } from 'node:zlib';
 import {
-  consultationFromRow, parseConsultationCsv, readConsultationDictionary,
+  consultationFromRow, consultationMetadataSearchText, parseConsultationCsv, readConsultationDictionary,
   type ConsultationFacts, type ConsultationLanguage, type ConsultationState,
 } from '../../src/corpora/consultations';
 import { normalizeForSearch } from '../../src/text';
@@ -80,13 +80,27 @@ export function archivedConsultationCoverage(records: ConsultationFacts[], asOf:
 export function archivedConsultationSearch(records: ConsultationFacts[], language: ConsultationLanguage,
   query: string, asOf: string) {
   const needle = normalizeForSearch(query);
-  return records.filter(({ editions }) => {
-    const { title, description } = editions[language];
-    return normalizeForSearch(`${title} ${description ?? ''}`).includes(needle);
-  }).map(record => ({
+  return records.filter(record =>
+    consultationMetadataSearchText(record, language).includes(needle),
+  ).map(record => ({
     id: record.id, title: record.editions[language].title, dates: record.dates,
     state: archivedConsultationState(record, asOf), statusCode: record.statusCode,
   }));
+}
+
+/** Expected metadata-only projection of stored consultation facts for public API checks. */
+export function archivedConsultationMetadata(facts: ConsultationFacts) {
+  return {
+    id: facts.id, source: facts.source, registrationNumber: facts.registrationNumber,
+    ownerOrg: facts.ownerOrg, institution: facts.institution, statusCode: facts.statusCode,
+    status: facts.status, dates: facts.dates, stateAtObservation: facts.stateAtObservation,
+    statusAgreesWithDates: facts.statusAgreesWithDates, subjects: facts.subjects,
+    partnerDepartments: facts.partnerDepartments,
+    editions: {
+      en: { title: facts.editions.en.title, language: 'en' },
+      fr: { title: facts.editions.fr.title, language: 'fr' },
+    },
+  };
 }
 
 interface ArchivedNoticeSource {

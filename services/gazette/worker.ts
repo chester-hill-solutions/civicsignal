@@ -8,6 +8,7 @@ import {
 } from './collections.generated';
 import { lifecycleOutcome } from './lifecycle';
 import { partThreeCitation, partThreeReport } from './part-three';
+import { gazetteOccurrenceObservationReportSchema } from './qualification';
 
 export { ContainerProxy } from '@cloudflare/containers';
 
@@ -52,7 +53,8 @@ export class GazetteRefresh extends WorkflowEntrypoint<Env, Params> {
     return runArchiveRefresh(step, this.env.ARCHIVE, getContainer(this.env.RUNTIME, id), params, {
       id: instance, base, label: 'Gazette', schema,
       report: z.object({ current: complete, annual: complete, partThree: partThreeReport,
-        commencementReferences: commencementReport, lifecycle: lifecycleOutcome.optional() }),
+        commencementReferences: commencementReport, lifecycle: lifecycleOutcome.optional(),
+        qualification: gazetteOccurrenceObservationReportSchema.optional() }),
     });
   }
 }

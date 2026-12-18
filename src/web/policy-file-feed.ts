@@ -1,5 +1,9 @@
 import { z } from 'zod';
+import { detailsByCollection, keyPattern, ParliamentEdition, ParliamentSession } from '../corpora/parliament-catalogue';
 import { normalizeForSearch } from '../text';
+import { billEvidenceOfficialUrl, billEvidenceSourceId } from './policy-source-evidence';
+
+export { billEvidenceOfficialUrl as billFeedOfficialUrl };
 
 export const feedSourceKeys = [
   'committee', 'committee-report', 'hansard', 'gazette', 'evidence', 'note',
@@ -10,6 +14,16 @@ export type FeedSource = typeof feedSourceKeys[number];
 export const feedCoverageStates = ['covered', 'partial', 'not-covered', 'unavailable'] as const;
 export type FeedCoverageState = typeof feedCoverageStates[number];
 export type FeedCoverage = { source: FeedSource; state: FeedCoverageState; note?: string };
+
+export const feedObservationSchema = z.object({
+  outcome: z.enum(['unknown', 'failed', 'partial', 'success']),
+  attemptedAt: z.iso.datetime().nullable(),
+  lastSuccessAt: z.iso.datetime().nullable(),
+  coverageThrough: z.iso.date().nullable(),
+  latestDocumentAt: z.iso.date().nullable(),
+  monitoredLanguages: z.array(z.enum(['en', 'fr'])),
+});
+export type FeedObservation = z.infer<typeof feedObservationSchema>;
 
 export const readerContentStates = ['excerpt', 'full', 'metadata-only', 'unavailable'] as const;
 export type ReaderContentState = typeof readerContentStates[number];
@@ -44,6 +58,66 @@ export type FeedMeta = { type: string; subtype?: string; body?: string; date?: s
   // in their schema, so they stay absent until source evidence exists.
   deadlineState?: FeedDeadlineState;
   officialUrl?: string };
+
+/**
+ * Rights attribution already present on a source record's meta.body.
+ * Only sources whose body is a rights/licence notice are carried; other
+ * sources use body for non-rights metadata and must not be mislabelled.
+ */
+export function feedAttributionFor(source: FeedSource, meta: Pick<FeedMeta, 'body'>): string | undefined {
+  if (source !== 'funding' && source !== 'consultation') return undefined;
+  if (typeof meta.body !== 'string') return undefined;
+  const notice = meta.body.replace(/\s+/gu, ' ').trim();
+  if (!notice || notice.length > 4000) return undefined;
+  return notice;
+}
+
+export type FeedAttributionSegment = { kind: 'text' | 'link'; value: string; href?: string };
+
+function isSafeHttpsHref(value: string) {
+  if (!/^https:\/\/[^/?#@]+(?:[/?#]|$)/iu.test(value) || /[\s\p{Cc}\p{Cf}\\]/u.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  } catch { return false; }
+}
+
+/** Split a rights notice into readable sentences, turning bare HTTPS URLs into links. */
+export function feedAttributionSentences(attribution: string | undefined | null): FeedAttributionSegment[][] {
+  if (!attribution) return [];
+  const notice = attribution.replace(/\s+/gu, ' ').trim();
+  if (!notice) return [];
+  const sentences = notice.split(/(?<=[.!?])\s+(?=[\p{Lu}\p{Lt}])/u).filter(Boolean);
+  return sentences.map(sentence => {
+    const segments: FeedAttributionSegment[] = [];
+    const pattern = /https:\/\/[^\s<>"']+/gu;
+    let last = 0;
+    for (const match of sentence.matchAll(pattern)) {
+      const start = match.index ?? 0;
+      let url = match[0];
+      const trailing = /[.,;:)\]]+$/u.exec(url)?.[0] ?? '';
+      if (trailing) url = url.slice(0, -trailing.length);
+      if (start > last) segments.push({ kind: 'text', value: sentence.slice(last, start) });
+      if (isSafeHttpsHref(url)) segments.push({ kind: 'link', value: url, href: url });
+      else segments.push({ kind: 'text', value: url });
+      if (trailing) segments.push({ kind: 'text', value: trailing });
+      last = start + match[0].length;
+    }
+    if (last < sentence.length) segments.push({ kind: 'text', value: sentence.slice(last) });
+    return segments.filter(segment => segment.value.length > 0);
+  }).filter(segments => segments.length > 0);
+}
+
+const billFeedMetadataSchema = z.object({
+  session: ParliamentSession, key: ParliamentEdition.shape.key.regex(keyPattern('bills')),
+  legisInfoId: detailsByCollection.bills.shape.legisInfoId, status: detailsByCollection.bills.shape.status,
+  firstReadingDate: ParliamentEdition.shape.date,
+});
+
+export function billFeedRecordKey(session: string, key: string, language: 'en' | 'fr') {
+  return `bill:${billEvidenceSourceId(session, key)}:${language}`;
+}
+
 export type FeedRecord = {
   recordKey: string;
   source: FeedSource;
@@ -57,6 +131,14 @@ export type FeedRecord = {
   saved: boolean;
   tracked: boolean;
   excerpt?: string;
+  /** Short-lived actor/file-scoped token for server-resolved eligible evidence only. */
+  evidenceProof?: string;
+  /** Canonical server-derived revision identity for explicit brief selection. */
+  sourceKey?: string;
+  /** Existing durable Gazette reference pointer; absent on opaque legacy keys. */
+  gazetteEvent?: { position: number; nativeId: string; revisionId: string; language: 'en' | 'fr' };
+  /** Retained LEGISinfo metadata for an exact language edition. */
+  bill?: z.infer<typeof billFeedMetadataSchema>;
   reader: { path: string; contentState: ReaderContentState };
 };
 
@@ -82,11 +164,29 @@ export const feedRecordSchema = z.object({
     }),
   matchReasons: z.array(z.enum(feedMatchReasons)), excludedBy: z.string().optional(),
   flags: z.array(z.enum(feedFlagKeys)).default([]), saved: z.boolean(), tracked: z.boolean(), excerpt: z.string().optional(),
+  evidenceProof: z.string().min(1).max(16_384).optional(), sourceKey: z.string().min(1).max(1500).optional(),
+  gazetteEvent: z.object({ position: z.number().int().positive(), nativeId: z.string().min(1).max(500),
+    revisionId: z.string().min(1).max(500), language: z.enum(['en', 'fr']) }).optional(),
+  bill: billFeedMetadataSchema.optional(),
   reader: z.object({ path: z.string(), contentState: z.enum(readerContentStates) }),
 });
 
+const apiFeedRecordSchema = feedRecordSchema.omit({ evidenceProof: true, sourceKey: true, gazetteEvent: true })
+  .superRefine((record, ctx) => {
+    if (record.source !== 'bill' && !record.bill) return;
+    const { bill, meta: { language, officialUrl, date, dateISO } } = record;
+    if (record.source !== 'bill' || record.kind !== 'bill' || !bill || !language
+      || record.recordKey !== billFeedRecordKey(bill.session, bill.key, language)
+      || officialUrl !== billEvidenceOfficialUrl(bill.session, bill.key, language)
+      || date !== (bill.firstReadingDate ?? undefined)
+      || (dateISO !== undefined && dateISO !== bill.firstReadingDate)
+      || record.excerpt !== undefined || record.reader.contentState !== 'metadata-only') {
+      ctx.addIssue({ code: 'custom', path: ['bill'], message: 'Expected an exact metadata-only LEGISinfo edition.' });
+    }
+  });
+
 export const feedResponseSchema = z.object({
-  records: z.array(feedRecordSchema).max(50),
+  records: z.array(apiFeedRecordSchema).max(50),
   coverage: z.array(z.object({ source: z.enum(feedSourceKeys), state: z.enum(feedCoverageStates), note: z.string().optional() })),
   hiddenExclusionCount: z.number().int().nonnegative(),
   checkedAt: z.iso.datetime().nullable(),
@@ -313,7 +413,8 @@ export function feedDeadlineMeta(input: { text?: string | null; at?: string | nu
  */
 export function normalizeFeedRecordDates(record: FeedRecord): FeedRecord {
   const meta = { ...record.meta };
-  meta.dateISO = isoDateOnly(meta.date) ?? meta.dateISO;
+  const dateISO = isoDateOnly(meta.date) ?? meta.dateISO;
+  if (dateISO !== undefined) meta.dateISO = dateISO; else delete meta.dateISO;
   if (!meta.deadlineState && (meta.deadline || meta.deadlineAt)) meta.deadlineState = 'stated';
   if (meta.deadlineState === 'stated') {
     meta.deadlineDateISO = meta.deadlineDateISO ?? deadlineDateISOFor(meta);

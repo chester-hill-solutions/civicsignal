@@ -1,9 +1,10 @@
 import { createContext, redirect, type MiddlewareFunction, type RouterContextProvider } from 'react-router';
 import { WorkspaceAccessError } from '../../../src/web/workspace-access.server';
+import { RuntimeSettingsError } from '../../../src/admin/settings.server';
 import type { WorkspaceRole } from '../../../src/web/workspace-role-policy';
 import { appEnv, type AppEnv } from './env.server';
 import { denialStatus, roleAllows, type DenialState, type FeatureAccess, type FeatureDecision, type FeatureKey, type Plan } from './gates';
-import { gateConfig, resolveFeatures } from './gates.server';
+import { resolveRuntimeGate } from './gates.server';
 import { workspaceRequest } from './workspace.server';
 
 export type WorkspaceSession = {
@@ -49,13 +50,15 @@ export async function workspaceScopeMiddleware({ context, params, request }: Par
     const env = context.get(appEnv);
     const actor = { workspaceId, role: workspace.role, canWritePolicy: workspace.canWritePolicy,
       canManageMembers: workspace.canManageMembers };
+    const gate = await resolveRuntimeGate(session.database, env, actor);
     context.set(workspaceGateContext, {
       ...session, workspaceId, workspaceName: workspace.name, role: workspace.role,
       canWritePolicy: workspace.canWritePolicy, canManageMembers: workspace.canManageMembers,
-      plan: gateConfig(env, workspaceId).plan, features: resolveFeatures(env, actor),
+      plan: gate.plan, features: gate.features,
     });
   } catch (error) {
     if (error instanceof WorkspaceAccessError) throw new Response(null, { status: error.status, headers: session.headers });
+    if (error instanceof RuntimeSettingsError) throw new Response(null, { status: 503, headers: session.headers });
     throw error;
   }
 }

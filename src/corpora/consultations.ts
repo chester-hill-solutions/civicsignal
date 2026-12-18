@@ -3,6 +3,7 @@ import { parseCsvText } from '../csv';
 import { normalizeForSearch } from '../text';
 
 export const CONSULTATION_SOURCE = 'canada';
+export const CONSULTATION_DATASET_URL = 'https://open.canada.ca/data/en/dataset/7c03f039-3753-4093-af60-74b0f7b2385d';
 
 export const ConsultationLanguageSchema = z.enum(['en', 'fr']);
 export const ConsultationStateSchema = z.enum(['open', 'planned', 'closed', 'unknown']);
@@ -69,6 +70,49 @@ export const ConsultationRecordSchema = ConsultationFactsSchema.extend({
     .describe('When a later full catalogue no longer listed this consultation.'),
 });
 
+/**
+ * D-08 metadata-only fields. Descriptions, report links, participation notices
+ * and submissions are deliberately absent from every public response schema.
+ */
+const metadataHttpsUrl = z.url({ protocol: /^https$/ });
+export const ConsultationRightsSchema = z.strictObject({
+  attribution: z.string().trim().min(1),
+  licence: z.string().trim().min(1),
+  licenceUrl: metadataHttpsUrl,
+  datasetUrl: metadataHttpsUrl,
+  conditions: z.array(z.string().trim().min(1)).min(1),
+  metadataOnly: z.literal(true),
+});
+export const ConsultationMetadataEditionSchema = z.strictObject({
+  language: ConsultationLanguageSchema,
+  title: z.string().min(1),
+  officialUrl: metadataHttpsUrl,
+  sourceLinkKind: z.enum(['official', 'third-party-wrapper', 'missing', 'unparsable']),
+  sourceLinkGap: z.boolean(),
+});
+export const ConsultationMetadataRecordSchema = z.strictObject({
+  id: ConsultationFactsSchema.shape.id,
+  source: z.literal(CONSULTATION_SOURCE),
+  registrationNumber: z.string(),
+  ownerOrg: z.string(),
+  institution: ConsultationLabelSchema,
+  statusCode: ConsultationStatusCodeSchema,
+  status: ConsultationCodeLabelSchema,
+  editions: z.strictObject({
+    en: ConsultationMetadataEditionSchema,
+    fr: ConsultationMetadataEditionSchema,
+  }),
+  dates: ConsultationDateRangeSchema,
+  stateAtObservation: ConsultationStateSchema,
+  statusAgreesWithDates: z.boolean().nullable(),
+  subjects: z.array(ConsultationCodeEntrySchema),
+  partnerDepartments: z.array(ConsultationCodeEntrySchema),
+  firstObservedAt: z.iso.datetime({ offset: true }),
+  lastObservedAt: z.iso.datetime({ offset: true }),
+  revision: z.number().int().nonnegative(),
+  removedAt: z.iso.datetime({ offset: true }).nullable(),
+});
+
 export const ConsultationRevisionSchema = z.strictObject({
   observedAt: z.iso.datetime({ offset: true }),
   revision: z.number().int().nonnegative(),
@@ -81,24 +125,23 @@ export const ConsultationSearchItemSchema = z.strictObject({
   registrationNumber: z.string(),
   ownerOrg: z.string(),
   institution: ConsultationLabelSchema,
-  title: z.string(),
-  description: z.string().max(400).nullable(),
+  language: ConsultationLanguageSchema,
+  title: z.string().min(1),
+  officialUrl: metadataHttpsUrl,
+  sourceLinkKind: z.enum(['official', 'third-party-wrapper', 'missing', 'unparsable']),
+  sourceLinkGap: z.boolean(),
   dates: ConsultationDateRangeSchema,
   state: ConsultationStateSchema,
   statusCode: ConsultationStatusCodeSchema,
-  status: ConsultationLabelSchema,
+  status: ConsultationCodeLabelSchema,
   editions: z.array(ConsultationLanguageSchema),
-  reportAvailableOnline: z.boolean().nullable(),
-  match: z.strictObject({
-    field: z.enum(['title', 'description']),
-    snippet: z.string(),
-  }),
 });
 
 export const ConsultationSearchResponseSchema = z.strictObject({
   source: z.literal(CONSULTATION_SOURCE),
   observedAt: z.iso.datetime({ offset: true }),
   asOf: z.iso.datetime({ offset: true }),
+  rights: ConsultationRightsSchema,
   items: z.array(ConsultationSearchItemSchema),
   nextOffset: z.number().int().nonnegative().nullable(),
 });
@@ -107,49 +150,15 @@ export const ConsultationLookupResponseSchema = z.strictObject({
   source: z.literal(CONSULTATION_SOURCE),
   observedAt: z.iso.datetime({ offset: true }),
   asOf: z.iso.datetime({ offset: true }),
-  item: ConsultationRecordSchema.nullable(),
+  rights: ConsultationRightsSchema,
+  item: ConsultationMetadataRecordSchema.nullable(),
   revisions: z.array(ConsultationRevisionSchema),
-  participationNotices: z.strictObject({
-    catalogueRevision: z.string().min(1),
-    editions: z.array(z.strictObject({
-      consultationId: ConsultationFactsSchema.shape.id,
-      catalogueRevision: z.string().min(1),
-      language: ConsultationLanguageSchema,
-      status: z.enum(['pending', 'fetched', 'missing-link', 'unrecognized-link-kind', 'unrecognized-host',
-        'unrecognized-url', 'http-error', 'fetch-error', 'archive-budget']),
-      checkedAt: z.iso.datetime({ offset: true }),
-      httpStatus: z.number().int().min(100).max(599).nullable(),
-      sourceHash: z.string().regex(/^[a-f0-9]{64}$/u).nullable(),
-      sourceBytes: z.number().int().nonnegative().nullable(),
-      sourceUrl: z.url({ protocol: /^https?$/ }).nullable(),
-      finalUrl: z.url({ protocol: /^https?$/ }).nullable(),
-      sources: z.array(z.strictObject({
-        order: z.number().int().nonnegative(),
-        status: z.enum(['pending', 'fetched', 'missing-link', 'unrecognized-link-kind', 'unrecognized-host',
-          'unrecognized-url', 'http-error', 'fetch-error', 'archive-budget']),
-        sourceUrl: z.url({ protocol: /^https?$/ }).nullable(),
-        finalUrl: z.url({ protocol: /^https?$/ }).nullable(),
-        sourceHash: z.string().regex(/^[a-f0-9]{64}$/u).nullable(),
-        sourceBytes: z.number().int().nonnegative().nullable(),
-      })),
-      lastAttemptStatus: z.string().min(1).max(50).nullable().optional(),
-      lastAttemptAt: z.iso.datetime({ offset: true }).nullable().optional(),
-      sections: z.array(z.strictObject({
-        kind: z.enum(['eligibility', 'deadline', 'submission-instructions']),
-        heading: z.string().min(1),
-        citationUrl: z.url({ protocol: /^https?$/ }),
-        sourceUrl: z.url({ protocol: /^https?$/ }),
-        sourceHash: z.string().regex(/^[a-f0-9]{64}$/u),
-        quote: z.string().min(1).max(4000),
-        truncated: z.boolean(),
-      })),
-    })),
-  }).optional().describe('Present only when the optional local notice store is configured. Editions are joined on the exact current catalogue revision, consultation ID, and language.'),
 });
 
 export const ConsultationCoverageSchema = z.strictObject({
   source: z.literal(CONSULTATION_SOURCE),
   observedAt: z.iso.datetime({ offset: true }),
+  rights: ConsultationRightsSchema,
   csvSha256: z.string(),
   schemaSha256: z.string(),
   counts: z.strictObject({
@@ -191,7 +200,9 @@ export type ConsultationRevision = z.infer<typeof ConsultationRevisionSchema>;
 export type ConsultationSearchItem = z.infer<typeof ConsultationSearchItemSchema>;
 export type ConsultationSearchResponse = z.infer<typeof ConsultationSearchResponseSchema>;
 export type ConsultationLookupResponse = z.infer<typeof ConsultationLookupResponseSchema>;
-export type ConsultationNoticeEdition = NonNullable<ConsultationLookupResponse['participationNotices']>['editions'][number];
+export type ConsultationMetadataEdition = z.infer<typeof ConsultationMetadataEditionSchema>;
+export type ConsultationMetadataRecord = z.infer<typeof ConsultationMetadataRecordSchema>;
+export type ConsultationRights = z.infer<typeof ConsultationRightsSchema>;
 export type ConsultationCoverage = z.infer<typeof ConsultationCoverageSchema>;
 
 export interface ConsultationDictionary {
@@ -401,4 +412,99 @@ export function consultationFromRow(
       fr: searchable(frenchTitle, frenchDescription),
     },
   };
+}
+
+export function consultationMetadataLink(profile: ConsultationLink): {
+  officialUrl: string; sourceLinkKind: ConsultationLink['kind']; sourceLinkGap: boolean;
+} {
+  if (profile.kind === 'official' && profile.url) {
+    try {
+      const parsed = new URL(profile.url);
+      if (parsed.protocol === 'https:' && !parsed.username && !parsed.password) {
+        return { officialUrl: profile.url, sourceLinkKind: profile.kind, sourceLinkGap: false };
+      }
+    } catch { /* Fall through to the portal citation with a visible gap flag. */ }
+  }
+  return { officialUrl: CONSULTATION_DATASET_URL, sourceLinkKind: profile.kind, sourceLinkGap: true };
+}
+
+export function consultationMetadataEdition(
+  language: ConsultationLanguage,
+  edition: ConsultationEdition,
+): ConsultationMetadataEdition {
+  return ConsultationMetadataEditionSchema.parse({
+    language,
+    title: edition.title,
+    ...consultationMetadataLink(edition.profile),
+  });
+}
+
+export function consultationMetadataRecord(
+  facts: ConsultationFacts,
+  record: {
+    firstObservedAt: string; lastObservedAt: string; revision: number; removedAt: string | null;
+  },
+): ConsultationMetadataRecord {
+  return ConsultationMetadataRecordSchema.parse({
+    id: facts.id,
+    source: facts.source,
+    registrationNumber: facts.registrationNumber,
+    ownerOrg: facts.ownerOrg,
+    institution: facts.institution,
+    statusCode: facts.statusCode,
+    status: facts.status,
+    editions: {
+      en: consultationMetadataEdition('en', facts.editions.en),
+      fr: consultationMetadataEdition('fr', facts.editions.fr),
+    },
+    dates: facts.dates,
+    stateAtObservation: facts.stateAtObservation,
+    statusAgreesWithDates: facts.statusAgreesWithDates,
+    subjects: facts.subjects,
+    partnerDepartments: facts.partnerDepartments,
+    firstObservedAt: record.firstObservedAt,
+    lastObservedAt: record.lastObservedAt,
+    revision: record.revision,
+    removedAt: record.removedAt,
+  });
+}
+
+export interface ConsultationSearchMetadata {
+  id: string;
+  registrationNumber: string;
+  ownerOrg: string;
+  institution: ConsultationLabel;
+  status: { label: ConsultationLabel };
+  statusCode: string;
+  editions: { en: { title: string }; fr: { title: string } };
+  subjects: Array<{ code: string; label: ConsultationLabel | null }>;
+  partnerDepartments: Array<{ code: string; label: ConsultationLabel | null }>;
+}
+
+/** Search only allowed metadata; descriptions are never part of the haystack. */
+export function consultationMetadataSearchText(facts: ConsultationSearchMetadata, language: ConsultationLanguage): string {
+  const edition = facts.editions[language];
+  const subjectText = facts.subjects.flatMap(subject => [subject.code, subject.label?.[language] ?? '']);
+  const partnerText = facts.partnerDepartments.flatMap(entry => [entry.code, entry.label?.[language] ?? '']);
+  return normalizeForSearch([
+    facts.id,
+    facts.registrationNumber,
+    facts.ownerOrg,
+    edition.title,
+    facts.institution[language],
+    facts.status.label[language],
+    facts.statusCode,
+    ...subjectText,
+    ...partnerText,
+  ].filter(Boolean).join(' '));
+}
+
+const metadataChangedField = /^(?:id|registrationNumber|ownerOrg|institution(?:\.(?:en|fr))?|statusCode|status\.(?:code|inferred)|status\.label\.(?:en|fr)|dates\.(?:start|end)|subjects|partnerDepartments|editions\.(?:en|fr)\.(?:title|profile\.(?:kind|url)))$/;
+
+export function isMetadataChangedField(field: string): boolean {
+  return metadataChangedField.test(field);
+}
+
+export function filterMetadataChangedFields(fields: string[]): string[] {
+  return fields.filter(isMetadataChangedField);
 }

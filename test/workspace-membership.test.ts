@@ -1,8 +1,8 @@
-import { readFile } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createWorkspaceAccess } from '../src/web/workspace-access.server';
 import { workspaceRoleDefinitions } from '../src/web/workspace-role-policy';
+import { applyHomeAuthMigrations } from './helpers/home-migrations';
 
 const actor = (userId: string, workspaceId = 'workspace-a') => ({ userId, workspaceId });
 const owner = actor('owner');
@@ -52,10 +52,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('CivicSignal works
       } } },
     } }] });
     db = await worker.getD1Database('APP_AUTH_DB', name);
-    for (const file of ['0001_browser_auth.sql', '0002_workspace_membership.sql', '0003_workspace_policy_files.sql']) {
-      const ddl = await readFile(`services/home/auth-migrations/${file}`, 'utf8');
-      await db.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => db.prepare(statement)));
-    }
+    await applyHomeAuthMigrations(db);
     access = createWorkspaceAccess(db);
   });
 

@@ -1,5 +1,6 @@
 import type { AdminDailyRefresh, AdminDailySource } from '../../../src/admin/daily-refresh';
 import type { AdminAttempt, AdminOverview, AdminPipeline } from '../../../src/admin/monitoring';
+import type { SourceLaneExpectationProjection } from '../../../src/admin/monitoring-health';
 import { expectedPublicationSlot, monitoredStagingPublications } from '../../../src/admin/publication-monitoring';
 import inventory from '../../../src/routes/pipeline-inventory.json';
 
@@ -26,13 +27,14 @@ type RegistryCheck = {
   scope: string;
   label?: Publication['scope'];
   source: EvidenceSource;
-  status: FreshnessStatus;
+  status: FreshnessStatus | 'unmonitored';
   verifiedAt: string | null;
   attemptedAt?: string | null;
   outcome?: AdminAttempt['status'] | AdminDailySource['status'];
   retained?: boolean;
   publisherStatus?: number;
   reason?: UnknownReason;
+  sourceLaneExpectation?: SourceLaneExpectationProjection;
 };
 
 export type FamilyEvidence = {
@@ -48,6 +50,9 @@ export type FamilyEvidence = {
 
 type ServingEvidence = { lastRunAt: string; freshness?: { status: FreshnessStatus; reason?: string } };
 type StagingFreshness = { status: FreshnessStatus; expectedAt: string | null; reason?: UnknownReason };
+type AdminOverviewWithSourceLaneExpectations = AdminOverview & {
+  sourceLaneExpectations?: readonly SourceLaneExpectationProjection[];
+};
 
 const localFamilies = new Set(inventory.pipelines.filter(pipeline => pipeline.status === 'local').map(pipeline => pipeline.id));
 
@@ -58,10 +63,10 @@ const dailyFamilies = [
   { id: 'PAR-13', scopes: ['house'], partial: true },
 ] as const;
 
-function expectedDailySlot(now: number, hour: number, minute: number) {
+function expectedDailySlot(now: number, hour: number, minute: number, graceMinutes = 60) {
   const slot = new Date(now);
   slot.setUTCHours(hour, minute, 0, 0);
-  if (slot.getTime() + 3_600_000 > now) slot.setUTCDate(slot.getUTCDate() - 1);
+  if (slot.getTime() + graceMinutes * 60_000 > now) slot.setUTCDate(slot.getUTCDate() - 1);
   return slot;
 }
 
@@ -71,9 +76,12 @@ function evidenceFreshness(value: string | null | undefined, expected: Date, now
   return observed >= expected.getTime() ? 'current' : 'stale';
 }
 
-function archiveFreshness(collection: string, archive: AdminPipeline['lastVerifiedArchive'], checkedAt: string): StagingFreshness {
+function archiveFreshness(
+  collection: string, archive: AdminPipeline['lastVerifiedArchive'], checkedAt: string, graceMinutes?: number,
+): StagingFreshness {
   const now = Date.parse(checkedAt);
-  const slot = expectedPublicationSlot(collection, now);
+  const graceAdjustment = graceMinutes === undefined ? 0 : 60_000 - graceMinutes * 60_000;
+  const slot = expectedPublicationSlot(collection, now + graceAdjustment);
   if (!Number.isFinite(now)) return { status: 'unknown', expectedAt: null, reason: 'evidence-unavailable' };
   if (slot === null) return { status: 'unknown', expectedAt: null, reason: 'no-rule' };
   const expected = new Date(slot);
@@ -86,6 +94,21 @@ function archiveFreshness(collection: string, archive: AdminPipeline['lastVerifi
     status: observed >= expected.getTime() ? 'current' : 'stale',
     expectedAt: expected.toISOString(),
   };
+}
+
+function laneSettingState(expectation: SourceLaneExpectationProjection | undefined) {
+  if (!expectation) return { status: 'unknown' as const, reason: 'no-rule' as const };
+  if (expectation.state === 'invalid' || expectation.state === 'unavailable') {
+    return { status: 'unknown' as const, reason: 'evidence-unavailable' as const };
+  }
+  if (expectation.state === 'unmapped' || !expectation.value) {
+    return { status: 'unknown' as const, reason: 'no-rule' as const };
+  }
+  if (expectation.monitoring === 'not-monitored') return { status: 'unmonitored' as const, reason: undefined };
+  if (expectation.monitoring !== 'monitored' || expectation.drift.cadence !== 'match') {
+    return { status: 'unknown' as const, reason: 'no-rule' as const };
+  }
+  return { status: 'configured' as const, reason: undefined };
 }
 
 export function stagingFreshness(pipeline: AdminPipeline, checkedAt: string): StagingFreshness {
@@ -125,8 +148,9 @@ function commonReason(checks: readonly RegistryCheck[]): UnknownReason {
 }
 
 function familyEvidence(source: EvidenceSource, hintedPartial: boolean, checks: RegistryCheck[]): FamilyEvidence {
-  const status: FreshnessStatus = checks.some(check => check.status === 'stale') ? 'stale'
-    : checks.some(check => check.status === 'unknown') ? 'unknown' : 'current';
+  const status: RegistryFreshness = checks.some(check => check.status === 'stale') ? 'stale'
+    : checks.some(check => check.status === 'unknown') ? 'unknown'
+      : checks.length > 0 && checks.every(check => check.status === 'unmonitored') ? 'unmonitored' : 'current';
   const covered = checks.filter(check => check.verifiedAt).length;
   const partial = hintedPartial || covered < checks.length;
   const { attempt, retained } = summarizeAttempt(checks);
@@ -136,27 +160,44 @@ function familyEvidence(source: EvidenceSource, hintedPartial: boolean, checks: 
   };
 }
 
-function publicationEvidence(publication: Publication, checkedAt: string, pipeline?: AdminPipeline): FamilyEvidence {
+function publicationEvidence(
+  publication: Publication,
+  checkedAt: string,
+  pipeline?: AdminPipeline,
+  laneExpectations?: readonly SourceLaneExpectationProjection[],
+): FamilyEvidence {
   const source: EvidenceSource = localFamilies.has(publication.id) ? 'local' : 'staging';
   const scopes = pipeline?.publicationScopes
     ?? (pipeline ? [{ collection: publication.collection, latestAttempt: pipeline.latestAttempt, lastVerifiedArchive: pipeline.lastVerifiedArchive }]
       : publication.collections.map(collection => ({ collection, latestAttempt: null, lastVerifiedArchive: null })));
   const checks = scopes.map(scope => {
-    const freshness = archiveFreshness(scope.collection, scope.lastVerifiedArchive, checkedAt);
+    const sourceLaneExpectation = laneExpectations?.find(expectation => expectation.jobId === `publications.${scope.collection}`);
+    const laneState = laneExpectations ? laneSettingState(sourceLaneExpectation) : null;
+    const freshness = laneExpectations && laneState?.status === 'configured' && sourceLaneExpectation?.value
+      ? archiveFreshness(scope.collection, scope.lastVerifiedArchive, checkedAt, sourceLaneExpectation.value.graceMinutes)
+      : archiveFreshness(scope.collection, scope.lastVerifiedArchive, checkedAt);
     const archive = scope.lastVerifiedArchive;
     const outcome = scope.latestAttempt?.status ?? 'unknown';
     return {
       scope: scope.collection, label: publication.scope, source,
-      status: freshness.status, verifiedAt: archive?.observedAt ?? archive?.occurredAt ?? null,
+      status: laneState?.status === 'unmonitored' ? 'unmonitored' as const
+        : laneState && laneState.status !== 'configured' ? 'unknown' as const : freshness.status,
+      verifiedAt: archive?.observedAt ?? archive?.occurredAt ?? null,
       outcome, attemptedAt: scope.latestAttempt?.occurredAt,
       retained: Boolean(archive) && (outcome === 'failed' || outcome === 'degraded'),
-      reason: scope.readError ? 'read-error' as const : freshness.reason,
+      reason: scope.readError ? 'read-error' as const : laneState && laneState.status !== 'configured'
+        ? laneState.reason : freshness.reason,
+      sourceLaneExpectation,
     };
   });
   return familyEvidence(source, publication.partial, checks);
 }
 
-export function inventoryEvidence(overview: AdminOverview, serving: ServingEvidence | null, daily?: AdminDailyRefresh) {
+export function inventoryEvidence(
+  overview: AdminOverviewWithSourceLaneExpectations,
+  serving: ServingEvidence | null,
+  daily?: AdminDailyRefresh,
+) {
   const evidence: Partial<Record<string, FamilyEvidence>> = {};
   if (overview.mode !== 'live') return evidence;
 
@@ -169,23 +210,31 @@ export function inventoryEvidence(overview: AdminOverview, serving: ServingEvide
   }]);
   for (const publication of monitoredStagingPublications) {
     const pipeline = overview.pipelines.find(row => row.id === publication.id && row.environment === 'staging');
-    evidence[publication.id] = publicationEvidence(publication, overview.checkedAt, pipeline);
+    evidence[publication.id] = publicationEvidence(publication, overview.checkedAt, pipeline, overview.sourceLaneExpectations);
   }
   const now = Date.parse(overview.checkedAt);
-  const expected = expectedDailySlot(now, 15, 15);
   const report = daily?.state === 'available' ? daily : undefined;
   for (const { id, scopes, partial } of dailyFamilies) {
     const checks = scopes.map(scope => {
       const result = report?.sources.find(source => source.source === scope);
       const verifiedAt = result?.observedAt ?? result?.lastVerifiedAt ?? null;
       const unavailable = !report || result?.status === 'unknown';
-      const status = unavailable ? 'unknown' : evidenceFreshness(verifiedAt, expected, now);
+      const laneId = ({ consultations: 'daily.consultations', nserc: 'daily.nserc', esdc: 'daily.esdc', house: 'daily.house' } as Record<string, string>)[scope];
+      const sourceLaneExpectation = overview.sourceLaneExpectations?.find(expectation => expectation.jobId === laneId);
+      const laneState = overview.sourceLaneExpectations ? laneSettingState(sourceLaneExpectation) : null;
+      const graceMinutes = laneState?.status === 'configured' ? sourceLaneExpectation?.value?.graceMinutes : undefined;
+      const expected = expectedDailySlot(now, 15, 15, graceMinutes);
+      const evidenceStatus = unavailable ? 'unknown' : evidenceFreshness(verifiedAt, expected, now);
+      const status: RegistryCheck['status'] = laneState?.status === 'unmonitored' ? 'unmonitored'
+        : laneState && laneState.status !== 'configured' ? 'unknown' : evidenceStatus;
       return {
         scope, source: 'daily' as const, verifiedAt, status,
         outcome: result?.status ?? 'unknown',
         attemptedAt: result && result.status !== 'unknown' ? report?.occurredAt : undefined,
         retained: result?.retained, publisherStatus: result?.publisherStatus,
-        reason: unavailable ? 'evidence-unavailable' as const : result ? undefined : 'awaiting-first-run' as const,
+        reason: laneState && laneState.status !== 'configured' ? laneState.reason
+          : unavailable ? 'evidence-unavailable' as const : result ? undefined : 'awaiting-first-run' as const,
+        sourceLaneExpectation,
       };
     });
     evidence[id] = familyEvidence('daily', partial, checks);

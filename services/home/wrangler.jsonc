@@ -26,6 +26,10 @@
     "database_id": "64bb6d62-550c-476d-a9d8-001ff806b8e0",
     "migrations_dir": "auth-migrations"
   }, {
+    "binding": "API_AUTH_DB",
+    "database_name": "civicsignal-api-auth",
+    "database_id": "e86875e3-77cb-473f-b4a1-8d37c77edafd"
+  }, {
     "binding": "PROCUREMENT_DB",
     "database_name": "civicsignal",
     "database_id": "8056b1a0-f858-4f89-a332-91f7f350eb7b",

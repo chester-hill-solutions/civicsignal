@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { normalizeProvisionSection } from '../../../src/corpora/citation-resolution';
 import { readJsonBody } from '../../../src/http';
 import { isOfficialStatutesUrl } from '../../../src/web/policy-evidence.server';
-import { workspaceApiRequest } from './workspace-api.server';
+import { workspaceApiRequestResolved, type WorkspaceApiEnv } from './workspace-api.server';
 
 export const statuteLookupForm = z.object({ act: z.string().trim().min(1).max(200), section: z.string().trim().min(1).max(60),
   language: z.enum(['en', 'fr']),
@@ -26,14 +26,8 @@ export type WorkspaceRetrievalFailure = { state: 'unavailable' | 'quota' } | { s
 export type StatuteLookup = { state: 'found'; provision: WorkspaceStatute; attribution: string }
   | { state: 'empty' } | WorkspaceRetrievalFailure;
 
-type LookupEnv = {
-  CIVICSIGNAL_API?: Pick<Fetcher, 'fetch'>;
-  WORKSPACE_STATUTE_LOOKUP_ID?: string;
-  WORKSPACE_STATUTE_LOOKUP_KEY?: string;
-};
-
-export function workspaceStatuteRequest(env: LookupEnv, workspaceId: string) {
-  const request = workspaceApiRequest(env, workspaceId);
+export async function workspaceStatuteRequest(env: WorkspaceApiEnv, workspaceId: string) {
+  const request = await workspaceApiRequestResolved(env, workspaceId);
   return request ? (path: '/api/statutes' | '/api/changes' | '/api/gazette/changes', query: Record<string, string | number>) =>
     request(path, query) : null;
 }
@@ -47,8 +41,8 @@ export async function workspaceRetrievalFailure(response: Response): Promise<Wor
   return { state: response.status === 429 ? 'quota' : 'unavailable' };
 }
 
-export function workspaceStatuteLookup(env: LookupEnv, workspaceId: string) {
-  const request = workspaceStatuteRequest(env, workspaceId);
+export async function workspaceStatuteLookup(env: WorkspaceApiEnv, workspaceId: string) {
+  const request = await workspaceStatuteRequest(env, workspaceId);
   if (!request) return null;
 
   return async (query: z.infer<typeof statuteLookupForm>): Promise<StatuteLookup> => {

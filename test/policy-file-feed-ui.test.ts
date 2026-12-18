@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { copy, deadlineLineFor, readerDeadlineFor, weekChangeCopyFor, weekChangeStatusSegment } from '../services/home/app/policy-file-feed-copy';
-import type { FeedRecord, FeedWeekChange } from '../src/web/policy-file-feed';
+import { copy, deadlineLineFor, formatDate, languageCoveragePrompt, observationLine, readerDeadlineFor, weekChangeCopyFor, weekChangeStatusSegment, weekChangeVisible } from '../services/home/app/policy-file-feed-copy';
+import { buildFeedWeekChange, feedAttributionFor, feedAttributionSentences, type FeedRecord, type FeedWeekChange } from '../src/web/policy-file-feed';
+import { readerCitation, type ReaderRecord } from '../src/web/policy-reader';
+// @ts-expect-error Vitest transforms TSX; tooling's tsconfig leaves JSX disabled.
+import { buildReader, PolicyFileFeed } from '../services/home/app/policy-file-feed';
 
 function record(meta: FeedRecord['meta'], extra: Partial<FeedRecord> = {}): FeedRecord {
   return { recordKey: 'gazette:record-1', source: 'gazette', kind: 'proposal', title: 'Consultation notice', meta,
@@ -19,6 +25,88 @@ function weekChange(overrides: Partial<FeedWeekChange> = {}): FeedWeekChange {
 function deadlineRow(recordValue: FeedRecord, language: 'en' | 'fr') {
   return readerDeadlineFor(recordValue, language) ?? undefined;
 }
+
+describe('bounded feed observation copy', () => {
+  const base = { outcome: 'success' as const, attemptedAt: '2026-11-19T12:00:00Z', lastSuccessAt: '2026-11-19T12:00:00Z',
+    coverageThrough: '2026-11-18', latestDocumentAt: '2026-11-18', monitoredLanguages: ['en', 'fr'] as ('en' | 'fr')[] };
+
+  it('does not infer a check when observation is absent or unknown', () => {
+    expect(observationLine(undefined, 'en', 1)).toContain('Not checked');
+    expect(observationLine({ ...base, outcome: 'unknown', lastSuccessAt: null }, 'fr', 1)).toContain('Non vérifié');
+    expect(observationLine({ ...base, outcome: 'unknown' }, 'fr', 1)).toContain('Dernière vérification réussie');
+  });
+
+  it('shows week changes for checked success or partial outcomes, independent of preview rows', () => {
+    expect(weekChangeVisible(true, 'success')).toBe(true);
+    expect(weekChangeVisible(true, 'partial')).toBe(true);
+    expect(weekChangeVisible(true, 'failed')).toBe(false);
+    expect(weekChangeVisible(true, 'unknown')).toBe(false);
+    expect(weekChangeVisible(false, 'success')).toBe(false);
+  });
+
+  it('names missing monitored languages and offers localized term actions', () => {
+    expect(languageCoveragePrompt(['en'], 'en')).toEqual({
+      status: 'French is not monitored for this file.', action: 'Add French terms',
+    });
+    expect(languageCoveragePrompt(['en'], 'fr')).toEqual({
+      status: 'Le français n’est pas surveillé pour ce dossier.', action: 'Ajouter des termes en français',
+    });
+    expect(languageCoveragePrompt(['fr'], 'en')).toEqual({
+      status: 'English is not monitored for this file.', action: 'Add English terms',
+    });
+    expect(languageCoveragePrompt(['fr'], 'fr')).toEqual({
+      status: 'L’anglais n’est pas surveillé pour ce dossier.', action: 'Ajouter des termes en anglais',
+    });
+    expect(languageCoveragePrompt([], 'en')).toEqual({
+      status: 'English and French are not monitored for this file.', action: 'Add English or French terms',
+    });
+    expect(languageCoveragePrompt([], 'fr')).toEqual({
+      status: 'L’anglais et le français ne sont pas surveillés pour ce dossier.',
+      action: 'Ajouter des termes en anglais ou en français',
+    });
+    expect(languageCoveragePrompt(['en', 'fr'], 'en')).toBeNull();
+    expect(languageCoveragePrompt(['en', 'fr'], 'fr')).toBeNull();
+    expect(languageCoveragePrompt(undefined, 'en')).toBeNull();
+  });
+
+  it('distinguishes failure from not checked, including failures without a prior success', () => {
+    const failed = { ...base, outcome: 'failed' as const, attemptedAt: '2026-11-20T12:00:00Z' };
+    expect(observationLine(failed, 'en', 2)).toContain('Check failed');
+    expect(observationLine(failed, 'en', 2)).toContain('Last successful check');
+    expect(observationLine(failed, 'fr', 2)).toContain('Échec de la vérification');
+    expect(observationLine(failed, 'fr', 2)).toContain('Dernière vérification réussie');
+    const noPrior = { ...failed, lastSuccessAt: null };
+    expect(observationLine(noPrior, 'en', 2)).toContain('Not checked');
+    expect(observationLine(noPrior, 'fr', 2)).toContain('Non vérifié');
+    expect(observationLine(noPrior, 'fr', 2)).toContain('Échec de la vérification');
+  });
+
+  it('separates merged row count from live preview limit and prevents partial all-clear', () => {
+    const savedRows = Array.from({ length: 25 }, (_, index) => ({ ...record({ type: 'Note' }), recordKey: `saved:${index}`, saved: true }));
+    const liveRows = Array.from({ length: 20 }, (_, index) => ({ ...record({ type: 'Notice' }), recordKey: `live:${index}` }));
+    const shownCount = savedRows.length + liveRows.length;
+    const line = observationLine({ ...base, outcome: 'partial' }, 'en', shownCount);
+    expect(line).toContain('45 records shown');
+    expect(line).toContain('Live preview limited to 20 records');
+    expect(line).not.toContain('45 records shown (');
+    expect(line).toContain('Partial check — no all-clear');
+    expect(observationLine({ ...base, outcome: 'partial' }, 'fr', 1)).toContain('Vérification partielle');
+    expect(observationLine({ ...base, outcome: 'partial' }, 'fr', 1)).toContain('aucune confirmation d’absence de nouveautés');
+  });
+
+  it('keeps Nov 18 document time and both monitored languages explicit', () => {
+    const en = observationLine(base, 'en', 1);
+    const fr = observationLine(base, 'fr', 1);
+    expect(en).toContain('Coverage through');
+    expect(en).toContain('EN, FR');
+    expect(en).toContain(`Coverage through ${formatDate(base.coverageThrough, 'en')}`);
+    expect(en).toContain(`Latest document ${formatDate(base.latestDocumentAt, 'en')}`);
+    expect(fr).toContain('Couverture jusqu’au');
+    expect(fr).toContain('EN, FR');
+    expect(fr).toContain(`Couverture jusqu’au ${formatDate(base.coverageThrough, 'fr')}`);
+    expect(fr).toContain(`Document le plus récent ${formatDate(base.latestDocumentAt, 'fr')}`);
+  });
+});
 
 describe('Phase-5 deadline row rendering', () => {
   const stated = record({ type: 'Canada Gazette', deadline: '2026-12-05', deadlineDateISO: '2026-12-05', deadlineState: 'stated', date: '2026-11-18', language: 'en' });
@@ -90,14 +178,27 @@ describe('Phase-5 week-change strip copy', () => {
 
   it('announces quiet since baseline', () => {
     const view = weekChangeCopyFor(weekChange({ state: 'quiet', count: 0 }), 'en');
-    expect(view?.text).toContain('No new records since');
+    expect(view?.text).toContain('No new records in the live preview since');
     expect(view?.showReviewed).toBe(true);
+  });
+
+  it('does not announce quiet for a partial zero-count observation', () => {
+    const view = weekChangeCopyFor(weekChange({ state: 'partial-coverage', count: 0 }), 'en');
+    expect(view?.text).toBe('Partial check — no all-clear.');
+    expect(view?.showReviewed).toBe(false);
+    const french = weekChangeCopyFor(weekChange({ state: 'partial-coverage', count: 0 }), 'fr');
+    expect(french?.text).toBe('Vérification partielle — aucune confirmation d’absence de nouveautés.');
+    expect(french?.showReviewed).toBe(false);
+    expect(weekChangeStatusSegment(weekChange({ state: 'partial-coverage', count: 0 }), 'en'))
+      .toContain('Partial check — no all-clear');
+    expect(weekChangeStatusSegment(weekChange({ state: 'partial-coverage', count: 0 }), 'fr'))
+      .toContain('Vérification partielle');
   });
 
   it('labels the no-baseline last-7-days window for new and quiet', () => {
     const base = { usingBaseline: false, baseline: null, reviewedAt: null, since: '2026-12-01', until: '2026-12-07' };
     expect(weekChangeCopyFor(weekChange({ ...base, state: 'new', count: 2 }), 'en')?.text).toContain('2 new in the last 7 days (');
-    expect(weekChangeCopyFor(weekChange({ ...base, state: 'quiet', count: 0 }), 'en')?.text).toContain('No new records in the last 7 days');
+    expect(weekChangeCopyFor(weekChange({ ...base, state: 'quiet', count: 0 }), 'en')?.text).toContain('No new records in the live preview in the last 7 days');
   });
 
   it('keeps count copy under partial coverage (coverage line carries the rest)', () => {
@@ -167,6 +268,13 @@ describe('Policy file layout contract', () => {
     expect(routeSource).not.toContain('Saved semantic match');
     expect(routeSource).toContain('${copy[language].savedSource}: ${title}');
   });
+
+  it('shows missing-language guidance only when criteria exist and reuses watch-settings navigation', () => {
+    expect(feedSource).toContain('feed.hasCriteria\n    ? languageCoveragePrompt(feed.observation?.monitoredLanguages, language) : null');
+    expect(feedSource).toContain('<p className="muted">{missingLanguage.status}</p>');
+    expect(feedSource).toContain('{canWrite && <Button type="button" size="touch" variant="outline" onPress={onAdjustTerms}>{missingLanguage.action}</Button>}');
+    expect(feedSource).toContain("openDetails('file-settings-watch')");
+  });
 });
 
 describe('Phase-5 week-change Reviewed wiring', () => {
@@ -185,5 +293,172 @@ describe('Phase-5 week-change Reviewed wiring', () => {
   it('hides the Reviewed form when coverage is unavailable', () => {
     expect(weekChangeCopyFor(weekChange({ state: 'unavailable', count: 0 }), 'en')?.showReviewed).toBe(false);
     expect(weekChangeCopyFor(weekChange({ state: 'partial-coverage', count: 1 }), 'en')?.showReviewed).toBe(true);
+  });
+
+  it('gates the strip and its live announcement on a checked outcome', () => {
+    expect(source).toContain('weekChangeVisible(feed.hasCriteria, feed.observation?.outcome)');
+    expect(source).toContain('? weekChangeStatusSegment(feed.weekChange, language) : \'\'');
+  });
+});
+
+describe('Feed reader resolution, language and attribution', () => {
+  function sourceRecord(overrides: Partial<FeedRecord> = {}): FeedRecord {
+    return {
+      recordKey: 'note:1', source: 'note', kind: 'Note', title: 'Titre source',
+      meta: { type: 'Shared note', language: 'fr', date: '2026-12-10', officialUrl: 'https://example.test/source' },
+      excerpt: 'Texte source', matchReasons: ['saved'], hiddenExclusionCount: 0, flags: [], saved: true, tracked: false,
+      reader: { path: '?reader=note%3A1', contentState: 'full' },
+      ...overrides,
+    };
+  }
+
+  async function renderFeed(rows: FeedRecord[], search: string, language: 'en' | 'fr' = 'en') {
+    const path = '/workspaces/ws/files/f';
+    const handler = createStaticHandler([{
+      path,
+      Component: () => createElement(PolicyFileFeed, {
+        language, flagsEnabled: false, readerEnabled: true, setupHref: '/setup', canWrite: false,
+        canBrief: false, lookupAvailable: false, briefReady: true,
+        criteria: { question: '', termEn: 'note', termFr: 'note' },
+        feed: {
+          rows, coverage: [], hasCriteria: true, hiddenExclusionCount: 0, comingUpKeys: [], dismissals: [],
+          checkedAt: null, weekChange: buildFeedWeekChange(rows, []),
+        },
+      }),
+    }]);
+    const context = await handler.query(new Request(`https://civicsignal.test${path}${search}`));
+    if (context instanceof Response) throw new Error('Expected static feed route context');
+    return renderToStaticMarkup(createElement(StaticRouterProvider, {
+      router: createStaticRouter(handler.dataRoutes, context), context, hydrate: false,
+    }));
+  }
+
+  it('resolves a reader row from the full loaded file rows before filters hide it', async () => {
+    const hiddenByFilter = sourceRecord({
+      recordKey: 'gazette:hidden', source: 'gazette', kind: 'notice', title: 'Filtered Gazette notice',
+      meta: { type: 'Notice', language: 'en', officialUrl: 'https://gazette.example/hidden' },
+      excerpt: undefined, saved: false, reader: { path: '', contentState: 'metadata-only' },
+    });
+    const html = await renderFeed([hiddenByFilter], '?type=committee&reader=gazette%3Ahidden', 'en');
+    expect(html).toContain('<dialog');
+    expect(html).toContain('Filtered Gazette notice');
+    expect(html).toContain('Copy citation');
+    expect(html).not.toContain('No matching records');
+  });
+
+  it('shows an explicit unavailable reader state with validated official source and a way back', async () => {
+    const official = 'https://example.test/missing-record';
+    const english = await renderFeed([], `?reader=missing&official=${encodeURIComponent(official)}`, 'en');
+    expect(english).toContain('Reader unavailable');
+    expect(english).toContain('outside the 20-record preview');
+    expect(english).toContain(`href="${official}"`);
+    expect(english).toContain('Back to feed');
+    expect(english).toContain('Close');
+    expect(english).not.toContain('Copy citation');
+
+    const french = await renderFeed([], `?lang=fr&reader=missing&official=${encodeURIComponent(official)}`, 'fr');
+    expect(french).toContain('Lecteur indisponible');
+    expect(french).toContain('Source officielle (externe)');
+    expect(french).toContain('Retour au fil');
+    expect(french).toContain('Fermer');
+
+    const unsafe = await renderFeed([], '?reader=missing&official=javascript%3Aalert(1)', 'en');
+    expect(unsafe).toContain('Reader unavailable');
+    expect(unsafe).not.toContain('javascript:');
+    expect(unsafe).not.toContain('Official source');
+  });
+
+  it('keeps reader controls in app language while source content carries lang attributes', async () => {
+    const sourceFrench = sourceRecord();
+    const englishChrome = await renderFeed([sourceFrench], '?reader=note%3A1', 'en');
+    expect(englishChrome).toContain('Close');
+    expect(englishChrome).toContain('Copy citation');
+    expect(englishChrome).toContain('Official source (external)');
+    expect(englishChrome).toContain('<h2 id="policy-reader-title" lang="fr">Titre source</h2>');
+    expect(englishChrome).toContain('<p class="policy-reader-body" lang="fr">Texte source</p>');
+    expect(englishChrome).not.toContain('Fermer');
+
+    const sourceEnglish = sourceRecord({
+      recordKey: 'note:2', title: 'Source title',
+      meta: { type: 'Shared note', language: 'en', officialUrl: 'https://example.test/source-en' },
+      excerpt: 'Source text', reader: { path: '?reader=note%3A2', contentState: 'full' },
+    });
+    const frenchChrome = await renderFeed([sourceEnglish], '?lang=fr&reader=note%3A2', 'fr');
+    expect(frenchChrome).toContain('Fermer');
+    expect(frenchChrome).toContain('Copier la référence');
+    expect(frenchChrome).toContain('Source officielle (externe)');
+    expect(frenchChrome).toContain('<h2 id="policy-reader-title" lang="en">Source title</h2>');
+    expect(frenchChrome).toContain('<p class="policy-reader-body" lang="en">Source text</p>');
+    expect(frenchChrome).not.toContain('Close');
+  });
+
+  it('renders funding and consultation attribution as a structured source-language notice in the reader', async () => {
+    const funding = sourceRecord({
+      recordKey: 'funding:nserc:en', source: 'funding', kind: 'funding', title: 'Funding opportunity',
+      meta: { type: 'Funding opportunity', subtype: 'NSERC · Open', language: 'en',
+        body: 'Source: NSERC. Metadata only; not the official version. Non-commercial use only under the Canada.ca Terms and conditions (https://www.canada.ca/en/transparency/terms.html); commercial reproduction is not approved.',
+        officialUrl: 'https://example.test/funding' },
+      excerpt: undefined, saved: false, reader: { path: '', contentState: 'metadata-only' },
+    });
+    const html = await renderFeed([funding], '?reader=funding%3Anserc%3Aen', 'en');
+    expect(html).toContain('Rights and attribution');
+    expect(html).toContain('Non-commercial use only');
+    expect(html).toContain('<ul class="feed-attribution-list" lang="en">');
+    expect(html).toContain('<a href="https://www.canada.ca/en/transparency/terms.html"');
+    expect(html).toContain('lang="en"');
+  });
+
+  it('carries only funding and consultation meta.body as safe attribution and splits links into sentences', () => {
+    const notice = 'Contains information licensed under the Open Government Licence – Canada. Licence: https://open.canada.ca/en/open-government-licence-canada; dataset: https://open.canada.ca/data/en/dataset/example.';
+    expect(feedAttributionFor('consultation', { body: notice })).toBe(notice);
+    expect(feedAttributionFor('funding', { body: 'Source: NSERC. Non-commercial use only.' })).toBe('Source: NSERC. Non-commercial use only.');
+    expect(feedAttributionFor('note', { body: 'Author name' })).toBeUndefined();
+    expect(feedAttributionFor('gazette', { body: 'Part I' })).toBeUndefined();
+    expect(feedAttributionFor('consultation', { body: 'x'.repeat(4001) })).toBeUndefined();
+    const sentences = feedAttributionSentences(notice);
+    expect(sentences).toHaveLength(2);
+    const links = sentences.flat().filter(segment => segment.kind === 'link').map(segment => segment.href);
+    expect(links).toEqual([
+      'https://open.canada.ca/en/open-government-licence-canada',
+      'https://open.canada.ca/data/en/dataset/example',
+    ]);
+  });
+
+  it('builds a complete citation from existing reader fields without inventing absent dates', () => {
+    const labels = {
+      source: 'Source', type: 'Type', language: 'Source language', date: 'Source-reported date',
+      deadline: 'Deadline', officialSource: 'Official source', languages: { en: 'English', fr: 'French' },
+    };
+    const complete: ReaderRecord = {
+      language: 'en', sourceLanguage: 'fr', recordKey: 'consultation:1:fr', caption: 'Consultations · consultation',
+      sourceType: 'Consultation', title: 'Consultation titre', meta: '', contentState: 'metadata-only', body: null,
+      sourceDate: '15 déc. 2026', deadline: '20 déc. 2026', metadata: [], related: [], officialUrl: 'https://example.test/notice',
+    };
+    expect(readerCitation(complete, labels)).toBe([
+      'Consultation titre', 'Source: Consultations · consultation', 'Type: Consultation',
+      'Source language: French', 'Source-reported date: 15 déc. 2026', 'Deadline: 20 déc. 2026',
+      'Official source: https://example.test/notice',
+    ].join('\n'));
+    const minimal: ReaderRecord = {
+      recordKey: 'note:1', caption: 'Notes · Note', title: 'Only title', meta: '', contentState: 'full',
+      body: null, metadata: [], related: [], officialUrl: 'https://example.test/only',
+    };
+    expect(readerCitation(minimal, labels)).toBe('Only title\nSource: Notes · Note\nOfficial source: https://example.test/only');
+
+    const built = buildReader(sourceRecord(), 'en');
+    expect(built.sourceLanguage).toBe('fr');
+    expect(built.sourceType).toBe('Shared note');
+    expect(built.sourceDate).toBe(formatDate('2026-12-10', 'en'));
+    expect(built.deadline).toBeUndefined();
+    expect(built.attribution).toBeUndefined();
+  });
+
+  it('uses the citation helper and app-language chrome in the reader source', () => {
+    const readerSource = readFileSync(new URL('../services/home/app/policy-reader-sheet.tsx', import.meta.url), 'utf8');
+    expect(readerSource).toContain('readerCitation(record, citationLabels)');
+    expect(readerSource).not.toContain('`${record.title}\\n${record.officialUrl}`');
+    expect(readerSource).toContain("const fr = language === 'fr';");
+    expect(readerSource).not.toContain('record?.language');
+    expect(readerSource).toContain('lang={record.sourceLanguage}');
   });
 });

@@ -1,0 +1,168 @@
+{
+  "description": "Synthetic test only. These artifacts exercise the preflight's native-occurrence binding checks; the receipt envelope, occurrence time, report/state references and edition row are fabricated fixtures, not a real scheduled occurrence, hosted readback or qualification evidence.",
+  "input": {
+    "manifest": {
+      "version": 1,
+      "scope": {
+        "type": "qualification",
+        "sourceId": "gazette-part-ii",
+        "jobId": "gazette.refresh",
+        "partition": "regular",
+        "language": "en"
+      },
+      "window": {
+        "volume": 160,
+        "issueNumber": 8,
+        "issueDate": "2026-04-22"
+      },
+      "basis": "synthetic-fixture",
+      "kind": "independent-manifest",
+      "artifactId": "part-ii-en-html-manual-transcription",
+      "events": [
+        {
+          "id": "gazette:pii:en:2026-04-22:v160:n8:sor-66",
+          "date": "2026-04-22",
+          "eventType": "instrument"
+        },
+        {
+          "id": "gazette:pii:en:2026-04-22:v160:n8:sor-65",
+          "date": "2026-04-22",
+          "eventType": "instrument"
+        }
+      ]
+    },
+    "observedExport": {
+      "version": 1,
+      "scope": {
+        "type": "qualification",
+        "sourceId": "gazette-part-ii",
+        "jobId": "gazette.refresh",
+        "partition": "regular",
+        "language": "en"
+      },
+      "window": {
+        "volume": 160,
+        "issueNumber": 8,
+        "issueDate": "2026-04-22"
+      },
+      "basis": "synthetic-fixture",
+      "kind": "observed-id-export",
+      "artifactId": "part-ii-en-html-parser-id-export",
+      "runId": "gazette-1777129200000",
+      "edition": {
+        "part": "II",
+        "language": "en",
+        "issueDate": "2026-04-22",
+        "volume": 160,
+        "issueNumber": 8,
+        "recordCount": 2,
+        "contentSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "parserVersion": "gazette-metadata-v1",
+        "importedAt": "2026-04-25 15:05:00"
+      },
+      "recordIds": [
+        "gazette:pii:en:2026-04-22:v160:n8:sor-66",
+        "gazette:pii:en:2026-04-22:v160:n8:sor-65"
+      ]
+    },
+    "receipt": {
+      "version": 1,
+      "scope": {
+        "type": "qualification",
+        "sourceId": "gazette-part-ii",
+        "jobId": "gazette.refresh",
+        "partition": "regular",
+        "language": "en"
+      },
+      "window": {
+        "volume": 160,
+        "issueNumber": 8,
+        "issueDate": "2026-04-22"
+      },
+      "basis": "synthetic-fixture",
+      "kind": "native-occurrence-binding",
+      "artifactId": "part-ii-en-native-occurrence-binding-fixture",
+      "outcome": "succeeded",
+      "runId": "gazette-1777129200000",
+      "occurrence": {
+        "scheduledTime": 1777129200000,
+        "instanceId": "gazette-1777129200000",
+        "receiptKey": "weekly/gazette/runs/gazette-1777129200000.json",
+        "trigger": "cron",
+        "cron": "0 15 * * SAT",
+        "receipt": {
+          "key": "weekly/gazette/runs/gazette-1777129200000.json",
+          "sha256": "1b52545581ab02a5b191baa761e9ca0b97b0c681534bfb40c12499523e0d7af9",
+          "bytes": 778
+        },
+        "nativeReceipt": {
+          "schemaVersion": 1,
+          "scheduledTime": 1777129200000,
+          "instanceId": "gazette-1777129200000",
+          "receiptKey": "weekly/gazette/runs/gazette-1777129200000.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/gazette/manifests/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "bytes": 2048
+          },
+          "inputState": {
+            "key": "weekly/gazette/manifests/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.json",
+            "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "bytes": 1900
+          },
+          "report": {
+            "key": "weekly/gazette/reports/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 4096
+          }
+        }
+      },
+      "observation": {
+        "schemaVersion": 1,
+        "kind": "native-issue-observation",
+        "complete": true,
+        "scope": {
+          "type": "qualification",
+          "sourceId": "gazette-part-ii",
+          "jobId": "gazette.refresh",
+          "partition": "regular",
+          "language": "en"
+        },
+        "window": {
+          "volume": 160,
+          "issueNumber": 8,
+          "issueDate": "2026-04-22"
+        },
+        "basis": "synthetic-fixture",
+        "runId": "gazette-1777129200000",
+        "observedExport": {
+          "key": "weekly/gazette/reports/f547e14942f69a83cb650ec4365dd12169ec1d9fcd526b62a7205488c52e8a7a.json",
+          "sha256": "f547e14942f69a83cb650ec4365dd12169ec1d9fcd526b62a7205488c52e8a7a",
+          "bytes": 706
+        },
+        "edition": {
+          "part": "II",
+          "language": "en",
+          "issueDate": "2026-04-22",
+          "volume": 160,
+          "issueNumber": 8,
+          "recordCount": 2,
+          "contentSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "parserVersion": "gazette-metadata-v1",
+          "importedAt": "2026-04-25 15:05:00"
+        }
+      },
+      "manifest": {
+        "key": "weekly/gazette/reports/323cbc57575c408f117fc164772aa0e97eb3fc7a6fb40b21c078a59d573cb2cb.json",
+        "sha256": "323cbc57575c408f117fc164772aa0e97eb3fc7a6fb40b21c078a59d573cb2cb",
+        "bytes": 515
+      },
+      "observedExport": {
+        "key": "weekly/gazette/reports/f547e14942f69a83cb650ec4365dd12169ec1d9fcd526b62a7205488c52e8a7a.json",
+        "sha256": "f547e14942f69a83cb650ec4365dd12169ec1d9fcd526b62a7205488c52e8a7a",
+        "bytes": 706
+      }
+    }
+  }
+}

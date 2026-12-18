@@ -3,7 +3,7 @@ import { Badge } from '../../components/ui/badge';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../../components/ui/empty';
 import { appEnv } from '../env.server';
 import { localeHref, useAppLanguage } from '../root';
-import { workspaceHref, workspaceRolesCopy } from '../workspace-copy';
+import { workspaceHref, workspaceRoleLabel } from '../workspace-copy';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspaces';
 
@@ -27,7 +27,7 @@ export default function Workspaces({ loaderData }: Route.ComponentProps) {
     {loaderData.workspaces.length ? <ul className="workspace-list">
       {loaderData.workspaces.map(workspace => <li key={workspace.id}>
         <Link to={localeHref(workspaceHref(workspace.id), language)}>{workspace.name}</Link>
-        <Badge variant="secondary">{workspaceRolesCopy[language][workspace.role]}</Badge>
+        <Badge variant="secondary">{workspaceRoleLabel(language, workspace.role)}</Badge>
       </li>)}
     </ul> : <Empty>
       <EmptyHeader>

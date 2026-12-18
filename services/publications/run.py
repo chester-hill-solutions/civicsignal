@@ -326,6 +326,30 @@ def validate_candidate(collection, manifest, previous):
                 raise ValueError("Fiscal Monitor release or previously verified data bundle is missing")
 
 
+STATION_FIELDS = ("name", "jurisdiction", "statusEn", "statusFr", "realTime")
+
+
+def hydrometric_changes(previous, manifest):
+    """Record what changed in the station projection against the prior retained run."""
+    if not previous or previous.get("schemaVersion") != manifest.get("schemaVersion"):
+        return {"count": 0, "truncated": False, "changes": []}
+    before = {record["stationNumber"]: record for record in previous.get("records", [])}
+    after = {record["stationNumber"]: record for record in manifest.get("records", [])}
+    changes = [
+        {"stationNumber": key, "change": "added", "to": after[key]["statusEn"]}
+        for key in sorted(after.keys() - before.keys())
+    ] + [
+        {"stationNumber": key, "change": "removed", "from": before[key]["statusEn"]}
+        for key in sorted(before.keys() - after.keys())
+    ]
+    for key in sorted(before.keys() & after.keys()):
+        for field in STATION_FIELDS:
+            if before[key].get(field) != after[key].get(field):
+                changes.append({"stationNumber": key, "change": field,
+                                "from": before[key].get(field), "to": after[key].get(field)})
+    return {"count": len(changes), "truncated": len(changes) > 500, "changes": changes[:500]}
+
+
 def refresh(request):
     collection = request["collection"]
     _, prefix = identity(request)
@@ -371,6 +395,9 @@ def refresh(request):
             raise RuntimeError(f"{script} timed out after {timeout}s{suffix}") from error
         report["phase"] = "verify"
         manifest, verified = verify(path, collection)
+        if collection == "federal-hydrometric-data":
+            verified["verification"] = {**verified["verification"],
+                                        "stationChanges": hydrometric_changes(previous, manifest)}
         report.update(verified)
         validate_candidate(collection, manifest, previous)
         report["phase"] = "archive"

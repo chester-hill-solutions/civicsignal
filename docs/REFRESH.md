@@ -450,6 +450,24 @@ jq '{cutoff, current, annual}' gazette-report.json
 
 Use `weekly/gazette/latest-complete.json` to select the last verified publication. For initial seeding, `python3 -B scripts/bootstrap-gazette.py` uploads the checked SQLite archive and returns the manifest reference for `weekly/gazette/bootstrap.json`. Later occurrences restore the last complete snapshot.
 
+### STOP/GO preflight: Part II regular issues (English)
+
+**Hosted: STOP.** This preflight covers only `gazette-part-ii × gazette.refresh × regular × en`, one issue and its publication day per packet. The [November combined qualification](evidence/2026-11-26/gazette-cloudflare.json) does not bind an exact lane packet, and the [compact April sample](../test/fixtures/gazette/qualification-part-ii-en.json) is synthetic and incomplete. Neither qualifies as exact hosted evidence.
+
+For a future authorized review, require all three for each cycle:
+
+1. **Independent official denominator.** Build the manifest separately from intake, using the publisher’s original English regular-issue table of contents and independently reconciling its volume, issue number and publication day against the official issue masthead and annual listing (use the official issue PDF where needed). Retain the witness URLs, retrieval provenance, original hashes and each ID’s printed identifier or official citation. Enumerate the full issue’s in-scope instruments, including SI as well as SOR where published; record corrections and explicit exclusions. The selected SOR-only lifecycle artifact, observed IDs and compacted parser HTML cannot establish the denominator.
+2. **Exact retained observations.** From the occurrence’s retained SQLite snapshot, export read-only the exact `gazette_editions` row and all corresponding `gazette_instruments.id` values using Part II, English, volume, issue number and publication day. Confirm the edition’s stored count and reconcile both ID sets with no missing or unexpected records. Pin the export to the occurrence’s report, store snapshot and archive manifest, and verify the original object keys, SHA-256 digests and byte sizes. A latest pointer, aggregate count or live search result does not identify the retained issue.
+3. **Native occurrence and exact binding.** Match the [owning Gazette cron/Workflow](../services/pipeline-control/jobs/gazette.refresh.json) and its expected time, native trigger, instance ID and actual completion time to the [completion ledger](#show-expected-versus-actual-runs) and immutable dated receipt. The [existing receipt envelope](../services/weekly-archive/refresh.ts) can pin the combined report/state without the exact lane binding. Preserve the recorded `inputState`, `state` and `report` references where present. Require an authoritative mapping from that occurrence to the exact language, partition and issue window, with immutable references (key, SHA-256 and bytes) for the independent manifest and observed export. If independent reconciliation finishes later, retain a separately dated, immutable attestation that pins the native receipt, independent official witness and manifest, and observed export. Never mutate or backdate the native receipt or invent timestamps, receipts or joins. A ledger recording time is not a native completion time.
+
+The native producer seam is now present locally without starting a hosted run. [The Gazette container](../services/gazette/run.py) reads its retained SQLite snapshot read-only and pins one `native-issue-observation` for the current English Part II regular issue: the exact `gazette_editions` row, ordered `gazette_instruments.id` values reconciled to the stored and receipt counts, and a content-addressed observed-ID export in `weekly/gazette/reports/`. A missing or inconsistent issue records a degraded observation without changing the existing publication phases or advancing a pointer. The independent publisher manifest is still a separate input; a later binding artifact of kind `native-occurrence-binding` (built by [`buildGazetteNativeOccurrenceBinding`](../services/gazette/qualification.ts)) pins the existing weekly receipt envelope (`inputState`, `state`, `report`), exact scope and issue window, observed export, and independent manifest references. This local seam does not observe a hosted occurrence, author a scheduled receipt or qualify the lane.
+
+**GO — detached local check only.** From the repository root, use `bun --no-env-file scripts/gazette-qualification-preflight.ts --manifest <file> --observed <file> --receipt <file>`. Supply already-retained regular JSON files inside this checkout, with no symlinks or external paths. The `--receipt` file may be the existing local replay receipt or a `native-occurrence-binding` artifact; the [local verifier](../src/admin/gazette-qualification-evidence.ts) and [binding projection](../services/gazette/qualification-binding.ts) check scope, window, digest references, edition counts, observed IDs and aliasing. Neither authenticates the publisher or a native run. Exit `0` means local reconciliation passed, `1` means evidence STOP, and `2` means a usage or input error. If no new issue was published, retain separate official evidence for the interval; if an issue was published with zero in-scope records, retain separate official evidence of that issue and its empty contents. The verifiers require at least one manifest event, so neither case gets local GO. The bound fixture at [`qualification-part-ii-en-bound.json`](../test/fixtures/gazette/qualification-part-ii-en-bound.json) is synthetic test data only, not a hosted receipt. Detached replay, synthetic fixtures and manual/API runs count as zero scheduled cycles. Every CLI evidence result reports hosted STOP.
+
+**Future shadow decision.** Require two genuine future standing cycles as cadence evidence. Separately, apply the [source-lane audit criteria](product/monitoring/SOURCE-LANES.md#qualification-vocabulary), including at least 30 relevant audited events where volume permits; two cycles alone do not qualify the lane for promotion. STOP for missing signed approval, unresolved [D-08 rights](LICENCE-REGISTER.md#the-gazette), gaps, unavailable evidence, a degraded or partial result, or any receipt, digest, ID, issue window, language or partition mismatch. Preserve the last verified state.
+
+**Separate authorization required.** A future Chief of Staff or user request would authorize enabling or observing only this exact qualification lane on the existing `civicsignal-stage-gazette` Saturday 15:00 UTC Workflow, for two real future cycles. It would cover retaining the exact-lane evidence sidecar in the private immutable weekly archive and any necessary native exact-lane producer or readback work or artifact access, within an approved scope and budget. This preflight grants no hosted permission, schedule mutation or broader coverage. Promotion and delivery require separate approval.
+
 ## Additional private weekly Cloudflare refreshes
 
 These Workflows use the private `civicsignal-stage-weekly` bucket. Each occurrence pins its input workspace, verifies the acquired publication, and records an immutable receipt. Future runs restore the last complete verified state. A degraded attempt records the failure or publisher gaps and keeps the prior publication available.
@@ -794,16 +812,22 @@ python3 -B scripts/federal-hydrometric-data.py --output "<archive>/latest.json"
 python3 -B scripts/federal-hydrometric-data.py --verify-archive "<restored-archive>/latest.json"
 ```
 
-The default `--output` now writes the bilingual **station catalogue** only: the
-CKAN package receipt, nine national API pages per language and two exact station
-lookups per language, 8,057 records, about 33 MB and 11 s. It is hosted on the
-Publications runner (DAT-05). The collector logs each outbound URL before the
-request and the runner retains the last request marker on its acquisition timeout.
-The October 19 HYDAT release and the historical
-replay above need `--include-hydat`, which keeps the previous output schema; they
-stay out of the hosted slice until a bulk lane has a disk and time budget.
-Both `api.weather.gc.ca` and `api.meteo.gc.ca` serve the catalogue and the
-French pages switch host between pages, so both must stay routable.
+The default `--output` writes a compact bilingual **station projection**, not the
+publisher's feature collection: station number, English and French name and status,
+jurisdiction, the real-time flag and a point, for 8,057 stations. The collector
+still reads the CKAN package receipt and nine national API pages per language,
+about 33 MB and 11 s, but retains only those fields. It runs monthly on the first
+at 21:00 UTC (DAT-05). The runner compares the projection with the prior retained
+run and records station additions, removals, status changes and identity changes
+in the receipt's `verification.stationChanges`. The publisher stamps every page
+with a per-request `timeStamp`; the collector removes it before recording the
+source hash, so an unchanged page keeps one content-addressed object instead of a
+fresh copy each run. The October 19 HYDAT release and the historical replay above
+need `--include-hydat`, which keeps the full schema; they stay out of the hosted
+slice until a bulk lane has a disk and time budget. Retained schema-2 archives
+still replay through `collect_catalogue_full`. Both `api.weather.gc.ca` and
+`api.meteo.gc.ca` serve the catalogue and the French pages switch host between
+pages, so both must stay routable.
 
 ### Open Government Action Plan reporting
 

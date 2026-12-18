@@ -33,6 +33,96 @@ LIFECYCLE_COLLECTION = PHASES["lifecycle"]["collection"]
 LIFECYCLE_LOOKBACK_DAYS = PHASES["lifecycle"]["lookbackDays"]
 LIFECYCLE_MAX_ISSUES = PHASES["lifecycle"]["maxIssues"]
 MAX_LIFECYCLE_REPORT_BYTES = 12 * 1024 * 1024
+QUALIFICATION_SCOPE = {
+    "type": "qualification", "sourceId": "gazette-part-ii", "jobId": "gazette.refresh",
+    "partition": "regular", "language": "en",
+}
+QUALIFICATION_ID_PATTERN = re.compile(
+    r"^gazette:pii:en:[0-9]{4}-[0-9]{2}-[0-9]{2}:v[1-9][0-9]*:n[1-9][0-9]*:[a-z0-9][a-z0-9-]*$")
+
+
+def qualification_unavailable(reason):
+    return {"schemaVersion": 1, "kind": "native-issue-observation", "complete": False,
+            "scope": QUALIFICATION_SCOPE, "reason": str(reason)[-1000:]}
+
+
+def qualification_observation(storage, database, report, request):
+    """Pin the exact English Part II regular issue and its observed IDs to this occurrence."""
+    try:
+        current = report.get("current")
+        if not isinstance(current, dict) or current.get("complete") is not True:
+            return qualification_unavailable("current phase incomplete or unavailable.")
+        editions = current.get("editions")
+        if not isinstance(editions, list):
+            return qualification_unavailable("current phase did not retain its edition window.")
+        candidates = [item for item in editions if isinstance(item, dict)
+                      and item.get("part") == "II" and item.get("language") == "en"]
+        if len(candidates) != 1:
+            return qualification_unavailable("expected exactly one English Part II current edition.")
+        receipt = candidates[0]
+        try:
+            issue_date = str(receipt["issueDate"])
+            volume = int(receipt["volume"])
+            issue_number = int(receipt["issueNumber"])
+            receipt_count = receipt["recordCount"]
+        except (KeyError, TypeError, ValueError) as error:
+            return qualification_unavailable(f"invalid current edition window: {error}")
+        if (not isinstance(receipt_count, int) or receipt_count < 0
+                or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", issue_date)
+                or volume <= 0 or issue_number <= 0):
+            return qualification_unavailable("invalid current edition window values.")
+        scheduled = request.get("scheduledTime")
+        instance_id = f"gazette-{scheduled}"
+        if type(scheduled) is not int or scheduled <= 0 or request.get("instanceId") != instance_id:
+            return qualification_unavailable("occurrence identity does not match the container request.")
+        with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            if db.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+                return qualification_unavailable("snapshot failed SQLite verification.")
+            row = db.execute("""SELECT part, language, issue_date, volume, issue_number, record_count,
+                  content_sha256, parser_version, imported_at FROM gazette_editions
+                  WHERE part = 'II' AND language = 'en' AND issue_date = ? AND volume = ? AND issue_number = ?""",
+                (issue_date, volume, issue_number)).fetchone()
+            if row is None:
+                return qualification_unavailable("exact Part II English edition row is missing from the snapshot.")
+            observed_ids = [value[0] for value in db.execute(
+                """SELECT id FROM gazette_instruments
+                   WHERE part = 'II' AND language = 'en' AND issue_date = ? AND volume = ? AND issue_number = ?
+                   ORDER BY id""", (issue_date, volume, issue_number))]
+        part, language, stored_date, stored_volume, stored_number, record_count, content_sha256, parser_version, imported_at = row
+        if (part, language, stored_date, stored_volume, stored_number) != ("II", "en", issue_date, volume, issue_number):
+            return qualification_unavailable("snapshot edition row does not match the requested issue window.")
+        if (not isinstance(record_count, int) or record_count != len(observed_ids)
+                or record_count != receipt_count or len(set(observed_ids)) != len(observed_ids)):
+            return qualification_unavailable("snapshot edition count does not reconcile with observed IDs.")
+        prefix = f"gazette:pii:en:{issue_date}:v{volume}:n{issue_number}:"
+        if (not isinstance(content_sha256, str) or not re.fullmatch(r"[a-f0-9]{64}", content_sha256)
+                or not isinstance(parser_version, str) or not parser_version
+                or not isinstance(imported_at, str) or not imported_at
+                or any(not isinstance(value, str) or value != value.lower()
+                       or not value.startswith(prefix) or not QUALIFICATION_ID_PATTERN.fullmatch(value)
+                       for value in observed_ids)):
+            return qualification_unavailable("snapshot edition row or observed IDs failed identity validation.")
+        window = {"volume": volume, "issueNumber": issue_number, "issueDate": issue_date}
+        edition = {"part": "II", "language": "en", "issueDate": issue_date, "volume": volume,
+                   "issueNumber": issue_number, "recordCount": record_count,
+                   "contentSha256": content_sha256, "parserVersion": parser_version, "importedAt": imported_at}
+        observed = {
+            "version": 1, "scope": QUALIFICATION_SCOPE, "window": window,
+            "basis": "native-occurrence", "kind": "observed-id-export",
+            "artifactId": f"gazette-part-ii-en-observed-{scheduled}", "runId": instance_id,
+            "edition": edition, "recordIds": observed_ids,
+        }
+        reference = storage.document("reports", observed)
+        if (not isinstance(reference, dict) or set(reference) != {"key", "sha256", "bytes"}
+                or not isinstance(reference.get("sha256"), str)
+                or reference.get("key") != f"{PREFIX}/reports/{reference['sha256']}.json"
+                or type(reference.get("bytes")) is not int or reference["bytes"] <= 0):
+            return qualification_unavailable("observed export reference is not a content-addressed report document.")
+        return {"schemaVersion": 1, "kind": "native-issue-observation", "complete": True,
+                "scope": QUALIFICATION_SCOPE, "window": window, "basis": "native-occurrence",
+                "runId": instance_id, "observedExport": reference, "edition": edition}
+    except Exception as error:
+        return qualification_unavailable(f"qualification observation failed: {error}")
 
 
 def store_status(database):
@@ -286,6 +376,7 @@ def refresh(request):
             after["feed"][lang][field] < before["feed"][lang][field]
             for lang in ("en", "fr") for field in ("count", "highWater")):
         raise ValueError("The Gazette refresh regressed the change journal.")
+    report["qualification"] = qualification_observation(storage, database, report, request)
     reference = storage.document("reports", report)
     incomplete = [name for name in ("current", "annual") if not report[name]["complete"]]
     if incomplete:

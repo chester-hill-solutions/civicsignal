@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AccessError } from '../access';
 import { RequestInputError } from '../http';
 import type { Env } from '../types';
 import { CommitteeCorpusSearchResponseSchema, type CommitteeLanguage } from '../corpora/committee-corpus';
@@ -11,7 +12,13 @@ import { isGazetteCitationForIssue, isGazetteRecordIdForIssue } from '../corpora
 import { gazetteExtraRecordBelongsToIssue } from '../corpora/gazette-extra';
 import { GazetteSupplementRecordSchema, isVerifiedGazetteSupplementRecord,
   type GazetteSupplementRecord } from '../corpora/gazette-supplement';
-import { defaultFeedCoverage, feedDeadlineMeta, feedRecordSchema, normalizeFeedRecordDates, type FeedCoverage, type FeedRecord } from '../web/policy-file-feed';
+import { billFeedOfficialUrl, billFeedRecordKey, defaultFeedCoverage, feedDeadlineMeta, feedRecordSchema,
+  normalizeFeedRecordDates, type FeedCoverage, type FeedRecord } from '../web/policy-file-feed';
+import { detectLanguage } from '../language';
+import { listParliamentCatalogue, parliamentCatalogueDatabase } from './parliament-catalogue';
+import { keyPattern } from '../corpora/parliament-catalogue';
+import { collectConsultations } from './consultations-feed';
+import { collectFunding } from './funding-feed';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
 /** Live Gazette checking is bounded by an explicit range, never open-ended. */
@@ -601,21 +608,122 @@ function gazetteCoverage(input: GazetteCoverageInput): FeedCoverage {
       + ' Saved Gazette references are shown separately. ' + gazettePartThreeNote };
 }
 
-function boundedFeed(supporting: FeedRecord[], committee: FeedRecord[], hansard: FeedRecord[],
-  gazette: FeedRecord[], limit: number) {
-  const selected = supporting.slice(0, 3);
-  const remaining = Math.max(0, limit - selected.length);
+function boundedFeed(input: {
+  supporting: FeedRecord[]; committee: FeedRecord[]; hansard: FeedRecord[];
+  gazette: FeedRecord[]; bills: FeedRecord[]; funding: FeedRecord[]; consultation: FeedRecord[]; limit: number;
+}) {
+  const { supporting, committee, hansard, gazette, bills, funding, consultation, limit } = input;
+  let billTake = Math.min(bills.length, Math.max(1, Math.floor(limit / 5)));
+  let fundingTake = Math.min(funding.length, Math.max(1, Math.floor(limit / 5)));
+  let consultationTake = Math.min(consultation.length, Math.max(1, Math.floor(limit / 5)));
+  if (billTake + fundingTake > limit) fundingTake = Math.max(0, limit - billTake);
+  if (billTake + fundingTake + consultationTake > limit) {
+    consultationTake = Math.max(0, limit - billTake - fundingTake);
+  }
+  const selected = supporting.slice(0, Math.min(3, Math.max(0, limit - billTake - fundingTake - consultationTake)));
+  const remaining = Math.max(0, limit - billTake - fundingTake - consultationTake - selected.length);
   let gazetteTake = gazette.length ? Math.min(gazette.length, Math.max(3, Math.floor(remaining / 4))) : 0;
   let hansardTake = hansard.length ? Math.min(hansard.length, Math.max(6, Math.floor(remaining / 3))) : 0;
   gazetteTake = Math.min(gazetteTake, remaining - Math.min(hansardTake, remaining));
   hansardTake = Math.min(hansardTake, remaining - gazetteTake);
   let committeeTake = Math.min(committee.length, remaining - hansardTake - gazetteTake);
-  let left = remaining - hansardTake - committeeTake - gazetteTake;
+  let left = Math.max(0, remaining - hansardTake - committeeTake - gazetteTake);
   if (left > 0) { const extra = Math.min(left, hansard.length - hansardTake); hansardTake += extra; left -= extra; }
   if (left > 0) { const extra = Math.min(left, gazette.length - gazetteTake); gazetteTake += extra; left -= extra; }
   if (left > 0) committeeTake += Math.min(left, committee.length - committeeTake);
+  left = Math.max(0, remaining - hansardTake - committeeTake - gazetteTake);
+  if (left > 0) { const extra = Math.min(left, bills.length - billTake); billTake += extra; left -= extra; }
+  if (left > 0) { const extra = Math.min(left, funding.length - fundingTake); fundingTake += extra; left -= extra; }
+  if (left > 0) {
+    const extra = Math.min(left, consultation.length - consultationTake);
+    consultationTake += extra; left -= extra;
+  }
   return [...selected, ...committee.slice(0, committeeTake), ...hansard.slice(0, hansardTake),
-    ...gazette.slice(0, gazetteTake)];
+    ...gazette.slice(0, gazetteTake), ...bills.slice(0, billTake), ...funding.slice(0, fundingTake),
+    ...consultation.slice(0, consultationTake)];
+}
+
+async function searchBills(db: D1Database, { language, term, exclusions }: SearchScope, session: string, limit: number) {
+  const catalogue = await listParliamentCatalogue(db, 'bills', { session, language, query: term, limit, offset: 0 });
+  const records: FeedRecord[] = [];
+  const label = language === 'fr' ? 'Projet de loi' : 'Bill';
+  const phrase = normalizeForSearch(term);
+  const excludedPhrases = exclusions.map(normalizeForSearch).filter(Boolean);
+  let hidden = 0;
+  let invalid = 0;
+  for (const item of catalogue.items) {
+    const { key, title, url, date, details } = item;
+    // The catalogue builder uses the title as the summary/status fallback when
+    // LEGISinfo did not supply a status. It is not a source-stated status.
+    if (item.language !== language || !keyPattern('bills').test(key) || url !== billFeedOfficialUrl(session, key, language)
+      || details.kind !== 'bill' || !details.status.trim() || details.status.trim() === title) {
+      invalid += 1;
+      continue;
+    }
+    const haystack = normalizeForSearch([key, title, details.status].join(' '));
+    if (!haystack.includes(phrase)) continue;
+    if (excludedPhrases.some(exclusion => haystack.includes(exclusion))) {
+      hidden += 1;
+      continue;
+    }
+    records.push({
+      recordKey: billFeedRecordKey(session, key, language), source: 'bill', kind: 'bill', title,
+      meta: { type: label, language, officialUrl: url, date: date ?? undefined },
+      bill: { session, key, legisInfoId: details.legisInfoId, status: details.status, firstReadingDate: date },
+      matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
+      reader: { path: '', contentState: 'metadata-only' },
+    });
+  }
+  return { records, hidden, invalid, observedAt: catalogue.coverage.observedAt };
+}
+
+async function collectBills(env: Env, terms: SearchScope[], query: ReturnType<typeof parseQuery>) {
+  const records: FeedRecord[] = [];
+  const db = parliamentCatalogueDatabase(env);
+  const notes: string[] = [];
+  let hidden = 0;
+  let state: FeedCoverage['state'] = 'not-covered';
+  if (env.PARLIAMENT_CATALOGUE_PREVIEW !== 'on') notes.push('The retained LEGISinfo catalogue preview is disabled.');
+  else if (!db) {
+    state = 'unavailable';
+    notes.push('Retained LEGISinfo catalogue storage is unavailable.');
+  } else if (!terms.length) notes.push('The retained LEGISinfo catalogue was not searched: no watch term supplied.');
+  else {
+    const scopes = [...terms].sort((a, b) => Number(b.language === query.language) - Number(a.language === query.language));
+    const results = await Promise.allSettled(scopes.map(scope => searchBills(db, scope, query.session, query.limit)));
+    let searched = false;
+    for (const [index, result] of results.entries()) {
+      const language = scopes[index]?.language.toUpperCase() ?? '';
+      if (result.status === 'fulfilled') {
+        const { hidden: excluded, invalid, observedAt } = result.value;
+        hidden += excluded;
+        state = 'partial';
+        searched = true;
+        notes.push(`${language}: retained snapshot observed ${observedAt.slice(0, 10)}.`
+          + (invalid ? ' Some candidate editions lacked valid bill metadata.' : ''));
+      } else if (result.reason instanceof AccessError && result.reason.code === 'UNSUPPORTED_COVERAGE') {
+        notes.push(`${language}: no retained inventory.`);
+      } else {
+        if (state !== 'partial') state = 'unavailable';
+        notes.push(`${language}: retained snapshot could not be read.`);
+      }
+    }
+    // Interleave matched editions so one language cannot consume the bill budget.
+    for (let index = 0; index < query.limit; index += 1) {
+      for (const result of results) {
+        const record = result.status === 'fulfilled' ? result.value.records[index] : undefined;
+        if (record) records.push(record);
+      }
+    }
+    if (searched) {
+      notes.unshift(`LEGISinfo session ${query.session}, bounded exact-term search of retained bill metadata only.`);
+      notes.push('No live status check or exhaustive monitoring.');
+    } else {
+      notes.push('No retained LEGISinfo snapshot was searched for this request.');
+    }
+  }
+  const coverage: FeedCoverage = { source: 'bill', state, note: notes.join(' ') };
+  return { records, hidden, coverage };
 }
 
 async function searchRecords({ db, scope, limit, session, seen, committees }: {
@@ -832,7 +940,11 @@ function feedTerms(query: ReturnType<typeof parseQuery>) {
   if (query.termFr) terms.push({ language: 'fr', term: query.termFr, exclusions: splitExclusions(query.exclusionsFr) });
   if (!terms.length && query.question) {
     const words = query.question.split(/\s+/u).filter(word => word.length >= 4).slice(0, 4).join(' ');
-    if (words) terms.push({ language: query.language, term: words, exclusions: [] });
+    if (words) {
+      const language = detectLanguage(query.question);
+      const exclusions = language === 'fr' ? query.exclusionsFr : query.exclusionsEn;
+      terms.push({ language, term: words, exclusions: splitExclusions(exclusions) });
+    }
   }
   return terms;
 }
@@ -879,6 +991,11 @@ function previewDatabases(env: Env) {
   };
 }
 
+function applyPreviewCoverage(coverage: FeedCoverage[], updates: FeedCoverage[]) {
+  const bySource = new Map(updates.map(update => [update.source, update]));
+  return coverage.map(item => bySource.get(item.source) ?? item);
+}
+
 function initialFeedCoverage(input: {
   hansard: HansardRange | null; gazetteEnabled: boolean;
   gazetteRange?: { since: string; until: string };
@@ -904,13 +1021,21 @@ export function prepareWorkspaceFeed(url: URL) {
       ? { since: query.gazetteSince, until: query.gazetteUntil } : undefined;
     const hansard = hansardDb ? await hansardRange(hansardDb) : null;
     let coverage = initialFeedCoverage({ hansard, gazetteEnabled: Boolean(gazetteDb), gazetteRange });
-    if (!committeeDb && !hansardDb && !gazetteDb) return { records: [], coverage, hiddenExclusionCount: 0, checkedAt: null };
     const terms = feedTerms(query);
+    const bills = await collectBills(env, terms, query);
+    const funding = await collectFunding(env, terms);
+    const consultations = await collectConsultations(env, terms);
+    coverage = applyPreviewCoverage(coverage, [bills.coverage, funding.coverage, consultations.coverage]);
+    const matchedPreview = [bills.coverage, funding.coverage, consultations.coverage]
+      .some(item => item.state === 'partial');
+    if (!committeeDb && !hansardDb && !gazetteDb && !matchedPreview) {
+      return { records: [], coverage, hiddenExclusionCount: 0, checkedAt: null };
+    }
     const committeeRecords: FeedRecord[] = [];
     const hansardRecords: FeedRecord[] = [];
     const seen = new Set<string>();
     const committeeIds = new Set<string>();
-    let hiddenExclusionCount = 0;
+    let hiddenExclusionCount = bills.hidden + funding.hidden + consultations.hidden;
     for (const scope of terms) {
       if (committeeDb) {
         const result = await searchRecords({ db: committeeDb, scope, limit: query.limit, session: query.session, seen, committees: committeeIds });
@@ -929,8 +1054,15 @@ export function prepareWorkspaceFeed(url: URL) {
     if (gazetteDb && gazetteRange) {
       coverage = withGazetteCheckedCoverage(coverage, { range: gazetteRange, terms, result: gazetteResult });
     }
-    const supporting = committeeDb ? await supportingRecords(committeeDb, committeeIds, query.session, query.language) : [];
-    const records = boundedFeed(supporting, committeeRecords, hansardRecords, gazetteResult?.records ?? [], query.limit)
+    const supporting: FeedRecord[] = [];
+    if (committeeDb) {
+      for (const language of new Set(terms.map(scope => scope.language))) {
+        supporting.push(...await supportingRecords(committeeDb, committeeIds, query.session, language));
+      }
+    }
+    const records = boundedFeed({ supporting, committee: committeeRecords, hansard: hansardRecords,
+      gazette: gazetteResult?.records ?? [], bills: bills.records, funding: funding.records,
+      consultation: consultations.records, limit: query.limit })
       .map(normalizeFeedRecordDates);
     coverage = withCommitteeCoverage(coverage, records);
     return { records, coverage, hiddenExclusionCount, checkedAt: new Date().toISOString() };

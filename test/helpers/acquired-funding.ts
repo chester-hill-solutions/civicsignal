@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { FundingInventory, type FundingSource } from '../../src/corpora/funding';
+import { fundingMetadataSearchText } from '../../src/corpora/funding-publication';
 import { normalizeForSearch } from '../../src/text';
 
 export const baselineFundingRevisions = {
@@ -26,8 +27,6 @@ export function acquiredFunding(path: string, source: FundingSource) {
 
 export function archivedFundingSearch(inventory: FundingInventory, language: 'en' | 'fr', query: string) {
   const needle = normalizeForSearch(query);
-  return inventory.records.filter(record => record.language === language && normalizeForSearch(
-    [record.title, record.id, record.statusText, ...record.sections.flatMap(section => [section.heading, section.text])]
-      .filter(Boolean).join(' '),
-  ).includes(needle));
+  return inventory.records.filter(record => record.language === language
+    && fundingMetadataSearchText(record).includes(needle));
 }

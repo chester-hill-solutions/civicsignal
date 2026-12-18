@@ -51,7 +51,7 @@ describe('commercial gate registry', () => {
   });
 
   it('evaluates kill switch, workspace state, allowlist, override, then plan', () => {
-    const paid = featureKeys.find(key => !featureRegistry[key].plans.free);
+    const paid = featureKeys.find(key => featureRegistry[key].plans.free === false && featureRegistry[key].plans.metered === true);
     if (!paid) throw new Error('expected a paid feature');
     const paidConfig = { ...config, plan: 'free' as const };
     expect(evaluateFeature(paid, paidConfig, actor)).toMatchObject({ allowed: false, denial: 'plan_upgrade_required', source: 'plan' });
@@ -111,12 +111,13 @@ describe('feature middleware', () => {
   });
 
   it('blocks every Phase 0 mutation key when denied and allows the staff workspace', async () => {
-    const keys = ['workspace.setup', 'workspace.drafts', 'workspace.provision_watch', 'workspace.gazette_watch',
+    const keys = ['workspace.setup', 'workspace.drafts', 'workspace.provision_watch',
       'workspace.brief', 'workspace.members'] as const;
     const context = new RouterContextProvider();
     const allowed = gate();
     context.set(workspaceGateContext, allowed);
     for (const key of keys) expect(() => requireFeature(context, key)).not.toThrow();
+    expect(featureState(context, 'workspace.gazette_watch')).toMatchObject({ allowed: false });
     const denied = gate({ features: Object.fromEntries(keys.map(key => [key,
       { allowed: false, denial: 'feature_unavailable', source: 'kill-switch' }])) as never });
     context.set(workspaceGateContext, denied);
@@ -159,14 +160,14 @@ describe('workspace scope middleware', () => {
     }
   });
 
-  it('attaches one resolved workspace gate to the context', async () => {
+  it('fails closed when the runtime settings database is unavailable', async () => {
     const context = new RouterContextProvider();
     const session: WorkspaceSession = { userId: 'user', headers: new Headers(), database: {} as D1Database,
       access: { requireWorkspace: async () => ({ id: 'ws', name: 'Workspace', role: 'owner', canManageMembers: true, canWritePolicy: true }) } as never };
     context.set(workspaceSessionContext, session);
     context.set(appEnv, {} as AppEnv);
-    await workspaceScopeMiddleware({ context, request: request(), params: { workspaceId: 'ws' } } as never);
-    expect(context.get(workspaceGateContext)).toMatchObject({ workspaceId: 'ws', plan: 'free' });
-    expect(featureState(context, 'workspace.core')).toMatchObject({ allowed: true });
+    await expect(workspaceScopeMiddleware({ context, request: request(), params: { workspaceId: 'ws' } } as never))
+      .rejects.toMatchObject({ status: 503 });
+    expect(context.get(workspaceGateContext)).toBeNull();
   });
 });

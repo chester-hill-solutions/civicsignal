@@ -87,17 +87,26 @@ it.skipIf(process.env.CIVICSIGNAL_WORKERD_TESTS !== '1')('searches normalized fu
     const headers = { Authorization: `Bearer ${key.rawKey}` };
     const search = await mf.dispatchFetch(searchUrl, { headers });
     expect(search.status).toBe(200);
-    expect(FundingSearchResponse.parse(await search.json())).toMatchObject({ revision: 'catalogue-r1', items: [{
-      id: edition.id, language: 'fr', revision: 'edition-r1', match: { section: 'eligibility', heading: 'Admissibilité',
-        snippet: expect.stringContaining('L’équipement'), url: section.url },
-    }] });
+    const searchBody = await search.json();
+    const parsedSearch = FundingSearchResponse.parse(searchBody);
+    expect(parsedSearch).toMatchObject({ observedAt, revision: 'catalogue-r1',
+      rights: { metadataOnly: true, nonCommercialOnly: true, commercialUse: 'not-approved' },
+      items: [{ id: edition.id, language: 'fr', revision: 'edition-r1', title: edition.title,
+        url: edition.url, status: 'open', statusText: null, availability: 'published' }] });
+    expect(parsedSearch.items[0]).not.toHaveProperty('match');
+    expect(parsedSearch.items[0]).not.toHaveProperty('sections');
+    expect(JSON.stringify(searchBody)).not.toContain('Le programme est évalué');
     const history = await mf.dispatchFetch(`https://local.invalid/api/funding-programs/${edition.id}/versions?language=fr`, { headers });
     expect(history.status).toBe(200);
-    expect(FundingVersionsResponse.parse(await history.json())).toMatchObject({ revision: 'catalogue-r1',
-      items: [{ revision: 'edition-r1', event: 'added' }] });
+    const historyBody = await history.json();
+    expect(FundingVersionsResponse.parse(historyBody)).toMatchObject({ observedAt, revision: 'catalogue-r1',
+      rights: { metadataOnly: true }, items: [{ revision: 'edition-r1', event: 'added',
+        edition: { title: edition.title } }] });
+    expect(JSON.stringify(historyBody)).not.toContain('Le programme est évalué');
     const coverage = await mf.dispatchFetch('https://local.invalid/api/funding-programs/coverage?source=nserc', { headers });
     expect(coverage.status).toBe(200);
-    expect(await coverage.json()).toMatchObject({ observedAt, revision: 'catalogue-r1' });
+    expect(await coverage.json()).toMatchObject({ observedAt, revision: 'catalogue-r1',
+      rights: { metadataOnly: true, nonCommercialOnly: true } });
     expect((await mf.dispatchFetch(searchUrl, { headers })).status).toBe(429);
   } finally {
     await mf.dispose();

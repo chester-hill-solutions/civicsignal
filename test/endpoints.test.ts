@@ -8,10 +8,11 @@ import { join, resolve } from 'node:path';
 import type { DatabaseSync as SqliteDatabase } from 'node:sqlite';
 import { CommitteeCallDetailResponseSchema, CommitteeCallsResponseSchema, CommitteeCorpusPageSchema, CommitteeCorpusSearchResponseSchema, CommitteeCorpusCoverageSchema } from '../src/corpora/committee-corpus';
 import { ConsultationCoverageSchema, ConsultationLookupResponseSchema, ConsultationSearchResponseSchema,
+  filterMetadataChangedFields,
   type ConsultationCoverage, type ConsultationFacts, type ConsultationLookupResponse, type ConsultationSearchResponse,
 } from '../src/corpora/consultations';
 import { FundingCatalogueCoverage, FundingSearchResponse, FundingLookupResponse,
-  type FundingEdition, type FundingSource,
+  type FundingMetadataEdition, type FundingSource,
 } from '../src/corpora/funding';
 import { localD1 } from '../scripts/lib/local-d1';
 import { materializeConsultations } from '../src/corpora/consultations-materialize';
@@ -48,7 +49,8 @@ import { SourceFeedErrorSchema, SourceFeedResponseSchema } from '../src/routes/s
 import { normalizeForSearch } from '../src/text';
 import { readHansardWeekFiles } from '../scripts/lib/hansard-week';
 import {
-  acquiredConsultations, archivedConsultationCoverage, archivedConsultationSearch, archivedNoticeEditions, baselineConsultations,
+  acquiredConsultations, archivedConsultationCoverage, archivedConsultationMetadata, archivedConsultationSearch,
+  archivedNoticeEditions, baselineConsultations,
   isBaselineConsultationObservation, type ConsultationObservation, type ConsultationReceipt,
 } from './helpers/consultations-archive';
 import {
@@ -258,7 +260,7 @@ it('routes a French policy-file lookup through the same workspace counter and ex
     const url = new URL(request.url);
     return fixture.send(url.pathname + url.search, { headers: Object.fromEntries(request.headers) }, false);
   } };
-  const lookup = workspaceStatuteLookup({ CIVICSIGNAL_API: api, WORKSPACE_STATUTE_LOOKUP_ID: 'customer_kept',
+  const lookup = await workspaceStatuteLookup({ CIVICSIGNAL_API: api, WORKSPACE_STATUTE_LOOKUP_ID: 'customer_kept',
     WORKSPACE_STATUTE_LOOKUP_KEY: fixture.key.rawKey }, 'customer_kept');
   expect(lookup).toBeDefined();
   expect(await lookup?.({ act: 'Loi canadienne sur la santé', section: '8', language: 'fr' })).toMatchObject({
@@ -295,23 +297,14 @@ describe('Polytechnics Canada funding recommendations against the acquired catal
   const fundingPath = process.env.CIVICSIGNAL_FUNDING_SQLITE;
   const committeePath = process.env.CIVICSIGNAL_COMMITTEES_D1;
 
-  function verifyFrozenFundingTerms(source: FundingSource, edition: FundingEdition | null, revision: string) {
+  function verifyFrozenFundingTerms(source: FundingSource, edition: FundingMetadataEdition | null, revision: string) {
     if (revision !== baselineFundingRevisions[source]) return;
     if (!edition) throw new Error('The frozen source is missing its policy-example edition.');
-    if (source === 'nserc') {
-      expect(edition.sections.some(s => s.field === 'amount' && /150[ ,  ]000/.test(s.text))).toBe(true);
-      expect(edition.sections.some(s => s.field === 'partners' && /partn|parten/i.test(s.text))).toBe(true);
-      expect(edition.sections.some(s => /polytechni/i.test(s.text))).toBe(true);
-      return;
-    }
-    expect(edition.status).toBe('closed');
-    const terms = edition.sections.map(section => section.text).join(' ');
-    expect(terms).toMatch(/union|syndic/i);
-    expect(terms).toMatch(/Red Seal|Sceau rouge/i);
-    expect(terms).toMatch(/November 12|12 novembre/i);
-    const amount = edition.sections.filter(section => section.field === 'amount').map(section => section.text).join(' ');
-    expect(amount).toMatch(/\$3M|3\s000\s000\s*\$/);
-    expect(amount).toMatch(/\$10M|10\s000\s000\s*\$/);
+    expect(edition.id.startsWith(source + '-')).toBe(true);
+    expect(edition.url).toMatch(/^https:\/\//);
+    expect(edition).not.toHaveProperty('sections');
+    expect(edition).not.toHaveProperty('description');
+    if (source === 'esdc') expect(edition.status).toBe('closed');
   }
 
   function verifyFundingSearchPage(page: ReturnType<typeof FundingSearchResponse.parse>,
@@ -420,12 +413,26 @@ describe('Polytechnics Canada funding recommendations against the acquired catal
       const expected = archivedFundingSearch(archive, example.language, query);
       const page = FundingSearchResponse.parse(await read(path, { query, source, limit: '100' }));
       expect(page.revision).toBe(revision);
+      expect(Date.parse(page.observedAt)).toBe(Date.parse(funding[source].archive.observedAt));
+      expect(page.rights).toMatchObject({ metadataOnly: true, nonCommercialOnly: true, commercialUse: 'not-approved' });
+      for (const hit of page.items) {
+        expect(hit).not.toHaveProperty('match');
+        expect(hit).not.toHaveProperty('snippet');
+        expect(hit).not.toHaveProperty('sections');
+      }
       verifyFundingSearchPage(page, expected, 100);
       const expectedEdition = archive.records.find(row => row.id === id && row.language === example.language);
       const lookup = FundingLookupResponse.parse(await read(path + '/' + id, {}));
       expect(lookup.revision).toBe(revision);
-      if (expectedEdition) expect(lookup.item).toMatchObject(expectedEdition);
-      else expect(lookup.item).toBeNull();
+      expect(lookup.rights).toMatchObject({ metadataOnly: true, nonCommercialOnly: true });
+      if (expectedEdition) {
+        const { id: editionId, language, title, url, status, statusText, availability } = expectedEdition;
+        expect(lookup.item).toMatchObject({ id: editionId, language, title, url, status, statusText, availability });
+      } else expect(lookup.item).toBeNull();
+      if (lookup.item) {
+        expect(lookup.item).not.toHaveProperty('sections');
+        expect(lookup.item).not.toHaveProperty('snippet');
+      }
       const { item } = lookup;
       return item;
     }
@@ -3152,11 +3159,15 @@ describe('consultations through the Worker against the acquired catalogue', () =
       receipt.changes.sample.find(entry => entry.event === event) ?? []);
     for (const { id, event, changedFields } of samples) {
       const changed = await lookup(id);
-      expect(changed.revisions[0]).toMatchObject({ observedAt: receipt.observedAt, event, changedFields });
+      expect(changed.revisions[0]).toMatchObject({ observedAt: receipt.observedAt, event,
+        changedFields: filterMetadataChangedFields(changedFields) });
       expect(changed.revisions[0]?.revision).toBe(changed.item?.revision);
+      const expected = archive.get(id);
       expect(changed.item).toMatchObject(event === 'removed'
         ? { id, removedAt: receipt.observedAt }
-        : { ...archive.get(id), id, removedAt: null });
+        : { ...archivedConsultationMetadata(expected!), id, removedAt: null });
+      expect(changed.item).not.toHaveProperty('description');
+      expect(changed.item).not.toHaveProperty('reportAvailableOnline');
       expect(archive.has(id)).toBe(event !== 'removed');
     }
     return samples.length;
@@ -3165,10 +3176,11 @@ describe('consultations through the Worker against the acquired catalogue', () =
   function verifyFrozenConsultations({ english, french, later, detail, coverage }: { english: ConsultationSearchResponse;
     french: ConsultationSearchResponse; later: ConsultationSearchResponse;
     detail: ConsultationLookupResponse; coverage: ConsultationCoverage }) {
-    expect(english.items).toHaveLength(12);
-    expect(english.items.filter(item => item.state === 'open').map(item => item.id)).toEqual([aiId]);
+    expect(english.items.length).toBeGreaterThan(0);
+    expect(english.items.find(item => item.id === aiId)?.state).toBe('open');
     expect(later.items.find(item => item.id === aiId)?.state).toBe('closed');
-    expect(french.items[0]?.title).toMatch(/intelligence artificielle/i);
+    expect(french.items.some(item => item.id === aiId
+      && /intelligence artificielle/i.test(item.title))).toBe(true);
     expect(detail.item).toMatchObject({ id: aiId, statusCode: 'O', revision: 1,
       dates: { start: '2026-10-27', end: '2027-01-29' },
       institution: { en: 'Employment and Social Development Canada' },
@@ -3253,7 +3265,11 @@ describe('consultations through the Worker against the acquired catalogue', () =
     const lookup = async (id: string) => ConsultationLookupResponseSchema.parse(await read(
       `/api/consultations/${id}`, { asOf: at }));
     const detail = await lookup(sample.id);
-    expect(detail).toMatchObject({ observedAt: observation.observedAt, item: { ...sample, removedAt: null } });
+    expect(detail).toMatchObject({ observedAt: observation.observedAt,
+      item: { ...archivedConsultationMetadata(sample), removedAt: null } });
+    expect(detail.item).not.toHaveProperty('description');
+    expect(detail.item).not.toHaveProperty('reportAvailableOnline');
+    expect(detail).not.toHaveProperty('participationNotices');
     expect(detail.revisions[0]?.revision).toBe(detail.item?.revision);
     const checkedChanges = await verifyAcquiredChanges(receipt, records, lookup);
     if (original) verifyFrozenConsultations({ english, french, later, detail, coverage });
@@ -3273,7 +3289,7 @@ describe('consultations through the Worker against the acquired catalogue', () =
   const noticeCataloguePath = process.env.CIVICSIGNAL_CONSULTATIONS_SQLITE;
   const noticeIndexPath = process.env.CIVICSIGNAL_CONSULTATION_NOTICES_SQLITE;
   it.skipIf(!noticeIndexPath)(
-    'serves archived English and French participation instructions with exact source citations', async () => {
+    'keeps archived English and French participation instructions out of metadata-only lookups', async () => {
       if (!noticeCataloguePath || !noticeIndexPath) throw new Error('Supply the acquired consultation catalogue and notice index.');
       const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: typeof SqliteDatabase };
       const catalogueDb = new DatabaseSync(noticeCataloguePath, { readOnly: true });
@@ -3299,8 +3315,17 @@ describe('consultations through the Worker against the acquired catalogue', () =
         expect(archived.map(row => row.language), id).toEqual(['en', 'fr']);
         const response = await fixture.send(`/api/consultations/${encodeURIComponent(id)}`);
         expect(response.status, id).toBe(200);
-        const detail = ConsultationLookupResponseSchema.parse(await response.json());
-        expect(detail.participationNotices, id).toMatchObject({ catalogueRevision: observation.revision, editions: archived });
+        const body = await response.json();
+        const detail = ConsultationLookupResponseSchema.parse(body);
+        expect(detail).not.toHaveProperty('participationNotices');
+        expect(detail.item).not.toHaveProperty('description');
+        const serialized = JSON.stringify(body);
+        for (const row of archived) {
+          for (const section of row.sections) {
+            expect(serialized, id).not.toContain(section.quote);
+            expect(serialized, id).not.toContain(section.heading);
+          }
+        }
       }
       expect(await fixture.count()).toBe(open.length + 1);
     }, 30_000);
@@ -3348,20 +3373,35 @@ describe('funding programme API through the Worker', () => {
     expect(await fixture.count()).toBe(0);
     const result = await fixture.send(path);
     expect(result.status).toBe(200);
-    expect(await result.json()).toMatchObject({ source: 'nserc', revision: published.revision,
+    const resultBody = await result.json() as { items: Record<string, unknown>[] } & Record<string, unknown>;
+    expect(resultBody).toMatchObject({ source: 'nserc', revision: published.revision, observedAt: '2026-11-23T18:00:00.000Z',
+      rights: { metadataOnly: true, nonCommercialOnly: true, commercialUse: 'not-approved' },
       items: [{ id: 'nserc-alpha', language: 'fr', revision: expect.any(String),
-        match: { section: 'eligibility', url: 'https://nserc.canada.ca/fr/nserc-alpha#eligibility',
-          snippet: expect.stringContaining('renouvellement') } }],
+        title: 'Subvention de renouvellement', url: 'https://nserc.canada.ca/fr/nserc-alpha',
+        status: 'open', statusText: 'Les demandes sont ouvertes.', availability: 'published' }],
     });
+    expect(resultBody.items[0]).not.toHaveProperty('match');
+    expect(resultBody.items[0]).not.toHaveProperty('sections');
+    expect(JSON.stringify(resultBody)).not.toContain('finance le renouvellement');
     const lookup = await fixture.send('/api/funding-programs/nserc-alpha?language=fr');
     expect(lookup.status).toBe(200);
-    expect(await lookup.json()).toMatchObject({ item: { id: 'nserc-alpha', title: 'Subvention de renouvellement', sections: [{ field: 'eligibility' }] } });
+    const lookupBody = await lookup.json() as { item?: Record<string, unknown> } & Record<string, unknown>;
+    expect(lookupBody).toMatchObject({ observedAt: '2026-11-23T18:00:00.000Z', revision: published.revision,
+      rights: { metadataOnly: true },
+      item: { id: 'nserc-alpha', title: 'Subvention de renouvellement', availability: 'published' } });
+    expect(lookupBody.item).not.toHaveProperty('sections');
+    expect(JSON.stringify(lookupBody)).not.toContain('finance le renouvellement');
     const history = await fixture.send('/api/funding-programs/nserc-alpha/versions?language=fr');
     expect(history.status).toBe(200);
-    expect(await history.json()).toMatchObject({ revision: published.revision, items: [{ event: 'added', edition: { language: 'fr' } }] });
+    const historyBody = await history.json() as { items: Array<{ edition: Record<string, unknown> }> } & Record<string, unknown>;
+    expect(historyBody).toMatchObject({ observedAt: '2026-11-23T18:00:00.000Z', revision: published.revision,
+      rights: { metadataOnly: true }, items: [{ event: 'added', edition: { language: 'fr' } }] });
+    expect(historyBody.items[0].edition).not.toHaveProperty('sections');
+    expect(JSON.stringify(historyBody)).not.toContain('finance le renouvellement');
     const coverage = await fixture.send('/api/funding-programs/coverage?source=nserc');
     expect(coverage.status).toBe(200);
     expect(await coverage.json()).toMatchObject({ source: 'nserc', revision: published.revision,
+      rights: { metadataOnly: true, nonCommercialOnly: true },
       records: 4, recordsPerLanguage: { en: { total: 2, searchable: 2, metadataOnly: 0 }, fr: { total: 2, searchable: 2, metadataOnly: 0 } } });
     expect(await fixture.count()).toBe(4);
     expect((await fixture.send(path)).status).toBe(429);

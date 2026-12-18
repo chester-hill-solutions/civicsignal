@@ -41,10 +41,21 @@ export const FundingInventory = z.strictObject({
   }
 });
 
+export const FundingRights = z.strictObject({
+  attribution: z.string().trim().min(1),
+  licence: z.string().trim().min(1),
+  licenceUrl: httpsUrl,
+  conditions: z.array(z.string().trim().min(1)).min(1),
+  metadataOnly: z.literal(true),
+  nonCommercialOnly: z.literal(true),
+  commercialUse: z.literal('not-approved'),
+});
+
 export const FundingCatalogueCoverage = z.strictObject({
   source: FundingSource,
   observedAt: z.iso.datetime({ offset: true }),
   revision: z.string().min(1),
+  rights: FundingRights,
   indexes: z.strictObject({ en: httpsUrl, fr: httpsUrl }),
   gaps: FundingGap.array(),
   records: z.number().int().nonnegative(),
@@ -54,43 +65,61 @@ export const FundingCatalogueCoverage = z.strictObject({
   }),
 });
 
-export const FundingMatch = z.strictObject({
-  section: FundingSectionField,
-  heading: z.string(),
-  snippet: z.string(),
+/** Public D-08 metadata-only edition: no sections, programme terms, snippets or excerpts. */
+export const FundingMetadataEdition = z.strictObject({
+  id: FundingEdition.shape.id,
+  revision: z.string().min(1).optional(),
+  language: FundingLanguage,
+  title: FundingEdition.shape.title,
   url: httpsUrl,
+  status: FundingStatus,
+  statusText: z.string().nullable(),
+  availability: FundingAvailability,
 });
 export const FundingSearchHit = z.strictObject({
-  id: FundingEdition.shape.id, revision: z.string().min(1), language: FundingLanguage,
-  title: FundingEdition.shape.title, url: FundingEdition.shape.url, status: FundingStatus,
-  statusText: z.string().nullable(), availability: FundingAvailability, match: FundingMatch,
+  id: FundingMetadataEdition.shape.id,
+  revision: z.string().min(1),
+  language: FundingLanguage,
+  title: FundingMetadataEdition.shape.title,
+  url: httpsUrl,
+  status: FundingStatus,
+  statusText: z.string().nullable(),
+  availability: FundingAvailability,
 });
 export const FundingSearchResponse = z.strictObject({
   source: FundingSource,
+  observedAt: z.iso.datetime({ offset: true }),
   revision: z.string().min(1),
+  rights: FundingRights,
   items: FundingSearchHit.array(),
   nextOffset: z.number().int().nonnegative().nullable(),
 });
 export const FundingLookupResponse = z.strictObject({
   source: FundingSource,
+  observedAt: z.iso.datetime({ offset: true }),
   revision: z.string().min(1),
-  item: FundingEdition.nullable(),
+  rights: FundingRights,
+  item: FundingMetadataEdition.nullable(),
 });
 export const FundingVersion = z.strictObject({
   observedAt: z.iso.datetime({ offset: true }),
   revision: z.string().min(1),
   event: z.enum(['added', 'changed', 'removed']),
-  edition: FundingEdition,
+  edition: FundingMetadataEdition,
 });
 export const FundingVersionsResponse = z.strictObject({
   source: FundingSource,
-  id: FundingEdition.shape.id,
+  id: FundingMetadataEdition.shape.id,
   language: FundingLanguage,
+  observedAt: z.iso.datetime({ offset: true }),
   revision: z.string().min(1),
+  rights: FundingRights,
   items: FundingVersion.array(),
   nextOffset: z.number().int().nonnegative().nullable(),
 });
 
 export type FundingEdition = z.infer<typeof FundingEdition>;
+export type FundingMetadataEdition = z.infer<typeof FundingMetadataEdition>;
+export type FundingRights = z.infer<typeof FundingRights>;
 export type FundingSource = z.infer<typeof FundingSource>;
 export type FundingInventory = z.infer<typeof FundingInventory>;

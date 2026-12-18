@@ -11,13 +11,15 @@ export type { CreatedPolicyFileShare, PolicyFileShare } from './policy-file-shar
 
 type FileActor = { workspaceId: string; userId: string; fileId: string };
 type ShareOptions = { now?: () => number };
-export type ShareResolution =
-  | { state: 'ok'; share: { id: string; expiresAt: number }; workspaceId: string; fileId: string;
-      record: Awaited<ReturnType<ReturnType<typeof createPolicyFiles>['read']>> }
-  | { state: 'expired'; expiresAt: number }
+type ShareMetadata = { share: { id: string; expiresAt: number }; workspaceId: string; fileId: string };
+type ShareFailure = { state: 'expired'; expiresAt: number }
   | { state: 'revoked' }
   | { state: 'invalid' }
   | { state: 'not-entitled' };
+export type ShareMetadataResolution = ({ state: 'ok' } & ShareMetadata) | ShareFailure;
+export type ShareResolution = ({ state: 'ok' } & ShareMetadata & {
+  record: Awaited<ReturnType<ReturnType<typeof createPolicyFiles>['read']>>;
+}) | ShareFailure;
 
 type ShareRow = {
   id: string; createdBy: string | null; createdById: string | null; createdAt: number; expiresAt: number;
@@ -27,6 +29,11 @@ const readable = allowedPolicyFileMember('workspace.read');
 const writable = `${readable} AND ${allowedPolicyFileMember('workspace.policy.write')}`;
 const actorArgs = ({ workspaceId, userId, fileId }: FileActor) => [workspaceId, userId, fileId] as const;
 const dayMs = 24 * 60 * 60 * 1000;
+
+function expectedEntitlementFailure(error: unknown) {
+  return (error instanceof PolicyFileError && error.code === 'not-found')
+    || (error instanceof WorkspaceAccessError && (error.code === 'not-found' || error.code === 'forbidden'));
+}
 
 function shareToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -65,7 +72,6 @@ export function createPolicyFileShares(database: D1Database, options: ShareOptio
   async function list(actor: FileActor): Promise<PolicyFileShare[]> {
     const { workspace } = await files.readFile(actor);
     const at = now();
-    const manager = workspace.role === 'owner' || workspace.role === 'admin';
     const { results } = await database.prepare(`SELECT share.id, share.created_by AS createdById, COALESCE(u.name, u.email) AS createdBy,
         share.created_at AS createdAt, share.expires_at AS expiresAt, share.revoked_at AS revokedAt,
         (SELECT count(*) FROM policy_file_share_access access
@@ -75,7 +81,7 @@ export function createPolicyFileShares(database: D1Database, options: ShareOptio
       WHERE share.workspace_id = ?1 AND share.file_id = ?3 AND ${readable}
       ORDER BY share.created_at DESC, share.id`).bind(...actorArgs(actor)).all<ShareRow>();
     return results.map(row => toShare(row, at,
-      workspace.canWritePolicy && row.revokedAt === null && (manager || row.createdById === actor.userId)));
+      workspace.canWritePolicy && row.revokedAt === null && (workspace.canManageMembers || row.createdById === actor.userId)));
   }
 
   async function create(actor: FileActor, input: unknown): Promise<CreatedPolicyFileShare> {
@@ -112,7 +118,10 @@ export function createPolicyFileShares(database: D1Database, options: ShareOptio
         AND (created_by = ?2 OR EXISTS (
           SELECT 1 FROM workspace_member AS member
           WHERE member.workspace_id = ?1 AND member.user_id = ?2
-            AND member.role_id IN ('owner', 'admin')))`)
+            AND COALESCE((SELECT permission.allowed FROM workspace_feature_permission AS permission
+              WHERE permission.role_id = member.role_id AND permission.feature_id = 'workspace.members.manage'
+                AND (permission.workspace_id = member.workspace_id OR permission.workspace_id IS NULL)
+              ORDER BY permission.workspace_id IS NULL LIMIT 1), 0) = 1))`)
       .bind(...actorArgs(actor), actor.shareId, at).run();
     if (result.meta.changes > 0) return true;
     // Distinguish a share the actor may not revoke (forbidden) from a missing one.
@@ -124,7 +133,7 @@ export function createPolicyFileShares(database: D1Database, options: ShareOptio
     throw new PolicyFileError('not-found');
   }
 
-  async function resolve(token: string, userId: string): Promise<ShareResolution> {
+  async function resolveMetadata(token: string, userId: string): Promise<ShareMetadataResolution> {
     if (!policyFileShareTokenSchema.safeParse(token).success) return { state: 'invalid' };
     const at = now();
     const share = await database.prepare(`SELECT workspace_id AS workspaceId, file_id AS fileId, id,
@@ -133,32 +142,49 @@ export function createPolicyFileShares(database: D1Database, options: ShareOptio
     if (!share) return { state: 'invalid' };
     if (share.revokedAt !== null) return { state: 'revoked' };
     if (share.expiresAt <= at) return { state: 'expired', expiresAt: share.expiresAt };
-    // Entitlement is re-checked against the exact file. A signed-in
-    // non-member is told plainly they are not entitled (no content leaks);
-    // unknown, expired, and revoked shares stay distinct states.
-    let record: Awaited<ReturnType<typeof files.read>>;
+
+    // Resolve only workspace/file metadata and verify exact-file membership.
+    // Content is loaded later, after the route has evaluated its feature gates.
     try {
-      record = await files.read({ workspaceId: share.workspaceId, fileId: share.fileId, userId });
+      await files.readFile({ workspaceId: share.workspaceId, fileId: share.fileId, userId });
     } catch (error) {
-      if (error instanceof PolicyFileError || error instanceof WorkspaceAccessError) {
-        return { state: 'not-entitled' };
-      }
+      if (expectedEntitlementFailure(error)) return { state: 'not-entitled' };
       throw error;
-    }
-    try {
-      await database.prepare(`INSERT INTO policy_file_share_access(
-          workspace_id, file_id, share_id, accessed_by, accessed_at) VALUES (?, ?, ?, ?, ?)`)
-        .bind(share.workspaceId, share.fileId, share.id, userId, at).run();
-    } catch {
-      // Auditing must not deny an otherwise entitled member if the audit
-      // table has not been migrated yet; authorization above already passed.
     }
     return {
       state: 'ok',
       share: { id: share.id, expiresAt: share.expiresAt },
-      workspaceId: share.workspaceId, fileId: share.fileId, record,
+      workspaceId: share.workspaceId, fileId: share.fileId,
     };
   }
 
-  return { list, create, revoke, resolve };
+  async function readContent(resolved: Extract<ShareMetadataResolution, { state: 'ok' }>, userId: string): Promise<ShareResolution> {
+    const at = now();
+    const share = await database.prepare(`SELECT expires_at AS expiresAt, revoked_at AS revokedAt
+      FROM policy_file_share WHERE workspace_id = ? AND file_id = ? AND id = ?`)
+      .bind(resolved.workspaceId, resolved.fileId, resolved.share.id)
+      .first<{ expiresAt: number; revokedAt: number | null }>();
+    if (!share) return { state: 'invalid' };
+    if (share.revokedAt !== null) return { state: 'revoked' };
+    if (share.expiresAt <= at) return { state: 'expired', expiresAt: share.expiresAt };
+
+    let record: Awaited<ReturnType<typeof files.read>>;
+    try {
+      // Re-read membership in the same operation that fetches file content.
+      record = await files.read({ workspaceId: resolved.workspaceId, fileId: resolved.fileId, userId });
+    } catch (error) {
+      if (expectedEntitlementFailure(error)) return { state: 'not-entitled' };
+      throw error;
+    }
+
+    // Purpose-specific share-access log. Failure is unavailable, never an
+    // implicit authorization to return the content without its audit row.
+    await database.prepare(`INSERT INTO policy_file_share_access(
+        workspace_id, file_id, share_id, accessed_by, accessed_at) VALUES (?, ?, ?, ?, ?)`)
+      .bind(resolved.workspaceId, resolved.fileId, resolved.share.id, userId, at).run();
+
+    return { ...resolved, record };
+  }
+
+  return { list, create, revoke, resolveMetadata, readContent };
 }

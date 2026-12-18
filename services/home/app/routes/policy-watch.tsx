@@ -65,7 +65,7 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   const { user, database, headers } = await workspaceRequest(env, request, url);
   try {
     const page = await createPolicyFiles(database).readWatches({ userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId });
-    return data({ ...page, canCheck: page.workspace.canWritePolicy && Boolean(workspaceStatuteRequest(env, params.workspaceId)),
+    return data({ ...page, canCheck: page.workspace.canWritePolicy && Boolean(await workspaceStatuteRequest(env, params.workspaceId)),
       denied: null }, { headers });
   } catch (error) {
     if (error instanceof PolicyFileError) throw new Response(null, { status: error.status, headers });
@@ -85,7 +85,7 @@ export async function action({ context, request, url, params }: Route.ActionArgs
     const { watchId, days } = parsed.data;
     const actor = { userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId, watchId };
     const scope = await files.watchForCheck(actor);
-    const fetchChanges = workspaceStatuteRequest(env, actor.workspaceId);
+    const fetchChanges = await workspaceStatuteRequest(env, actor.workspaceId);
     if (!fetchChanges) return data<CheckResponse>({ state: 'unavailable' }, { status: 503, headers });
     const startedAt = Date.now();
     const result = await checkWatchedProvision(fetchChanges, scope, watchWindow(days, startedAt));

@@ -9,7 +9,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { NativeSelect } from '../../components/ui/native-select';
 import { WorkspaceAccessError, type WorkspaceMember } from '../../../../src/web/workspace-access.server';
-import { assignableWorkspaceRoles, workspaceRoles, type WorkspaceRole } from '../../../../src/web/workspace-role-policy';
+import { createWorkspaceRoleManagement } from '../../../../src/web/workspace-role-management.server';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
@@ -27,7 +27,7 @@ const copy = {
     remove: 'Remove access', removed: 'Workspace access removed.', removing: 'Removing access…', cancel: 'Cancel',
     removeTitle: (name: string) => `Remove access for ${name}?`,
     removeDescription: (workspace: string) => `They’ll lose access to ${workspace}. Their notes and citations will stay in the workspace.`,
-    accountHint: 'Use a colleague’s verified CivicSignal sign-in email.',
+    accountHint: 'Use a colleague’s verified CivicSignal sign-in email.', rolesLink: 'Manage roles and capabilities',
     errors: {
       forbidden: 'You don’t have permission to make this change.', 'not-found': 'No matching verified account or workspace member was found.',
       'invalid-email': 'Enter a valid email address.', 'invalid-role': 'Choose an available workspace role.',
@@ -41,7 +41,7 @@ const copy = {
     remove: 'Retirer l’accès', removed: 'Accès à l’espace retiré.', removing: 'Retrait de l’accès…', cancel: 'Annuler',
     removeTitle: (name: string) => `Retirer l’accès à ${name} ?`,
     removeDescription: (workspace: string) => `Cette personne perdra l’accès à ${workspace}. Ses notes et ses références resteront dans l’espace.`,
-    accountHint: 'Utilisez le courriel vérifié de votre collègue dans CivicSignal.',
+    accountHint: 'Utilisez le courriel vérifié de votre collègue dans CivicSignal.', rolesLink: 'Gérer les rôles et les capacités',
     errors: {
       forbidden: 'Vous n’avez pas la permission d’effectuer ce changement.', 'not-found': 'Aucun compte vérifié ni membre correspondant trouvé.',
       'invalid-email': 'Saisissez une adresse courriel valide.', 'invalid-role': 'Choisissez un rôle disponible.',
@@ -54,22 +54,28 @@ const copy = {
 type Language = keyof typeof copy;
 type MembershipResult = { outcome: 'added' | 'saved' | 'removed' } | { error: keyof typeof copy.en.errors };
 const membershipId = z.string().min(1).max(160);
+const roleId = z.string().trim().min(1).max(200);
+type RoleOption = { id: string; name: string };
 const membershipForm = z.discriminatedUnion('intent', [
-  z.object({ intent: z.literal('add'), email: z.string().trim().max(254).pipe(EmailSchema), role: z.enum(workspaceRoles) }),
-  z.object({ intent: z.literal('role'), membershipId, role: z.enum(workspaceRoles) }),
+  z.object({ intent: z.literal('add'), email: z.string().trim().max(254).pipe(EmailSchema), role: roleId }),
+  z.object({ intent: z.literal('role'), membershipId, role: roleId }),
   z.object({ intent: z.literal('remove'), membershipId }),
 ]);
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
   const denied = featureDenial(context, 'workspace.members');
   if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
-  const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
+  const { user, headers, database, access } = await workspaceRequest(context.get(appEnv), request, url);
   const actor = { userId: user.id, workspaceId: params.workspaceId };
   try {
     const workspace = await access.requireWorkspace(actor, 'manage-members');
     const members = await access.listMembers(actor);
-    return data({ workspace, members, viewerId: user.id, denied: null,
-      assignableRoles: assignableWorkspaceRoles(workspace.role) }, { headers });
+    const [serverRoles, canManageRoles] = await Promise.all([
+      createWorkspaceRoleManagement(database).listRoles(actor),
+      access.hasCapability(actor, 'workspace.roles.manage'),
+    ]);
+    return data({ workspace, members, viewerId: user.id, denied: null, canManageRoles,
+      assignableRoles: serverRoles.map((role: RoleOption) => ({ id: role.id, name: role.name })) }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }
@@ -78,7 +84,7 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
 export async function action({ context, params, request, url }: Route.ActionArgs) {
   requireFeature(context, 'workspace.members');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
-  const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
+  const { user, headers, database, access } = await workspaceRequest(context.get(appEnv), request, url);
   const actor = { userId: user.id, workspaceId: params.workspaceId };
   try {
     await access.requireWorkspace(actor, 'manage-members');
@@ -87,6 +93,13 @@ export async function action({ context, params, request, url }: Route.ActionArgs
       error: Object.hasOwn(parsed.errors, 'email') ? 'invalid-email'
         : Object.hasOwn(parsed.errors, 'membershipId') ? 'invalid-member' : 'invalid-role',
     }, { status: 400, headers });
+    if (parsed.data.intent !== 'remove') {
+      const submittedRole = parsed.data.role;
+      const serverRoles = await createWorkspaceRoleManagement(database).listRoles(actor);
+      if (!serverRoles.some((role: RoleOption) => role.id === submittedRole)) {
+        return data<MembershipResult>({ error: 'invalid-role' }, { status: 400, headers });
+      }
+    }
     if (parsed.data.intent === 'add') {
       await access.addMember({ ...actor, email: parsed.data.email, role: parsed.data.role });
       return data<MembershipResult>({ outcome: 'added' }, { headers });
@@ -116,11 +129,11 @@ function MembershipFeedback({ result, language }: { result?: MembershipResult; l
   </p>;
 }
 
-function RoleOptions({ roles, language }: { roles: readonly WorkspaceRole[]; language: Language }) {
-  return roles.map(role => <option key={role} value={role}>{workspaceRolesCopy[language][role]}</option>);
+function RoleOptions({ roles, language }: { roles: readonly RoleOption[]; language: Language }) {
+  return roles.map((role: RoleOption) => <option key={role.id} value={role.id}>{workspaceRolesCopy[language][role.id] ?? role.name}</option>);
 }
 
-function AddMemberForm({ roles, language, destination }: { roles: readonly WorkspaceRole[]; language: Language; destination: string }) {
+function AddMemberForm({ roles, language, destination }: { roles: readonly RoleOption[]; language: Language; destination: string }) {
   const fetcher = useFetcher<typeof action>();
   const id = useId();
   const t = copy[language];
@@ -131,14 +144,14 @@ function AddMemberForm({ roles, language, destination }: { roles: readonly Works
     <Input id={`${id}-email`} name="email" type="email" required maxLength={254} size="touch" aria-describedby={`${id}-hint`} />
     <p className="muted" id={`${id}-hint`}>{t.accountHint}</p>
     <label htmlFor={`${id}-role`}>{t.role}</label>
-    <NativeSelect id={`${id}-role`} name="role" defaultValue="member" size="touch"><RoleOptions roles={roles} language={language} /></NativeSelect>
+    <NativeSelect id={`${id}-role`} name="role" defaultValue={roles.some((role: RoleOption) => role.id === 'member') ? 'member' : roles[0]?.id} size="touch"><RoleOptions roles={roles} language={language} /></NativeSelect>
     <Button type="submit" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.saving}>{t.add}</Button>
     <MembershipFeedback result={fetcher.data} language={language} />
   </fetcher.Form>;
 }
 
 function MemberRoleForm({ member, roles, language, destination }: {
-  member: WorkspaceMember; roles: readonly WorkspaceRole[]; language: Language; destination: string;
+  member: WorkspaceMember; roles: readonly RoleOption[]; language: Language; destination: string;
 }) {
   const fetcher = useFetcher<typeof action>();
   const id = useId();
@@ -180,7 +193,7 @@ function RemoveMemberDialog({ member, workspaceName, language, destination, remo
 export default function WorkspaceMembers({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].members} language={language} />;
-  const { workspace, members, viewerId, assignableRoles: roles } = loaderData;
+  const { workspace, members, viewerId, canManageRoles, assignableRoles: roles } = loaderData;
   const t = copy[language];
   const roleLabels = workspaceRolesCopy[language];
   const workspacePath = workspaceHref(workspace.id);
@@ -194,6 +207,7 @@ export default function WorkspaceMembers({ loaderData }: Route.ComponentProps) {
     <header className="workspace-file-heading">
       <Link to={localeHref(workspacePath, language)}>{workspace.name}</Link>
       <h1 id="workspace-title" ref={heading} tabIndex={-1}>{t.members}</h1>
+      {canManageRoles ? <p><Link to={localeHref(`${workspacePath}/roles`, language)}>{t.rolesLink}</Link></p> : null}
     </header>
     <div className="workspace-section">
       <AddMemberForm roles={roles} language={language} destination={destination} />
@@ -201,14 +215,14 @@ export default function WorkspaceMembers({ loaderData }: Route.ComponentProps) {
       <ul className="workspace-list workspace-members">
         {members.map(member => <li key={member.membershipId}>
           <div><strong>{member.name}</strong><p className="muted">{member.email}</p></div>
-          {member.userId !== viewerId && roles.includes(member.role) ? <div className="workspace-member-controls">
+          {member.userId !== viewerId && roles.some((role: RoleOption) => role.id === member.role) ? <div className="workspace-member-controls">
             <MemberRoleForm member={member} roles={roles} language={language} destination={destination} />
             <Button variant="ghost" size="touch" isDisabled={removal.state !== 'idle'}
               onPress={() => { removal.reset(); setTarget(member); }}>
               {t.remove}<span className="sr-only"> · {member.name}</span>
             </Button>
           </div> :
-            <Badge variant="secondary">{roleLabels[member.role]}</Badge>}
+            <Badge variant="secondary">{roleLabels[member.role] ?? roles.find((role: RoleOption) => role.id === member.role)?.name ?? member.role}</Badge>}
         </li>)}
       </ul>
       {target && !removed && <RemoveMemberDialog member={target} workspaceName={workspace.name} language={language}

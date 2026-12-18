@@ -10,7 +10,7 @@ const result = {
   extra: { act: 'Canada Health Act', section: '8', citation: 'C-6', inForce: true, status: 'in-force' },
 };
 
-function makeLookup(fetch: (input: RequestInfo | URL) => Promise<Response>, id = workspace) {
+async function makeLookup(fetch: (input: RequestInfo | URL) => Promise<Response>, id = workspace) {
   return workspaceStatuteLookup({ CIVICSIGNAL_API: { fetch }, WORKSPACE_STATUTE_LOOKUP_ID: workspace,
     WORKSPACE_STATUTE_LOOKUP_KEY: fakeKey }, id);
 }
@@ -26,16 +26,17 @@ describe('workspace statute lookup transport', () => {
       expect(Object.fromEntries(url.searchParams)).toEqual({ ...query, workspace, limit: '1' });
       return Response.json({ items: [result], attribution: 'Justice Laws Website', debug: fakeKey });
     });
-    const provision = await makeLookup(fetch)?.(query);
+    const lookup = await makeLookup(fetch);
+    const provision = await lookup?.(query);
     expect(provision).toMatchObject({ state: 'found', provision: { id: result.id, sourceUrl: result.citationUrl }, attribution: 'Justice Laws Website' });
     expect(JSON.stringify(provision)).not.toContain(fakeKey);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('disables the adapter for a different workspace or a missing key', () => {
+  it('disables the adapter for a different workspace or a missing key', async () => {
     const fetch = vi.fn();
-    expect(makeLookup(fetch, 'a-different-workspace')).toBeNull();
-    expect(workspaceStatuteLookup({ CIVICSIGNAL_API: { fetch }, WORKSPACE_STATUTE_LOOKUP_ID: workspace }, workspace)).toBeNull();
+    expect(await makeLookup(fetch, 'a-different-workspace')).toBeNull();
+    expect(await workspaceStatuteLookup({ CIVICSIGNAL_API: { fetch }, WORKSPACE_STATUTE_LOOKUP_ID: workspace }, workspace)).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -46,7 +47,7 @@ describe('workspace statute lookup transport', () => {
       .mockResolvedValueOnce(new Response(null, { status: 503 }))
       .mockResolvedValueOnce(new Response(null, { status: 429 }))
       .mockResolvedValueOnce(Response.redirect('https://unexpected.test'));
-    const lookup = makeLookup(fetch);
+    const lookup = await makeLookup(fetch);
     expect(await lookup?.(query)).toEqual({ state: 'uncertain', operationId, month: '2026-12' });
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(await lookup?.(query)).toEqual({ state: 'unavailable' });
@@ -61,7 +62,7 @@ describe('workspace statute lookup transport', () => {
       .mockResolvedValueOnce(Response.json({ items: [{ ...result, language: 'fr' }], attribution: 'Justice Laws Website' }))
       .mockResolvedValueOnce(Response.json({ items: [{ ...result, extra: { ...result.extra, act: 'Another Act' } }], attribution: 'Justice Laws Website' }))
       .mockResolvedValueOnce(Response.json({ items: [{ ...result, extra: { ...result.extra, section: '9' } }], attribution: 'Justice Laws Website' }));
-    const lookup = makeLookup(fetch);
+    const lookup = await makeLookup(fetch);
     for (let attempt = 0; attempt < 3; attempt++) expect(await lookup?.(query)).toEqual({ state: 'uncertain' });
   });
 
@@ -70,7 +71,7 @@ describe('workspace statute lookup transport', () => {
       .mockResolvedValueOnce(Response.json({ items: [{ ...result, citationUrl: 'https://laws-lois.justice.gc.ca.example.test/section-8.html' }],
         attribution: 'Untrusted label' }))
       .mockResolvedValueOnce(Response.json({ items: [{ ...result, body: 'a'.repeat(1024 * 1024) }], attribution: 'Justice Laws Website' }));
-    const lookup = makeLookup(fetch);
+    const lookup = await makeLookup(fetch);
     expect(await lookup?.(query)).toEqual({ state: 'uncertain' });
     expect(await lookup?.(query)).toEqual({ state: 'uncertain' });
     expect(fetch).toHaveBeenCalledTimes(2);

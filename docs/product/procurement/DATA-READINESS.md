@@ -1,0 +1,114 @@
+# Procurement data readiness
+
+**As of:** 2026-12-16  
+**Scope:** Local-only review of the procurement product records, retained fixture and evidence, source parsing, read model, and refresh code. No network, hosted reads, credentials, spend, or outreach were used. This is a data-readiness assessment, not a new source approval or a release validation.
+
+## Readiness summary
+
+The repository has a useful, cited DND chain read model and a public read-only beta, but the available local evidence does **not** establish a current daily data feed. The verified read-model seed is built from the **2026-11-29 CanadaBuys replay** (`observedAt: 2026-11-29T08:29:06.355841Z`). The latest checked-in procurement freshness receipt is an operator/local run from 2026-12-05; it says `stale` and records an age of 163.3 hours. The full `data/corpus/...` source objects named in the receipts are absent from this checkout; the 15-chain fixture and machine-readable receipts remain.
+
+The main data constraints are: sparse end-user identity, no production GEDS crosswalk, no supplier identity in the normalized chain, no DND matches in consolidated contract history, uneven bilingual field retention, and a refresh implementation that needs a last-good/atomic-publication proof. Consequently, supplier directories and spend totals are not data-ready.
+
+## Evidence labels and source/licence boundary
+
+### Locally verified in repository files
+
+“Verified” below means that a checked-in fixture, source code, schema, or dated receipt says so. It does not mean this session re-acquired or independently re-verified publisher bytes. The local fixture is `test/fixtures/procurement/dnd-chain-input.json`; the dated comparison and materialization receipts are under `docs/evidence/`.
+
+### D-08 scope recorded by the project
+
+`docs/product/procurement/RECON.md`, `docs/LICENCE-REGISTER.md`, and `docs/MASTER.md` record D-08 sign-off (2026-12-04) for **FIN-13 tender notices, FIN-14 award notices, and FIN-15 contract history** for public, attributed reading and redistribution of facts under the Open Government Licence – Canada, subject to attribution and exclusions. D-08 is not an approval to republish raw exports as a competing dataset, imply government endorsement, or omit source URL/retrieval date.
+
+**FIN-16 proactive disclosure is not signed for public serving.** It is private validation only. Public responses must omit its rows, source receipt, coverage entry, and citations; `buyer_name` and contact fields (names, emails, phone numbers) must not be emitted. The public licence gate and tests enforce the recorded boundary. This report does not extend D-08.
+
+### Still requiring explicit source/licence/privacy approval
+
+Any additional dataset, public supplier/vendor directory, use of FIN-16 beyond private validation, enrichment against business registries, stable vendor identifiers, new retention purpose, or broader contract-history/end-date source must go through source-owner and product/legal review before acquisition or serving. A field being present in a publisher schema is not itself an approval for a new product use. No acquisition was attempted here.
+
+## Available fields and actual coverage
+
+| Entity | Source fields / evidence | Retained chain or store fields | Coverage and caveats |
+| --- | --- | --- | --- |
+| **Tender / notice edition** | CanadaBuys rows identify reference, amendment, solicitation, bilingual titles, publication/amendment dates, closing date/time, bilingual status, contracting-entity names, bilingual notice type and notice URLs. Current-fiscal raw tender CSV additionally has bilingual `endUserEntitiesName`; source text has notice descriptions. | `TenderNoticeInput` maps the listed identity, title, dates, status, authority, notice type/URL, source URL and end-user names. Edition schema persists bilingual title and notice type, `statusEn`, closing, dates and one citation/notice URL. | Retained replay reports 33,802 tender/amendment identities across five fiscal years plus current/open-new snapshots. The DND population is 4,877 tender rows / 4,795 chains. Historical end-user fields and descriptions are not in the five-year linked archive. The current-fiscal raw CSV supplies end-user values on 399/4,877 DND tender rows; most records must say “not stated,” never infer from the contracting authority. Some status/type values are blank in both languages. Closing times have no published timezone. |
+| **Award notice** | Current-fiscal export schema includes reference/amendment/solicitation, bilingual title, publication and award dates, contract number, `contractAmount`, cumulative `totalContractValue`, currency, bilingual contracting entity, status, notice type, and `supplierLegalName` in the required-header contract. | `AwardNoticeInput` and `procurement_chain_awards` retain identifiers, dates, contract number, amount/value, currency, authority and citation. The chain uses the highest published cumulative `totalContractValue` for each contract number. `supplierLegalName` and award status are not carried into the normalized chain model. | 5,106 award rows in the retained replay; 1,235 DND-involved rows. 501 DND chains have an award value. Nine DND chains have 2–9 rows for a shared contract number. Three award dates are future-dated relative to the 2026-12-04 assessment. No end dates are retained. The value is not a supplier-level award when supplier identity is absent. |
+| **Contract history** | Fiscal and consolidated CanadaBuys exports have notice/amendment/reference, contract number, solicitation/procurement number, award/publication dates, contract amount/currency, status, and declared record count. The raw source schema also requires a supplier legal-name column; the link normalizer’s selected field map does not preserve it. | Read model records exact-contract-number history state and citations in chain JSON; M1 does not maintain a complete normalized history of contract versions. Display only an exact contract-number match; otherwise mark not connected/outside inventory. | 2,905 fiscal history rows and 24,632 consolidated rows in the replay report. The consolidated history contains **0 matching contracts for 688 DND award notices**; its issuer is PSPC. One version-count discrepancy remains (`EN966-140305/265/ZF`); other version-count and blank-identity differences also prevent a completeness claim. |
+| **Proactive disclosure (FIN-16)** | Separate Open Canada contract rows include `procurement_id`, `reference_number`, `owner_org`, `vendor_name`, contract/original/amendment values, contract date, reporting period, bilingual description and other fields. The source also contains `buyer_name` and contact details. | `ProactiveRowInput` and `procurement_chain_proactive` can retain vendor name, values, period, description, procurement ID and citation for private validation. The public mapper returns an empty proactive array and marks the source omitted. | The retained DND extract reports 925 matched rows; 921 attach to chains and four `N/A` procurement IDs do not. This is not a complete vendor or contract population and is not public-serving authority. The docs disagree on DND chains with proactive rows (584 in `RECON.md`, 576 in the 2026-12-04 slice); reconcile from the exact archived inputs before using that metric. |
+| **Role / organization** | Published contracting-entity name (EN/FR); current-fiscal published end-user name (EN/FR). | Roles are separate: `contracting-authority`, `end-user`, and a `buyer` derived only from a published end user. Role rows carry names, resolver ID, basis, resolved flag and citation. | Sixteen name variants form seven organization groups; there are three genuine role conflicts (including a DFO tender/DND award claim). The fixture uses provisional IDs such as `org:dnd`; it is not the shared GEDS organization ID resolver. No branch-level mapping is present. Conflicts stay visible; do not collapse roles or choose an issuer as “buyer.” |
+| **Vendor / supplier** | `supplierLegalName` is required by the award-source header validation, and FIN-16 has `vendor_name`; these are distinct source paths. | **No supplier name or stable vendor ID is in `AwardNoticeInput`, the award table, or a public vendor directory.** FIN-16 vendor names exist only on the private-validation path. | Do not assume that a supplier name exists on every award or can be joined safely. There is no validated vendor identity key, legal-entity resolution, alias history, deduplication rule, or approved public directory. Same-name vendors, subsidiaries, joint ventures, spelling variants, and missing names cannot be safely merged. |
+
+### Chain, role, and money semantics
+
+The chain key is normalized solicitation (`pchain:<solicitation>`), not issuer. `N/A`, `S/O`, `-`, and `X` are placeholders and must not become chain IDs. Tender and award notices are linked by solicitation; contract history requires an exact contract-number match. Preserve multiple role claims when issuers disagree.
+
+Award notices are the M1 money spine: highest cumulative `totalContractValue` per contract number; add only distinct contracts within a chain and keep currencies separate. Never add award notices to contract history or proactive values, and **never publish a portfolio/organization spend total**. Repeated award rows and shared contract numbers can double-count; a maximum-per-contract rule reduces duplicate amendment values but cannot resolve supplier-level multiplicity without supplier identity. Missing price is unknown, not zero. No exchange-rate conversion.
+
+No contract start/end term is retained for recompete windows. Do not infer a recompete date from award date or contract value.
+
+## Receipt, fixture, and traceability status
+
+The dated replay receipt `docs/evidence/2026-11-29/canadabuys-procurement-links-replay.json` reports 15 verified sources, five tender fiscal years (2022–2023 through 2026–2027), open/new tender snapshots, current-fiscal awards/history, and the consolidated-history resource. It pins manifest SHA-256 `1e4ee2da…` and source URLs, byte lengths and SHA-256 digests. The 2026-11-29 materialization evidence pins the consolidated archive SHA-256 `ba268a0f3c265277…`; the current-fiscal raw tender CSV is `2de6e66d…`. The FIN-16 DND archive digest is `09e6e578…`. These are receipt claims, not locally replayed bytes in this session.
+
+`docs/evidence/2026-12-04/procurement-dnd-extract.json` identifies the retained inputs and records a 15-chain / 22-tender / 22-award / 6-proactive fixture against a population of 4,795 chains, 4,877 tender rows, 1,235 award rows and 925 proactive rows. The committed fixture carries per-source receipt metadata and source identities. It is intentionally a small slice, not a population fixture. It does not include the full acquisition objects or prove current source coverage.
+
+In the current checkout, `data/corpus/canadabuys-procurement-links/2026-11-29/` and `data/corpus/federal-proactive-contracts/objects/` are not present. Consequently, the full replay, extraction, and vendor-name census cannot be independently regenerated from this checkout alone. Keep a verified archive bundle or reproducible local pointer available for those tasks; do not silently substitute live publisher data for the retained V5.1 comparison.
+
+The read-model source receipt (`procurement_sources`) stores collection, URL, SHA-256, bytes, observation time, and declared cadence. Chain citations carry source URL, source record ID, language/date, and receipt digest/time. This is good source-level provenance, but a citation to a CSV plus a record ID is not a row-level immutable object: preserve the exact source bytes and a stable row identity in each replay so a reviewer can independently resolve the cited record.
+
+## Daily cadence and freshness
+
+- The project records a user decision for a daily early-morning Toronto refresh. `services/procurement-refresh/cloudflare.config.ts` and `wrangler.jsonc` configure a daily **11:00 UTC** cron (06:00 Toronto standard time / 07:00 daylight time), writing dated receipts to private R2. `scripts/refresh-procurement-daily.ts` is an operator fallback that materializes a retained archive; it is not itself an acquirer.
+- The refresh worker code parses current-fiscal and open/new tender inputs, current-fiscal awards, and FIN-16 proactive rows. It hashes the bytes it parses. `DAILY-REFRESH.md` describes open/new notices as R2-primary with direct-fetch fallback. `docs/REFRESH.md` also describes a weekly CanadaBuys acquisition lane. Treat source acquisition and DND read-model materialization as separate jobs, and reconcile their source ownership/cadence receipts.
+- **No successful hosted-worker freshness receipt is present in the checked-in procurement evidence inspected here.** The newest checked-in freshness receipt is `docs/evidence/2026-12-05/procurement-freshness.json`: lane `operator-recorded-exception`, local mode, state `stale`, archive observation `2026-11-29T08:29:06Z`, age 163.3h. The remote materialization receipt from 2026-12-05 also materializes that same archive. This local review did not query R2 or establish whether a later hosted receipt exists.
+- Page freshness in `src/procurement/stale.ts` is stale only when age is **over 24 hours**. The daily runbook describes a **36-hour V5.3 scheduling gate**, while the current shared stale constant is 24h and the 2026-12-05 local receipt records a 36h threshold. Align the runbook, receipt contract, and hosted gate; do not mix “page stale” with “user study scheduling eligible.”
+- The hosted worker currently deletes the existing materialized tables **and pointer** before rebuilding them in place. Counts and a new pointer are written after materialization, but a partial failure can discard the prior last-good generation or leave partial rows. Require an atomic generation switch or equivalent rollback/last-good protection and a failure-injection proof before relying on daily cadence.
+
+A configured cron is not freshness evidence. Readiness requires a dated successful receipt, source-level hashes and row counts, a materialization pointer tied to those receipts, and a failed-run demonstration that the prior good publication remains served.
+
+## Localization gaps
+
+The source exports publish bilingual titles, contracting-entity names, statuses, and notice types, but source availability is not the same as retained bilingual coverage:
+
+- `TenderNoticeInput` includes `statusFr`, but `Edition` and `procurement_chain_editions` retain only `statusEn`; the current transformation drops the French source status.
+- The award source schema requires bilingual award status, but the award mapper/model does not retain either award status.
+- French titles, notice types, organization names, and date-neutral closing values are retained where supplied. Some source fields are blank in both languages; the page should say “French version not published,” not translate a missing source field as though it were published.
+- The public record has EN/FR routes and local smoke/test evidence, but the French brief decision remains open. Recompete dates, supplier names, and branch names have no supported French data model because the underlying data is missing or not approved.
+
+## Identity, duplicates, sums, and other risks
+
+1. **Organization ambiguity:** sixteen name spellings across seven groups plus three substantive role conflicts. A provisional local alias crosswalk is not a production identity system; resolve through shared GEDS IDs and retain source-role claims.
+2. **Notice duplication:** one solicitation can have multiple notice references/amendments and an award-only chain. Duplicate `(referenceNumber, amendmentNumber)` inside a source is rejected, but cross-source overlaps and repeated contract rows need explicit identity and deduplication checks. Keep placeholder IDs out.
+3. **Money duplication:** shared contract numbers and amendment rows must not be summed as separate awards. Use the highest cumulative value per contract number, then currency; test no cross-source/portfolio sum.
+4. **Contract completeness:** consolidated history is not a DND contract spine; exact-match-only display is partial by construction. Do not label all award chains “contract history complete.”
+5. **Vendor duplication:** no validated stable supplier key; names alone are not safe deduplication. Never create vendor rollups from names or treat missing names as one “unknown supplier.”
+6. **Observation vs removal:** a row absent from one import means “not observed in this import,” not buyer cancellation or deletion. Keep publisher changes, local corrections, and incomplete acquisition as distinct provenance.
+7. **Time validity:** closing times have no timezone; three award dates were future-dated against the assessment date; contract ends are unavailable. Preserve publisher values, flag anomalies, and do not manufacture action dates.
+
+## Prioritized data work and acceptance evidence
+
+| Priority | Work | Acceptance evidence required |
+| --- | --- | --- |
+| **P0 — freshness and recoverability** | Reconcile daily source acquisition with chain materialization; retain exact inputs and receipts; define one 24h page-stale rule and a separately explicit V5.3 age gate; change refresh publication to preserve last good on failure. | A successful dated hosted receipt proves every required FIN-13/14/15 input hash, bytes, counts, source date range and origin; pointer references that receipt and expected row counts. Repeated unchanged replay is idempotent. Inject a failed source and a mid-materialization failure; old generation remains readable and marked last-good. Missing receipt is unknown/degraded, never fresh. |
+| **P1 — organization identity and role quality** | Replace fixture `org:*` crosswalk with the shared GEDS organization IDs; map the seven recorded groups; keep DND/DFO/PSPC claims in distinct roles; branch mapping remains deferred until sourced. | Every resolved organization row has a GEDS ID, source name, language, role, basis and citation. Unresolved names remain unresolved. Re-run the three conflict cases and 20-chain side-by-side; no role is silently overwritten and no duplicate organization IDs are created from spelling variants. |
+| **P1 — vendor identity readiness (no directory yet)** | First inventory the exact FIN-14 `supplierLegalName` field coverage in retained award bytes and determine its permitted use; compare against FIN-16 `vendor_name` only in private validation. Define a stable identifier and alias/merge policy before a directory. | Field-level coverage and null/duplicate/variant counts are backed by source hash. Legal/privacy and product owner approve any public use and attribution. A directory prototype is blocked until stable identity resolution, source-level citations, localization, and merge/split audit cases pass. Do not use FIN-16 publicly without a D-08 extension. |
+| **P1 — contract lineage and lifecycle** | Quantify exact match/non-match reasons for award-to-contract-history links; investigate the outstanding version group; identify an approved source for contract terms/end dates only if recompete is brought into scope. | Receipt-backed reconciliation separates matched, issuer-disagrees, outside-inventory, missing IDs, and version-count gaps. Exact contract-number link tests; 0/688 DND current mismatch remains visibly partial unless new evidence closes it. No invented contract end date; no claim of complete DND history. |
+| **P1 — bilingual field retention and traceability** | Preserve published French status and award status where present; retain per-language field coverage and immutable source-row identity alongside existing source-level citation receipts. | EN/FR matrix over retained sample and full replay, with counts for present/blank-both/missing-one-language. For every displayed source claim, a test resolves its record ID against the receipt-pinned source bytes. French route shows “not published” for actual gaps. |
+| **P2 — money safeguards and fixture coverage** | Keep the award-notice money rule; reconcile the 584/576 proactive-chain count discrepancy; expand fixtures for shared contract number, currencies, no-price, award-only, future date, role conflict, placeholders, and partial imports. | 20-chain comparison remains zero unexplained differences; property tests prove max-per-contract, currency separation, no cross-source or organization sum, and no false zero. Public tests prove FIN-16 absent. Synthetic cases are labelled synthetic and do not inflate source coverage. |
+
+## Local fixture and test plan
+
+Use only the retained local fixture/archive; do not fetch current publisher data for a replay.
+
+1. Re-run the pinned 2026-11-29 receipt/hash/count verification when the referenced archives are available locally; compare the exact source and fixture hashes before using counts.
+2. Keep the 15-chain fixture for fast contract tests; document that it is not representative of population coverage. Keep the diff-unavailable case labelled synthetic (the retained 15-chain sample has no such chain).
+3. Re-run the 20-chain V5.1 source comparison against the retained edition only (355 field checks previously reported: 280 exact, 75 documented derivations, zero unexplained differences).
+4. Retain the six adversarial verdict cases, the positive open-tender control, and role/money cases. Add regressions for missing French status, missing/variant supplier names, exact contract-history links, and same-name vendors that must remain separate absent an identifier.
+5. Exercise repeat materialization and failure recovery: identical counts/data on second pass; partial source or write failure leaves the prior generation intact; no partial receipt is called fresh.
+6. Re-run public licence-boundary tests: FIN-13/14/15 attribution and retrieval date present; FIN-16 rows/receipt/coverage/citations absent; no spend totals or PII.
+
+The repository’s 2026-12-07 local acceptance records 8/9 demo checks locally supported and one still requiring a hosted/CanadaBuys observation. This data note does not convert those checks into a live validation result.
+
+## Accountability
+
+- **Searched:** procurement brief, decisions, plan, reconnaissance, verification, refresh docs/runbook, source parsers/materializers, refresh service, chain/store schemas, migrations 0011–0013, fixtures, licence policy, and dated local receipts.
+- **Used:** existing retained 2026-11-29 receipts, the committed 15-chain fixture, existing source parsers, shared chain model, D-08 policy boundary, and existing tests as evidence; no new source or package added.
+- **Not enough:** source archive objects are absent from this checkout, hosted receipt state was not queried, supplier identity is not normalized, and D-08 does not authorize public FIN-16 or unspecified new vendor data use.

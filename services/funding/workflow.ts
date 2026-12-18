@@ -1,7 +1,7 @@
 import { WorkerEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import { FundingEdition, type FundingInventory, type FundingSource } from '../../src/corpora/funding';
 import { fundingDigest } from '../../src/corpora/funding-publication';
-import { lookupFundingEdition } from '../../src/routes/funding';
+import { readFundingEditionContent } from '../../src/routes/funding';
 import { publishFunding } from './publish';
 
 export interface RefreshParams { scheduledTime: number }
@@ -28,7 +28,7 @@ export abstract class FundingTermsLookup extends WorkerEntrypoint<FundingEnv> {
   protected abstract readonly source: FundingSource;
 
   async lookup(id: string, language: 'en' | 'fr') {
-    const result = await lookupFundingEdition(this.env.DB, this.source, id, language);
+    const result = await readFundingEditionContent(this.env.DB, this.source, id, language);
     if (!result.item) throw new Error(`Published ${this.source} edition unavailable.`);
     const { revision, ...content } = result.item;
     return { id: content.id, title: content.title, url: content.url, language: content.language,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coverageFor, defaultFeedCoverage, feedFilterParams, feedResponseSchema, feedState, feedSourceKeys, readFeedFilters,
+import { coverageFor, defaultFeedCoverage, feedFilterParams, feedObservationSchema, feedResponseSchema, feedState, feedSourceKeys, readFeedFilters,
   upcomingRecordKeys, relevanceFor, containsTermStem, type FeedRecord } from '../src/web/policy-file-feed';
 import { readerRecordKey, readerSearchParams } from '../src/web/policy-reader';
 
@@ -28,6 +28,14 @@ describe('policy file feed contract', () => {
     const covered = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
     expect(feedState(covered, 0, true)).toBe('empty');
     expect(feedState(defaultFeedCoverage(), 2, true)).toBe('partial');
+  });
+
+  it('defines observation without treating a document date as a successful check', () => {
+    expect(feedObservationSchema.parse({ outcome: 'unknown', attemptedAt: null, lastSuccessAt: null,
+      coverageThrough: null, latestDocumentAt: '2026-11-18', monitoredLanguages: ['en', 'fr'] })).toEqual({
+      outcome: 'unknown', attemptedAt: null, lastSuccessAt: null, coverageThrough: null,
+      latestDocumentAt: '2026-11-18', monitoredLanguages: ['en', 'fr'],
+    });
   });
 
   it('accepts enriched committee meta on normalized records', () => {

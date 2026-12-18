@@ -9,6 +9,9 @@ export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   STAGING_PUBLICATIONS_ACCOUNT_ID?: string;
   STAGING_PUBLICATIONS_METADATA_TOKEN?: string;
   CIVICSIGNAL_API?: Fetcher;
+  API_AUTH_DB?: D1Database;
+  VAULT_MASTER_KEY?: string;
+  FREE_MONTHLY_ALLOWANCE?: string;
   AI?: { run: BriefAiRunner };
   /** Procurement read model; shares the civicsignal D1 and lifecycle. */
   PROCUREMENT_DB?: D1Database;
@@ -18,7 +21,8 @@ export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   CIVICSIGNAL_API_URL?: string;
   WORKSPACE_STATUTE_LOOKUP_ID?: string;
   WORKSPACE_STATUTE_LOOKUP_KEY?: string;
-  WORKSPACE_GAZETTE_WATCH?: string;
+  /** JSON object keyed by workspace ID: { "workspace-id": { "id": "workspace-id", "key": "server API key" } }. */
+  WORKSPACE_API_CREDENTIALS?: string;
   /** Commercial gate configuration. All optional; defaults are the free plan. */
   WORKSPACE_GATE_PLAN?: string;
   WORKSPACE_GATE_KILL?: string;

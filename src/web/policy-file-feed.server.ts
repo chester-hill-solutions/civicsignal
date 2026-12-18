@@ -2,15 +2,64 @@ import { truncate } from '@chester-hill-solutions/corpus';
 import { normalizeForSearch } from '../text';
 import { createPolicyFileDismissals, createPolicyFileFlags, createPolicyFileReviewState, type PolicyFileFeedDismissal } from './policy-file-flags.server';
 import { createPolicyFiles } from './policy-files.server';
+import type { PolicySourceEvidenceInput } from './policy-evidence.server';
 import { createPolicyFileStructuralLinks, type PolicyFileStructuralLink, type StructuralLinkTargetType } from './policy-file-links.server';
 import { createPolicyGazette } from './policy-gazette.server';
 import { createPolicySetups } from './policy-setup.server';
-import { buildFeedWeekChange, defaultFeedCoverage, latestFeedDateISO, normalizeFeedRecordDates, relevanceFor, upcomingRecordKeys, feedResponseSchema, type FeedCoverage, type FeedMatchReason, type FeedMeta, type FeedRecord, type FeedWeekChange } from './policy-file-feed';
+import { buildFeedWeekChange, defaultFeedCoverage, latestFeedDateISO, normalizeFeedRecordDates, relevanceFor, upcomingRecordKeys, feedResponseSchema, feedObservationSchema, type FeedObservation, type FeedCoverage, type FeedMatchReason, type FeedMeta, type FeedRecord, type FeedWeekChange } from './policy-file-feed';
+import { detectLanguage } from '../language';
 import type { GazetteReference } from './policy-gazette';
+import type { SavedGazetteReference } from './policy-gazette.server';
 import type { WatchedProvision } from './policy-watch';
+import type { PolicyCriteria } from './policy-criteria';
+import { policyBriefSourceKey } from './policy-source-evidence';
 
 type FileActor = { workspaceId: string; userId: string; fileId: string };
 type FeedScope = { draft?: { question: string; termEn: string; termFr: string; exclusionsEn: string[]; exclusionsFr: string[] } | null };
+
+/** Dismissals that apply to the file's current criteria terms, matching the file feed's terms. */
+export function feedDismissedRecordKeys(
+  dismissals: readonly PolicyFileFeedDismissal[], terms: readonly string[],
+) {
+  const dismissedTerms = new Set(terms.map(term => normalizeForSearch(term)).filter(Boolean));
+  return dismissals
+    .filter(dismissal => dismissedTerms.size === 0 || dismissedTerms.has(dismissal.term))
+    .map(dismissal => dismissal.recordKey);
+}
+
+function evidenceInputForFeedRecord(record: FeedRecord): PolicySourceEvidenceInput | null {
+  const language = record.meta.language;
+  const officialUrl = record.meta.officialUrl;
+  if (!language || !officialUrl) return null;
+  if (record.source === 'bill' && record.bill && record.matchReasons.includes('term')) {
+    return { source: 'bill', ...record.bill, language, title: record.title, officialUrl };
+  }
+  const sourceDate = record.meta.dateISO ?? record.meta.date ?? null;
+  if (record.source === 'committee' || record.source === 'committee-report') {
+    const match = /^committee(?:-report)?:([\s\S]+):(en|fr)$/u.exec(record.recordKey);
+    if (!match || match[2] !== language) return null;
+    return { source: 'committee', sourceId: match[1]!, language, kind: record.kind, title: record.title,
+      citation: record.title, officialUrl, sourceDate, excerpt: null };
+  }
+  if (record.source === 'hansard') {
+    const match = /^hansard:([\s\S]+)$/u.exec(record.recordKey);
+    const chamber = record.meta.chamber;
+    const speaker = record.meta.speaker ?? record.title;
+    if (!match || !chamber || !speaker) return null;
+    return { source: 'hansard', sourceId: match[1]!, language, kind: record.kind, title: speaker,
+      citation: record.title, officialUrl, sourceDate, chamber, speaker, excerpt: null };
+  }
+  return null;
+}
+
+async function attachEvidenceProofs(records: readonly FeedRecord[], files: ReturnType<typeof createPolicyFiles>, actor: FileActor) {
+  return Promise.all(records.map(async record => {
+    const input = evidenceInputForFeedRecord(record);
+    if (!input) return record;
+    const issued = await files.issueSourceEvidenceProof(actor, input);
+    return issued ? { ...record, evidenceProof: issued.proof, sourceKey: issued.sourceKey } : record;
+  }));
+}
 
 const questionStopwords = new Set(['about', 'after', 'before', 'between', 'could', 'does', 'from', 'have', 'into', 'should',
   'that', 'their', 'there', 'these', 'they', 'this', 'what', 'when', 'where', 'which', 'while', 'with', 'would']);
@@ -89,29 +138,101 @@ export function gazetteCheckedRange(now = new Date()) {
   return { since: sinceDate.toISOString().slice(0, 10), until };
 }
 
-function previewQuery(scope: FeedScope, language: 'en' | 'fr') {
-  const draft = scope.draft;
+export function policyFileFeedQuery(criteria: PolicyCriteria | null | undefined, language: 'en' | 'fr') {
+  const draft = criteria;
   if (!draft || (!draft.termEn && !draft.termFr && !draft.question)) return null;
-  const term = language === 'fr' ? draft.termFr : draft.termEn;
   const range = gazetteCheckedRange();
-  return { question: draft.question, termEn: language === 'en' ? term : '', termFr: language === 'fr' ? term : '',
+  return { question: draft.question, termEn: draft.termEn, termFr: draft.termFr,
     exclusionsEn: draft.exclusionsEn.join('\n'), exclusionsFr: draft.exclusionsFr.join('\n'), language, limit: 20,
     gazetteSince: range.since, gazetteUntil: range.until };
 }
 
+function previewQuery(scope: FeedScope, language: 'en' | 'fr') {
+  return policyFileFeedQuery(scope.draft ?? null, language);
+}
+
+function monitoredFeedLanguages(scope: FeedScope): ('en' | 'fr')[] {
+  const draft = scope.draft;
+  if (!draft) return [];
+  const configured = (['en', 'fr'] as const).filter(language => Boolean(draft[language === 'en' ? 'termEn' : 'termFr']));
+  if (configured.length) return configured;
+  const questionTerms = draft.question.split(/\s+/u).filter(word => word.length >= 4).slice(0, 4).join(' ');
+  return questionTerms ? [detectLanguage(draft.question)] : [];
+}
+
+async function feedCriteriaHash(scope: FeedScope, monitoredLanguages: readonly ('en' | 'fr')[]) {
+  const draft = scope.draft;
+  const canonical = JSON.stringify({
+    contract: 'policy-file-feed-preview.v1',
+    question: draft?.question ?? '', termEn: draft?.termEn ?? '', termFr: draft?.termFr ?? '',
+    exclusionsEn: draft?.exclusionsEn ?? [], exclusionsFr: draft?.exclusionsFr ?? [],
+    monitoredLanguages,
+  });
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+type StoredObservation = Omit<FeedObservation, 'monitoredLanguages' | 'latestDocumentAt'> & { criteriaHash: string };
+
+/** Reserve before network I/O; the generation remains ordered when timestamps tie. */
+async function reserveFeedAttempt(database: D1Database, actor: FileActor, criteriaHash: string,
+  monitoredLanguages: readonly ('en' | 'fr')[], attemptedAt: string) {
+  const reserved = await database.prepare(`INSERT INTO policy_file_feed_observation
+    (workspace_id,file_id,criteria_hash,monitored_languages,outcome,attempted_at,last_success_at,coverage_through,
+      attempt_generation,last_success_generation)
+    VALUES (?1,?2,?3,?4,'unknown',?5,NULL,NULL,1,0)
+    ON CONFLICT(workspace_id,file_id,criteria_hash) DO UPDATE SET
+      monitored_languages=excluded.monitored_languages,
+      outcome='unknown',
+      attempted_at=excluded.attempted_at,
+      attempt_generation=policy_file_feed_observation.attempt_generation+1
+    RETURNING attempt_generation AS attemptGeneration`)
+    .bind(actor.workspaceId, actor.fileId, criteriaHash, JSON.stringify(monitoredLanguages), attemptedAt)
+    .first<{ attemptGeneration: number }>();
+  if (!reserved) throw new Error('Could not reserve the policy-file feed observation attempt.');
+  return reserved.attemptGeneration;
+}
+
+/** Older completions cannot replace the latest outcome or a newer success. */
+async function finishFeedAttempt(database: D1Database, actor: FileActor, criteriaHash: string,
+  attemptGeneration: number, outcome: FeedObservation['outcome'], lastSuccessAt: string | null) {
+  return await database.prepare(`UPDATE policy_file_feed_observation SET
+    outcome=CASE WHEN attempt_generation=?4 THEN ?5 ELSE outcome END,
+    last_success_at=CASE WHEN ?6=1 AND ?4>last_success_generation THEN ?7 ELSE last_success_at END,
+    last_success_generation=CASE WHEN ?6=1 AND ?4>last_success_generation THEN ?4 ELSE last_success_generation END
+    WHERE workspace_id=?1 AND file_id=?2 AND criteria_hash=?3
+    RETURNING criteria_hash AS criteriaHash,outcome,attempted_at AS attemptedAt,
+      last_success_at AS lastSuccessAt,coverage_through AS coverageThrough`)
+    .bind(actor.workspaceId, actor.fileId, criteriaHash, attemptGeneration, outcome,
+      lastSuccessAt ? 1 : 0, lastSuccessAt)
+    .first<StoredObservation>();
+}
+
 async function readPreviewFeed(
   request: ((path: string, query: Record<string, string | number>) => Promise<Response>) | undefined,
-  scope: FeedScope, byKey: Map<string, FeedRecord['flags']>, language: 'en' | 'fr',
-): Promise<{ records: FeedRecord[]; coverage?: FeedCoverage[]; hidden: number; checkedAt: string | null }> {
-  const query = previewQuery(scope, language);
-  if (!request || !query) return { records: [], hidden: 0, checkedAt: null };
+  query: ReturnType<typeof previewQuery>, byKey: Map<string, FeedRecord['flags']>, attemptedAt: string | null,
+): Promise<{ records: FeedRecord[]; coverage?: FeedCoverage[]; hidden: number; checkedAt: string | null;
+  attemptedAt: string | null; outcome: FeedObservation['outcome']; lastSuccessAt: string | null }> {
+  if (!request || !query) return { records: [], hidden: 0, checkedAt: null, attemptedAt: null,
+    outcome: 'unknown', lastSuccessAt: null };
+  const startedAt = attemptedAt ?? new Date().toISOString();
   try {
     const response = await request('/api/workspace/feed', query);
-    if (response.status !== 200) { await response.body?.cancel(); return { records: [], hidden: 0, checkedAt: null }; }
-    const parsed = feedResponseSchema.safeParse(await response.json());
-    if (!parsed.success) return { records: [], hidden: 0, checkedAt: null };
+    if (response.status !== 200) { await response.body?.cancel(); return { records: [], hidden: 0,
+      checkedAt: null, attemptedAt: startedAt, outcome: 'failed', lastSuccessAt: null }; }
+    const body = await response.json();
+    const parsed = feedResponseSchema.safeParse(body);
+    if (!parsed.success) return { records: [], hidden: 0,
+      checkedAt: null, attemptedAt: startedAt, outcome: 'failed', lastSuccessAt: null };
+    const available = parsed.data.coverage.some(item => item.state === 'covered' || item.state === 'partial');
+    const complete = parsed.data.coverage.length > 0 && parsed.data.coverage.every(item => item.state === 'covered');
+    const outcome = !available ? 'unknown' : complete ? 'success' : 'partial';
+    const completedAt = available ? new Date().toISOString() : null;
     return {
-      checkedAt: parsed.data.checkedAt,
+      checkedAt: completedAt,
+      attemptedAt: startedAt,
+      outcome,
+      lastSuccessAt: completedAt,
       coverage: parsed.data.coverage,
       hidden: parsed.data.hiddenExclusionCount,
       records: parsed.data.records.map(record => ({ ...record, hiddenExclusionCount: 0,
@@ -119,7 +240,7 @@ async function readPreviewFeed(
         reader: { ...record.reader, path: `?reader=${encodeURIComponent(record.recordKey)}` } })),
     };
   } catch {
-    return { records: [], hidden: 0, checkedAt: null };
+    return { records: [], hidden: 0, checkedAt: null, attemptedAt: startedAt, outcome: 'failed', lastSuccessAt: null };
   }
 }
 
@@ -131,7 +252,7 @@ function feedScore(item: FeedRecord) {
 type SavedRowInput = Omit<FeedRecord, 'matchReasons' | 'hiddenExclusionCount' | 'flags'>;
 type AddMatched = (input: SavedRowInput, text: string, language: 'en' | 'fr', base: FeedMatchReason[]) => void;
 
-function addSavedRows(references: readonly GazetteReference[], watches: readonly WatchedProvision[],
+function addSavedRows(references: readonly SavedGazetteReference[], watches: readonly WatchedProvision[],
   gazetteWatches: readonly { language: 'en' | 'fr'; term: string; page?: { checkedAt?: string } | null }[],
   evidenceKeys: Set<string>, addMatched: AddMatched) {
   for (const reference of references) {
@@ -141,6 +262,10 @@ function addSavedRows(references: readonly GazetteReference[], watches: readonly
         subtype: reference.language === 'fr' ? `Partie ${reference.gazette.part}` : `Part ${reference.gazette.part}`,
         body: `Part ${reference.gazette.part}`, date: reference.gazette.publicationDate,
         language: reference.language, saved: true, officialUrl: reference.sourceUrl }, saved: true, tracked: false,
+      ...(reference.sourceEvent ? { sourceKey: policyBriefSourceKey(reference), gazetteEvent: {
+        position: reference.sourceEvent.position, nativeId: reference.sourceEvent.nativeId,
+        revisionId: reference.sourceEvent.metadataFingerprint, language: reference.language,
+      } } : {}),
       reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'metadata-only' } },
     reference.citation, reference.language, ['saved']);
   }
@@ -223,12 +348,16 @@ function mergeSavedGazetteReferences(rows: FeedRecord[]) {
 export async function readPolicyFileFeed(database: D1Database, actor: FileActor, options: {
   committeeRequest?: (path: string, query: Record<string, string | number>) => Promise<Response>;
   language?: 'en' | 'fr';
+  evidenceSecret?: string;
+  /** Server-resolved current criteria revision; overrides a stale setup snapshot. */
+  criteria?: PolicyCriteria;
 } = {}): Promise<{
   rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
-  comingUpKeys: string[]; dismissals: PolicyFileFeedDismissal[]; checkedAt: string | null;
+  comingUpKeys: string[]; dismissals: PolicyFileFeedDismissal[]; dismissedRecordKeys: string[]; checkedAt: string | null;
   weekChange: FeedWeekChange; reviewedAt: string | null;
+  observation: FeedObservation;
 }> {
-  const files = createPolicyFiles(database);
+  const files = createPolicyFiles(database, { evidenceSecret: options.evidenceSecret });
   const gazette = createPolicyGazette(database);
   const flags = createPolicyFileFlags(database);
   const dismissals = createPolicyFileDismissals(database);
@@ -247,7 +376,11 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
     // Per-user-per-file Reviewed baseline; additive like flags above.
     createPolicyFileReviewState(database).read(actor).catch(() => null),
   ]);
-  const scope: FeedScope = { draft: setup?.draft ?? null };
+  const currentCriteria = options.criteria ?? (setup?.draft ? {
+    question: setup.draft.question, termEn: setup.draft.termEn, termFr: setup.draft.termFr,
+    exclusionsEn: setup.draft.exclusionsEn, exclusionsFr: setup.draft.exclusionsFr,
+  } : null);
+  const scope: FeedScope = { draft: currentCriteria };
   const keywords = questionKeywords(scope.draft?.question ?? '');
   const byKey = new Map<string, FeedRecord['flags']>();
   for (const flag of flagRows) byKey.set(flag.recordKey, [...(byKey.get(flag.recordKey) ?? []), flag.flag]);
@@ -262,18 +395,33 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
 
   const evidenceKeys = new Set(record.evidence.map(item => `${item.sourceId}:${item.language}`));
   const evidenceResult = evidenceRows(record.evidence, scope, keywords, byKey);
-  rows.push(...evidenceResult.rows);
+  const savedEvidenceByKey = new Map(record.evidence.map(item => [`evidence:${item.sourceId}:${item.language}`, item]));
+  const savedEvidenceRows = await Promise.all(evidenceResult.rows.map(async item => {
+    const savedEvidence = savedEvidenceByKey.get(item.recordKey);
+    const issued = savedEvidence ? await files.issueSavedEvidenceProof(actor, savedEvidence) : null;
+    return issued ? { ...item, evidenceProof: issued.proof, sourceKey: issued.sourceKey } : item;
+  }));
+  rows.push(...savedEvidenceRows);
   hiddenExclusionCount += evidenceResult.hidden;
   const noteResult = noteRows(record.notes, scope, keywords, byKey);
   rows.push(...noteResult.rows);
   hiddenExclusionCount += noteResult.hidden;
   addSavedRows(references, watchResult.watches, gazetteFile.watches, evidenceKeys, addMatched);
 
+  const monitoredLanguages = monitoredFeedLanguages(scope);
+  const criteriaHash = await feedCriteriaHash(scope, monitoredLanguages);
+  const language = options.language ?? 'en';
+  const query = previewQuery(scope, language);
+  const attemptedAt = options.committeeRequest && query ? new Date().toISOString() : null;
+  const attemptGeneration = monitoredLanguages.length && attemptedAt
+    ? await reserveFeedAttempt(database, actor, criteriaHash, monitoredLanguages, attemptedAt)
+    : null;
+
   let coverage = defaultFeedCoverage();
-  const preview = await readPreviewFeed(options.committeeRequest, scope, byKey, options.language ?? 'en');
+  const preview = await readPreviewFeed(options.committeeRequest, query, byKey, attemptedAt);
   coverage = preview.coverage ?? coverage;
   hiddenExclusionCount += preview.hidden;
-  rows.push(...preview.records);
+  rows.push(...await attachEvidenceProofs(preview.records, files, actor));
   mergeSavedGazetteReferences(rows);
 
   // A structural link is a direct, analyst-chosen match. It is added to the
@@ -286,24 +434,37 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   finalRows.sort((left, right) => feedScore(right) - feedScore(left) || right.meta.date?.localeCompare(left.meta.date ?? '') || left.title.localeCompare(right.title));
   const hasCriteria = Boolean(scope.draft?.question || scope.draft?.termEn || scope.draft?.termFr);
   const comingUpKeys = upcomingRecordKeys(finalRows, Date.now());
-  // checkedAt honesty: the preview check time when the live check ran,
-  // otherwise the latest record date on the file (never a fabricated now).
-  const latestDate = latestFeedDateISO(finalRows);
-  // Fallback is a date, not a fabricated check instant: formatDate renders
-  // date-only values on their stated calendar day in every timezone.
-  const checkedAt = preview.checkedAt ?? latestDate ?? null;
-  const language = options.language ?? 'en';
+  const latestDate = latestFeedDateISO(finalRows.filter(item => item.source !== 'note'));
+  let storedObservation: StoredObservation | null = null;
+  if (attemptGeneration !== null) {
+    storedObservation = await finishFeedAttempt(database, actor, criteriaHash, attemptGeneration,
+      preview.outcome, preview.lastSuccessAt);
+  } else if (monitoredLanguages.length) {
+    storedObservation = await database.prepare(`SELECT criteria_hash AS criteriaHash,outcome,
+      attempted_at AS attemptedAt,last_success_at AS lastSuccessAt,coverage_through AS coverageThrough
+      FROM policy_file_feed_observation WHERE workspace_id=?1 AND file_id=?2 AND criteria_hash=?3`)
+      .bind(actor.workspaceId, actor.fileId, criteriaHash).first<StoredObservation>();
+  }
+  const requestStarted = Boolean(options.committeeRequest && query);
+  const observation = feedObservationSchema.parse({
+    outcome: monitoredLanguages.length && requestStarted ? storedObservation?.outcome ?? preview.outcome : 'unknown',
+    attemptedAt: requestStarted ? storedObservation?.attemptedAt ?? preview.attemptedAt : null,
+    lastSuccessAt: storedObservation?.lastSuccessAt ?? null,
+    coverageThrough: storedObservation?.coverageThrough ?? null,
+    latestDocumentAt: latestDate ?? null,
+    monitoredLanguages,
+  });
+  const checkedAt = (observation.outcome === 'success' || observation.outcome === 'partial')
+    && storedObservation && (storedObservation.outcome === 'success' || storedObservation.outcome === 'partial')
+    ? storedObservation.lastSuccessAt : null;
   // Mirror the UI's per-record term choice (recordTerm by record language)
   // for both classification and dismissal matching.
   const termByLanguage = { en: termFor('en', scope), fr: termFor('fr', scope) };
-  const dismissedTerms = new Set(Object.values(termByLanguage).map(term => normalizeForSearch(term)).filter(Boolean));
-  const dismissedRecordKeys = dismissalRows
-    .filter(dismissal => dismissedTerms.size === 0 || dismissedTerms.has(dismissal.term))
-    .map(dismissal => dismissal.recordKey);
+  const dismissedRecordKeys = feedDismissedRecordKeys(dismissalRows, Object.values(termByLanguage));
   const classified = finalRows.filter(row => relevanceFor(row, termByLanguage[row.meta.language ?? language]) === 'likely'
     || relevanceFor(row, termByLanguage[row.meta.language ?? language]) === 'passing');
   const weekChange = buildFeedWeekChange(classified, coverage, {
     reviewedAt, checkedAt, dismissedRecordKeys, hasCriteria });
   return { rows: finalRows, coverage, hiddenExclusionCount, hasCriteria, comingUpKeys,
-    dismissals: dismissalRows, checkedAt, weekChange, reviewedAt };
+    dismissals: dismissalRows, dismissedRecordKeys, checkedAt, weekChange, reviewedAt, observation };
 }

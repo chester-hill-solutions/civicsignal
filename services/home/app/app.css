@@ -2,6 +2,7 @@
 @import '../styles/ui-theme.css';
 @import './workspace-surfaces.css';
 @import './workspace-home.css';
+@import './workspace-feed.css';
 @import './workspace-calendar.css';
 @import './workspace-source-records.css';
 @import './policy-setup.css';

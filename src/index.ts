@@ -77,6 +77,7 @@ export default {
       }
       if (url.pathname === '/mcp') {
         const identity = await authenticateRequest(env, request);
+        assertWorkspaceHeaderMatches(request, identity.actor.workspaceId);
         const publication = await loadD1CorpusPublication(env.CIVIC_DB);
         const handler = createCivicSignalMcpHandler({
           request, env, ctx: corpusContext(env, publication, observe, fresh),
@@ -94,6 +95,7 @@ export default {
       }
       requireMethod(request, isApi ? 'GET' : 'POST');
       const identity = await authenticateRequest(env, request);
+      assertWorkspaceHeaderMatches(request, identity.actor.workspaceId);
       const waitUntil = (task: Promise<unknown>) => ctx.waitUntil(task);
       if (preview) {
         const work = preview(env, identity.actor.workspaceId);
@@ -158,6 +160,13 @@ function logEvent(event: Record<string, unknown>): void {
 
 function requireMethod(request: Request, expected: string): void {
   if (request.method !== expected) throw new AccessError('METHOD_NOT_ALLOWED', `Use ${expected} for this route.`, 405);
+}
+
+function assertWorkspaceHeaderMatches(request: Request, authenticatedWorkspaceId: string): void {
+  const requestedWorkspaceId = request.headers.get('X-CivicSignal-Workspace');
+  if (requestedWorkspaceId !== null && requestedWorkspaceId !== authenticatedWorkspaceId) {
+    throw new AccessError('WORKSPACE_MISMATCH', 'The workspace header does not match the authenticated key.', 403);
+  }
 }
 
 function isRetrievalPath(path: string): boolean {

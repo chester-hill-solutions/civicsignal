@@ -1,9 +1,15 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createPolicyGazette } from '../src/web/policy-gazette.server';
 import type { PolicySetupDraft } from '../src/web/policy-setup';
 import { createPolicySetups, PolicySetupAvailabilityError } from '../src/web/policy-setup.server';
+import { discardWorkspacePolicySetupDraft } from '../services/home/app/workspace-draft-discard.server';
+
+vi.mock('../services/home/app/workspace.server', () => ({
+  workspaceRequest: async () => ({ user: { id: 'writer' }, headers: new Headers(), database: undefined }),
+  readWorkspaceForm: async (request: Request) => request.formData(),
+}));
 
 const owner = { workspaceId: 'setup', userId: 'owner' };
 const writer = { ...owner, userId: 'writer' };
@@ -12,6 +18,37 @@ const outsider = { ...owner, userId: 'outsider' };
 const draft: PolicySetupDraft = { title: 'Cosmetics safety', question: 'What changes affect cosmetics safety?',
   termEn: 'cosmetic', termFr: 'cosmétique', exclusionsEn: [], exclusionsFr: [],
 };
+
+describe('policy-file setup entry', () => {
+  it('prevents bare creation on child and parent endpoints while retaining guided setup and draft controls', async () => {
+    const [filesRoute, parentRoute, discardHelper] = await Promise.all([
+      readFile(new URL('../services/home/app/routes/workspace-files.tsx', import.meta.url), 'utf8'),
+      readFile(new URL('../services/home/app/routes/workspace-scope.tsx', import.meta.url), 'utf8'),
+      readFile(new URL('../services/home/app/workspace-draft-discard.server.ts', import.meta.url), 'utf8'),
+    ]);
+    expect(filesRoute).toContain('to={localeHref(policySetupHref(workspace.id), language)}');
+    expect(filesRoute).toContain('id="create-policy-file"');
+    expect(filesRoute).not.toContain('CreateFileForm');
+    expect(filesRoute).not.toContain('name="title"');
+    expect(filesRoute).toContain('return discardWorkspacePolicySetupDraft(args)');
+    expect(discardHelper).toContain("form.get('intent') !== 'discard-draft'");
+    expect(discardHelper).not.toMatch(/createPolicyFiles|createPolicyFileForm|redirect\(/u);
+    expect(parentRoute).not.toMatch(/export\s+(?:async\s+)?function\s+action/u);
+    expect(parentRoute).not.toContain('workspace-draft-discard.server');
+
+    const request = new Request('https://example.test/workspaces/team/files', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ title: 'Bare file', operationId: crypto.randomUUID() }),
+    });
+    await expect(discardWorkspacePolicySetupDraft({ context: { get: () => ({}) } as never,
+      params: { workspaceId: 'team' }, request, url: new URL(request.url), pattern: '/:lang/workspaces/:workspaceId/files' }))
+      .rejects.toMatchObject({ status: 400 });
+
+    expect(filesRoute).toContain('value="discard-draft"');
+    expect(filesRoute).toContain('name="draftId" value={draft.id}');
+    expect(filesRoute).toContain('to={`${policySetupHref(workspaceId)}?${params}`}');
+  });
+});
 
 describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('guided policy-file setup in D1', () => {
   let worker: Miniflare;

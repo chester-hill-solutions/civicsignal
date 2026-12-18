@@ -1,0 +1,28 @@
+{
+  "version": "synthetic-case-entry-example-only",
+  "cases": [
+    {
+      "id": "synthetic-case-example-01",
+      "developmentId": "synthetic-development-example-01",
+      "split": "calibration",
+      "origin": "synthetic",
+      "family": "synthetic-example-only",
+      "language": "fr",
+      "severity": "digest",
+      "truth": "relevant",
+      "officialAvailableAt": null
+    }
+  ],
+  "predictions": [
+    {
+      "caseId": "synthetic-case-example-01",
+      "reachedCorrectFile": true,
+      "onTime": true,
+      "channel": "digest",
+      "actionable": null,
+      "useful": true,
+      "ingestedAt": "2026-12-16T12:00:00Z",
+      "acceptedAt": "2026-12-16T12:01:00Z"
+    }
+  ]
+}

@@ -233,10 +233,12 @@ export const scheduledCollections: Readonly<Record<string, readonly (typeof coll
     'federal-workforce-statistics',
     'tfwp-employer-compliance',
     'osfi-financial-publications',
-    'federal-hydrometric-data',
     'federal-corporations',
     'federal-open-data-catalogue',
     'parliament-bills',
+  ],
+  '0 21 1 * *': [
+    'federal-hydrometric-data',
   ],
   '0 22 * * SUN': [
     'elections-canada-results',

@@ -3,7 +3,8 @@ import { ExternalLink } from 'lucide-react';
 import { data, Form, Link } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles } from '../../../../src/web/policy-files.server';
-import { parseWorkspaceWatchlistFilters, readWorkspaceWatchlist, workspaceWatchCheckStates, type WorkspaceWatch, type WorkspaceWatchlistFilters } from '../../../../src/web/workspace-watchlist.server';
+import { readWorkspaceWatchlist } from '../../../../src/web/workspace-watchlist.server';
+import { parseWorkspaceWatchlistFilters, workspaceWatchCheckStates, type WorkspaceWatch, type WorkspaceWatchlistFilters } from '../../../../src/web/workspace-watchlist';
 import { Button } from '../../components/ui/button';
 import { NativeSelect } from '../../components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
@@ -12,6 +13,7 @@ import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { workspaceStatuteRequest } from '../workspace-statute.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyFileHref, policyGazetteHref, policyWatchHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-copy';
+import { workspaceGate } from '../middleware.server';
 import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-watchlist';
@@ -25,8 +27,8 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   const filters = parseWorkspaceWatchlistFilters(url.searchParams);
   try {
     const actor = { userId: user.id, workspaceId: params.workspaceId };
-    const gazetteAvailable = Boolean(workspaceGazetteRequest(env, params.workspaceId));
-    const statuteAvailable = Boolean(workspaceStatuteRequest(env, params.workspaceId));
+    const gazetteAvailable = Boolean(await workspaceGazetteRequest(env, workspaceGate(context)));
+    const statuteAvailable = Boolean(await workspaceStatuteRequest(env, params.workspaceId));
     const result = await readWorkspaceWatchlist(database, actor, { after, filters });
     // The state filter above matched the stored state. When a capability is
     // unavailable the displayed state is still downgraded, as before.

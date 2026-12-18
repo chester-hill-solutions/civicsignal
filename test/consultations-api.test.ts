@@ -43,6 +43,7 @@ const noticeSchema = `CREATE TABLE notices (
 const catalogueObservedAt = '2026-11-24T12:00:00.000Z';
 const csv = parseConsultationCsv(readFileSync('test/fixtures/consultations/catalogue.csv', 'utf8'));
 const dictionary = readConsultationDictionary(JSON.parse(readFileSync('test/fixtures/consultations/schema.json', 'utf8')));
+const datasetUrl = 'https://open.canada.ca/data/en/dataset/7c03f039-3753-4093-af60-74b0f7b2385d';
 
 function fixture(options: { catalogue?: boolean; preview?: string } = {}) {
   const state = testD1({ schema });
@@ -98,34 +99,55 @@ it('guards preview and validates required, bounded, and closed query parameters'
   } finally { disabled.close(); }
 });
 
-it('searches both language indexes and returns bounded, correctly classified snippets', async () => {
+it('searches metadata only and never searches or emits descriptions or snippets', async () => {
   const f = fixture();
   try {
     const english = ConsultationSearchResponseSchema.parse(await get(f.env,
       '/api/consultations?query=artificial%20intelligence&language=en&asOf=2026-11-24T12%3A00%3A00Z'));
     expect(english.items[0]).toMatchObject({
-      id: 'ic_C-0058', match: { field: 'title' }, editions: ['en', 'fr'],
+      id: 'ic_C-0058', language: 'en', title: 'Consultation on Enabling the Responsible Adoption of Artificial Intelligence',
+      editions: ['en', 'fr'], sourceLinkKind: 'official', sourceLinkGap: false,
+      officialUrl: 'https://www.ic.gc.ca/eic/site/133.nsf/eng/00007.html',
     });
-    expect(english.items[0]?.description).toBeNull();
-    const englishDescription = ConsultationSearchResponseSchema.parse(await get(f.env,
+    expect(english.items[0]).not.toHaveProperty('description');
+    expect(english.items[0]).not.toHaveProperty('match');
+    expect(english.items[0]).not.toHaveProperty('snippet');
+    expect(english.items[0]).not.toHaveProperty('reportAvailableOnline');
+    expect(english.rights).toMatchObject({
+      metadataOnly: true, licence: 'Open Government Licence - Canada',
+      licenceUrl: 'https://open.canada.ca/en/open-government-licence-canada', datasetUrl,
+    });
+    expect(english.rights.attribution).toContain('Contains information licensed under the Open Government Licence – Canada.');
+    expect(JSON.stringify(english)).not.toMatch(/Roundtable discussion|EN_MSC-Final-Report|reportUrl/iu);
+
+    // Description-only matches are not searched and produce no result or excerpt.
+    const descriptionOnly = ConsultationSearchResponseSchema.parse(await get(f.env,
       '/api/consultations?query=roundtable&language=en'));
-    expect(englishDescription.items[0]).toMatchObject({
-      id: 'ic_C-0058', match: { field: 'description', snippet: expect.stringContaining('Roundtable') },
-    });
+    expect(descriptionOnly.items).toEqual([]);
+    const frenchDescriptionOnly = ConsultationSearchResponseSchema.parse(await get(f.env,
+      '/api/consultations?query=table%20ronde&language=fr'));
+    expect(frenchDescriptionOnly.items).toEqual([]);
+
     const french = ConsultationSearchResponseSchema.parse(await get(f.env,
       '/api/consultations?query=intelligence%20artificielle&language=fr&limit=100'));
     expect(french.items.some(item => item.id === 'ic_C-0058')).toBe(true);
-    expect(french.items.find(item => item.id === 'ic_C-0058')?.match.field).toBe('title');
-    expect(french.items.every(item => (item.description?.length ?? 0) <= 400)).toBe(true);
-    const frenchDescription = ConsultationSearchResponseSchema.parse(await get(f.env,
-      '/api/consultations?query=table%20ronde&language=fr'));
-    expect(frenchDescription.items[0]).toMatchObject({
-      id: 'ic_C-0058', match: { field: 'description', snippet: expect.stringContaining('Table ronde') },
-    });
+    expect(french.items.find(item => item.id === 'ic_C-0058')?.language).toBe('fr');
+
+    const wrapped = ConsultationSearchResponseSchema.parse(await get(f.env,
+      '/api/consultations?query=Open%20Doors&language=en'));
+    expect(wrapped.items[0]).toMatchObject({ id: 'aafc-aac_C-0000117',
+      officialUrl: datasetUrl, sourceLinkKind: 'third-party-wrapper', sourceLinkGap: true });
+    expect(JSON.stringify(wrapped)).not.toMatch(/safelinks|facebook\.com/iu);
+
+    const http = ConsultationSearchResponseSchema.parse(await get(f.env,
+      '/api/consultations?query=Homelessness&language=en'));
+    expect(http.items[0]).toMatchObject({ id: 'esdc-edsc_A-004148',
+      officialUrl: datasetUrl, sourceLinkKind: 'official', sourceLinkGap: true });
+    expect(JSON.stringify(http)).not.toMatch(/http:\/\/esdc-consultations/iu);
   } finally { f.close(); }
 });
 
-it('matches the complete normalized literal through the 256-character search limit', async () => {
+it('matches the complete normalized literal metadata through the 256-character search limit', async () => {
   const f = fixture();
   try {
     const title = 'É'.repeat(251) + '%_\\AB';
@@ -163,96 +185,51 @@ it('filters open, planned, and closed states using inclusive UTC date boundaries
   } finally { f.close(); }
 });
 
-it('returns current lookup and newest-first revisions, and null for an unknown identifier', async () => {
+it('returns metadata-only lookup and metadata-filtered revisions, and null for an unknown identifier', async () => {
   const f = fixture();
   try {
+    f.sqlite.prepare(`UPDATE consultations_revisions SET changed_fields_json=?
+      WHERE id='ic_C-0058' AND revision=2`)
+      .run(JSON.stringify(['editions.en.description', 'editions.en.title', 'report.url', 'editions.en.profile.kind']));
     const found = ConsultationLookupResponseSchema.parse(await get(f.env,
       '/api/consultations/ic_C-0058?asOf=2026-11-24'));
-    expect(found.item).toMatchObject({ id: 'ic_C-0058', firstObservedAt: '2026-11-20T12:00:00.000Z', revision: 2 });
+    expect(found.item).toMatchObject({ id: 'ic_C-0058', firstObservedAt: '2026-11-20T12:00:00.000Z', revision: 2,
+      editions: { en: { title: 'Consultation on Enabling the Responsible Adoption of Artificial Intelligence' },
+        fr: { title: expect.stringContaining('intelligence artificielle') } } });
+    expect(found.item).not.toHaveProperty('description');
+    expect(found.item?.editions.en).not.toHaveProperty('description');
+    expect(found.item?.editions.en).not.toHaveProperty('reportUrl');
+    expect(found.item).not.toHaveProperty('reportAvailableOnline');
     expect(found).not.toHaveProperty('participationNotices');
+    expect(found.rights.licence).toBe('Open Government Licence - Canada');
+    expect(JSON.stringify(found)).not.toMatch(/Roundtable discussion|EN_MSC-Final-Report|reportUrl/iu);
     expect(found.revisions.map(revision => revision.revision)).toEqual([2, 1]);
-    expect(found.revisions[0]?.changedFields).toEqual(['editions.en.title']);
+    expect(found.revisions[0]?.changedFields).toEqual(['editions.en.title', 'editions.en.profile.kind']);
     expect(await get(f.env, '/api/consultations/no_such-record')).toMatchObject({ item: null, revisions: [] });
   } finally { f.close(); }
 });
 
-it('adds only current-revision, exact-ID and language-matched participation notice evidence to lookup', async () => {
-  const f = fixture();
-  const noticeStore = testD1({ schema: noticeSchema });
-  try {
-    const record = f.records.find((item) => item.id === 'ic_C-0058');
-    if (!record) throw new Error('Expected the consultation fixture.');
-    const insert = noticeStore.sqlite.prepare(`INSERT INTO notices
-      (catalogue_revision,catalogue_observed_at,consultation_id,language,status,published_url,final_url,checked_at,
-       http_status,media_type,body_sha256,body_bytes,object_path,sections_json,detail)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
-    for (const language of ['en', 'fr'] as const) {
-      const sourceUrl = record.editions[language].profile.url;
-      if (!sourceUrl) throw new Error(`Missing ${language} catalogue profile URL.`);
-      insert.run('r1', catalogueObservedAt, record.id, language, 'fetched', sourceUrl, sourceUrl,
-        '2026-11-24T14:00:00.000Z', 200, 'text/html', language === 'en' ? 'a'.repeat(64) : 'b'.repeat(64), 1200,
-        'notice-objects/hash.html.gz', JSON.stringify([{ kind: 'submission-instructions', heading: language === 'en' ? 'How to submit' : 'Comment soumettre',
-          fragment: language === 'en' ? 'submit' : 'soumettre', level: 2, text: language === 'en' ? 'Send written comments to the department by email.' : 'Envoyez vos commentaires écrits au ministère par courriel.' }]), null);
-    }
-    // An older catalogue row and a same-revision row for another ID must not leak into the result.
-    insert.run('old-r0', catalogueObservedAt, record.id, 'en', 'fetched', record.editions.en.profile.url,
-      record.editions.en.profile.url, '2026-11-23T14:00:00.000Z', 200, 'text/html', 'c'.repeat(64), 10,
-      'old.html.gz', JSON.stringify([{ kind: 'submission-instructions', heading: 'Old', fragment: 'old', level: 2, text: 'STALE QUOTE' }]), null);
-    insert.run('r1', catalogueObservedAt, 'other-record', 'en', 'fetched', record.editions.en.profile.url,
-      record.editions.en.profile.url, '2026-11-24T14:00:00.000Z', 200, 'text/html', 'd'.repeat(64), 10,
-      'other.html.gz', JSON.stringify([{ kind: 'submission-instructions', heading: 'Other', fragment: 'other', level: 2, text: 'WRONG ID' }]), null);
-
-    const env = { ...f.env, CONSULTATION_NOTICES_DB: noticeStore.db } as Env;
-    const found = ConsultationLookupResponseSchema.parse(await get(env, '/api/consultations/ic_C-0058'));
-    expect(found.participationNotices).toMatchObject({ catalogueRevision: 'r1', editions: [
-      { consultationId: record.id, language: 'en', status: 'fetched', sourceHash: 'a'.repeat(64), sourceUrl: record.editions.en.profile.url,
-        sections: [{ heading: 'How to submit', citationUrl: `${record.editions.en.profile.url}#submit`, quote: 'Send written comments to the department by email.', truncated: false }] },
-      { consultationId: record.id, language: 'fr', status: 'fetched', sourceHash: 'b'.repeat(64), sourceUrl: record.editions.fr.profile.url,
-        sections: [{ heading: 'Comment soumettre', quote: 'Envoyez vos commentaires écrits au ministère par courriel.' }] },
-    ] });
-    expect(JSON.stringify(found)).not.toContain('STALE QUOTE');
-    expect(JSON.stringify(found)).not.toContain('WRONG ID');
-  } finally { f.close(); noticeStore.close(); }
-});
-
-it('preserves per-source attribution for a catalogue-listed multi-source notice', async () => {
+it('never reads or emits participation notice content even when a notice store is bound', async () => {
   const f = fixture();
   const noticeStore = testD1({ schema: noticeSchema });
   try {
     const record = f.records.find((item) => item.id === 'ic_C-0058');
     if (!record?.editions.en.profile.url) throw new Error('Missing English catalogue profile URL.');
-    const secondUrl = 'https://www.canada.ca/en/example/additional-participation-details.html';
-    const editedFacts = structuredClone(record);
-    editedFacts.editions.en.profile.published = `${record.editions.en.profile.url} ; ${secondUrl}`;
-    f.sqlite.prepare('UPDATE consultations_records SET facts_json=? WHERE id=?')
-      .run(JSON.stringify(editedFacts), record.id);
-    const firstHash = 'e'.repeat(64);
-    const secondHash = 'f'.repeat(64);
+    const sourceUrl = record.editions.en.profile.url;
     noticeStore.sqlite.prepare(`INSERT INTO notices
       (catalogue_revision,catalogue_observed_at,consultation_id,language,status,published_url,final_url,checked_at,
-       http_status,media_type,body_sha256,body_bytes,object_path,sections_json,detail,sources_json)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run('r1', catalogueObservedAt, record.id, 'en', 'fetched',
-      record.editions.en.profile.url, record.editions.en.profile.url, '2026-11-24T14:00:00.000Z', 200,
-      'text/html', firstHash, 100, 'first.html.gz', JSON.stringify([{ kind: 'submission-instructions',
-        heading: 'Additional submission details', sourceUrl: secondUrl, bodySha256: secondHash,
-        fragment: 'instructions', text: 'Include the completed form with your application.' }]), null,
-      JSON.stringify([
-        { order: 0, status: 'fetched', sourceUrl: record.editions.en.profile.url,
-          finalUrl: record.editions.en.profile.url, sha256: firstHash, bytes: 100 },
-        { order: 1, status: 'fetched', sourceUrl: secondUrl, finalUrl: secondUrl, sha256: secondHash, bytes: 120 },
-      ]));
+       http_status,media_type,body_sha256,body_bytes,object_path,sections_json,detail)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run('r1', catalogueObservedAt, record.id, 'en', 'fetched',
+      sourceUrl, sourceUrl, '2026-11-24T14:00:00.000Z', 200, 'text/html', 'a'.repeat(64), 1200,
+      'notice-objects/hash.html.gz', JSON.stringify([{ kind: 'submission-instructions', heading: 'How to submit',
+        fragment: 'submit', level: 2, text: 'SECRET_NOTICE_QUOTE send written comments by email.' }]), null);
     const env = { ...f.env, CONSULTATION_NOTICES_DB: noticeStore.db } as Env;
     const found = ConsultationLookupResponseSchema.parse(await get(env, '/api/consultations/ic_C-0058'));
-    expect(found.participationNotices?.editions[0]).toMatchObject({
-      sourceHash: null,
-      sourceUrl: null,
-      sources: [
-        { order: 0, sourceUrl: record.editions.en.profile.url, sourceHash: firstHash },
-        { order: 1, sourceUrl: secondUrl, sourceHash: secondHash },
-      ],
-      sections: [{ heading: 'Additional submission details', citationUrl: `${secondUrl}#instructions`,
-        sourceUrl: secondUrl, sourceHash: secondHash, quote: 'Include the completed form with your application.' }],
-    });
+    expect(found).not.toHaveProperty('participationNotices');
+    expect(JSON.stringify(found)).not.toContain('SECRET_NOTICE_QUOTE');
+    const searched = ConsultationSearchResponseSchema.parse(await get(env,
+      '/api/consultations?query=submit&language=en'));
+    expect(JSON.stringify(searched)).not.toContain('SECRET_NOTICE_QUOTE');
   } finally { f.close(); noticeStore.close(); }
 });
 
@@ -317,6 +294,7 @@ it('computes coverage counts and rejects coverage without a published catalogue'
     expect(coverage.counts.stale).toBe(csv.rows.length - 1);
     expect(coverage.revisions.total).toBe(csv.rows.length * 2);
     expect(coverage.reports.available).toBeGreaterThan(0);
+    expect(coverage.rights).toMatchObject({ metadataOnly: true, licence: 'Open Government Licence - Canada', datasetUrl });
     const scoped = ConsultationCoverageSchema.parse(await get(f.env, '/api/consultations/coverage?institution=ic'));
     expect(scoped.counts.total).toBe(1);
     expect(scoped.revisions.total).toBe(2);
@@ -324,13 +302,30 @@ it('computes coverage counts and rejects coverage without a published catalogue'
   } finally { f.close(); empty.close(); }
 });
 
-it('publishes OpenAPI operations and consultation discovery availability', async () => {
+it('fails closed on missing catalogue metadata or record fields', async () => {
+  const f = fixture();
+  try {
+    f.sqlite.prepare(`UPDATE consultations_catalogues SET observed_at='' WHERE source='canada'`).run();
+    await expect(get(f.env, '/api/consultations/coverage')).rejects.toMatchObject({ status: 503 });
+    await expect(get(f.env, '/api/consultations?query=artificial&language=en')).rejects.toMatchObject({ status: 503 });
+    await expect(get(f.env, '/api/consultations/ic_C-0058')).rejects.toMatchObject({ status: 503 });
+  } finally { f.close(); }
+});
+
+it('publishes metadata-only OpenAPI operations and consultation discovery availability', async () => {
   const api = consultationsOpenApi();
   expect(api.paths['/api/consultations']?.get.operationId).toBe('searchConsultations');
   expect(api.paths['/api/consultations/coverage']?.get.operationId).toBe('getConsultationCoverage');
   expect(api.paths['/api/consultations/{id}']?.get.operationId).toBe('getConsultation');
   expect(api.paths['/api/consultations/openapi.json']?.get.operationId).toBe('getConsultationsOpenApi');
-  expect(JSON.stringify(api.paths['/api/consultations/{id}']?.get.responses[200])).toContain('participationNotices');
+  const response = api.paths['/api/consultations/{id}']?.get.responses[200] as {
+    content: { 'application/json': { schema: unknown } };
+  };
+  const lookupSchema = JSON.stringify(response.content['application/json'].schema);
+  expect(lookupSchema).toContain('officialUrl');
+  expect(lookupSchema).not.toContain('participationNotices');
+  expect(lookupSchema).not.toContain('"description"');
+  expect(lookupSchema).not.toContain('reportUrl');
   const f = fixture();
   try {
     const available = (await discoverSources({ env: f.env, accessReady: true }))

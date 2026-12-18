@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emitCorpusItem, emitCorpusItems } from '@chester-hill-solutions/corpus';
-import { CANADA_GAZETTE, CORPUS_POLICIES, STATUTES_CANADA, HANSARD_FEDERAL, NEWS_CANADA, GDELT } from '../src/corpora/policies';
+import { CANADA_GAZETTE, CONSULTATIONS_CANADA, CORPUS_POLICIES, FUNDING_CANADA, STATUTES_CANADA, HANSARD_FEDERAL, NEWS_CANADA, GDELT } from '../src/corpora/policies';
+import { MetadataScopeViolation, assertMetadataOnlyResponse, consultationRights, fundingRights } from '../src/corpora/metadata-scope';
 import { PROCUREMENT_POLICIES, PROCUREMENT_POLICY_BY_ID, ProcurementLicenceViolation, assertPublicProcurementPolicy, emitPrivateValidationItem, emitPublicProcurementItem, emitPublicProcurementItems } from '../src/procurement/licensing';
 
 
@@ -112,6 +113,119 @@ describe('the corpora this product serves', () => {
     ]);
     expect(items).toHaveLength(1);
     expect(items[0]?.corpusId).toBe(STATUTES_CANADA.id);
+  });
+});
+
+
+describe('D-08 metadata-only funding and consultations scopes', () => {
+  it('declares funding metadata as non-commercial Canada.ca Terms, not OGL, with no full text or excerpts', () => {
+    expect(CORPUS_POLICIES).toContain(FUNDING_CANADA);
+    expect(FUNDING_CANADA.id).toBe('funding-canada');
+    expect(FUNDING_CANADA.redistribution).toBe('metadata-only');
+    expect(FUNDING_CANADA.allowFullText).toBe(false);
+    expect(FUNDING_CANADA.excerptMaxChars).toBe(0);
+    expect(FUNDING_CANADA.requireSourceLink).toBe(true);
+    expect(FUNDING_CANADA.licence).toContain('Canada.ca Terms and conditions');
+    expect(FUNDING_CANADA.licence).toContain('non-commercial');
+    expect(FUNDING_CANADA.licenceUrl).toBe('https://www.canada.ca/en/transparency/terms.html');
+    expect(FUNDING_CANADA.licence).not.toMatch(/Open Government Licence/i);
+    expect(FUNDING_CANADA.attribution).toMatch(/NSERC/);
+    expect(FUNDING_CANADA.attribution).toMatch(/ESDC/);
+    expect(FUNDING_CANADA.attribution).toMatch(/non-commercial/i);
+    expect(FUNDING_CANADA.attribution).toMatch(/not the official version/);
+    expect(FUNDING_CANADA.conditions.join(' ')).toContain('2026-12-18');
+    const item = emitCorpusItem(FUNDING_CANADA, {
+      corpusId: FUNDING_CANADA.id,
+      kind: 'document',
+      id: 'nserc-1',
+      title: 'A funding call',
+      body: 'SECRET PROGRAMME TERMS',
+      excerpt: 'Programme terms excerpt',
+      citationUrl: 'https://nserc-crsng.canada.ca/en/funding-opportunity/example',
+      source: 'NSERC',
+    });
+    expect(item.body).toBeUndefined();
+    expect(item.excerpt).toBeUndefined();
+    expect(item.redistribution).toBe('metadata-only');
+    expect(JSON.stringify(item)).not.toContain('SECRET PROGRAMME TERMS');
+  });
+
+  it('declares consultations catalogue metadata under OGL Canada with prose, outcome and notice exclusions', () => {
+    expect(CORPUS_POLICIES).toContain(CONSULTATIONS_CANADA);
+    expect(CONSULTATIONS_CANADA.id).toBe('consultations-canada');
+    expect(CONSULTATIONS_CANADA.redistribution).toBe('metadata-only');
+    expect(CONSULTATIONS_CANADA.allowFullText).toBe(false);
+    expect(CONSULTATIONS_CANADA.excerptMaxChars).toBe(0);
+    expect(CONSULTATIONS_CANADA.requireSourceLink).toBe(true);
+    expect(CONSULTATIONS_CANADA.licence).toBe('Open Government Licence - Canada');
+    expect(CONSULTATIONS_CANADA.licenceUrl).toBe('https://open.canada.ca/en/open-government-licence-canada');
+    expect(CONSULTATIONS_CANADA.attribution).toContain('Contains information licensed under the Open Government Licence – Canada.');
+    expect(CONSULTATIONS_CANADA.attribution).toMatch(/not endorsed/);
+    expect(CONSULTATIONS_CANADA.conditions.join(' ')).toContain('2026-12-18');
+    const item = emitCorpusItem(CONSULTATIONS_CANADA, {
+      corpusId: CONSULTATIONS_CANADA.id,
+      kind: 'document',
+      id: 'esdc_C-1',
+      title: 'A consultation',
+      body: 'SECRET DESCRIPTION',
+      excerpt: 'Description excerpt',
+      citationUrl: 'https://www.canada.ca/en/consultation',
+      source: 'Government of Canada',
+    });
+    expect(item.body).toBeUndefined();
+    expect(item.excerpt).toBeUndefined();
+    expect(item.redistribution).toBe('metadata-only');
+    expect(JSON.stringify(item)).not.toContain('SECRET DESCRIPTION');
+  });
+
+  it('emits rights and fails closed on missing rights, observation date or excluded fields', () => {
+    const funding = { observedAt: '2026-12-17T15:15:26.000Z', rights: fundingRights() };
+    expect(funding.rights.nonCommercialOnly).toBe(true);
+    expect(funding.rights.commercialUse).toBe('not-approved');
+    expect(funding.rights.licence).not.toMatch(/Open Government Licence/i);
+    expect(() => assertMetadataOnlyResponse(FUNDING_CANADA.id, funding)).not.toThrow();
+
+    const consultations = { observedAt: '2026-12-17T15:15:00.000Z', rights: consultationRights() };
+    expect(consultations.rights.metadataOnly).toBe(true);
+    expect(consultations.rights.datasetUrl).toBe('https://open.canada.ca/data/en/dataset/7c03f039-3753-4093-af60-74b0f7b2385d');
+    expect(() => assertMetadataOnlyResponse(CONSULTATIONS_CANADA.id, consultations)).not.toThrow();
+
+    for (const [policyId, base] of [[FUNDING_CANADA.id, funding], [CONSULTATIONS_CANADA.id, consultations]] as const) {
+      expect(() => assertMetadataOnlyResponse(policyId, { ...base, rights: undefined }))
+        .toThrow(MetadataScopeViolation);
+      expect(() => assertMetadataOnlyResponse(policyId, { ...base, observedAt: '' }))
+        .toThrow(MetadataScopeViolation);
+      expect(() => assertMetadataOnlyResponse(policyId, { ...base, rights: { ...base.rights, attribution: '' } }))
+        .toThrow(MetadataScopeViolation);
+    }
+
+    const fundingExcluded = [
+      { sections: [{ field: 'eligibility', text: 'terms' }] },
+      { match: { snippet: 'excerpt' } },
+      { snippet: 'excerpt' },
+      { description: 'prose' },
+      { awards: [] },
+    ];
+    for (const extra of fundingExcluded) {
+      expect(() => assertMetadataOnlyResponse(FUNDING_CANADA.id, { ...funding, ...extra }))
+        .toThrow(MetadataScopeViolation);
+    }
+    const consultationExcluded = [
+      { description: 'prose description' },
+      { rationale: 'why' },
+      { target_participants_and_audience: 'audience' },
+      { audience: 'audience' },
+      { reportUrl: 'https://example.invalid/report.pdf' },
+      { reportAvailableOnline: true },
+      { participationNotices: [{ sections: [{ quote: 'notice text' }] }] },
+      { outcomes: [] },
+      { submissions: [] },
+      { changedFields: ['editions.en.description'] },
+    ];
+    for (const extra of consultationExcluded) {
+      expect(() => assertMetadataOnlyResponse(CONSULTATIONS_CANADA.id, { ...consultations, ...extra }))
+        .toThrow(MetadataScopeViolation);
+    }
   });
 });
 

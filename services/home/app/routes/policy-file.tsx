@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { validateFormData, validateFormDataWithFieldErrors } from '@chester-hill-solutions/validation';
-import { data, Link, useFetcher, useLocation, type FetcherWithComponents, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { data, Link, redirect, useFetcher, useLocation, type FetcherWithComponents, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, maxEvidenceProofLength, PolicyFileError, policyNoteForm } from '../../../../src/web/policy-files.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
-import { gazetteLiveSaveForm } from '../../../../src/web/policy-gazette';
+import { createSavedPolicyBriefs } from '../../../../src/web/policy-saved-briefs.server';
 import { createPolicyFileDismissals, createPolicyFileFlags, createPolicyFileReviewState, feedDismissalInput, feedFlagInput, type FeedDismissalReason, type FeedFlag } from '../../../../src/web/policy-file-flags.server';
 import { createPolicyFileStructuralLinks } from '../../../../src/web/policy-file-links.server';
 import { createPolicyFileShares } from '../../../../src/web/policy-file-share.server';
@@ -12,6 +12,9 @@ import { policyFileSharePath, type PolicyFileShare } from '../../../../src/web/p
 import { structuralLinkInput, structuralTargetFor, type PolicyFileStructuralLink, type StructuralLinkSource } from '../../../../src/web/policy-file-links';
 import { readPolicyFileFeed } from '../../../../src/web/policy-file-feed.server';
 import { feedRecordSchema, feedResponseSchema, type FeedRecord } from '../../../../src/web/policy-file-feed';
+import { PolicyFileEventsError } from '../../../../src/web/policy-file-events.server';
+import { createPolicyFileCriteria } from '../../../../src/web/policy-criteria.server';
+import { policyCriteriaEditSchema, policyCriteriaPreviewSchema, policyCriteriaSchema, type PolicyCriteria } from '../../../../src/web/policy-criteria';
 import { workspaceRelatedResponseSchema } from '../../../../src/routes/workspace-related';
 import { createPolicySetups } from '../../../../src/web/policy-setup.server';
 import { watchFollowForm, watchUnfollowForm } from '../../../../src/web/policy-watch';
@@ -23,13 +26,16 @@ import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, featureState, requireFeature, workspaceGate } from '../middleware.server';
 import { PolicyFileFeed } from '../policy-file-feed';
+import { PolicyFileCriteriaEditor, PolicyFileCriteriaSummary, type CriteriaActionResult } from '../policy-file-criteria';
+import { PolicyFileHistory, policyFileEventPositionFromHash } from '../policy-file-history';
+import { listPolicyFileHistoryPage, markPolicyFileHistoryPageRead, type PolicyFileHistoryReadResult } from '../policy-file-history.server';
 import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
 import { PolicySetupSummary } from '../policy-setup-summary';
-import { languageFromParams, localeHref, useAppLanguage } from '../root';
+import { languageFromParams, localeHref, useAppLanguage, useLocationHash } from '../root';
 import { savedBriefCopy } from '../saved-brief-copy';
 import { policyBriefHref, policyFileHref, policyGazetteHref, policySetupHref, policyWatchHref, savedBriefsHref, workspaceHref } from '../workspace-copy';
 import { citationLabel, WorkspaceStatuteLookup, type CitationFields, type EvidenceSaveResponse, type LookupResponse } from '../workspace-statute-lookup';
-import { workspaceApiRequest } from '../workspace-api.server';
+import { workspaceApiRequestResolved } from '../workspace-api.server';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { statuteLookupForm, workspaceStatuteLookup } from '../workspace-statute.server';
 import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
@@ -45,6 +51,7 @@ const copy = {
     metaTitle: 'Policy file', file: 'File', purposeFallback: 'No watch terms yet.',
     notes: 'Team notes', empty: 'No notes yet.', write: 'Add a note', addNoteTrigger: 'Add a note…', note: 'Note (required)', citation: 'Citation', source: 'Source URL',
     fileSettings: 'File settings', watchSetup: 'Watch setup', editWatchTerms: 'Edit watch terms', setWatchTerms: 'Set watch terms', noWatchSetup: 'No watch terms are set.', savedSource: 'Saved source',
+    criteriaUnavailable: 'Current criteria could not be loaded. Reload this file before editing; no setup draft was created.',
     sourceHint: 'To cite a source, enter both its citation and its HTTPS link.', add: 'Save note', saving: 'Saving…', saved: 'Note saved.',
     invalid: 'Can’t save this note yet. Check the highlighted field.', sourceHttps: 'Source URL must start with https://.',
     sourceRequired: 'Enter a source URL to go with this citation.', citationRequired: 'Enter a citation to go with this source URL.',
@@ -60,12 +67,13 @@ const copy = {
     search: 'Search', searching: 'Searching…', attach: 'Link to file', detach: 'Unlink',
     attached: 'Record linked.', detached: 'Record unlinked.', linkInvalid: 'Enter at least two characters.',
     linkUnavailable: 'Search is unavailable right now.', linkNotFound: 'That record is no longer available.',
-    linkNoCandidates: 'No linkable records found. Try a broader term.', linkNotConnected: 'Bills are not connected yet. Committee studies, reports and government responses can be linked.',
+    linkNoCandidates: 'No linkable records found. Try a broader term.', linkNotConnected: 'Bills can’t be linked here. Committee studies, reports and government responses can be linked.',
   },
   fr: {
     metaTitle: 'Dossier', file: 'Dossier', purposeFallback: 'Aucun terme de veille pour le moment.',
     notes: 'Notes de l’équipe', empty: 'Aucune note pour le moment.', write: 'Ajouter une note', addNoteTrigger: 'Ajouter une note…', note: 'Note (obligatoire)', citation: 'Référence', source: 'Adresse de la source',
     fileSettings: 'Réglages du dossier', watchSetup: 'Configuration de la veille', editWatchTerms: 'Modifier les termes de veille', setWatchTerms: 'Définir les termes de veille', noWatchSetup: 'Aucun terme de veille n’est défini.', savedSource: 'Source enregistrée',
+    criteriaUnavailable: 'Impossible de charger les critères actuels. Rechargez ce dossier avant de les modifier; aucun brouillon de configuration n’a été créé.',
     sourceHint: 'Pour citer une source, indiquez sa référence et son lien HTTPS.', add: 'Enregistrer la note', saving: 'Enregistrement…', saved: 'Note enregistrée.',
     invalid: 'Impossible d’enregistrer cette note pour le moment. Vérifiez le champ indiqué.', sourceHttps: 'L’adresse de la source doit commencer par https://.',
     sourceRequired: 'Indiquez une adresse de source pour cette référence.', citationRequired: 'Indiquez une référence pour cette adresse de source.',
@@ -81,7 +89,7 @@ const copy = {
     search: 'Rechercher', searching: 'Recherche…', attach: 'Lier au dossier', detach: 'Délier',
     attached: 'Document lié.', detached: 'Document délié.', linkInvalid: 'Saisissez au moins deux caractères.',
     linkUnavailable: 'La recherche est indisponible pour le moment.', linkNotFound: 'Ce document n’est plus disponible.',
-    linkNoCandidates: 'Aucun document liable trouvé. Essayez un terme plus large.', linkNotConnected: 'Les projets de loi ne sont pas encore connectés. Les études, rapports et réponses de comité peuvent être liés.',
+    linkNoCandidates: 'Aucun document liable trouvé. Essayez un terme plus large.', linkNotConnected: 'Les projets de loi ne peuvent pas être liés ici. Les études, rapports et réponses de comité peuvent être liés.',
   },
 };
 
@@ -95,7 +103,6 @@ type LinkSearchResult = { state: 'ok' | 'invalid' | 'unavailable'; candidates?: 
 type RelatedSearchResult = { state: 'ok'; data: import('../../../../src/routes/workspace-related').WorkspaceRelatedResponse }
   | { state: 'invalid' | 'unavailable' };
 type RelatedSaveResult = { state: 'saved' | 'invalid' | 'unavailable' };
-type GazetteSaveResult = { state: 'saved' | 'already-saved' | 'invalid' | 'unavailable' };
 type ShareResult = { state: 'created'; path: string; expiresAt: number } | { state: 'revoked' }
   | { state: 'invalid' | 'unavailable' };
 
@@ -111,17 +118,92 @@ type NoteResult = { outcome: 'saved'; operationId: string; nextOperationId: stri
 type NotePrefill = { key: string; fields: CitationFields };
 type Actor = { userId: string; workspaceId: string; fileId: string };
 
+function submittedCriteria(form: FormData) {
+  const value = (name: string) => {
+    const entry = form.get(name);
+    return typeof entry === 'string' ? entry : '';
+  };
+  const parsed = policyCriteriaSchema.safeParse({
+    question: value('question'), termEn: value('termEn'), termFr: value('termFr'),
+    exclusionsEn: value('exclusionsEn').split(/\r?\n/u).map(line => line.trim()).filter(Boolean),
+    exclusionsFr: value('exclusionsFr').split(/\r?\n/u).map(line => line.trim()).filter(Boolean),
+  });
+  return parsed;
+}
+
+function criteriaFieldIssues(error: { issues: readonly { path: readonly PropertyKey[] }[] }) {
+  return [...new Set(error.issues.map(issue => String(issue.path[0] ?? 'criteria')))];
+}
+
+async function submitCriteriaIntent(options: {
+  context: Route.ActionArgs['context']; actor: Actor; form: FormData; intent: 'criteria-preview' | 'criteria-save';
+  database: D1Database; headers: Headers;
+}) {
+  const { context, actor, form, intent, database, headers } = options;
+  try {
+    requireFeature(context, 'workspace.policy_files');
+    requireFeature(context, 'workspace.policy_view');
+    const criteria = submittedCriteria(form);
+    if (!criteria.success) {
+      return data<CriteriaActionResult>({ state: 'invalid', fields: criteriaFieldIssues(criteria.error) }, { status: 400, headers });
+    }
+    const service = createPolicyFileCriteria(database);
+    if (intent === 'criteria-preview') {
+      const parsed = policyCriteriaPreviewSchema.safeParse({ fileId: actor.fileId, criteria: criteria.data, windowDays: 30 });
+      if (!parsed.success) {
+        return data<CriteriaActionResult>({ state: 'invalid', fields: criteriaFieldIssues(parsed.error) }, { status: 400, headers });
+      }
+      const preview = await service.preview({ ...actor, ...parsed.data });
+      return data<CriteriaActionResult>({ state: 'previewed', preview }, { headers });
+    }
+
+    const edit = policyCriteriaEditSchema.safeParse({
+      fileId: actor.fileId,
+      expectedRevisionId: form.get('expectedRevisionId'),
+      expectedVersion: Number(form.get('expectedVersion')),
+      operationId: form.get('operationId'),
+      reason: form.get('reason'),
+      criteria: criteria.data,
+    });
+    if (!edit.success) {
+      return data<CriteriaActionResult>({ state: 'invalid', fields: criteriaFieldIssues(edit.error) }, { status: 400, headers });
+    }
+    if (form.get('futureOnlyAcknowledged') !== 'yes') {
+      return data<CriteriaActionResult>({ state: 'ack-required' }, { status: 400, headers });
+    }
+    const saved = await service.save({ ...actor, ...edit.data });
+    return data<CriteriaActionResult>({ state: 'saved', ...saved, nextOperationId: crypto.randomUUID() }, { headers });
+  } catch (error) {
+    if (error instanceof Response) throw error;
+    if (error instanceof PolicyFileError) {
+      if (error.status === 404) return data<CriteriaActionResult>({ state: 'not-found' }, { status: 404, headers });
+      if (error.status === 409) return data<CriteriaActionResult>({ state: 'stale' }, { status: 409, headers });
+      if (error.status === 400) return data<CriteriaActionResult>({ state: 'invalid' }, { status: 400, headers });
+    }
+    if (error instanceof WorkspaceAccessError) {
+      if (error.status === 404) return data<CriteriaActionResult>({ state: 'not-found' }, { status: 404, headers });
+      if (error.status === 403) return data<CriteriaActionResult>({ state: 'forbidden' }, { status: 403, headers });
+    }
+    return data<CriteriaActionResult>({ state: 'unavailable' }, { status: 503, headers });
+  }
+}
+
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
   const denied = featureDenial(context, 'workspace.policy_files');
   if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
   const env = context.get(appEnv);
   const { record, headers, database, userId } = await readWorkspacePolicyFile(env, request, url, params);
-  const lookupAvailable = record.workspace.canWritePolicy && Boolean(workspaceStatuteLookup(env, params.workspaceId));
+  const lookupAvailable = record.workspace.canWritePolicy && Boolean(await workspaceStatuteLookup(env, params.workspaceId));
+  const criteriaEditMode = record.workspace.canWritePolicy && url.searchParams.get('criteria') === 'edit';
   try {
     const actor = { ...params, userId };
-    const [setup, gazette, linkResult, shares] = await Promise.all([
+    const files = createPolicyFiles(database);
+    const policyGazette = createPolicyGazette(database);
+    const [setup, gazette, typedEvidence, typedGazette, linkResult, shares, history, fileCriteria] = await Promise.all([
       createPolicySetups(database).readFileSetup(actor),
-      createPolicyGazette(database).read(actor),
+      policyGazette.read(actor),
+      files.typedEvidence(actor),
+      policyGazette.typedReferences(actor),
       // Links are additive: a load failure surfaces as linksUnavailable in
       // the section below instead of taking the whole file down.
       createPolicyFileStructuralLinks(database).list(actor)
@@ -129,20 +211,35 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
         .catch(() => ({ links: [] as PolicyFileStructuralLink[], linksUnavailable: true })),
       // Shares are additive; a missing migration must not take the file down.
       createPolicyFileShares(database).list(actor).catch(() => [] as PolicyFileShare[]),
+      listPolicyFileHistoryPage(database, actor, url.searchParams),
+      record.workspace.canWritePolicy
+        ? (async () => {
+          await createPolicyFiles(database).requireLookupAccess(actor);
+          return createPolicyFileCriteria(database).read(actor);
+        })().catch(() => null)
+        : Promise.resolve(null),
     ]);
     const { links, linksUnavailable } = linkResult;
-    const briefReady = record.evidence.length > 0 || gazette.savedKeys.length > 0;
-    const checksAvailable = Boolean(workspaceGazetteRequest(env, params.workspaceId));
-    const committeeRequest = workspaceApiRequest(env, params.workspaceId);
+    const canBrief = featureState(context, 'workspace.brief').allowed;
+    const briefReady = record.workspace.canWritePolicy && canBrief;
+    const checksAvailable = Boolean(await workspaceGazetteRequest(env, workspaceGate(context)));
+    const feedEnabled = !criteriaEditMode && featureState(context, 'workspace.file_feed').allowed;
+    const committeeRequest = feedEnabled
+      ? await workspaceApiRequestResolved(env, params.workspaceId) : null;
+    const feedCriteria = fileCriteria?.revision.criteria ?? setup?.draft;
     const feed = await readPolicyFileFeed(database, actor, { committeeRequest: committeeRequest ?? undefined,
-      language: languageFromParams(url.searchParams) });
-    return data({ ...record, setup, lanes: gazette.watches, links, linksUnavailable, shares, lookupAvailable, briefReady, checksAvailable, feed,
-      feedEnabled: featureState(context, 'workspace.file_feed').allowed,
+      language: languageFromParams(url.searchParams), evidenceSecret: env.APP_AUTH_SECRET, criteria: feedCriteria ?? undefined });
+    return data({ ...record, typedSources: [...typedEvidence, ...typedGazette], setup, lanes: gazette.watches, links, linksUnavailable,
+      shares, lookupAvailable, briefReady, canBrief, checksAvailable, feed,
+      fileCriteria, criteriaEditMode, criteriaOperationId: crypto.randomUUID(),
+      historyPage: history.page, historyCursor: history.cursor, historyState: history.state,
+      feedEnabled,
       readerEnabled: featureState(context, 'workspace.reader').allowed,
       flagsEnabled: featureState(context, 'workspace.flags').allowed,
       denied: null, operationId: crypto.randomUUID() }, { headers });
   } catch (error) {
     if (error instanceof PolicyFileError) throw new Response(null, { status: error.status, headers });
+    if (error instanceof PolicyFileEventsError) throw new Response(null, { status: error.status, headers });
     return workspaceReadError(error, headers);
   }
 }
@@ -156,7 +253,7 @@ async function runLookup(env: AppEnv, files: ReturnType<typeof createPolicyFiles
   }
   const parsed = await validateFormData(statuteLookupForm, form);
   if (!parsed.success) return data<LookupResponse>({ lookup: { state: 'invalid' } }, { status: 400, headers });
-  const lookup = workspaceStatuteLookup(env, actor.workspaceId);
+  const lookup = await workspaceStatuteLookup(env, actor.workspaceId);
   if (!lookup) return data<LookupResponse>({ lookup: { state: 'unavailable' } }, { status: 503, headers });
   const result = await lookup(parsed.data);
   if (result.state !== 'found') return data<LookupResponse>({ lookup: result }, { headers });
@@ -168,14 +265,21 @@ async function runLookup(env: AppEnv, files: ReturnType<typeof createPolicyFiles
   return data<LookupResponse>({ lookup: result, evidenceProof }, { headers });
 }
 
-async function saveEvidence(files: ReturnType<typeof createPolicyFiles>, actor: Actor, form: FormData, headers: Headers) {
+async function saveEvidence(context: Route.ActionArgs['context'], files: ReturnType<typeof createPolicyFiles>,
+  actor: Actor, form: FormData, headers: Headers) {
+  requireFeature(context, 'workspace.file_feed');
   const proofs = form.getAll('proof');
   const [proof] = proofs;
-  if (proofs.length !== 1 || typeof proof !== 'string' || proof.length > maxEvidenceProofLength) {
+  const excerptChoices = form.getAll('excerptChoice');
+  const [excerptChoice] = excerptChoices;
+  if (proofs.length !== 1 || typeof proof !== 'string' || !proof || proof.length > maxEvidenceProofLength
+    || excerptChoices.length > 1 || (excerptChoice !== undefined && excerptChoice !== 'include' && excerptChoice !== 'omit')) {
     return data<EvidenceSaveResponse>({ state: 'saveInvalid' }, { headers, status: 400 });
   }
   try {
-    return data<EvidenceSaveResponse>({ state: await files.saveEvidence({ ...actor, proof }) }, { headers });
+    const selectedProof = excerptChoice === 'omit' ? await files.selectEvidenceExcerpt(actor, proof, null) : proof;
+    if (!selectedProof) return data<EvidenceSaveResponse>({ state: 'saveInvalid' }, { headers, status: 400 });
+    return data<EvidenceSaveResponse>({ state: await files.saveEvidence({ ...actor, proof: selectedProof }) }, { headers });
   } catch (error) {
     if (error instanceof PolicyFileError && error.code === 'invalid') {
       return data<EvidenceSaveResponse>({ state: 'saveInvalid' }, { headers, status: 400 });
@@ -187,6 +291,85 @@ async function saveEvidence(files: ReturnType<typeof createPolicyFiles>, actor: 
       throw new Response(null, { status: 404, headers });
     }
     return data<EvidenceSaveResponse>({ state: 'saveUnavailable' }, { headers, status: 503 });
+  }
+}
+
+type SourceEvidenceSaveResult = { state: 'saved' | 'already-saved' | 'invalid' | 'forbidden' | 'unavailable' };
+
+async function saveSourceEvidence(context: Route.ActionArgs['context'], files: ReturnType<typeof createPolicyFiles>,
+  actor: Actor, form: FormData, headers: Headers) {
+  requireFeature(context, 'workspace.file_feed');
+  const proofs = form.getAll('proof');
+  const [proof] = proofs;
+  if (proofs.length !== 1 || typeof proof !== 'string' || !proof || proof.length > maxEvidenceProofLength) {
+    return data<SourceEvidenceSaveResult>({ state: 'invalid' }, { status: 400, headers });
+  }
+  try {
+    return data<SourceEvidenceSaveResult>({ state: await files.saveSourceEvidence({ ...actor, proof }) }, { headers });
+  } catch (error) {
+    if (error instanceof Response) throw error;
+    if (error instanceof PolicyFileError) {
+      if (error.code === 'not-found') throw new Response(null, { status: 404, headers });
+      return data<SourceEvidenceSaveResult>({ state: 'invalid' }, { status: error.status, headers });
+    }
+    if (error instanceof WorkspaceAccessError) {
+      if (error.status === 404) throw new Response(null, { status: 404, headers });
+      if (error.status === 403) return data<SourceEvidenceSaveResult>({ state: 'forbidden' }, { status: 403, headers });
+    }
+    console.error('[DEBUG-M15-SOURCE-SAVE]', error);
+    return data<SourceEvidenceSaveResult>({ state: 'unavailable' }, { status: 503, headers });
+  }
+}
+
+async function addSourceToBrief(context: Route.ActionArgs['context'], files: ReturnType<typeof createPolicyFiles>,
+  actor: Actor, form: FormData, database: D1Database, url: URL, headers: Headers) {
+  requireFeature(context, 'workspace.file_feed');
+  requireFeature(context, 'workspace.brief');
+  const proofs = form.getAll('proof');
+  const sourceKeys = form.getAll('sourceKey');
+  const [proof] = proofs;
+  const [submittedSourceKey] = sourceKeys;
+  if (proofs.length > 1 || sourceKeys.length > 1) {
+    return data({ state: 'invalid' as const }, { status: 400, headers });
+  }
+
+  try {
+    let sourceKey: string;
+    if (proofs.length === 1) {
+      if (typeof proof !== 'string' || !proof || proof.length > maxEvidenceProofLength) {
+        return data({ state: 'invalid' as const }, { status: 400, headers });
+      }
+      // The signed proof is authoritative. Any accompanying client key or metadata is ignored.
+      sourceKey = (await files.addEvidenceToBrief({ ...actor, proof })).sourceKey;
+    } else {
+      if (typeof submittedSourceKey !== 'string' || !submittedSourceKey || submittedSourceKey.length > 4096) {
+        return data({ state: 'invalid' as const }, { status: 400, headers });
+      }
+      try {
+        sourceKey = await createSavedPolicyBriefs(database).resolveAddToBrief(actor, submittedSourceKey);
+      } catch (error) {
+        // A well-formed key that does not resolve to a saved source is invalid client input.
+        if (error instanceof PolicyFileError && error.code === 'already-submitted') {
+          return data({ state: 'invalid' as const }, { status: 400, headers });
+        }
+        throw error;
+      }
+    }
+    const destination = new URL(localeHref(policyBriefHref(actor.workspaceId, actor.fileId), languageFromParams(url.searchParams)), url);
+    destination.searchParams.set('add', sourceKey);
+    return redirect(`${destination.pathname}${destination.search}`);
+  } catch (error) {
+    if (error instanceof Response) throw error;
+    if (error instanceof PolicyFileError) {
+      return data({ state: error.code === 'invalid' ? 'invalid' as const : 'unavailable' as const },
+        { status: error.status, headers });
+    }
+    if (error instanceof WorkspaceAccessError) {
+      if (error.status === 404) throw new Response(null, { status: 404, headers });
+      if (error.status === 403) return data({ state: 'forbidden' as const }, { status: 403, headers });
+    }
+    console.error('[DEBUG-M15-ADD]', error);
+    return data({ state: 'unavailable' as const }, { status: 503, headers });
   }
 }
 
@@ -235,7 +418,7 @@ async function searchRelated({ context, env, actor, form, headers }: {
   context: Route.ActionArgs['context']; env: AppEnv; actor: Actor; form: FormData; headers: Headers;
 }) {
   requireFeature(context, 'workspace.file_feed');
-  const request = workspaceApiRequest(env, actor.workspaceId);
+  const request = await workspaceApiRequestResolved(env, actor.workspaceId);
   if (!request) return data<RelatedSearchResult>({ state: 'unavailable' }, { status: 503, headers });
   const language = form.get('language') === 'fr' ? 'fr' : 'en';
   try {
@@ -246,7 +429,8 @@ async function searchRelated({ context, env, actor, form, headers }: {
     if (response.status !== 200) { await response.body?.cancel(); return data<RelatedSearchResult>({ state: 'unavailable' }, { status: 503, headers }); }
     const parsed = workspaceRelatedResponseSchema.safeParse(await response.json());
     if (!parsed.success) return data<RelatedSearchResult>({ state: 'unavailable' }, { status: 503, headers });
-    return data<RelatedSearchResult>({ state: 'ok', data: parsed.data }, { headers });
+    const results = parsed.data.results.filter(result => result.source !== 'bill');
+    return data<RelatedSearchResult>({ state: 'ok', data: { ...parsed.data, results } }, { headers });
   } catch {
     return data<RelatedSearchResult>({ state: 'unavailable' }, { status: 503, headers });
   }
@@ -284,7 +468,7 @@ async function searchLinkCandidates({ context, env, actor, form, headers }: {
   if (query.length < 2 || query.length > 120) {
     return data<LinkSearchResult>({ state: 'invalid' }, { status: 400, headers });
   }
-  const request = workspaceApiRequest(env, actor.workspaceId);
+  const request = await workspaceApiRequestResolved(env, actor.workspaceId);
   if (!request) return data<LinkSearchResult>({ state: 'unavailable' }, { status: 503, headers });
   try {
     const response = await request('/api/workspace/feed', {
@@ -294,7 +478,8 @@ async function searchLinkCandidates({ context, env, actor, form, headers }: {
     const parsed = feedResponseSchema.safeParse(await response.json());
     if (!parsed.success) return data<LinkSearchResult>({ state: 'unavailable' }, { status: 503, headers });
     const candidates = parsed.data.records
-      .filter(record => structuralTargetFor(record) !== null)
+      // The record endpoint used to verify attachments does not resolve bills.
+      .filter(record => record.source !== 'bill' && structuralTargetFor(record) !== null)
       .slice(0, 8)
       .map(record => ({ ...record, hiddenExclusionCount: 0, reader: { ...record.reader, path: `?reader=${encodeURIComponent(record.recordKey)}` } }));
     return data<LinkSearchResult>({ state: 'ok', candidates }, { headers });
@@ -309,7 +494,7 @@ async function attachStructuralLink({ context, env, actor, form, database, heade
   requireFeature(context, 'workspace.file_feed');
   const recordKey = String(form.get('recordKey') ?? '').trim();
   if (!recordKey || recordKey.length > 300) return data<LinkResult>({ state: 'invalid' }, { status: 400, headers });
-  const request = workspaceApiRequest(env, actor.workspaceId);
+  const request = await workspaceApiRequestResolved(env, actor.workspaceId);
   if (!request) return data<LinkResult>({ state: 'unavailable' }, { status: 503, headers });
   try {
     const response = await request('/api/workspace/record', { recordKey });
@@ -400,6 +585,32 @@ async function submitReviewFile(options: {
   }
 }
 
+async function submitHistoryPageRead(options: {
+  context: Route.ActionArgs['context'];
+  actor: Actor;
+  form: FormData;
+  database: D1Database;
+  headers: Headers;
+  url: URL;
+}) {
+  try {
+    requireFeature(options.context, 'workspace.policy_files');
+    requireFeature(options.context, 'workspace.policy_view');
+    const result = await markPolicyFileHistoryPageRead(options.database, options.actor, options.url, options.form);
+    const status = result.state === 'invalid' ? 400 : result.state === 'stale' ? 409
+      : result.state === 'unavailable' ? 503 : 200;
+    return data<PolicyFileHistoryReadResult>(result, { headers: options.headers, status });
+  } catch (error) {
+    if (error instanceof Response) throw error;
+    if (error instanceof PolicyFileEventsError) {
+      if (error.status === 404) throw new Response(null, { status: 404, headers: options.headers });
+      return data<PolicyFileHistoryReadResult>({ state: error.status === 409 ? 'stale' : 'invalid' },
+        { status: error.status, headers: options.headers });
+    }
+    return data<PolicyFileHistoryReadResult>({ state: 'unavailable' }, { status: 503, headers: options.headers });
+  }
+}
+
 async function submitShareIntent(options: {
   actor: Actor; form: FormData; intent: string; database: D1Database; headers: Headers;
 }) {
@@ -424,23 +635,6 @@ async function submitShareIntent(options: {
   }
 }
 
-async function submitGazetteSave(options: {
-  actor: Actor; form: FormData; database: D1Database; headers: Headers;
-}) {
-  const parsed = await validateFormData(gazetteLiveSaveForm, options.form);
-  if (!parsed.success) return data<GazetteSaveResult>({ state: 'invalid' }, { status: 400, headers: options.headers });
-  try {
-    const state = await createPolicyGazette(options.database).saveLiveReference(options.actor, parsed.data);
-    return data<GazetteSaveResult>({ state }, { headers: options.headers });
-  } catch (error) {
-    if (error instanceof PolicyFileError) {
-      return data<GazetteSaveResult>({ state: error.code === 'invalid' ? 'invalid' : 'unavailable' },
-        { status: error.status, headers: options.headers });
-    }
-    return data<GazetteSaveResult>({ state: 'unavailable' }, { status: 503, headers: options.headers });
-  }
-}
-
 async function submitFeedIntent(options: {
   context: Route.ActionArgs['context'];
   env: AppEnv;
@@ -450,7 +644,9 @@ async function submitFeedIntent(options: {
   intent: string;
   database: D1Database;
   headers: Headers;
+  url: URL;
 }) {
+  if (options.intent === 'mark-history-page-read') return submitHistoryPageRead(options);
   if (options.intent === 'flag' || options.intent === 'unflag') {
     return submitFlag({ ...options, intent: options.intent });
   }
@@ -459,7 +655,6 @@ async function submitFeedIntent(options: {
   }
   if (options.intent === 'related-search') return searchRelated(options);
   if (options.intent === 'related-save') return saveRelated(options);
-  if (options.intent === 'save-gazette-record') return submitGazetteSave(options);
   if (options.intent === 'create-share' || options.intent === 'revoke-share') return submitShareIntent(options);
   if (options.intent === 'link-search') return searchLinkCandidates(options);
   if (options.intent === 'attach-link') return attachStructuralLink(options);
@@ -482,11 +677,16 @@ export async function action({ context, request, url, params }: Route.ActionArgs
   }
   const intent = form.get('intent');
   if (typeof intent === 'string') {
-    const feedIntent = await submitFeedIntent({ context, env, actor, files, form, intent, database, headers });
+    if (intent === 'criteria-preview' || intent === 'criteria-save') {
+      return submitCriteriaIntent({ context, actor, form, intent, database, headers });
+    }
+    if (intent === 'save-source-evidence') return saveSourceEvidence(context, files, actor, form, headers);
+    if (intent === 'add-source-to-brief') return addSourceToBrief(context, files, actor, form, database, url, headers);
+    const feedIntent = await submitFeedIntent({ context, env, actor, files, form, intent, database, headers, url });
     if (feedIntent) return feedIntent;
   }
   if (intent === 'lookup') return runLookup(env, files, actor, form, headers);
-  if (intent === 'save-evidence') return saveEvidence(files, actor, form, headers);
+  if (intent === 'save-evidence') return saveEvidence(context, files, actor, form, headers);
   if (intent === 'follow' || intent === 'unfollow') {
     requireFeature(context, 'workspace.provision_watch');
     return changeFollow(files, actor, form, intent, headers);
@@ -516,6 +716,8 @@ export async function action({ context, request, url, params }: Route.ActionArgs
 export function shouldRevalidate({ formData, currentUrl, nextUrl, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
   // A lookup changes no notes. Keep the operation ID and any unsaved note text in place.
   if (formData?.get('intent') === 'lookup' && currentUrl.href === nextUrl.href) return false;
+  if ((formData?.get('intent') === 'criteria-preview' || formData?.get('intent') === 'criteria-save')
+    && currentUrl.href === nextUrl.href) return false;
   return defaultShouldRevalidate;
 }
 
@@ -771,10 +973,12 @@ function PolicyNotes({ language, notes, canWrite, open, onOpen, draft, bodyRef, 
   </section>;
 }
 
-function PolicyFileSettings({ language, workspace, setup, lanes, checksAvailable, links, linksUnavailable, shares, setupHref, destination, feedEnabled }: {
+function PolicyFileSettings({ language, workspace, fileId, setup, fileCriteria, lanes, checksAvailable, links, linksUnavailable, shares, criteriaEditHref, destination, feedEnabled }: {
   language: Language; workspace: PolicyFileData['workspace']; setup: PolicyFileData['setup']; lanes: PolicyFileData['lanes'];
+  fileId: string;
+  fileCriteria: PolicyFileData['fileCriteria'];
   checksAvailable: boolean; links: PolicyFileData['links']; linksUnavailable: boolean; shares: PolicyFileData['shares'];
-  setupHref: string; destination: string; feedEnabled: boolean;
+  criteriaEditHref: string; destination: string; feedEnabled: boolean;
 }) {
   const t = copy[language];
   const canWrite = workspace.canWritePolicy;
@@ -782,11 +986,14 @@ function PolicyFileSettings({ language, workspace, setup, lanes, checksAvailable
     <h2 id="policy-file-settings-title">{t.fileSettings}</h2>
     <details className="file-settings-item" id="file-settings-watch">
       <summary>{t.watchSetup}</summary>
-      {setup ? <>
+      {canWrite && fileCriteria ? <PolicyFileCriteriaSummary record={fileCriteria} fileId={fileId} language={language} />
+        : setup ? <>
         <PolicySetupSummary draft={setup.draft} language={language}
           state={{ stage: 'confirmed', createdLocales: setup.confirmation.createdLocales, lanes, checksAvailable }} />
-        {canWrite && <Link to={setupHref}>{t.editWatchTerms}</Link>}
-      </> : canWrite ? <Link to={setupHref}>{t.setWatchTerms}</Link> : <p className="muted">{t.noWatchSetup}</p>}
+      </> : !canWrite ? <p className="muted">{t.noWatchSetup}</p> : null}
+      {canWrite && <Link className={buttonVariants({ variant: 'outline', size: 'touch' })} to={criteriaEditHref}>
+        {fileCriteria || setup ? t.editWatchTerms : t.setWatchTerms}
+      </Link>}
     </details>
     {feedEnabled && <details className="file-settings-item" id="file-settings-links">
       <summary>{t.linkedRecords} · {links.length}</summary>
@@ -800,10 +1007,12 @@ function PolicyFileSettings({ language, workspace, setup, lanes, checksAvailable
   </section>;
 }
 
-function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, links, linksUnavailable, shares, lookupAvailable, briefReady, checksAvailable,
-  feed, feedEnabled, readerEnabled, flagsEnabled, operationId }: PolicyFileData) {
+function PolicyFileContent({ workspace, file, notes, evidence, typedSources, setup, fileCriteria, criteriaEditMode, criteriaOperationId,
+  lanes, links, linksUnavailable, shares, lookupAvailable, briefReady, canBrief, checksAvailable,
+  feed, historyPage, historyCursor, historyState, feedEnabled, readerEnabled, flagsEnabled, operationId }: PolicyFileData) {
   const language = useAppLanguage();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const focusEventPosition = policyFileEventPositionFromHash(useLocationHash());
   const t = copy[language];
   const noteFetcher = useFetcher<NoteResult>();
   const [draft, setDraft] = useState<{ operationId: string; prefill: NotePrefill | null }>({ operationId, prefill: null });
@@ -817,7 +1026,11 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, lin
   }
   const destination = localeHref(policyFileHref(workspace.id, file.id), language);
   const setupHref = localeHref(policySetupHref(workspace.id), language);
-  const purpose = setup?.draft.question.trim() || t.purposeFallback;
+  const feedCriteria = fileCriteria?.revision.criteria ?? setup?.draft;
+  const criteriaParams = new URLSearchParams(search);
+  criteriaParams.set('criteria', 'edit');
+  const criteriaEditHref = `${pathname}?${criteriaParams.toString()}`;
+  const purpose = fileCriteria?.revision.criteria.question.trim() || setup?.draft.question.trim() || t.purposeFallback;
   const time = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
   });
@@ -833,22 +1046,33 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, lin
     return () => window.removeEventListener('civicsignal:note-focus', open);
   }, []);
   const finder = lookupAvailable ? <WorkspaceStatuteLookup language={language} destination={destination} onCite={cite}
-    isSaved={(sourceId, sourceLanguage) => evidence.some(source => source.sourceId === sourceId && source.language === sourceLanguage)} /> : undefined;
+    isSaved={(sourceId, sourceLanguage) => typedSources.some(source => source.source === 'statute'
+      && source.sourceId === sourceId && source.language === sourceLanguage)} /> : undefined;
   return <section className="workspace-page policy-file" aria-labelledby="policy-file-title">
     <PolicyFileHeader workspace={workspace} file={file} language={language} pathname={pathname}
       briefReady={briefReady} purpose={purpose} />
-    {feedEnabled && <PolicyFileFeed feed={feed} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled}
-      setupHref={setupHref} canWrite={workspace.canWritePolicy} lookupAvailable={lookupAvailable} briefReady={briefReady}
-      criteria={{ question: setup?.draft.question ?? '', termEn: setup?.draft.termEn ?? '', termFr: setup?.draft.termFr ?? '' }} />}
-    <div className="policy-file-grid policy-file-band">
-      <PolicyFileEvidence language={language} evidence={evidence} canFind={lookupAvailable} destination={destination}
-        onCite={workspace.canWritePolicy ? cite : undefined} finder={finder} />
-      <PolicyNotes language={language} notes={notes} canWrite={workspace.canWritePolicy} open={noteOpen}
-        onOpen={openNote} draft={draft} bodyRef={bodyRef} fetcher={noteFetcher} destination={destination} time={time} />
-    </div>
-    <PolicyFileSettings language={language} workspace={workspace} setup={setup} lanes={lanes} checksAvailable={checksAvailable}
-      links={links} linksUnavailable={linksUnavailable} shares={shares} setupHref={setupHref} destination={destination}
-      feedEnabled={feedEnabled} />
+    {criteriaEditMode && workspace.canWritePolicy && fileCriteria && <PolicyFileCriteriaEditor record={fileCriteria} fileId={file.id}
+      fileTitle={file.title} language={language} operationId={criteriaOperationId} action={`${pathname}${search}`} />}
+    {criteriaEditMode && workspace.canWritePolicy && !fileCriteria && <section className="workspace-section" role="alert">
+      <p>{t.criteriaUnavailable}</p>
+      <Link reloadDocument to={`${pathname}${search}`}>{t.resubmit}</Link>
+    </section>}
+    {!criteriaEditMode && feedEnabled && <PolicyFileFeed feed={feed} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled}
+      setupHref={setupHref} canWrite={workspace.canWritePolicy} canBrief={canBrief} lookupAvailable={lookupAvailable} briefReady={briefReady}
+      criteria={{ question: feedCriteria?.question ?? '', termEn: feedCriteria?.termEn ?? '', termFr: feedCriteria?.termFr ?? '' }} />}
+    <PolicyFileHistory key={`${historyState}:${historyPage?.snapshot.highWater ?? 'unavailable'}:${historyCursor?.afterPosition ?? 'start'}`}
+      page={historyPage} cursor={historyCursor} state={historyState} language={language} focusEventPosition={focusEventPosition} />
+    {!criteriaEditMode && <>
+      <div className="policy-file-grid policy-file-band">
+        <PolicyFileEvidence language={language} evidence={typedSources} canFind={lookupAvailable} destination={destination}
+          onCite={workspace.canWritePolicy ? cite : undefined} finder={finder} />
+        <PolicyNotes language={language} notes={notes} canWrite={workspace.canWritePolicy} open={noteOpen}
+          onOpen={openNote} draft={draft} bodyRef={bodyRef} fetcher={noteFetcher} destination={destination} time={time} />
+      </div>
+      <PolicyFileSettings language={language} workspace={workspace} fileId={file.id} setup={setup} fileCriteria={fileCriteria}
+        lanes={lanes} checksAvailable={checksAvailable} links={links} linksUnavailable={linksUnavailable}
+        shares={shares} criteriaEditHref={criteriaEditHref} destination={destination} feedEnabled={feedEnabled} />
+    </>}
   </section>;
 }
 

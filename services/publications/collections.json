@@ -13,6 +13,7 @@
     "0 19 * * SUN",
     "0 20 * * SUN",
     "0 21 * * SUN",
+    "0 21 1 * *",
     "0 22 * * SUN",
     "0 23 * * SUN"
   ],
@@ -684,7 +685,7 @@
       "complete": true,
       "family": "DAT-05",
       "batches": [
-        "0 21 * * SUN"
+        "0 21 1 * *"
       ],
       "acquireTimeoutSeconds": 900
     },

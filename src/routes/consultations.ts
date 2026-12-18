@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { AccessError } from '../access';
-import noticeReplacements from '../corpora/consultation-notice-urls.json';
-import noticeProfileRepairs from '../corpora/consultation-notice-profile-repairs.json';
 import {
   CONSULTATION_SOURCE, ConsultationCoverageSchema, ConsultationFactsSchema, ConsultationLanguageSchema,
-  ConsultationLookupResponseSchema, ConsultationRecordSchema, ConsultationRevisionSchema,
-  ConsultationSearchResponseSchema, ConsultationStateSchema, stateAsOf,
+  ConsultationLookupResponseSchema, ConsultationRevisionSchema, ConsultationSearchItemSchema,
+  ConsultationSearchResponseSchema, ConsultationStateSchema, consultationMetadataLink, consultationMetadataRecord,
+  consultationMetadataSearchText, filterMetadataChangedFields, stateAsOf,
 } from '../corpora/consultations';
+import { assertMetadataOnlyResponse, consultationRights } from '../corpora/metadata-scope';
+import { CONSULTATIONS_CANADA } from '../corpora/policies';
 import { RequestInputError } from '../http';
 import { normalizeForSearch } from '../text';
 import type { Env } from '../types';
@@ -60,18 +61,10 @@ function json(value: unknown): unknown {
   return typeof value === 'string' ? JSON.parse(value) as unknown : value;
 }
 
-function numeric(row: Record<string, unknown>, key: string): number {
-  return Number(row[key] ?? 0);
-}
-
-function recordFromRow(row: Record<string, unknown>) {
-  return ConsultationRecordSchema.parse({
-    ...ConsultationFactsSchema.parse(json(row.facts_json)),
-    firstObservedAt: row.first_observed_at,
-    lastObservedAt: row.observed_at,
-    revision: numeric(row, 'revision'),
-    removedAt: row.removed_at ?? null,
-  });
+function nonNegativeInt(value: unknown, field: string): number {
+  const parsed = z.number().int().nonnegative().safeParse(value);
+  if (!parsed.success) throw new Error(`Consultation ${field} is missing or invalid.`);
+  return parsed.data;
 }
 
 function catalogue(db: D1Database) {
@@ -84,21 +77,47 @@ function requireCatalogue(row: Record<string, unknown> | undefined): Record<stri
   return row;
 }
 
-function descriptionSnippet(description: string, query: string): string {
-  if (description.length <= 400) return description;
-  const needle = normalizeForSearch(query);
-  const found = normalizeForSearch(description).indexOf(needle);
-  const width = found < 0 ? 399 : 398;
-  const start = found < 0 ? 0 : Math.max(0, Math.min(found - 110, description.length - width));
-  const end = Math.min(description.length, start + width);
-  const prefix = start > 0 ? '…' : '';
-  const suffix = end < description.length ? '…' : '';
-  return `${prefix}${description.slice(start, end).trim()}${suffix}`.slice(0, 400);
+const consultationCatalogueSchema = z.object({
+  observedAt: z.iso.datetime({ offset: true }),
+  revision: z.string().min(1),
+  csvSha256: z.string().min(1),
+  schemaSha256: z.string().min(1),
+});
+function catalogueMeta(row: Record<string, unknown> | undefined) {
+  return consultationCatalogueSchema.parse(requireCatalogue(row));
 }
 
-function titleFor(facts: z.infer<typeof ConsultationFactsSchema>, language: Language): string {
-  return facts.editions[language].title || facts.editions[language === 'en' ? 'fr' : 'en'].title;
+/** Shared read of the catalogue head used by the consultations API and workspace feed. */
+export async function readConsultationCatalogueMeta(db: D1Database) {
+  return requireCatalogue((await catalogue(db).first<Record<string, unknown>>()) ?? undefined);
 }
+
+const profileKind = z.enum(['official', 'third-party-wrapper', 'missing', 'unparsable']);
+const codeEntries = z.array(z.strictObject({
+  code: z.string(),
+  label: z.strictObject({ en: z.string(), fr: z.string() }).nullable(),
+}));
+const searchRowSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9.-]+_[A-Za-z0-9.-]+$/),
+  ownerOrg: z.string().min(1),
+  registrationNumber: z.string().min(1),
+  statusCode: z.string().regex(/^[A-Z]{1,3}$/),
+  statusLabelEn: z.string().min(1),
+  statusLabelFr: z.string().min(1),
+  statusInferred: z.union([z.boolean(), z.number().int().min(0).max(1)]).transform(Boolean),
+  startDate: z.iso.date().nullable(),
+  endDate: z.iso.date().nullable(),
+  titleEn: z.string().min(1),
+  titleFr: z.string().min(1),
+  profileKindEn: profileKind,
+  profileUrlEn: z.string().nullable(),
+  profileKindFr: profileKind,
+  profileUrlFr: z.string().nullable(),
+  institutionEn: z.string().min(1),
+  institutionFr: z.string().min(1),
+  subjectsJson: z.string(),
+  partnerDepartmentsJson: z.string(),
+});
 
 const stateSql = `CASE
     WHEN start_date IS NULL OR end_date IS NULL THEN 'unknown'
@@ -108,249 +127,209 @@ const stateSql = `CASE
 
 async function search(db: D1Database, input: SearchInput, asOf: string) {
   const metaResult = await catalogue(db).first<Record<string, unknown>>();
-  const meta = requireCatalogue(metaResult ?? undefined);
-  const column = input.language === 'en' ? 'search_en' : 'search_fr';
-  // The index and needle are both normalized; instr treats publisher text literally.
-  const clauses = ['removed_at IS NULL', `instr(${column}, ?) > 0`];
-  const normalizedQuery = normalizeForSearch(input.query);
-  const bindings: (string | number)[] = [normalizedQuery];
+  const meta = catalogueMeta(metaResult ?? undefined);
+  const clauses = ['removed_at IS NULL'];
+  const bindings: string[] = [];
   if (input.institution) { clauses.push('owner_org=?'); bindings.push(input.institution); }
   if (input.subject) {
     clauses.push(`EXISTS (SELECT 1 FROM json_each(facts_json, '$.subjects') subject
       WHERE json_extract(subject.value, '$.code')=?)`);
     bindings.push(input.subject);
   }
-  if (input.state) {
-    clauses.push(`${stateSql}=?`);
-    bindings.push(asOf, asOf, input.state);
-  }
-  const rows = await db.prepare(`SELECT * FROM consultations_records WHERE ${clauses.join(' AND ')}
-    ORDER BY start_date DESC, id`)
-    .bind(...bindings)
+  const statement = db.prepare(`SELECT id, owner_org AS ownerOrg, registration_number AS registrationNumber,
+      status_code AS statusCode,
+      json_extract(facts_json, '$.status.label.en') AS statusLabelEn,
+      json_extract(facts_json, '$.status.label.fr') AS statusLabelFr,
+      json_extract(facts_json, '$.status.inferred') AS statusInferred,
+      start_date AS startDate, end_date AS endDate,
+      json_extract(facts_json, '$.editions.en.title') AS titleEn,
+      json_extract(facts_json, '$.editions.fr.title') AS titleFr,
+      json_extract(facts_json, '$.editions.en.profile.kind') AS profileKindEn,
+      json_extract(facts_json, '$.editions.en.profile.url') AS profileUrlEn,
+      json_extract(facts_json, '$.editions.fr.profile.kind') AS profileKindFr,
+      json_extract(facts_json, '$.editions.fr.profile.url') AS profileUrlFr,
+      json_extract(facts_json, '$.institution.en') AS institutionEn,
+      json_extract(facts_json, '$.institution.fr') AS institutionFr,
+      json_extract(facts_json, '$.subjects') AS subjectsJson,
+      json_extract(facts_json, '$.partnerDepartments') AS partnerDepartmentsJson
+    FROM consultations_records WHERE ${clauses.join(' AND ')}
+    ORDER BY start_date DESC, id`);
+  const rows = await (bindings.length ? statement.bind(...bindings) : statement)
     .all<Record<string, unknown>>();
-  const ranked = rows.results.map((row) => {
-    const facts = ConsultationFactsSchema.parse(json(row.facts_json));
-    const edition = facts.editions[input.language];
-    const title = titleFor(facts, input.language);
-    const titleMatch = normalizeForSearch(edition.title).includes(normalizedQuery);
-    const snippet = titleMatch ? title : descriptionSnippet(edition.description ?? '', input.query);
-    const state = stateAsOf(facts.dates, asOf).state;
-    return { titleMatch, item: {
-      id: facts.id,
-      registrationNumber: facts.registrationNumber,
-      ownerOrg: facts.ownerOrg,
-      institution: facts.institution,
+  const needle = normalizeForSearch(input.query);
+  const ranked = rows.results.map(raw => {
+    const row = searchRowSchema.parse(raw);
+    const subjects = codeEntries.parse(json(row.subjectsJson));
+    const partnerDepartments = codeEntries.parse(json(row.partnerDepartmentsJson));
+    const title = input.language === 'en' ? row.titleEn : row.titleFr;
+    const titleMatch = normalizeForSearch(title).includes(needle);
+    const haystack = consultationMetadataSearchText({
+      id: row.id, registrationNumber: row.registrationNumber, ownerOrg: row.ownerOrg,
+      institution: { en: row.institutionEn, fr: row.institutionFr },
+      status: { label: { en: row.statusLabelEn, fr: row.statusLabelFr } },
+      statusCode: row.statusCode,
+      editions: { en: { title: row.titleEn }, fr: { title: row.titleFr } },
+      subjects, partnerDepartments,
+    }, input.language);
+    if (!haystack.includes(needle)) return null;
+    const dates = { start: row.startDate, end: row.endDate };
+    const state = stateAsOf(dates, asOf).state;
+    if (input.state && state !== input.state) return null;
+    const link = consultationMetadataLink({
+      published: '',
+      url: (input.language === 'en' ? row.profileUrlEn : row.profileUrlFr) ?? null,
+      kind: input.language === 'en' ? row.profileKindEn : row.profileKindFr,
+      unwrapped: null,
+    });
+    const item = ConsultationSearchItemSchema.parse({
+      id: row.id,
+      registrationNumber: row.registrationNumber,
+      ownerOrg: row.ownerOrg,
+      institution: { en: row.institutionEn, fr: row.institutionFr },
+      language: input.language,
       title,
-      description: titleMatch || !edition.description ? null : descriptionSnippet(edition.description, input.query),
-      dates: facts.dates,
+      ...link,
+      dates,
       state,
-      statusCode: facts.statusCode,
-      status: facts.status.label,
-      editions: (['en', 'fr'] as const).filter((language) => Boolean(facts.editions[language].title)),
-      reportAvailableOnline: facts.reportAvailableOnline,
-      match: { field: titleMatch ? 'title' as const : 'description' as const, snippet },
-    } };
-  });
-  ranked.sort((a, b) => Number(b.titleMatch) - Number(a.titleMatch));
+      statusCode: row.statusCode,
+      status: { code: row.statusCode, label: { en: row.statusLabelEn, fr: row.statusLabelFr },
+        inferred: row.statusInferred },
+      editions: (['en', 'fr'] as const).filter(language => Boolean(language === 'en' ? row.titleEn : row.titleFr)),
+    });
+    return { titleMatch, item };
+  }).filter((entry): entry is { titleMatch: boolean; item: z.infer<typeof ConsultationSearchItemSchema> } => entry !== null);
+  ranked.sort((a, b) => Number(b.titleMatch) - Number(a.titleMatch)
+    || String(b.item.dates.start ?? '').localeCompare(String(a.item.dates.start ?? ''))
+    || a.item.id.localeCompare(b.item.id));
   const page = ranked.slice(input.offset, input.offset + input.limit + 1);
   const items = page.slice(0, input.limit).map(({ item }) => item);
-  return ConsultationSearchResponseSchema.parse({
-    source: CONSULTATION_SOURCE, observedAt: meta.observedAt, asOf, items,
+  const response = ConsultationSearchResponseSchema.parse({
+    source: CONSULTATION_SOURCE, observedAt: meta.observedAt, asOf, rights: consultationRights(), items,
     nextOffset: page.length > input.limit ? input.offset + input.limit : null,
   });
+  assertMetadataOnlyResponse(CONSULTATIONS_CANADA.id, response);
+  return response;
 }
 
-export async function lookupConsultation(db: D1Database, id: string, asOf: string, noticeDb?: D1Database) {
+export async function lookupConsultation(db: D1Database, id: string, asOf: string) {
   const [metaResult, recordResult, revisionsResult] = await Promise.all([
     catalogue(db).first<Record<string, unknown>>(),
-    db.prepare('SELECT * FROM consultations_records WHERE id=?').bind(id).first<Record<string, unknown>>(),
+    db.prepare(`SELECT id, observed_at AS observedAt, first_observed_at AS firstObservedAt,
+      revision, removed_at AS removedAt, facts_json
+      FROM consultations_records WHERE id=?`).bind(id).first<Record<string, unknown>>(),
     db.prepare(`SELECT observed_at AS observedAt, revision, event, changed_fields_json AS changedFields
       FROM consultations_revisions WHERE id=? ORDER BY observed_at DESC, revision DESC`).bind(id)
       .all<Record<string, unknown>>(),
   ]);
-  const meta = requireCatalogue(metaResult ?? undefined);
-  const item = recordResult ? recordFromRow(recordResult) : null;
-  const revisions = revisionsResult.results.map((row) => ConsultationRevisionSchema.parse({
-    ...row, revision: numeric(row, 'revision'), changedFields: json(row.changedFields),
-  }));
-  const noticeEvidence = item && !item.removedAt && noticeDb
-    ? await participationNotices(noticeDb, id, String(meta.revision), item) : undefined;
-  return ConsultationLookupResponseSchema.parse({
-    source: CONSULTATION_SOURCE, observedAt: meta.observedAt, asOf, item, revisions,
-    ...(noticeEvidence ? { participationNotices: noticeEvidence } : {}),
-  });
-}
-
-function nullableString(value: unknown): string | null {
-  return typeof value === 'string' && value.length > 0 ? value : null;
-}
-
-function httpUrl(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  const parsed = z.url({ protocol: /^https?$/ }).safeParse(value);
-  return parsed.success ? parsed.data : null;
-}
-
-async function participationNotices(db: D1Database, id: string, revision: string, facts: z.infer<typeof ConsultationFactsSchema>) {
-  // Exact revision, consultation ID and language prevent older notice text from being attached to this record.
-  const result = await db.prepare(`SELECT * FROM notices
-    WHERE catalogue_revision=? AND consultation_id=? AND language IN ('en','fr') ORDER BY language`)
-    .bind(revision, id).all<Record<string, unknown>>();
-  const editions = result.results.map((row) => noticeEdition(row, id, revision, facts));
-  return { catalogueRevision: revision, editions };
-}
-
-type NoticeSource = { order: number; status: string; sourceUrl: string | null; finalUrl: string | null;
-  sourceHash: string | null; sourceBytes: number | null };
-
-function sourceRowsFor(row: Record<string, unknown>, status: string): unknown[] {
-  const sourceData = row.sources_json === undefined || row.sources_json === null ? undefined : json(row.sources_json);
-  if (Array.isArray(sourceData) && sourceData.length) return sourceData;
-  if (Array.isArray(sourceData) && !row.body_sha256) return [];
-  if (sourceData !== undefined && !Array.isArray(sourceData)) return [];
-  return [{ status, sourceUrl: row.published_url, finalUrl: row.final_url,
-    sha256: row.body_sha256, bytes: row.body_bytes }];
-}
-
-function noticeSource(entry: unknown, index: number, status: string, expectedUrls: string[]): NoticeSource | null {
-  if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return null;
-  const source = entry as Record<string, unknown>;
-  const sourceUrl = httpUrl(source['sourceUrl'] ?? source['published_url'] ?? source['url']);
-  const finalUrl = httpUrl(source['finalUrl'] ?? source['final_url']);
-  const sourceHash = nullableString(source['sourceHash'] ?? source['bodySha256'] ?? source['sha256'] ?? source['body_sha256']);
-  assertNoticeHash(sourceHash);
-  if (sourceUrl && (!expectedUrls.length || !expectedUrls.includes(sourceUrl))) {
-    throw new Error('Consultation notice URL does not match its exact catalogue edition.');
+  const meta = catalogueMeta(metaResult ?? undefined);
+  let item = null;
+  if (recordResult) {
+    const facts = ConsultationFactsSchema.parse(json(recordResult.facts_json));
+    if (recordResult.id !== facts.id) throw new Error('Consultation record identity mismatch.');
+    item = consultationMetadataRecord(facts, {
+      firstObservedAt: String(recordResult.firstObservedAt),
+      lastObservedAt: String(recordResult.observedAt),
+      revision: nonNegativeInt(recordResult.revision, 'revision'),
+      removedAt: recordResult.removedAt === null || recordResult.removedAt === undefined
+        ? null : String(recordResult.removedAt),
+    });
   }
-  const bytes = source['sourceBytes'] ?? source['bodyBytes'] ?? source['bytes'];
-  return { order: typeof source['order'] === 'number' ? source['order'] : index,
-    status: String(source['status'] ?? status), sourceUrl, finalUrl, sourceHash,
-    sourceBytes: bytes === null || bytes === undefined ? null : Number(bytes) };
-}
-
-function assertNoticeHash(hash: string | null): void {
-  if (hash && !/^[a-f0-9]{64}$/u.test(hash)) throw new Error('Consultation notice source hash is invalid.');
-}
-
-function expectedProfileUrls(facts: z.infer<typeof ConsultationFactsSchema>, language: Language): string[] {
-  const profile = facts.editions[language].profile;
-  const repairs: Record<string, { start: string; end: string } & Record<Language, { published: string; url: string }>> = noticeProfileRepairs;
-  const repair = repairs[facts.id];
-  if (repair && profile.kind === 'unparsable' && !profile.url && !profile.unwrapped &&
-      profile.published === repair[language].published && facts.dates.start === repair.start && facts.dates.end === repair.end) {
-    return [repair[language].url];
-  }
-  const candidates = [profile.url, profile.unwrapped, profile.published].filter((value): value is string => Boolean(value)).flatMap((value) => {
-    const decoded = decodeUrl(value);
-    return [value, decoded].flatMap((entry) => entry.split(/\s+;\s+/u));
+  const revisions = revisionsResult.results.map(row => {
+    const parsed = ConsultationRevisionSchema.parse({
+      observedAt: row.observedAt,
+      revision: nonNegativeInt(row.revision, 'revision'),
+      event: row.event,
+      changedFields: json(row.changedFields),
+    });
+    return { ...parsed, changedFields: filterMetadataChangedFields(parsed.changedFields) };
   });
-  const replacements: Record<string, string> = noticeReplacements;
-  const urls = candidates.flatMap(value => [value, replacements[value]]).map(httpUrl);
-  return [...new Set(urls.filter((value): value is string => value !== null))];
-}
-
-function decodeUrl(value: string): string {
-  try { return decodeURIComponent(value); } catch { return value; }
-}
-
-function isNoticeSection(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  const data = value as Record<string, unknown>;
-  return ['eligibility', 'deadline', 'submission-instructions'].includes(String(data['kind'])) &&
-    typeof data['heading'] === 'string' && typeof data['text'] === 'string' && Boolean(data['text']);
-}
-
-function noticeSourceForSection(data: Record<string, unknown>, fetchedSources: NoticeSource[]) {
-  const sourceUrl = httpUrl(data['sourceUrl'] ?? data['source_url'])
-    ?? (fetchedSources.length === 1 ? fetchedSources[0]?.sourceUrl ?? null : null);
-  const sourceHash = nullableString(data['bodySha256'] ?? data['sourceHash'] ?? data['sha256'])
-    ?? fetchedSources.find((source) => source.sourceUrl === sourceUrl)?.sourceHash ?? null;
-  const source = fetchedSources.find((candidate) => candidate.sourceUrl === sourceUrl && candidate.sourceHash === sourceHash);
-  return source && sourceUrl && sourceHash ? { sourceUrl, sourceHash } : null;
-}
-
-function noticeSection(section: unknown, fetchedSources: NoticeSource[]) {
-  if (!isNoticeSection(section)) return [];
-  const data = section;
-  const sourceMatch = noticeSourceForSection(data, fetchedSources);
-  if (!sourceMatch) return [];
-  const { sourceUrl, sourceHash } = sourceMatch;
-  const citation = new URL(sourceUrl);
-  const fragment = data['fragment'];
-  if (typeof fragment === 'string' && /^[A-Za-z0-9_.:-]{1,160}$/u.test(fragment)) citation.hash = fragment;
-  const sectionText = data['text'];
-  if (typeof sectionText !== 'string') return [];
-  const text = sectionText.slice(0, 4000);
-  return [{ kind: data['kind'], heading: data['heading'], citationUrl: citation.href,
-    sourceUrl, sourceHash, quote: text, truncated: sectionText.length > text.length }];
-}
-
-function noticeEdition(row: Record<string, unknown>, id: string, revision: string,
-  facts: z.infer<typeof ConsultationFactsSchema>) {
-  const language = ConsultationLanguageSchema.parse(row.language);
-  const status = String(row.status);
-  const expectedUrls = expectedProfileUrls(facts, language);
-  const sources = sourceRowsFor(row, status).flatMap((entry, index) => {
-    const source = noticeSource(entry, index, status, expectedUrls);
-    return source ? [source] : [];
+  const response = ConsultationLookupResponseSchema.parse({
+    source: CONSULTATION_SOURCE, observedAt: meta.observedAt, asOf, rights: consultationRights(), item, revisions,
   });
-  const fetchedSources = sources.filter((source) => source.status === 'fetched' && source.sourceUrl && source.sourceHash);
-  if (status === 'fetched' && !fetchedSources.length) throw new Error('Fetched consultation notice has no source-matched archived content.');
-  const rawSections = status === 'fetched' ? json(row.sections_json) : [];
-  if (!Array.isArray(rawSections)) throw new Error('Consultation notice sections are invalid.');
-  const sections = rawSections.flatMap((section) => noticeSection(section, fetchedSources));
-  const singleFetchedSource = fetchedSources.length === 1 ? fetchedSources[0] : null;
-  return {
-    consultationId: id, catalogueRevision: revision, language, status,
-    checkedAt: row.checked_at,
-    httpStatus: row.http_status === null || row.http_status === undefined ? null : Number(row.http_status),
-    sourceHash: singleFetchedSource?.sourceHash ?? null,
-    sourceBytes: singleFetchedSource?.sourceBytes ?? null,
-    sourceUrl: singleFetchedSource?.sourceUrl ?? null,
-    finalUrl: singleFetchedSource?.finalUrl ?? null,
-    sources,
-    ...(row.last_attempt_status === undefined ? {} : { lastAttemptStatus: row.last_attempt_status ?? null }),
-    ...(row.last_attempt_at === undefined ? {} : { lastAttemptAt: row.last_attempt_at ?? null }),
-    sections,
-  };
+  assertMetadataOnlyResponse(CONSULTATIONS_CANADA.id, response);
+  return response;
 }
 
-async function coverage(db: D1Database, institution: string | undefined, asOf: string) {
-  const meta = requireCatalogue((await catalogue(db).first<Record<string, unknown>>()) ?? undefined);
+/** Staging keeps current rows in consultation_items behind the consultations_records view. */
+export async function consultationHasBaseItemsTable(db: D1Database) {
+  try {
+    const row = await db.prepare(`SELECT 1 AS present FROM sqlite_master
+      WHERE type='table' AND name='consultation_items' LIMIT 1`).first<{ present: number }>();
+    return Boolean(row);
+  } catch { return false; }
+}
+
+export async function readConsultationCoverage(db: D1Database, institution: string | undefined, asOf: string) {
+  const meta = catalogueMeta(await readConsultationCatalogueMeta(db));
+  const useBase = await consultationHasBaseItemsTable(db);
   const ownerFilter = institution ? 'AND owner_org=?' : '';
-  const revisionFilter = institution ? 'JOIN consultations_records c ON c.id=r.id WHERE c.owner_org=?' : '';
   const ownerBindings = institution ? [institution, institution, institution] : [];
-  // Keep the bilingual descriptions and search indexes inside D1. Materialize only
-  // the fields needed by the status histogram and the catalogue-wide totals.
-  const row = await db.prepare(`WITH current AS MATERIALIZED (
-    SELECT status_code, ${stateSql} AS state, julianday(observed_at) < julianday(?) AS stale,
-      report_available, json_extract(facts_json,'$.editions.en.profile.kind') AS profile,
-      coalesce(json_extract(facts_json,'$.editions.fr.title'),'')='' AS missing_title,
-      coalesce(json_extract(facts_json,'$.editions.fr.description'),'')='' AS missing_description
-    FROM consultations_records WHERE removed_at IS NULL ${ownerFilter}
-  )
-  SELECT count(*) AS total,
-    count(*) FILTER (WHERE state='open') AS open, count(*) FILTER (WHERE state='planned') AS planned,
-    count(*) FILTER (WHERE state='closed') AS closed, count(*) FILTER (WHERE state='unknown') AS unknown,
-    count(*) FILTER (WHERE stale) AS stale, count(*) FILTER (WHERE report_available=1) AS available,
-    count(*) FILTER (WHERE missing_title) AS missingTitleFr,
-    count(*) FILTER (WHERE missing_description) AS missingDescriptionFr,
-    count(*) FILTER (WHERE profile='official') AS official,
-    count(*) FILTER (WHERE profile='third-party-wrapper') AS wrapped,
-    count(*) FILTER (WHERE profile='missing') AS missing, count(*) FILTER (WHERE profile='unparsable') AS unparsable,
-    (SELECT json_group_object(status_code, n) FROM (SELECT status_code, count(*) AS n FROM current GROUP BY status_code)) AS statuses,
-    (SELECT count(*) FROM consultations_records WHERE removed_at IS NOT NULL ${ownerFilter}) AS removed,
-    (SELECT count(*) FROM consultations_revisions r ${revisionFilter}) AS revisions
-  FROM current`).bind(asOf, asOf, String(meta.observedAt), ...ownerBindings).first<Record<string, unknown>>();
+  // Keep descriptions and search indexes inside D1. Materialize only the fields
+  // needed by the status histogram and the catalogue-wide totals.
+  const row = useBase
+    ? await db.prepare(`WITH current AS MATERIALIZED (
+        SELECT json_extract(i.facts_json,'$.statusCode') AS status_code,
+          CASE WHEN i.start_date IS NULL OR i.end_date IS NULL THEN 'unknown'
+            WHEN ? < (i.start_date || 'T00:00:00.000Z') THEN 'planned'
+            WHEN ? > (i.end_date || 'T23:59:59.999Z') THEN 'closed'
+            ELSE 'open' END AS state,
+          julianday(COALESCE(i.last_seen_before_removal, ?)) < julianday(?) AS stale,
+          json_extract(i.facts_json,'$.reportAvailableOnline') AS report_available,
+          json_extract(i.facts_json,'$.editions.en.profile.kind') AS profile,
+          coalesce(json_extract(i.facts_json,'$.editions.fr.title'),'')='' AS missing_title,
+          coalesce(json_extract(i.facts_json,'$.editions.fr.description'),'')='' AS missing_description
+        FROM consultation_items i WHERE i.removed_at IS NULL ${institution ? 'AND i.owner_org=?' : ''}
+      )
+      SELECT count(*) AS total,
+        count(*) FILTER (WHERE state='open') AS open, count(*) FILTER (WHERE state='planned') AS planned,
+        count(*) FILTER (WHERE state='closed') AS closed, count(*) FILTER (WHERE state='unknown') AS unknown,
+        count(*) FILTER (WHERE stale) AS stale, count(*) FILTER (WHERE report_available=1) AS available,
+        count(*) FILTER (WHERE missing_title) AS missingTitleFr,
+        count(*) FILTER (WHERE missing_description) AS missingDescriptionFr,
+        count(*) FILTER (WHERE profile='official') AS official,
+        count(*) FILTER (WHERE profile='third-party-wrapper') AS wrapped,
+        count(*) FILTER (WHERE profile='missing') AS missing, count(*) FILTER (WHERE profile='unparsable') AS unparsable,
+        (SELECT json_group_object(status_code, n) FROM (SELECT status_code, count(*) AS n FROM current GROUP BY status_code)) AS statuses,
+        (SELECT count(*) FROM consultation_items WHERE removed_at IS NOT NULL ${ownerFilter}) AS removed,
+        (SELECT count(*) FROM consultations_revisions r ${institution
+          ? 'JOIN consultation_items c ON c.id=r.id WHERE c.owner_org=?' : ''}) AS revisions
+      FROM current`).bind(asOf, asOf, meta.observedAt, meta.observedAt, ...ownerBindings)
+        .first<Record<string, unknown>>()
+    : await db.prepare(`WITH current AS MATERIALIZED (
+        SELECT status_code, ${stateSql} AS state, julianday(observed_at) < julianday(?) AS stale,
+          report_available, json_extract(facts_json,'$.editions.en.profile.kind') AS profile,
+          coalesce(json_extract(facts_json,'$.editions.fr.title'),'')='' AS missing_title,
+          coalesce(json_extract(facts_json,'$.editions.fr.description'),'')='' AS missing_description
+        FROM consultations_records WHERE removed_at IS NULL ${ownerFilter}
+      )
+      SELECT count(*) AS total,
+        count(*) FILTER (WHERE state='open') AS open, count(*) FILTER (WHERE state='planned') AS planned,
+        count(*) FILTER (WHERE state='closed') AS closed, count(*) FILTER (WHERE state='unknown') AS unknown,
+        count(*) FILTER (WHERE stale) AS stale, count(*) FILTER (WHERE report_available=1) AS available,
+        count(*) FILTER (WHERE missing_title) AS missingTitleFr,
+        count(*) FILTER (WHERE missing_description) AS missingDescriptionFr,
+        count(*) FILTER (WHERE profile='official') AS official,
+        count(*) FILTER (WHERE profile='third-party-wrapper') AS wrapped,
+        count(*) FILTER (WHERE profile='missing') AS missing, count(*) FILTER (WHERE profile='unparsable') AS unparsable,
+        (SELECT json_group_object(status_code, n) FROM (SELECT status_code, count(*) AS n FROM current GROUP BY status_code)) AS statuses,
+        (SELECT count(*) FROM consultations_records WHERE removed_at IS NOT NULL ${ownerFilter}) AS removed,
+        (SELECT count(*) FROM consultations_revisions r ${institution
+          ? 'JOIN consultations_records c ON c.id=r.id WHERE c.owner_org=?' : ''}) AS revisions
+      FROM current`).bind(asOf, asOf, meta.observedAt, ...ownerBindings)
+        .first<Record<string, unknown>>();
   if (!row) throw new Error('Consultation coverage totals are unavailable.');
-  return ConsultationCoverageSchema.parse({
-    source: CONSULTATION_SOURCE, observedAt: meta.observedAt, csvSha256: meta.csvSha256, schemaSha256: meta.schemaSha256,
+  const response = ConsultationCoverageSchema.parse({
+    source: CONSULTATION_SOURCE, observedAt: meta.observedAt, rights: consultationRights(),
+    csvSha256: meta.csvSha256, schemaSha256: meta.schemaSha256,
     counts: { total: row.total, byState: { open: row.open, planned: row.planned, closed: row.closed, unknown: row.unknown },
-      statusCodes: json(row.statuses), removed: row.removed, stale: row.stale },
+      statusCodes: row.statuses === null || row.statuses === undefined ? {} : json(row.statuses),
+      removed: row.removed, stale: row.stale },
     editions: { missingDescriptionFr: row.missingDescriptionFr, missingTitleFr: row.missingTitleFr,
       profileLinkKinds: { official: row.official, 'third-party-wrapper': row.wrapped, missing: row.missing, unparsable: row.unparsable } },
     reports: { available: row.available }, revisions: { total: row.revisions },
   });
+  assertMetadataOnlyResponse(CONSULTATIONS_CANADA.id, response);
+  return response;
 }
 
 async function readPublished<T>(work: () => Promise<T>): Promise<T> {
@@ -370,7 +349,7 @@ export function prepareConsultations(url: URL) {
       if (!db) throw new AccessError('RETRIEVAL_UNAVAILABLE', 'Consultation storage is unavailable.', 503);
       const input = args(url.searchParams, ConsultationCoverageQuery, 'coverage');
       const asOf = instant(input.asOf);
-      return () => readPublished(() => coverage(db, input.institution, asOf));
+      return () => readPublished(() => readConsultationCoverage(db, input.institution, asOf));
     };
   }
   if (url.pathname === CONSULTATIONS_API_PATH) {
@@ -394,6 +373,6 @@ export function prepareConsultations(url: URL) {
     if (!/^[a-z0-9.-]+_[A-Za-z0-9.-]+$/.test(id)) throw new RequestInputError('Invalid consultation identifier.');
     const input = args(url.searchParams, ConsultationLookupQuery, 'lookup');
     const asOf = instant(input.asOf);
-    return () => readPublished(() => lookupConsultation(db, id, asOf, env.CONSULTATION_NOTICES_DB));
+    return () => readPublished(() => lookupConsultation(db, id, asOf));
   };
 }

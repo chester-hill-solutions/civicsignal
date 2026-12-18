@@ -54,7 +54,7 @@ function coverageFor(collection: ParliamentCollection, rows: unknown[]) {
     unavailableEditions: row.unavailable ? JSON.parse(String(row.unavailable)) : undefined });
 }
 
-async function list(db: D1Database, collection: ParliamentCollection, args: z.output<typeof ListQuery>) {
+export async function listParliamentCatalogue(db: D1Database, collection: ParliamentCollection, args: z.output<typeof ListQuery>) {
   const editions = db.prepare(`SELECT ${projections} FROM parliament_editions WHERE collection=? AND session=?
     AND language=? AND instr(search_text, ?) > 0 ORDER BY date DESC, key LIMIT ? OFFSET ?`)
     .bind(collection, args.session, args.language, normalizeForSearch(args.query ?? ''), args.limit + 1, args.offset);
@@ -98,6 +98,10 @@ async function entries(db: D1Database, collection: ParliamentCollection, key: st
   return schema.parse({ coverage, items, nextOffset: rows.results.length > args.limit ? args.offset + args.limit : null });
 }
 
+export function parliamentCatalogueDatabase(env: Env) {
+  return env.PARLIAMENT_CATALOGUE_PREVIEW === 'on' ? env.CIVIC_DB : undefined;
+}
+
 export function prepareParliamentCatalogue(url: URL) {
   const match = /^\/api\/parliament\/([^/]+)(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(url.pathname);
   if (!match) return undefined;
@@ -110,7 +114,7 @@ export function prepareParliamentCatalogue(url: URL) {
   const key = indexed && !match[3] ? undefined : match[2];
   return (env: Env) => {
     if (env.PARLIAMENT_CATALOGUE_PREVIEW !== 'on') throw new AccessError('UNSUPPORTED_COVERAGE', 'Parliamentary catalogues are disabled.', 501);
-    const db = env.CIVIC_DB;
+    const db = parliamentCatalogueDatabase(env);
     if (!db) throw new AccessError('RETRIEVAL_UNAVAILABLE', 'Parliamentary catalogue storage is unavailable.', 503);
     if (indexed && resource) {
       const args = queryArgs(url.searchParams, resource === 'members' ? MemberQuery : ListQuery);
@@ -122,7 +126,7 @@ export function prepareParliamentCatalogue(url: URL) {
     }
     if (key === undefined) {
       const args = queryArgs(url.searchParams, ListQuery);
-      return () => readPublished(() => list(db, collection, args));
+      return () => readPublished(() => listParliamentCatalogue(db, collection, args));
     }
     if (!keyPattern(collection).test(key)) throw new RequestInputError('Invalid parliamentary record identifier.');
     const args = queryArgs(url.searchParams, LookupQuery);

@@ -47,7 +47,7 @@ export async function readWorkspaceSourceRecordsPanel({ env, database, userId, w
   const fileOptions = canWritePolicy ? files : [];
   const selected = getOptionalStringParam(url.searchParams, 'file');
   const selectedFileId = fileOptions.find(file => file.id === selected)?.id ?? null;
-  const lookupAvailable = canWritePolicy && Boolean(workspaceStatuteLookup(env, workspaceId));
+  const lookupAvailable = canWritePolicy && Boolean(await workspaceStatuteLookup(env, workspaceId));
   return { workspaceId, canWritePolicy, lookupAvailable, files: fileOptions, selectedFileId };
 }
 
@@ -71,7 +71,7 @@ async function lookupSources(input: LookupInput, { env, actor, headers, files, r
   const target = fileId === null ? null : { ...actor, fileId };
   const requireLookupAccess = target ? () => files.requireLookupAccess(target) : requireWritePolicy;
   if (target) await requireLookupAccess();
-  const lookup = workspaceStatuteLookup(env, actor.workspaceId);
+  const lookup = await workspaceStatuteLookup(env, actor.workspaceId);
   const result: StatuteLookup = lookup ? await lookup(input) : { state: 'unavailable' };
   await requireLookupAccess();
   const evidenceProof = result.state === 'found' && target ? await files.issueEvidenceProof(target, {

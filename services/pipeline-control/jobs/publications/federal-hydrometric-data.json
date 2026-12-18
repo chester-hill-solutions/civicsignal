@@ -13,7 +13,7 @@
   "starts": {
     "kind": "cron",
     "crons": [
-      "0 21 * * SUN"
+      "0 21 1 * *"
     ],
     "timezone": "UTC"
   },

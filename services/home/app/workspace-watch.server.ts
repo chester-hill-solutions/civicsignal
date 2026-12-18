@@ -5,7 +5,7 @@ import { workspaceRetrievalFailure, type WorkspaceRetrievalFailure, workspaceSta
 
 type WatchResult = { state: 'complete'; check: SavedWatchCheck } | { state: 'partial'; check: SavedWatchCheck } | WorkspaceRetrievalFailure;
 
-export async function checkWatchedProvision(request: NonNullable<ReturnType<typeof workspaceStatuteRequest>>,
+export async function checkWatchedProvision(request: NonNullable<Awaited<ReturnType<typeof workspaceStatuteRequest>>>,
   scope: SavedWatchCheck['scope'], window: SavedWatchCheck['recordedWindow'], now = Date.now): Promise<WatchResult> {
   try {
     const response = await request('/api/changes', { ...scope, recordedSince: window.since, recordedUntil: window.until, limit: watchCheckLimit });

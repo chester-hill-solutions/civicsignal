@@ -3,16 +3,19 @@ import { index, route, type RouteConfig } from '@react-router/dev/routes';
 export default [
   route(':lang/record/:chainId', 'routes/procurement-record.tsx'),
   route(':lang/brief/:briefId', 'routes/procurement-brief-public.tsx'),
+  route('brief-share/:token', 'routes/policy-brief-share.tsx'),
   route('procurement', 'routes/procurement-entry.tsx'),
   route('admin', 'routes/admin-layout.tsx', [
     index('routes/admin.tsx'),
     route('pipelines', 'routes/admin-pipelines.tsx'),
+    route('settings', 'routes/admin-settings.tsx'),
   ]),
   route('workspaces', 'routes/workspace-layout.tsx', [
     index('routes/workspaces.tsx'),
     route('share/:token', 'routes/policy-file-share.tsx'),
     route(':workspaceId', 'routes/workspace-scope.tsx', [
       index('routes/workspace-home.tsx'),
+      route('feed', 'routes/workspace-feed.tsx'),
       route('calendar', 'routes/workspace-calendar.tsx'),
       route('watchlist', 'routes/workspace-watchlist.tsx'),
       route('records', 'routes/workspace-source-records.tsx'),
@@ -20,6 +23,7 @@ export default [
       route('briefings', 'routes/workspace-briefings.tsx'),
       route('live', 'routes/workspace-live.tsx'),
       route('members', 'routes/workspace-members.tsx'),
+      route('roles', 'routes/workspace-roles.tsx'),
       route('files', 'routes/workspace-files.tsx'),
       route('files/setup', 'routes/workspace-policy-setup.tsx'),
       route('files/:fileId', 'routes/policy-file.tsx'),

@@ -1,0 +1,384 @@
+import { useEffect } from 'react';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../components/ui/empty';
+import { Button, buttonVariants } from '../components/ui/button';
+import { Link, useFetcher, useLocation, useNavigation } from 'react-router';
+import type { PolicyFileEvent, PolicyFileEventJson, PolicyFileEventMatchObservation, PolicyFileEventPage, PolicyFileEventPageCursor } from '../../../src/web/policy-file-events.server';
+import { formatDate, formatDateTime, historyCopy, historyEventKindLabel, historyMatchReasonLabel, historyPrecisionLabel } from './policy-file-feed-copy';
+
+type Language = 'en' | 'fr';
+
+type HistoryReadResult =
+  | { state: 'success'; insertedCount: number; positionCount: number }
+  | { state: 'invalid' | 'stale' | 'unavailable' };
+
+type HistoryLoadState = 'ready' | 'invalid-cursor' | 'unavailable';
+
+function safeCitation(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+type HistoryText = typeof historyCopy.en;
+type ComparisonState = 'changed' | 'added' | 'removed' | 'unchanged';
+type ComparisonRow = {
+  path: string[];
+  before: PolicyFileEventJson | undefined;
+  after: PolicyFileEventJson | undefined;
+  state: ComparisonState;
+};
+type FlatEntry = { path: string[]; value: PolicyFileEventJson };
+
+function isJsonObject(value: PolicyFileEventJson): value is Record<string, PolicyFileEventJson> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function flattenJson(value: PolicyFileEventJson, path: string[] = [], entries: Map<string, FlatEntry> = new Map()): Map<string, FlatEntry> {
+  if (isJsonObject(value)) {
+    const keys = Object.keys(value).sort();
+    if (keys.length === 0) {
+      entries.set(JSON.stringify(path), { path, value });
+      return entries;
+    }
+    for (const key of keys) {
+      const child = value[key];
+      if (child !== undefined) flattenJson(child, [...path, key], entries);
+    }
+    return entries;
+  }
+  entries.set(JSON.stringify(path), { path, value });
+  return entries;
+}
+
+function canonicalLeaf(value: PolicyFileEventJson): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalLeaf).join(',')}]`;
+  if (isJsonObject(value)) return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonicalLeaf(value[key] ?? null)}`).join(',')}}`;
+  return JSON.stringify(value);
+}
+
+function comparisonRows(before: PolicyFileEventJson, after: PolicyFileEventJson): ComparisonRow[] {
+  const beforeEntries = flattenJson(before);
+  const afterEntries = flattenJson(after);
+  const keys = [...new Set([...beforeEntries.keys(), ...afterEntries.keys()])];
+  return keys.map(key => {
+    const left = beforeEntries.get(key);
+    const right = afterEntries.get(key);
+    const state: ComparisonState = left && right
+      ? (canonicalLeaf(left.value) === canonicalLeaf(right.value) ? 'unchanged' : 'changed')
+      : left ? 'removed' : 'added';
+    return { path: left?.path ?? right?.path ?? [], before: left?.value, after: right?.value, state };
+  });
+}
+
+function fieldLabel(path: string[], fallback: string) {
+  if (path.length === 0) return fallback;
+  return path.map(segment => {
+    const words = segment.replace(/([a-z0-9])([A-Z])/gu, '$1 $2').replace(/[_-]+/gu, ' ').trim().toLowerCase();
+    return words ? words.charAt(0).toUpperCase() + words.slice(1) : segment;
+  }).join(' › ');
+}
+
+function displayJsonValue(value: PolicyFileEventJson | undefined, t: HistoryText): string {
+  if (value === undefined) return t.unavailableSide;
+  if (value === null) return t.nullValue;
+  if (typeof value === 'string') return value.length === 0 ? t.emptyValue : value;
+  if (typeof value === 'number') return String(value);
+  if (typeof value === 'boolean') return value ? t.yes : t.no;
+  if (Array.isArray(value)) {
+    return value.length === 0 ? t.emptyValue : value.map(item => displayJsonValue(item, t)).join(', ');
+  }
+  const keys = Object.keys(value).sort();
+  if (keys.length === 0) return t.emptyValue;
+  return keys.map(key => `${fieldLabel([key], key)}: ${displayJsonValue(value[key] ?? null, t)}`).join('; ');
+}
+
+export function policyFileEventPositionFromHash(hash: string): number | null {
+  const match = /^#policy-file-event-(\d+)$/u.exec(hash);
+  if (!match) return null;
+  const position = Number(match[1]);
+  return Number.isSafeInteger(position) && position > 0 ? position : null;
+}
+
+function sourceDate(value: PolicyFileEvent['published'], language: Language, field: 'published' | 'effective' | 'eventDate') {
+  const t = historyCopy[language];
+  const display = value
+    ? value.precision === 'instant'
+      ? formatDateTime(value.value, language, value.timezone)
+      : formatDate(value.value, language)
+    : null;
+  return <>
+    <dt>{t[field]}</dt>
+    <dd>{value ? <>
+      <time dateTime={value.value}>{display}</time>
+      <span className="muted"> · {t.precision(historyPrecisionLabel(value.precision, language), value.timezone)}</span>
+    </> : '—'}</dd>
+  </>;
+}
+
+function jsonText(value: unknown) {
+  return JSON.stringify(value, null, 2);
+}
+
+function HistoryComparison({ event, language, citation }: {
+  event: PolicyFileEvent;
+  language: Language;
+  citation: string | null;
+}) {
+  const t = historyCopy[language];
+  const before = event.before ?? null;
+  const after = event.after ?? null;
+  if (before === null && after === null) return null;
+  const headingId = `policy-file-comparison-${event.position}`;
+  const beforeEntries = before === null ? null : [...flattenJson(before).values()];
+  const afterEntries = after === null ? null : [...flattenJson(after).values()];
+  const rows: ComparisonRow[] = before !== null && after !== null
+    ? comparisonRows(before, after).filter(row => row.state !== 'unchanged')
+    : beforeEntries?.map(entry => ({ path: entry.path, before: entry.value, after: undefined, state: 'removed' as const })) ?? [];
+  return <section className="policy-file-history-comparison" aria-labelledby={headingId}>
+    <h4 id={headingId}>{t.comparison}</h4>
+    <p className="muted">{t.comparisonBoundary}</p>
+    {before === null ? <div className="policy-file-history-comparison-unavailable">
+      <p>{t.comparisonUnavailable}</p>
+      {citation && <p><a href={citation}>{t.viewOfficialSource}</a></p>}
+      {afterEntries && <div className="policy-file-history-current">
+        <h5>{t.after}</h5>
+        <dl className="policy-file-history-diff">
+          {afterEntries.map(entry => <div key={JSON.stringify(entry.path)} className="policy-file-history-diff-row">
+            <dt>{fieldLabel(entry.path, t.comparisonValueField)}</dt>
+            <dd className="policy-file-history-diff-values"><span className="policy-file-history-diff-text">{displayJsonValue(entry.value, t)}</span></dd>
+          </div>)}
+        </dl>
+      </div>}
+    </div>
+    : after === null ? <div className="policy-file-history-comparison-unavailable">
+      <p>{t.unavailableSide}</p>
+      <dl className="policy-file-history-diff">
+        {rows.map(row => <div key={JSON.stringify(row.path)} className="policy-file-history-diff-row policy-file-history-diff-row--removed">
+          <dt>{fieldLabel(row.path, t.comparisonValueField)}</dt>
+          <dd className="policy-file-history-diff-values">
+            <del className="policy-file-history-diff-side policy-file-history-diff-before">
+              <span className="policy-file-history-diff-label">{t.removedValue}</span>
+              <span className="policy-file-history-diff-text">{displayJsonValue(row.before, t)}</span>
+            </del>
+          </dd>
+        </div>)}
+      </dl>
+    </div>
+    : rows.length === 0 ? <p>{t.noComparisonChanges}</p>
+    : <dl className="policy-file-history-diff">
+      {rows.map(row => <div key={JSON.stringify(row.path)} className={`policy-file-history-diff-row policy-file-history-diff-row--${row.state}`}>
+        <dt>{fieldLabel(row.path, t.comparisonValueField)}</dt>
+        <dd className="policy-file-history-diff-values">
+          {row.state === 'changed' ? <div className="policy-file-history-diff-pair">
+            <del className="policy-file-history-diff-side policy-file-history-diff-before">
+              <span className="policy-file-history-diff-label">{t.removedValue}</span>
+              <span className="policy-file-history-diff-text">{displayJsonValue(row.before, t)}</span>
+            </del>
+            <ins className="policy-file-history-diff-side policy-file-history-diff-after">
+              <span className="policy-file-history-diff-label">{t.addedValue}</span>
+              <span className="policy-file-history-diff-text">{displayJsonValue(row.after, t)}</span>
+            </ins>
+          </div>
+          : row.state === 'removed'
+            ? <del className="policy-file-history-diff-side policy-file-history-diff-before">
+              <span className="policy-file-history-diff-label">{t.removedValue}</span>
+              <span className="policy-file-history-diff-text">{displayJsonValue(row.before, t)}</span>
+            </del>
+            : <ins className="policy-file-history-diff-side policy-file-history-diff-after">
+              <span className="policy-file-history-diff-label">{t.addedValue}</span>
+              <span className="policy-file-history-diff-text">{displayJsonValue(row.after, t)}</span>
+            </ins>}
+        </dd>
+      </div>)}
+    </dl>}
+  </section>;
+}
+
+function HistoryEvent({ event, matchObservations, matchObservationsTruncated, language, deepLinkTarget }: {
+  event: PolicyFileEvent;
+  matchObservations: PolicyFileEventMatchObservation[];
+  matchObservationsTruncated: boolean;
+  language: Language;
+  deepLinkTarget: boolean;
+}) {
+  const t = historyCopy[language];
+  const citation = safeCitation(event.sourceUrl);
+  return <li className={`policy-file-history-event${deepLinkTarget ? ' policy-file-history-event-target' : ''}`}
+    data-deep-link-target={deepLinkTarget ? 'true' : undefined}>
+    <article aria-labelledby={`policy-file-event-${event.position}`}>
+      <header>
+        <h3 id={`policy-file-event-${event.position}`} tabIndex={-1}>
+          <span className="sr-only">{t.eventKind}: </span>{historyEventKindLabel(event.eventKind, language)}
+        </h3>
+        <p className="muted">{t.noLegalEffect}</p>
+        <p><strong>{event.readAt ? t.read : t.unread}</strong>
+          {event.readAt && <> · <time dateTime={event.readAt}>{formatDateTime(event.readAt, language)}</time>
+            <span className="muted"> ({t.observedTimeZone})</span></>}</p>
+      </header>
+      <dl>
+        <dt>{t.source}</dt><dd>{event.source}</dd>
+        <dt>{t.nativeId}</dt><dd>{event.nativeId}</dd>
+        <dt>{t.language}</dt>
+        <dd><span lang={event.language === 'en' || event.language === 'fr' ? event.language : undefined}>{event.language}</span></dd>
+        {sourceDate(event.published, language, 'published')}
+        {sourceDate(event.effective, language, 'effective')}
+        {sourceDate(event.event, language, 'eventDate')}
+        <dt>{t.firstObserved}</dt><dd><time dateTime={event.firstObservedAt}>{formatDateTime(event.firstObservedAt, language)}</time>
+          <span className="muted"> ({t.observedTimeZone})</span></dd>
+        <dt>{t.citation}</dt><dd>{citation ? <a href={citation}>{event.sourceUrl}</a> : event.sourceUrl ?? '—'}</dd>
+      </dl>
+      <details className="policy-file-history-disclosure">
+        <summary>{t.matchObservations(matchObservations.length, matchObservationsTruncated)}</summary>
+        <p>{t.matchExplanationBoundary}</p>
+        {matchObservations.length === 0 ? <p>{t.noMatchObservations}</p> : <ul>
+          {matchObservations.map(match => <li key={match.matchPosition}>
+            <ul>
+              {match.reasonCodes.map(reason => <li key={reason}>{historyMatchReasonLabel(reason, language)}</li>)}
+            </ul>
+            <dl>
+              <dt>{t.matchObservationEnded}</dt>
+              <dd><time dateTime={match.observationEndedAt}>{formatDateTime(match.observationEndedAt, language)}</time></dd>
+            </dl>
+            <details>
+              <summary>{t.matchDetails}</summary>
+              <dl>
+                <dt>{t.ruleRevision}</dt><dd><code>{match.ruleRevisionId}</code></dd>
+                <dt>{t.observationId}</dt><dd><code>{match.observationId}</code></dd>
+              </dl>
+            </details>
+          </li>)}
+        </ul>}
+        {matchObservationsTruncated && <p>{t.matchObservationsBound}</p>}
+      </details>
+      <HistoryComparison event={event} language={language} citation={citation} />
+      <details className="policy-file-history-disclosure">
+        <summary>{t.payload}</summary>
+        <pre>{jsonText(event.payload)}</pre>
+      </details>
+      <details className="policy-file-history-disclosure">
+        <summary>{t.provenance}</summary>
+        <pre>{jsonText(event.provenance)}</pre>
+      </details>
+    </article>
+  </li>;
+}
+
+function cursorHref(pathname: string, search: string, cursor: PolicyFileEventPageCursor) {
+  const params = new URLSearchParams(search);
+  params.set('historyCursor', JSON.stringify(cursor));
+  return `${pathname}?${params.toString()}`;
+}
+
+function refreshHref(pathname: string, search: string) {
+  const params = new URLSearchParams(search);
+  params.delete('historyCursor');
+  const query = params.toString();
+  return query ? `${pathname}?${query}` : pathname;
+}
+
+export function PolicyFileHistory({ page, cursor, state, language, focusEventPosition = null }: {
+  page: PolicyFileEventPage | null;
+  cursor: PolicyFileEventPageCursor | null;
+  state: HistoryLoadState;
+  language: Language;
+  focusEventPosition?: number | null;
+}) {
+  const t = historyCopy[language];
+  const fetcher = useFetcher<HistoryReadResult>();
+  const location = useLocation();
+  const navigation = useNavigation();
+  const loadingEarlier = navigation.state === 'loading'
+    && navigation.location?.pathname === location.pathname
+    && new URLSearchParams(navigation.location.search).has('historyCursor');
+  const actionResult = fetcher.data;
+  const resultIsError = actionResult?.state === 'invalid' || actionResult?.state === 'stale' || actionResult?.state === 'unavailable';
+  const statusText = fetcher.state !== 'idle' ? t.marking
+    : actionResult?.state === 'success'
+      ? actionResult.insertedCount === 0 ? t.alreadyRead
+        : actionResult.insertedCount < actionResult.positionCount
+          ? t.markedSome(actionResult.insertedCount, actionResult.positionCount - actionResult.insertedCount)
+          : t.marked(actionResult.insertedCount)
+      : actionResult?.state === 'invalid' ? t.invalid
+        : actionResult?.state === 'stale' ? t.stale
+          : actionResult?.state === 'unavailable' ? t.unavailable : '';
+  const pageAfterPosition = cursor?.afterPosition ?? (page?.snapshot.highWater ?? 0) + 1;
+  const matchesByEventPosition = new Map<number, PolicyFileEventMatchObservation[]>();
+  for (const match of page?.matchObservations ?? []) {
+    const observations = matchesByEventPosition.get(match.eventPosition) ?? [];
+    observations.push(match);
+    matchesByEventPosition.set(match.eventPosition, observations);
+  }
+  const truncatedMatchPositions = new Set(page?.matchObservationsTruncatedPositions ?? []);
+  const targetPosition = focusEventPosition !== null && page?.events.some(event => event.position === focusEventPosition)
+    ? focusEventPosition : null;
+  useEffect(() => {
+    if (targetPosition === null) return;
+    // The shell focuses the page heading on route changes; wait two frames so
+    // the deep-linked history event keeps focus.
+    let cancelled = false;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        if (cancelled) return;
+        const heading = document.getElementById(`policy-file-event-${targetPosition}`);
+        if (!heading) return;
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+        const item = heading.closest<HTMLElement>('.policy-file-history-event') ?? heading;
+        const rect = item.getBoundingClientRect();
+        const margin = 16;
+        if (rect.top < margin || rect.bottom > window.innerHeight - margin) {
+          item.scrollIntoView({ block: 'start' });
+        }
+      });
+    });
+    return () => { cancelled = true; cancelAnimationFrame(outer); cancelAnimationFrame(inner); };
+  }, [targetPosition, page?.snapshot.highWater, cursor?.afterPosition]);
+
+  return <section className="workspace-section policy-file-history" aria-labelledby="policy-file-history-title">
+    <header>
+      <h2 id="policy-file-history-title">{t.heading}</h2>
+      <p className="muted">{t.previewBoundary}</p>
+      <p>{t.sourceCoverage}</p>
+      {loadingEarlier && <p role="status" aria-live="polite">{t.loading}</p>}
+    </header>
+    {state !== 'ready' || !page
+      ? <div role="alert">{state === 'invalid-cursor' ? t.invalid : t.historyUnavailable}</div>
+      : page.events.length === 0 ? <Empty className="policy-file-history-empty">
+        <EmptyHeader>
+          <EmptyTitle>{t.noEvents}</EmptyTitle>
+          <EmptyDescription>{t.emptyCaveat}</EmptyDescription>
+        </EmptyHeader>
+      </Empty> : <>
+        <ol aria-label={t.heading} className="policy-file-history-list">
+          {page.events.map(event => <HistoryEvent key={event.eventId} event={event}
+            matchObservations={matchesByEventPosition.get(event.position) ?? []}
+            matchObservationsTruncated={truncatedMatchPositions.has(event.position)} language={language}
+            deepLinkTarget={targetPosition === event.position} />)}
+        </ol>
+        <fetcher.Form method="post" action={`${location.pathname}${location.search}`} aria-labelledby="policy-file-history-title">
+          <input type="hidden" name="intent" value="mark-history-page-read" />
+          <input type="hidden" name="snapshot" value={JSON.stringify(page.snapshot)} />
+          <input type="hidden" name="pageAfterPosition" value={pageAfterPosition} />
+          {page.events.map(event => <span key={event.eventId}>
+            <input type="hidden" name="position" value={event.position} />
+            <input type="hidden" name="eventId" value={event.eventId} />
+          </span>)}
+          <Button type="submit" size="touch" variant="outline" pending={fetcher.state !== 'idle'} pendingLabel={t.marking}>
+            {t.markShownRead(page.events.length)}
+          </Button>
+          {statusText && <p role={resultIsError ? 'alert' : 'status'} aria-live={resultIsError ? 'assertive' : 'polite'}>{statusText}</p>}
+        </fetcher.Form>
+        {page.nextCursor && <nav aria-label={t.pagination}>
+          <Link className={buttonVariants({ variant: 'outline', size: 'touch' })}
+            to={cursorHref(location.pathname, location.search, page.nextCursor)}>{t.older}</Link>
+        </nav>}
+      </>}
+    <p><Link to={refreshHref(location.pathname, location.search)} reloadDocument>{t.refresh}</Link></p>
+    {state === 'ready' && <p className="muted">{t.fixedSnapshot}</p>}
+  </section>;
+}

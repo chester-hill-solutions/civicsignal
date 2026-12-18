@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { testD1 } from './helpers/d1';
+import { applyHomeAuthMigrations } from './helpers/home-migrations';
 import { workspaceStatuteRequest } from '../services/home/app/workspace-statute.server';
 import { checkWatchedProvision } from '../services/home/app/workspace-watch.server';
 import { watchCheckLimit, watchWindow } from '../src/web/policy-watch';
@@ -11,8 +13,12 @@ const coverage = { status: 'observed-only', revision: '855cdfc6', asOf: '2026-11
 const item = { id: 11, rowId: scope.sourceId, change: 'changed', occurredAt: '2026-11-16', recordedAt: '2026-12-01T00:45:00Z',
   sourceUrl: 'https://laws-lois.justice.gc.ca/en/regulations/C.R.C.,_c._869/section-16.html' };
 
-function requestFor(fetch: (value: RequestInfo | URL) => Promise<Response>) {
-  const request = workspaceStatuteRequest({ CIVICSIGNAL_API: { fetch }, WORKSPACE_STATUTE_LOOKUP_ID: workspace,
+const auth = testD1({ schema: '' });
+beforeAll(() => applyHomeAuthMigrations(auth.db));
+afterAll(auth.close);
+
+async function requestFor(fetch: (value: RequestInfo | URL) => Promise<Response>) {
+  const request = await workspaceStatuteRequest({ APP_AUTH_DB: auth.db, CIVICSIGNAL_API: { fetch }, WORKSPACE_STATUTE_LOOKUP_ID: workspace,
     WORKSPACE_STATUTE_LOOKUP_KEY: 'local-only-test-key' }, workspace);
   if (!request) throw new Error('The fixture needs its local API binding.');
   return request;
@@ -33,7 +39,7 @@ describe('workspace watch change check', () => {
       expect(request.headers.get('authorization')).toBe('Bearer local-only-test-key');
       return responseFor([]);
     });
-    const request = requestFor(fetch);
+    const request = await requestFor(fetch);
     await expect(checkWatchedProvision(request, scope, window, () => now)).resolves.toMatchObject({
       state: 'complete', check: { scope, recordedWindow: window, coverage, items: [] },
     });
@@ -50,7 +56,7 @@ describe('workspace watch change check', () => {
       .mockResolvedValueOnce(responseFor([{ ...item, rowId: 'regulations-en-137539' }]))
       .mockResolvedValueOnce(responseFor([{ ...item, recordedAt: '2026-11-25T00:45:00Z' }]))
       .mockResolvedValueOnce(responseFor([], true));
-    const request = requestFor(fetch);
+    const request = await requestFor(fetch);
     for (let i = 0; i < 3; i++) await expect(checkWatchedProvision(request, scope, window)).resolves.toEqual({ state: 'uncertain' });
     expect(fetch).toHaveBeenCalledTimes(3);
   });
@@ -61,7 +67,7 @@ describe('workspace watch change check', () => {
       .mockResolvedValueOnce(responseFor([{ ...item, sourceUrl: 'https://other.example/' }]))
       .mockResolvedValueOnce(Response.json({ code: 'USAGE_UNAVAILABLE', uncertain: true, operationId, month: '2026-12' }, { status: 503 }))
       .mockResolvedValueOnce(new Response(null, { status: 429 }));
-    const request = requestFor(fetch);
+    const request = await requestFor(fetch);
     expect(await checkWatchedProvision(request, scope, window)).toMatchObject({ state: 'complete', check: { items: [{ ...item, sourceUrl: null }] } });
     expect(await checkWatchedProvision(request, scope, window)).toEqual({ state: 'uncertain', operationId, month: '2026-12' });
     expect(fetch).toHaveBeenCalledTimes(2);

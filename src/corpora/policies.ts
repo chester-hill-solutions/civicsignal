@@ -179,6 +179,61 @@ export const ELECTION_RESULTS: CorpusPolicy = {
   requireSourceLink: true,
 };
 
+export const FUNDING_CANADA: CorpusPolicy = {
+  id: 'funding-canada',
+  title: 'NSERC College and Community Innovation and ESDC funding opportunity metadata',
+  publisher:
+    'Natural Sciences and Engineering Research Council of Canada (NSERC); Employment and Social Development Canada (ESDC); Government of Canada',
+  licence: 'Canada.ca Terms and conditions — non-commercial reproduction only',
+  licenceUrl: 'https://www.canada.ca/en/transparency/terms.html',
+  redistribution: 'metadata-only',
+  attribution:
+    'Source: NSERC and ESDC funding opportunity listings, Government of Canada. Metadata only; ' +
+    'this is a copy of the version available at the official source URL, is not the official version, ' +
+    'and is not endorsed by the Government of Canada. Non-commercial use only; commercial reproduction is not approved.',
+  conditions: [
+    'D-08 metadata-only pre-alpha/public scope signed 2026-12-18: non-commercial use only.',
+    'No Open Government Licence claim is made for NSERC or ESDC funding metadata; Canada.ca Terms and conditions apply.',
+    'Commercial reproduction requires prior written permission from the copyright administrator and remains separately unapproved.',
+    'Emitted fields are limited to catalogue metadata, official HTTPS links, observed date, revision metadata and attribution.',
+    'Excluded from public emission: sections and programme terms, search snippets or excerpts, descriptions, ' +
+      'awards or recipients, attachments, forms and unobserved historical calls.',
+    'Every item or page must carry publisher attribution, the Canada.ca Terms link, an official source link, ' +
+      'the observed/retrieval date, and a clear statement that it is not the official version.',
+  ],
+  excerptMaxChars: 0,
+  allowFullText: false,
+  requireSourceLink: true,
+};
+
+export const CONSULTATIONS_CANADA: CorpusPolicy = {
+  id: 'consultations-canada',
+  title: 'Government of Canada consultations catalogue metadata (Open Dialogue – Consultations)',
+  publisher: 'Privy Council Office / Government of Canada (Open Government Portal)',
+  licence: 'Open Government Licence - Canada',
+  licenceUrl: 'https://open.canada.ca/en/open-government-licence-canada',
+  redistribution: 'metadata-only',
+  attribution:
+    'Contains information licensed under the Open Government Licence – Canada. ' +
+    'Source: Government of Canada Open Dialogue – Consultations catalogue, Open Government Portal, ' +
+    'published by the Privy Council Office. Metadata only; this is not the official version and is not ' +
+    'endorsed by the Government of Canada.',
+  conditions: [
+    'D-08 metadata-only pre-alpha/public scope signed 2026-12-18 under the Open Government Licence – Canada.',
+    'OGL commercial permission is relied on for catalogue metadata only; personal information, third-party rights, ' +
+      'official symbols and non-endorsement limits still apply.',
+    'Emitted fields are limited to catalogue metadata, titles, dates, status, codes, official HTTPS source links ' +
+      '(or the portal dataset link with a visible gap flag), observed date, revision metadata and OGL attribution.',
+    'Excluded from public emission: descriptions and excerpts, snippets, rationale, target participants/audience, ' +
+      'outcome reports and report links, participation notices, submissions and linked department notice text.',
+    'Every item or page must carry the OGL – Canada attribution and licence link, the portal dataset link, ' +
+      'an official source link or gap-flagged portal fallback, the observed/retrieval date and a non-endorsement notice.',
+  ],
+  excerptMaxChars: 0,
+  allowFullText: false,
+  requireSourceLink: true,
+};
+
 export const CORPUS_POLICIES: CorpusPolicy[] = [
   STATUTES_CANADA,
   STATUTES_ONTARIO,
@@ -190,6 +245,8 @@ export const CORPUS_POLICIES: CorpusPolicy[] = [
   GDELT,
   BILLS_CANADA,
   ELECTION_RESULTS,
+  FUNDING_CANADA,
+  CONSULTATIONS_CANADA,
 ];
 
 export const POLICIES_BY_ID: Map<string, CorpusPolicy> = new Map(

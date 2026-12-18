@@ -47,7 +47,8 @@ export const featureRegistry: Record<FeatureKey, FeatureDefinition> = {
   'workspace.setup': { label: 'Policy file setup', access: 'write', plans: freeFeature },
   'workspace.drafts': { label: 'Setup drafts', access: 'write', plans: freeFeature },
   'workspace.provision_watch': { label: 'Provision watch', access: 'write', plans: freeFeature },
-  'workspace.gazette_watch': { label: 'Gazette watch', access: 'write', plans: freeFeature },
+  // Manual Gazette checks are opt-in through runtime feature gates; no plan enables them by default.
+  'workspace.gazette_watch': { label: 'Gazette watch', access: 'write', plans: darkFeature },
   'workspace.brief': { label: 'Brief', access: 'write', plans: freeFeature },
   'workspace.brief_ai': { label: 'AI-assisted brief', access: 'write', plans: paidFeature },
   'workspace.usage': { label: 'Usage', access: 'read', plans: freeFeature },
@@ -64,6 +65,8 @@ export type GateConfig = {
   allowlist: Partial<Record<FeatureKey, readonly string[]>>;
   /** Per-workspace boolean overrides. false denies, true grants. */
   overrides: Partial<Record<FeatureKey, boolean>>;
+  /** Optional settings-store entitlements; missing feature/plan entries use the registry. */
+  planEntitlements?: Partial<Record<FeatureKey, Partial<Record<Plan, boolean>>>>;
 };
 
 export type FeatureDecision =
@@ -90,7 +93,7 @@ export function evaluateFeature(key: FeatureKey, config: GateConfig, actor: Gate
   if (override === false) return { allowed: false, denial: 'feature_unavailable', source: 'override' };
 
   // The registry is the default for every feature and every plan.
-  return featureRegistry[key].plans[config.plan]
+  return (config.planEntitlements?.[key]?.[config.plan] ?? featureRegistry[key].plans[config.plan])
     ? { allowed: true, source: 'plan' }
     : { allowed: false, denial: 'plan_upgrade_required', source: 'plan' };
 }

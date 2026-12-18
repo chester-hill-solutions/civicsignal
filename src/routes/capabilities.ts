@@ -52,8 +52,11 @@ export interface Capabilities {
 }
 
 function policyAvailable(id: string, sources: DiscoverySource[]) {
-  return sources.some(source => source.status === 'available' && (source.id === id || (id === 'bills-canada' &&
-    (source.id === 'bill-trace' || (source.id === 'parliament' && source.editions.some(row => row.scope.startsWith('bills/')))))));
+  return sources.some(source => source.status === 'available' && (source.id === id
+    || (id === 'funding-canada' && (source.id === 'nserc' || source.id === 'esdc'))
+    || (id === 'consultations-canada' && source.id === 'consultations')
+    || (id === 'bills-canada' && (source.id === 'bill-trace'
+      || (source.id === 'parliament' && source.editions.some(row => row.scope.startsWith('bills/')))))));
 }
 
 function retrievalCapabilities(env: Env, populated: boolean): Capabilities['retrieval'] {

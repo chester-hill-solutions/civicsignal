@@ -20,7 +20,9 @@ const copy = {
     save: 'Save to policy file', saving: 'Saving…', saved: 'Saved', savedToFile: 'Saved to this file.',
     saveInvalid: 'This result can no longer be saved. Look up the provision again to get a new result.',
     saveForbidden: 'Your role can read the evidence in this file.', saveUnavailable: 'Couldn’t save the source. Try again.',
-    noProof: 'Saving is unavailable for this result.',
+    noProof: 'Saving is unavailable for this result.', excerptChoice: 'Excerpt storage',
+    excerptChoiceHint: 'Choose whether to keep the bounded excerpt shown above. The source citation and attribution are kept either way.',
+    includeExcerpt: 'Include this excerpt', omitExcerpt: 'Save citation only; omit the excerpt',
   },
   fr: {
     heading: 'Trouver une disposition fédérale', act: 'Loi ou règlement (obligatoire)', section: 'Article (obligatoire)', language: 'Langue de la source',
@@ -33,7 +35,9 @@ const copy = {
     save: 'Enregistrer dans le dossier', saving: 'Enregistrement…', saved: 'Enregistré', savedToFile: 'Source enregistrée dans ce dossier.',
     saveInvalid: 'Ce résultat ne peut plus être enregistré. Recherchez de nouveau la disposition.',
     saveForbidden: 'Votre rôle permet de consulter les sources du dossier.', saveUnavailable: 'Impossible d’enregistrer la source. Réessayez.',
-    noProof: 'Ce résultat ne peut pas être enregistré pour le moment.',
+    noProof: 'Ce résultat ne peut pas être enregistré pour le moment.', excerptChoice: 'Enregistrement de l’extrait',
+    excerptChoiceHint: 'Choisissez si vous souhaitez conserver l’extrait limité affiché ci-dessus. La référence et l’attribution sont conservées dans les deux cas.',
+    includeExcerpt: 'Inclure cet extrait', omitExcerpt: 'Enregistrer la référence seulement; omettre l’extrait',
   },
 };
 
@@ -44,10 +48,11 @@ export type LookupResponse = { lookup: StatuteLookup | { state: 'invalid' }; evi
 export type EvidenceSaveResponse = { state: 'saved' | 'already-saved' | 'saveInvalid' | 'saveForbidden' | 'saveUnavailable' };
 export type CitationFields = { citation: string; sourceUrl: string };
 
-function SaveEvidence({ destination, proof, saved, language }: {
-  destination: string; proof: string; saved: boolean; language: Language;
+function SaveEvidence({ destination, proof, saved, excerptAvailable, language }: {
+  destination: string; proof: string; saved: boolean; excerptAvailable: boolean; language: Language;
 }) {
   const t = copy[language];
+  const id = useId();
   const fetcher = useFetcher<EvidenceSaveResponse>();
   const busy = fetcher.state !== 'idle';
   const state = busy ? undefined : fetcher.data?.state;
@@ -55,6 +60,18 @@ function SaveEvidence({ destination, proof, saved, language }: {
   return <fetcher.Form method="post" action={destination} onSubmit={event => { if (saved || busy) event.preventDefault(); }}>
     <input type="hidden" name="intent" value="save-evidence" />
     <input type="hidden" name="proof" value={proof} />
+    {excerptAvailable && <fieldset>
+      <legend>{t.excerptChoice}</legend>
+      <p id={`${id}-excerpt-hint`} className="muted">{t.excerptChoiceHint}</p>
+      <label htmlFor={`${id}-include-excerpt`}>
+        <input id={`${id}-include-excerpt`} type="radio" name="excerptChoice" value="include" defaultChecked
+          aria-describedby={`${id}-excerpt-hint`} /> {t.includeExcerpt}
+      </label>
+      <label htmlFor={`${id}-omit-excerpt`}>
+        <input id={`${id}-omit-excerpt`} type="radio" name="excerptChoice" value="omit"
+          aria-describedby={`${id}-excerpt-hint`} /> {t.omitExcerpt}
+      </label>
+    </fieldset>}
     <Button type="submit" size="touch" aria-disabled={saved || busy || undefined} variant={saved ? 'outline' : 'default'}>
       {busy ? t.saving : saved ? t.saved : t.save}
     </Button>
@@ -100,7 +117,8 @@ export function WorkspaceStatuteLookup({ destination, language, onCite, isSaved 
       {result.provision.excerpt && <p className="policy-note-body" lang={result.provision.language}>{result.provision.excerpt}</p>}
       <p lang="en" className="muted">{result.attribution}</p>
       <div className="workspace-citation-actions">
-        {proof ? <SaveEvidence key={proof} destination={destination} proof={proof} language={language}
+        {proof ? <SaveEvidence key={proof} destination={destination} proof={proof}
+          excerptAvailable={Boolean(result.provision.excerpt)} language={language}
           saved={isSaved(result.provision.id, result.provision.language)} /> : <p>{t.noProof}</p>}
         <Button type="button" variant="outline" size="touch" onPress={() => onCite({
           citation: citationLabel(result.provision), sourceUrl: result.provision.sourceUrl,

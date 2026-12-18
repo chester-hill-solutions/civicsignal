@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civicsignal.invalid/schemas/m12-frozen-dataset.schema.json",
+  "title": "M12 frozen evaluation dataset",
+  "description": "Structural schema for the local src/eval/m12.ts input. Independent evidence and one-case-per-development policy are documented in AUDIT-KIT.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "cases", "predictions"],
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "cases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/case" }
+    },
+    "predictions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/prediction" }
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "developmentId", "split", "origin", "family", "language", "severity", "truth", "officialAvailableAt"],
+      "allOf": [
+        {
+          "if": { "properties": { "origin": { "const": "synthetic" } }, "required": ["origin"] },
+          "then": { "properties": { "officialAvailableAt": { "type": "null" } } }
+        }
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "developmentId": { "type": "string", "minLength": 1 },
+        "split": { "enum": ["calibration", "holdout"] },
+        "origin": { "enum": ["official", "synthetic"] },
+        "family": { "type": "string", "minLength": 1 },
+        "language": { "enum": ["en", "fr", "both", "unknown"] },
+        "severity": { "enum": ["critical", "urgent", "digest", "unknown"] },
+        "truth": { "enum": ["relevant", "irrelevant", "unknown"] },
+        "officialAvailableAt": {
+          "oneOf": [
+            { "type": "string", "format": "date-time" },
+            { "type": "null" }
+          ],
+          "description": "Null only when official availability time is genuinely unknown; never infer it from ingestion."
+        }
+      }
+    },
+    "prediction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseId", "reachedCorrectFile", "onTime", "channel", "actionable", "useful", "ingestedAt", "acceptedAt"],
+      "properties": {
+        "caseId": { "type": "string", "minLength": 1 },
+        "reachedCorrectFile": { "type": ["boolean", "null"] },
+        "onTime": { "type": ["boolean", "null"] },
+        "channel": { "enum": ["urgent", "digest", "none", "unknown"] },
+        "actionable": { "type": ["boolean", "null"] },
+        "useful": { "type": ["boolean", "null"] },
+        "ingestedAt": {
+          "oneOf": [
+            { "type": "string", "format": "date-time" },
+            { "type": "null" }
+          ]
+        },
+        "acceptedAt": {
+          "oneOf": [
+            { "type": "string", "format": "date-time" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -47,3 +47,10 @@ export function fundingSearchText(row: Edition): string {
   return normalizeForSearch([row.title, row.id, row.statusText,
     ...row.sections.map(section => section.heading + ' ' + section.text)].join('\n'));
 }
+
+/** Public D-08 metadata-only search matches titles, IDs, publisher status wording and status codes only. */
+export function fundingMetadataSearchText(
+  row: Pick<Edition, 'id' | 'title' | 'statusText' | 'status'>,
+): string {
+  return normalizeForSearch([row.title, row.id, row.statusText, row.status].filter(Boolean).join(' '));
+}

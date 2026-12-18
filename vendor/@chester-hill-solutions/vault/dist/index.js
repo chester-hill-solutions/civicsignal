@@ -1,0 +1,12 @@
+export { Vault, createInMemoryVaultStore } from "./vault.js";
+export { createVault } from "./create-vault.js";
+export { createSecretPolicy } from "./policy.js";
+export { createMemoryAuditSink, createNoopAuditSink } from "./audit.js";
+export { VaultError, VaultKeyError, VaultFormatError, VaultAccessError, VaultNotFoundError, VaultExpiredError, VaultAuditError, } from "./errors.js";
+export { encrypt, decrypt, deriveWorkspaceKey, keyFingerprint, parseCiphertext, parseMasterKey, CIPHERTEXT_VERSION, LEGACY_CIPHERTEXT_VERSION, } from "./encryption.js";
+export { createPostgresVaultStore, vaultSecrets } from "./postgres-store.js";
+export { createD1VaultStore, VAULT_D1_DDL } from "./d1-store.js";
+export { VAULT_DDL } from "./ddl.js";
+export { createKeyValueVaultStore } from "./key-value-store.js";
+export { createSecretIntake } from "./request.js";
+export { createCredentialRedactor, createRedactor } from "./redact.js";

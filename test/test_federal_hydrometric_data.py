@@ -131,6 +131,23 @@ class CatalogueAllowListTests(unittest.TestCase):
                     hydrometric.byte_limit(url)
 
 
+class StabilityTests(unittest.TestCase):
+    def test_drops_the_per_request_timestamp_from_station_pages(self):
+        url = hydrometric.API["en"] + hydrometric.ITEMS + "?f=json&limit=1000"
+        body = json.dumps({"type": "FeatureCollection", "timeStamp": "2026-12-09T16:12:03Z",
+                           "features": []}).encode()
+        stable = json.loads(hydrometric.stabilise(url, body))
+        self.assertNotIn("timeStamp", stable)
+        for other in (hydrometric.PACKAGE, hydrometric.DIRECTORY + "Hydat_sqlite3_20261019.zip"):
+            with self.subTest(url=other):
+                self.assertEqual(hydrometric.stabilise(other, body), body)
+
+    def test_leaves_a_body_without_a_timestamp_byte_identical(self):
+        url = hydrometric.API["fr"] + hydrometric.METADATA + "?f=json&lang=fr"
+        body = b'{"id": "hydrometric-stations", "title": "x"}'
+        self.assertEqual(hydrometric.stabilise(url, body), body)
+
+
 class StationSelectionTests(unittest.TestCase):
     def test_edge_stations_selects_first_and_last_identity(self):
         records = {key: {} for key in ("02AB001", "01AA002", "05CD003")}
@@ -194,9 +211,25 @@ class CatalogueCollectionTests(unittest.TestCase):
         self.assertFalse(packet["coverage"]["hydatIncluded"])
         self.assertEqual(packet["coverage"]["stationsPerLanguage"], {"en": 2, "fr": 2})
         self.assertEqual([record["stationNumber"] for record in packet["records"]], ["01AA002", "02AB001"])
+        self.assertEqual(packet["records"][1], {
+            "stationNumber": "02AB001", "name": "RIVER B", "jurisdiction": "ON",
+            "statusEn": "Discontinued", "statusFr": "Fermée", "realTime": 1,
+            "longitude": -75.7, "latitude": 45.4})
+        self.assertNotIn("properties", packet["records"][0])
+        self.assertNotIn("geometry", packet["records"][0])
         self.assertEqual(packet["coverage"]["stationStatus"], {"Active": 1, "Discontinued": 1})
         self.assertEqual(packet["coverage"]["realTimeStations"], 1)
         self.assertFalse(any("collaboration.cmc.ec.gc.ca" in url for url in seen))
+
+    def test_full_schema_still_replays_retained_archives(self):
+        features = [station("01AA002", "RIVER A")]
+        routes = {hydrometric.PACKAGE: packaged()}
+        routes.update(station_routes("en", features))
+        routes.update(station_routes("fr", features))
+        get, _ = responder(routes)
+        packet = hydrometric.collect_catalogue_full(None, get)
+        self.assertEqual(packet["schemaVersion"], hydrometric.SCHEMA_CATALOGUE_FULL)
+        self.assertEqual(packet["records"][0]["properties"]["STATION_NAME"], "RIVER A")
 
     def test_collect_fails_closed_when_the_languages_disagree(self):
         routes = {hydrometric.PACKAGE: packaged()}

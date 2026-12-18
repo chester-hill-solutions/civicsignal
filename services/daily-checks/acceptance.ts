@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { CommitteeCallSchema, CommitteeCallsResponseSchema, CommitteeCallDetailResponseSchema, CommitteeCorpusSearchResponseSchema } from '../../src/corpora/committee-corpus';
 import { ConsultationCoverageSchema, ConsultationLookupResponseSchema, ConsultationSearchResponseSchema } from '../../src/corpora/consultations';
 import { FundingCatalogueCoverage, FundingLookupResponse, FundingSearchResponse, type FundingSource } from '../../src/corpora/funding';
-import { checkedFundingInventory, fundingDigest, fundingRevision } from '../../src/corpora/funding-publication';
+import { checkedFundingInventory, fundingDigest, fundingMetadataSearchText, fundingRevision } from '../../src/corpora/funding-publication';
 import { textSha256 } from '../../src/corpora/text-store';
 import { normalizeForSearch } from '../../src/text';
 
@@ -112,21 +112,24 @@ async function checkProgram(read: Read, bucket: Archive, { instance, source, id,
   assert(expected, 'Policy example absent from current funding catalogue: ' + id);
   const search = FundingSearchResponse.parse(await read('/api/funding-programs', { source, language, query, limit: '100' }));
   const needle = normalizeForSearch(query);
-  const matches = archive.records.filter(row => row.language === language && normalizeForSearch([
-    row.title, row.id, row.statusText, ...row.sections.flatMap(s => [s.heading, s.text]),
-  ].filter(Boolean).join(' ')).includes(needle));
+  const matches = archive.records.filter(row => row.language === language
+    && fundingMetadataSearchText(row).includes(needle));
   const expectedHits = new Map(matches.map(row => [row.id, row]));
-  assert(search.revision === coverage.revision && search.items.length === Math.min(100, matches.length) &&
-    new Set(search.items.map(row => row.id)).size === search.items.length && search.items.some(row => row.id === id), 'Funding search failed the policy example.');
+  assert(search.revision === coverage.revision && search.observedAt === coverage.observedAt &&
+    search.items.length === Math.min(100, matches.length) &&
+    new Set(search.items.map(row => row.id)).size === search.items.length && search.items.some(row => row.id === id), 'Funding metadata search failed the policy example.');
   for (const hit of search.items) {
     const row = expectedHits.get(hit.id);
     assert(row && row.title === hit.title && row.url === hit.url && row.status === hit.status, 'Funding search returned an unverified citation.');
   }
   const result = FundingLookupResponse.parse(await read('/api/funding-programs/' + id, { language }));
-  assert(result.item && result.revision === coverage.revision, 'Funding detail revision mismatch.');
+  assert(result.item && result.revision === coverage.revision && result.observedAt === coverage.observedAt, 'Funding detail revision mismatch.');
   const { revision, ...content } = result.item;
-  assert(fundingDigest(content) === fundingDigest(expected) && revision === fundingDigest(expected), 'Funding terms differ from publisher capture.');
-  return { source, instance, id, editionRevision: revision, catalogue: coverage.revision, sections: content.sections.length };
+  assert(revision === fundingDigest(expected), 'Funding metadata revision differs from publisher capture.');
+  same({ ...content, revision }, { id: expected.id, language: expected.language, title: expected.title, url: expected.url,
+    status: expected.status, statusText: expected.statusText, availability: expected.availability,
+    revision }, 'Funding metadata detail');
+  return { source, instance, id, editionRevision: revision, catalogue: coverage.revision, metadataOnly: true };
 }
 
 export async function checkFinanceBrief(read: Read, language: Language) {
