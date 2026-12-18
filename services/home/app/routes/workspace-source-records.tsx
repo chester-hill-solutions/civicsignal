@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Link, redirect, useActionData, useFetcher } from 'react-router';
 import { Button } from '../../components/ui/button';
@@ -25,6 +25,8 @@ const copy = {
     savedTo: (name: string) => `Saved to ${name}.`,
     saveInvalid: 'This result can no longer be saved. You can open or copy the official citation.',
     saveUnavailable: 'Saving is unavailable right now.', openFile: 'Open policy file',
+    excerptLabel: 'Published excerpt', attributionLabel: 'Source attribution',
+    copyFallbackHint: 'Select and copy the citation manually.',
   },
   fr: {
     ...workspaceStatuteCopy.fr,
@@ -39,6 +41,8 @@ const copy = {
     savedTo: (name: string) => `Source enregistrée dans le dossier « ${name} ».`,
     saveInvalid: 'Ce résultat ne peut plus être enregistré. Vous pouvez ouvrir ou copier la référence officielle.',
     saveUnavailable: 'L’enregistrement est temporairement indisponible.', openFile: 'Ouvrir le dossier',
+    excerptLabel: 'Extrait publié', attributionLabel: 'Attribution de la source',
+    copyFallbackHint: 'Sélectionnez et copiez la référence manuellement.',
   },
 };
 
@@ -120,8 +124,9 @@ function LookupStatus({ result, language }: { result?: WorkspaceSourceRecordsRes
   const t = copy[language];
   const state = result?.kind === 'lookup' ? result.lookup : result?.kind === 'error' ? result : undefined;
   const browse = state && ['empty', 'unavailable', 'quota', 'uncertain', 'forbidden'].includes(state.state);
+  const alert = state && ['invalid', 'forbidden', 'unavailable', 'quota', 'uncertain'].includes(state.state);
   return <>
-    {state && <p className="workspace-record-status" role="status">
+    {state && <p className="workspace-record-status" role={alert ? 'alert' : 'status'}>
       {t[state.state]}
       {state.state === 'uncertain' && <>
         {state.operationId && <> {t.operation} <code>{state.operationId}</code></>}
@@ -161,7 +166,7 @@ function SaveRecord({ destination, proof, file, language, workspaceId }: {
     </Button>
     {saved ? <SavedNotice file={file} language={language} workspaceId={workspaceId} />
       : <p id="record-save-file" className="workspace-record-meta">{file.title}</p>}
-    {error && <p className="workspace-record-status" role="status">
+    {error && <p className="workspace-record-status" role="alert">
       {error === 'invalid' ? t.saveInvalid : error === 'unavailable' ? t.saveUnavailable : t.forbidden}
     </p>}
   </fetcher.Form>;
@@ -170,6 +175,12 @@ function SaveRecord({ destination, proof, file, language, workspaceId }: {
 function CopyCitation({ value, sourceLanguage, language }: { value: string; sourceLanguage: Language; language: Language }) {
   const t = copy[language];
   const [copied, setCopied] = useState<boolean | null>(null);
+  const fallbackRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (copied !== false) return;
+    fallbackRef.current?.focus();
+    fallbackRef.current?.select();
+  }, [copied]);
   async function copyRecord() {
     try {
       await navigator.clipboard.writeText(value);
@@ -180,8 +191,10 @@ function CopyCitation({ value, sourceLanguage, language }: { value: string; sour
   }
   return <div className="workspace-record-copy">
     <Button type="button" variant="outline" size="touch" onPress={copyRecord}>{t.copy}</Button>
-    {copied !== null && <p className="workspace-record-status" role="status">{copied ? t.copied : t.copyManual}</p>}
-    {copied === false && <Textarea aria-label={t.copy} lang={sourceLanguage} rows={3} readOnly value={value} />}
+    {copied !== null && <p className="workspace-record-status" role={copied ? 'status' : 'alert'}>
+      {copied ? t.copied : `${t.copyManual} ${t.copyFallbackHint}`}
+    </p>}
+    {copied === false && <Textarea ref={fallbackRef} aria-label={t.copy} lang={sourceLanguage} rows={3} readOnly value={value} />}
   </div>;
 }
 
@@ -197,8 +210,13 @@ function SourceRecord({ found: { provision, attribution }, file, proof, destinat
       {t[provision.language]}{provision.citation && <> · <span lang={provision.language}>{provision.citation}</span></>}
       {provision.inForce ? <> · {t.inForce}</> : provision.status && <> · <span lang="en">{provision.status}</span></>}
     </p>
-    {provision.excerpt && <p className="workspace-record-excerpt" lang={provision.language}>{provision.excerpt}</p>}
-    <p className="workspace-record-meta" lang="en">{attribution}</p>
+    {provision.excerpt && <figure className="workspace-record-quote">
+      <figcaption className="workspace-record-label">{t.excerptLabel}</figcaption>
+      <p className="workspace-record-excerpt" lang={provision.language}>{provision.excerpt}</p>
+    </figure>}
+    <p className="workspace-record-meta" lang="en">
+      <span className="workspace-record-label">{t.attributionLabel}:</span> {attribution}
+    </p>
     <div className="workspace-record-actions">
       <a href={provision.sourceUrl} target="_blank" rel="noopener noreferrer">{t.official}<ExternalLink aria-hidden="true" size={14} /></a>
       <CopyCitation key={clipboard} value={clipboard} language={language} sourceLanguage={provision.language} />

@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import type { readServingSnapshot } from './admin-data.server';
 import { countPipelinesNeedingAttention, inventoryEvidence, inventorySummary, registryFreshnessLabels, registryFreshnessStates,
   stagingFreshness, type FreshnessStatus } from './admin-freshness';
+import './pipeline-catalogue.css';
 import { useAppLanguage } from './root';
 
 const strings = {
@@ -41,6 +42,7 @@ const strings = {
     healthy: 'Complete', degraded: 'Degraded', failed: 'Failed', running: 'Running', unknown: 'Unknown',
     staging: 'Staging', production: 'Production', missing: 'Missed', available: 'Available', unverified: 'Unverified',
     scheduleVerified: 'Verified', scheduleMissed: 'Schedule missed', daily: 'Daily', refresh: 'Refresh', lastSync: 'Last published',
+    showingDetails: 'Showing run details for',
   },
   fr: {
     admin: 'Administration', overview: 'Vue d’ensemble', runs: 'Exécutions des pipelines', preview: 'Données enregistrées', asOf: 'Données au', checked: 'Vérifié',
@@ -63,6 +65,7 @@ const strings = {
     healthy: 'Terminé', degraded: 'Dégradé', failed: 'Échec', running: 'En cours', unknown: 'Inconnu',
     staging: 'Préproduction', production: 'Production', missing: 'Manquée', available: 'Disponible', unverified: 'Non vérifié',
     scheduleVerified: 'Vérifiée', scheduleMissed: 'Exécution manquée', daily: 'Quotidien', refresh: 'Actualiser', lastSync: 'Dernière publication',
+    showingDetails: 'Détails affichés pour',
   },
 };
 
@@ -242,7 +245,8 @@ export function AdminOverviewScreen({ overview, serving, daily }: {
   const rows = overview.pipelines.filter(row => (!environment || row.environment === environment) &&
     (!health || row.health === health) && `${row.name} ${pipelineName(row, language)} ${row.id}`.toLocaleLowerCase().includes(needle));
   const current = rows.find(row => row.id === selected) ?? rows[0];
-  function clearFilters() { setQuery(''); setEnvironment(''); setHealth(''); }
+  const activeFilters = Boolean(query || environment || health);
+  function clearFilters() { setQuery(''); setEnvironment(''); setHealth(''); setSelected(''); }
 
   return (
     <>
@@ -261,26 +265,27 @@ export function AdminOverviewScreen({ overview, serving, daily }: {
       {daily && <AdminDailyRefreshPanel run={daily} language={language} time={f.time} />}
       <section className="pipeline-runs" id="pipeline-runs" aria-labelledby="runs-title">
         <header className="runs-heading"><h2 id="runs-title">{t.runs}</h2><p aria-live="polite">{f.number(rows.length)} / {f.number(overview.pipelines.length)} {t.found}</p></header>
+        {selected && current && <p className="sr-only" role="status">{t.showingDetails} {pipelineName(current, language)}</p>}
         <div className="run-grid">
           <div className="run-list">
             <div className="toolbar">
-              <label className="search-field"><Search aria-hidden="true" /><Input type="search" aria-label={t.search} placeholder={t.search} value={query} onChange={event => setQuery(event.currentTarget.value)} /></label>
-              <NativeSelect aria-label={t.environment} value={environment} onChange={event => setEnvironment(event.currentTarget.value)}><option value="">{t.all}</option><option value="production">{t.production}</option><option value="staging">{t.staging}</option></NativeSelect>
-              <NativeSelect aria-label={t.status} value={health} onChange={event => setHealth(event.currentTarget.value)}><option value="">{t.anyStatus}</option>{Object.keys(healthTones).map(state => <option key={state} value={state}>{t[state as AdminPipeline['health']]}</option>)}</NativeSelect>
+              <label className="search-field"><Search aria-hidden="true" /><Input type="search" size="touch" aria-label={t.search} placeholder={t.search} value={query} onChange={event => setQuery(event.currentTarget.value)} /></label>
+              <NativeSelect size="touch" aria-label={t.environment} value={environment} onChange={event => setEnvironment(event.currentTarget.value)}><option value="">{t.all}</option><option value="production">{t.production}</option><option value="staging">{t.staging}</option></NativeSelect>
+              <NativeSelect size="touch" aria-label={t.status} value={health} onChange={event => setHealth(event.currentTarget.value)}><option value="">{t.anyStatus}</option>{Object.keys(healthTones).map(state => <option key={state} value={state}>{t[state as AdminPipeline['health']]}</option>)}</NativeSelect>
             </div>
-            {rows.length ? <Table aria-labelledby="runs-title">
+            {rows.length ? <Table data-control-table aria-labelledby="runs-title">
               <TableHeader><TableRow><TableHead scope="col">{t.pipeline}</TableHead><TableHead scope="col">{t.status}</TableHead><TableHead scope="col">{t.attempt}</TableHead><TableHead scope="col">{t.verified}</TableHead></TableRow></TableHeader>
               <TableBody>{rows.map(row => <TableRow key={row.id} data-selected={row.id === current?.id || undefined}>
                 <TableHead scope="row"><button className="pipeline-link" type="button" aria-pressed={row.id === current?.id} aria-controls="run-details" onClick={() => setSelected(row.id)}>{pipelineName(row, language)}</button><small>{row.id} · {t[row.environment]}</small></TableHead>
-                <TableCell><div className="grid justify-items-start gap-1">
+                <TableCell data-label={t.status}><div className="grid justify-items-start gap-1">
                   <Health health={row.health} language={language} />
                   {row.schedule.state === 'missing' && <StatusBadge tone="warn" status="missing">{t.scheduleMissed}</StatusBadge>}
                 </div></TableCell>
-                <TableCell>{f.time(row.latestAttempt?.occurredAt)}</TableCell>
-                  <TableCell><div className="verified-cell"><FreshnessBadge status={stagingFreshness(row, overview.checkedAt).status} language={language} />
+                <TableCell data-label={t.attempt}>{f.time(row.latestAttempt?.occurredAt)}</TableCell>
+                  <TableCell data-label={t.verified}><div className="verified-cell"><FreshnessBadge status={stagingFreshness(row, overview.checkedAt).status} language={language} />
                     {f.time(row.lastVerifiedArchive?.observedAt ?? row.lastVerifiedArchive?.occurredAt)}</div></TableCell>
               </TableRow>)}</TableBody>
-            </Table> : <Empty><EmptyHeader><EmptyTitle>{t.noResults}</EmptyTitle><EmptyDescription>{t.filters}</EmptyDescription></EmptyHeader><Button variant="outline" onPress={clearFilters}>{t.clear}</Button></Empty>}
+            </Table> : <Empty><EmptyHeader><EmptyTitle>{t.noResults}</EmptyTitle><EmptyDescription>{t.filters}</EmptyDescription></EmptyHeader>{activeFilters && <Button variant="outline" size="touch" onPress={clearFilters}>{t.clear}</Button>}</Empty>}
           </div>
           {current && <Inspector row={current} language={language} checkedAt={overview.checkedAt} />}
         </div>

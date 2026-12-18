@@ -932,6 +932,16 @@ function CitationChip({ run, number, resolution, language, editable, onRemove }:
   </details>;
 }
 
+function ReadError({ message, retry }: { message: string; retry: string }) {
+  const revalidator = useRevalidator();
+  const busy = revalidator.state !== 'idle';
+  return <div className="workspace-notice" role="alert">
+    <p>{message}</p>
+    <Button type="button" size="touch" variant="outline" pending={busy}
+      onPress={() => revalidator.revalidate()}>{retry}</Button>
+  </div>;
+}
+
 function EditorRail({ t, language, deferred, editable, onCiteSource, onCiteCheck, onAddNote }: {
   t: BriefEditorCopy;
   language: 'en' | 'fr';
@@ -943,20 +953,20 @@ function EditorRail({ t, language, deferred, editable, onCiteSource, onCiteCheck
 }) {
   return <aside className="grid min-w-0 content-start gap-4" aria-label={t.sources}>
     <Suspense fallback={<p className="muted">{t.railLoading}</p>}>
-      <Await resolve={deferred.rail} errorElement={<p className="muted" role="alert">{t.railUnavailable}</p>}>
+      <Await resolve={deferred.rail} errorElement={<ReadError message={t.railUnavailable} retry={t.retry} />}>
         {rail => <SourceRail rail={rail} language={language} t={t} editable={editable}
           onCiteSource={onCiteSource} onCiteCheck={onCiteCheck} onAddNote={onAddNote} />}
       </Await>
     </Suspense>
 
     <Suspense fallback={<p className="muted">{t.referencesLoading}</p>}>
-      <Await resolve={deferred.citations} errorElement={<p className="muted" role="alert">{t.referencesUnavailable}</p>}>
+      <Await resolve={deferred.citations} errorElement={<ReadError message={t.referencesUnavailable} retry={t.retry} />}>
         {resolution => <ReferenceList resolution={resolution} language={language} t={t} />}
       </Await>
     </Suspense>
 
     <Suspense fallback={<p className="muted">{t.versionsLoading}</p>}>
-      <Await resolve={deferred.versions} errorElement={<p className="muted" role="alert">{t.versionsUnavailable}</p>}>
+      <Await resolve={deferred.versions} errorElement={<ReadError message={t.versionsUnavailable} retry={t.retry} />}>
         {versions => <VersionHistory versions={versions} language={language} t={t} />}
       </Await>
     </Suspense>

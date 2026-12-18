@@ -1,6 +1,9 @@
 export const savedBriefCopy = {
   en: {
     title: 'Briefs', list: 'Saved briefs', detail: 'Saved brief', prepare: 'Prepare brief', empty: 'No briefs have been saved to this policy file.',
+    retry: 'Try again', issuedLinkLabel: 'Issued share link',
+    deliveryNotice: 'Copy the link and send it yourself. No email is sent, and recipients are not notified.',
+    manageForbidden: 'You do not have permission to change this share link.',
     authored: 'Authored briefs', snapshots: 'Saved snapshots', newBrief: 'New brief',
     authoredEmpty: 'No authored briefs yet.',
     authoredLoading: 'Loading authored briefs…', authoredUnavailable: 'Couldn’t load authored briefs. Reload the page to try again.',
@@ -79,6 +82,9 @@ export const savedBriefCopy = {
   fr: {
     title: 'Notes de breffage', list: 'Notes de breffage enregistrées', detail: 'Note de breffage enregistrée', prepare: 'Préparer une note de breffage',
     empty: 'Aucune note de breffage n’a été enregistrée dans ce dossier.', next: 'Notes plus anciennes', first: 'Notes les plus récentes',
+    retry: 'Réessayer', issuedLinkLabel: 'Lien de partage créé',
+    deliveryNotice: 'Copiez le lien et transmettez-le vous-même. Aucun courriel n’est envoyé et les destinataires ne sont pas avisés.',
+    manageForbidden: 'Vous n’avez pas la permission de modifier ce lien de partage.',
     authored: 'Notes rédigées', snapshots: 'Instantanés enregistrés', newBrief: 'Nouvelle note',
     authoredEmpty: 'Aucune note rédigée pour le moment.',
     authoredLoading: 'Chargement des notes rédigées…', authoredUnavailable: 'Impossible de charger les notes rédigées. Rechargez la page pour réessayer.',

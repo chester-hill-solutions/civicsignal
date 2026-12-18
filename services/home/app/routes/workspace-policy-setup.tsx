@@ -38,8 +38,30 @@ type SetupData = Extract<Route.ComponentProps['loaderData'], { denied: null }>;
 type SetupActionData = Route.ComponentProps['actionData'];
 type SetupError = Exclude<NonNullable<SetupActionData>, PolicySetupAutosaveResponse>;
 type EditProps = { language: SetupLanguage; setup: SetupData; result: SetupError | undefined; destination: string; busy: boolean };
+type SetupIssue = NonNullable<SetupError['issues']>[number];
+type SetupCopy = typeof setupCopy['en'];
 const locales = ['en', 'fr'] as const;
 const AUTOSAVE_DELAY_MS = 800;
+const issueTargets: Record<SetupIssue, string> = {
+  title: 'setup-title', question: 'setup-question', termEn: 'termEn', termFr: 'termFr',
+  exclusionsEn: 'exclusionsEn', exclusionsFr: 'exclusionsFr',
+};
+const issueLabels: Record<SetupIssue, keyof Pick<SetupCopy, 'title' | 'question' | 'en' | 'fr' | 'term' | 'exclusions'>> = {
+  title: 'title', question: 'question', termEn: 'term', termFr: 'term', exclusionsEn: 'exclusions', exclusionsFr: 'exclusions',
+};
+function issueLabel(t: SetupCopy, issue: SetupIssue) {
+  if (issue === 'termEn') return `${t.en} · ${t.term}`;
+  if (issue === 'termFr') return `${t.fr} · ${t.term}`;
+  if (issue === 'exclusionsEn') return `${t.en} · ${t.exclusions}`;
+  if (issue === 'exclusionsFr') return `${t.fr} · ${t.exclusions}`;
+  return t[issueLabels[issue]];
+}
+function focusField(id: string) {
+  const field = document.getElementById(id);
+  if (!(field instanceof HTMLElement)) return;
+  field.focus();
+  field.scrollIntoView({ block: 'center' });
+}
 
 type AutosaveFields = { title: string; question: string; termEn: string; termFr: string; exclusionsEn: string; exclusionsFr: string };
 type AutosaveErrorKind = 'conflict' | 'invalid' | 'unavailable';
@@ -276,9 +298,25 @@ function AutosaveFeedback({ language, result, status, error, available, resumeHr
       <p>{errorText}</p>
       {error === 'conflict' && <Link to={resumeHref}>{t.openCurrent}</Link>}
     </div>}
-    {statusText && <p className="policy-setup-status" role="status">{statusText}</p>}
+    {statusText && <p className="policy-setup-status" role="status" data-state={status === 'saved' ? 'saved' : 'saving'}>{statusText}</p>}
     {!available && <p className="policy-setup-autosave-note">{t.autosaveOff}</p>}
   </>;
+}
+
+function SetupResultAlert({ t, result, resumeHref, refreshHref, alertRef }: {
+  t: SetupCopy; result: SetupError; resumeHref: string; refreshHref: string; alertRef: RefObject<HTMLDivElement | null>;
+}) {
+  return <div className="policy-setup-status" role="alert" tabIndex={-1} ref={alertRef}>
+    <p>{t[result.error]}</p>
+    {result.error === 'invalid' && result.issues && result.issues.length > 0 && <div className="policy-setup-error-summary">
+      <p>{t.errorSummary}</p>
+      <ul>{result.issues.map(issue => <li key={issue}>
+        <a href={`#${issueTargets[issue]}`} onClick={event => { event.preventDefault(); focusField(issueTargets[issue]); }}>{issueLabel(t, issue)}</a>
+      </li>)}</ul>
+    </div>}
+    {result.error === 'conflict' && <Link to={resumeHref}>{t.openCurrent}</Link>}
+    {result.error === 'availabilityChanged' && <Link to={refreshHref} reloadDocument>{t.refreshReview}</Link>}
+  </div>;
 }
 
 function explicitActionData(actionData: SetupActionData): SetupError | undefined {
@@ -411,11 +449,8 @@ export default function WorkspacePolicySetup({ loaderData, actionData }: Route.C
       </div>
     </header>
     <SetupProgress language={language} stage={setup.stage} />
-    {result ? <div className="policy-setup-status" role="alert" tabIndex={-1} ref={alert}>
-      <p>{t[result.error]}</p>
-      {result.error === 'conflict' && <Link to={resumeHref}>{t.openCurrent}</Link>}
-      {result.error === 'availabilityChanged' && <Link to={pathname + search} reloadDocument>{t.refreshReview}</Link>}
-    </div> : !reviewing && (setup.showSaved || setup.saved) && <p className="policy-setup-status" role="status">{setup.showSaved ? t.saved : t.resume}</p>}
+    {result ? <SetupResultAlert t={t} result={result} resumeHref={resumeHref} refreshHref={pathname + search} alertRef={alert} />
+      : !reviewing && (setup.showSaved || setup.saved) && <p className="policy-setup-status" role="status">{setup.showSaved ? t.saved : t.resume}</p>}
     {!reviewing && setup.saved && <p className="policy-setup-status"><Link to={newHref}>{t.startNew}</Link></p>}
     {reviewing
       ? <ReviewSetup {...{ language, setup, result, draftHref, busy }} destination={pathname + search} />

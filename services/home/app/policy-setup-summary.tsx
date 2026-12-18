@@ -26,7 +26,7 @@ export function PolicySetupSummary({ draft, language, state }: { draft: PolicySe
     state.stage === 'confirmed' && state.checksAvailable === false && watch.kind === 'watching'
       ? { ...watch, kind: 'saved-not-watching' as const } : watch);
   const byLanguage = new Map(watchStates.map(watch => [watch.language, watch]));
-  return <dl className="policy-setup-summary">
+  return <dl className="policy-setup-summary" aria-label={t.summaryTitle}>
     {state.stage === 'review' && <div><dt>{t.title}</dt><dd>{draft.title}</dd></div>}
     <div><dt>{t.question}</dt><dd>{draft.question}</dd></div>
     {languages.map(locale => {

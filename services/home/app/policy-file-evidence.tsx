@@ -67,7 +67,7 @@ export function PolicyFileEvidence({ language, evidence, canFind, onCite, destin
   const date = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
   });
-  return <section className="workspace-section" aria-labelledby="policy-evidence-title">
+  return <section id="policy-file-evidence" className="workspace-section" aria-labelledby="policy-evidence-title">
     <h2 id="policy-evidence-title">{t.title}</h2>
     {evidence.length ? <ul className="workspace-list policy-evidence">
       {evidence.map(source => {

@@ -11,7 +11,7 @@
   padding: .65rem .75rem; border: 1px solid var(--warning); border-radius: .45rem; background: var(--card); }
 [data-catalogue='banner'] p { margin: 0; color: var(--foreground); font-weight: 600; }
 [data-catalogue='pending'] { margin: 0; padding: .45rem .65rem; color: var(--muted-foreground); font-size: .8rem; }
-[data-catalogue='banner'] a { color: var(--primary); font-weight: 600; text-underline-offset: .18em; }
+[data-catalogue='banner'] a { display: inline-flex; align-items: center; min-block-size: 2.75rem; color: var(--primary); font-weight: 600; text-underline-offset: .18em; }
 [data-catalogue='panel'] { background: var(--card); border: 1px solid var(--border); border-radius: .45rem; }
 [data-catalogue='panel'] [data-slot='table-container'] { max-block-size: none; overflow-x: auto; overflow-y: visible; }
 [data-catalogue='tabs'] { display: flex; flex-wrap: wrap; gap: .25rem; padding: .5rem .65rem 0; border-block-end: 1px solid var(--border); }
@@ -66,6 +66,28 @@
   [data-catalogue='toolbar'] [data-catalogue='search'] { flex-basis: 100%; }
   [data-catalogue='toolbar'] [data-slot='native-select-wrapper'] { inline-size: 100%; }
   [data-catalogue='table'] :is(th, td) { padding: .45rem .35rem; }
+}
+
+[data-control-table] .pipeline-link { min-block-size: 2.75rem; }
+
+/* Dense control tables (roles, API keys, audit history, admin runs) stack
+   into labelled cards when their own scroll container is narrow. */
+@container (width < 36rem) {
+  [data-slot='table-container'] table[data-control-table] { display: block; inline-size: 100%; min-inline-size: 0; font-size: .82rem; }
+  [data-slot='table-container'] table[data-control-table] thead { display: none; }
+  [data-slot='table-container'] table[data-control-table] tbody { display: block; }
+  [data-slot='table-container'] table[data-control-table] tr { display: block; padding: .6rem .75rem; border-block-start: 1px solid var(--border); }
+  [data-slot='table-container'] table[data-control-table] tbody tr:first-child { border-block-start: 0; }
+  [data-slot='table-container'] table[data-control-table] :is(th, td) {
+    display: block; block-size: auto !important; inline-size: auto !important; max-inline-size: 100%; min-inline-size: 0;
+    padding: .18rem 0; border: 0; white-space: normal !important; overflow-wrap: anywhere; text-align: start;
+  }
+  [data-slot='table-container'] table[data-control-table] tbody th { background: transparent; font-weight: 650; }
+  [data-slot='table-container'] table[data-control-table] [data-slot='table-cell']::before {
+    display: block; margin-block-end: .12rem; content: attr(data-label); color: var(--muted-foreground); font-size: .72rem; font-weight: 600;
+  }
+  [data-slot='table-container'] table[data-control-table] [data-slot='table-head'] { white-space: normal; }
+  [data-slot='table-container'] table[data-control-table] .workspace-form { inline-size: 100%; }
 }
 
 @container (width < 34rem) {

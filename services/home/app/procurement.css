@@ -11,6 +11,7 @@
   margin-inline: auto;
   padding: 0 clamp(16px, 4vw, 32px) 56px;
   color: var(--foreground);
+  overflow-wrap: anywhere;
 }
 
 .proc-record a { color: var(--link); text-underline-offset: 2px; }
@@ -51,7 +52,9 @@
 
 /* identity */
 .proc-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-block-end: 8px; color: var(--muted-foreground); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
-.proc-title { max-inline-size: 26ch; }
+.proc-title { max-inline-size: 26ch; overflow-wrap: anywhere; }
+.proc-verdict-text, .proc-watched-title, .proc-action-sentence, .proc-tl-line, .proc-award-row strong,
+.proc-source-title, .proc-source-meta, .proc-who-row dd, .proc-watch-titlelink { overflow-wrap: anywhere; }
 .proc-record-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; margin-block-start: 10px; color: var(--muted-foreground); font-size: 12px; }
 .proc-meta-sep { color: #c3c7c7; }
 
@@ -64,8 +67,9 @@
 .proc-dot--big { inline-size: 8px; block-size: 8px; }
 .proc-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-block-size: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 3px;
+  min-block-size: 44px; max-inline-size: 100%; padding: 0 14px; border: 1px solid var(--border); border-radius: 3px;
   background: var(--card); color: var(--foreground); font: 600 13px/1.2 var(--style-font-sans); text-decoration: none;
+  white-space: normal; text-align: center;
 }
 .proc-record .proc-btn, .proc-watch-page .proc-btn { color: var(--foreground); text-decoration: none; }
 .proc-record .proc-btn:hover, .proc-watch-page .proc-btn:hover { background: var(--aqua-pale); }
@@ -269,9 +273,10 @@
   display: grid; gap: 16px; block-size: 100%; max-inline-size: 52ch;
   padding: 24px; overflow-y: auto; box-sizing: border-box;
 }
-.proc-evidence-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.proc-evidence-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-inline-size: 0; }
+.proc-evidence-head > div { min-inline-size: 0; }
 .proc-evidence-kicker { margin: 0; color: var(--muted-foreground); font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-.proc-evidence-head h2 { margin: .2rem 0 0; font-family: var(--style-font-heading); font-size: 17px; font-weight: 650; line-height: 1.3; color: var(--foreground); }
+.proc-evidence-head h2 { margin: .2rem 0 0; font-family: var(--style-font-heading); font-size: 17px; font-weight: 650; line-height: 1.3; color: var(--foreground); overflow-wrap: anywhere; }
 .proc-evidence-record { margin: .2rem 0 0; color: var(--muted-foreground); font-family: var(--style-font-mono); font-size: 11.5px; overflow-wrap: anywhere; }
 .proc-evidence-close { min-inline-size: 44px; min-block-size: 44px; border: 1px solid var(--border); border-radius: .35rem; background: var(--card); color: var(--foreground); font-size: 12px; cursor: pointer; }
 .proc-evidence-close:focus-visible, .proc-evidence-copy:focus-visible, .proc-evidence-sheet a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
@@ -288,6 +293,7 @@
 .proc-evidence-gaps h3 { margin: 0 0 4px; color: var(--muted-foreground); font-family: var(--style-font-sans); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .proc-evidence-gaps ul { display: grid; gap: 3px; margin: 0; padding-inline-start: 16px; font-size: 12px; line-height: 1.5; }
 .proc-evidence-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block-start: 12px; border-block-start: 1px solid var(--border); }
+.proc-evidence-actions > * { max-inline-size: 100%; }
 .proc-evidence-copy { min-block-size: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: .35rem; background: var(--card); color: var(--foreground); font-size: 12px; font-weight: 600; cursor: pointer; }
 .proc-evidence-primary { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: 12px; border-radius: .35rem; background: var(--primary); color: var(--primary-foreground); font-size: 12px; font-weight: 650; text-decoration: none; }
 .proc-evidence-all { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--link); font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
@@ -300,7 +306,7 @@
 .proc-foot p + p { margin-block-start: 4px; }
 
 /* watch */
-.proc-watch-page { max-inline-size: 1180px; margin-inline: auto; padding: 26px clamp(16px, 4vw, 32px) 64px; color: var(--foreground); }
+.proc-watch-page { max-inline-size: 1180px; margin-inline: auto; padding: 26px clamp(16px, 4vw, 32px) 64px; color: var(--foreground); overflow-wrap: anywhere; }
 .proc-watch-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; column-gap: 56px; align-items: start; }
 .proc-watch-main { min-inline-size: 0; }
 .proc-watch-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; padding-block-end: 6px; }
@@ -344,11 +350,12 @@
 .proc-watch-card h2 { margin: 0; color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
 .proc-watch-item { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 0; border-block-end: 1px solid var(--border); font-size: 12px; }
 .proc-watch-item .proc-name { font-weight: 600; }
-.proc-watch-item .proc-state { color: var(--muted-foreground); font-size: 11px; }
+.proc-watch-item .proc-state { color: var(--muted-foreground); font-size: 11px; overflow-wrap: anywhere; text-align: end; }
 .proc-watch-railnote { margin-block-start: 8px; color: var(--muted-foreground); font-size: 11.5px; line-height: 1.5; }
 .proc-watch-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-block-start: 8px; }
 .proc-watch-nav a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--link); font-size: 12px; font-weight: 600; text-decoration: none; }
 .proc-watch-nav a:hover { text-decoration: underline; }
+.proc-watch-nav a[aria-current='page'] { padding-inline: 8px; border-radius: 3px; background: var(--aqua-pale); text-decoration: underline; text-underline-offset: 2px; }
 .proc-watch-unavailable { max-inline-size: 860px; }
 .proc-store-panel { max-inline-size: 76ch; padding: 22px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); }
 .proc-store-panel h1 { margin: 4px 0 0; }
@@ -442,4 +449,7 @@
   .proc-watch-action { font-size: 11.5px; }
   .proc-watch-titlelink { font-size: 14px; }
   .proc-watch-rail { margin-block-start: 22px; }
+  .proc-record time { white-space: normal; }
+  .proc-evidence-head { flex-wrap: wrap; }
+  .proc-source-title span, .proc-source-meta { overflow-wrap: anywhere; }
 }

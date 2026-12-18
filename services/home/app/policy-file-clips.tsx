@@ -28,6 +28,8 @@ export const clipCiteCopy = {
     saveForbidden: 'Your role can’t add sources to this file.',
     saveUnavailable: 'Couldn’t cite this clip right now. Try again.',
     briefUnavailable: 'Couldn’t add this clip to a brief right now.',
+    excerptNote: 'Machine transcript excerpt — unofficial. Verify against the official record before quoting.',
+    openOfficialRecord: 'Open the official Hansard record',
   },
   fr: {
     cite: 'Citer cet extrait', citing: 'Citation…',
@@ -38,6 +40,8 @@ export const clipCiteCopy = {
     saveForbidden: 'Votre rôle ne permet pas d’ajouter des sources à ce dossier.',
     saveUnavailable: 'Impossible de citer cet extrait pour le moment. Réessayez.',
     briefUnavailable: 'Impossible d’ajouter cet extrait à une note de breffage pour le moment.',
+    excerptNote: 'Extrait de transcription automatique — non officiel. Vérifiez le compte rendu officiel avant de citer.',
+    openOfficialRecord: 'Ouvrir le compte rendu officiel du hansard',
   },
 } as const;
 
@@ -75,9 +79,9 @@ function CopyCitation({ clip, language }: { clip: ClipRecord; language: Language
     <Button type="button" variant="outline" size="touch" onPress={copy} aria-label={t.copyLabel(clip.channel)}>
       {t.copy}
     </Button>
-    <p className="policy-clip-copy-status" role="status">
-      {state === 'copied' ? t.copied : state === 'manual' ? t.copyFailed : ''}
-    </p>
+    {state !== 'idle' && <p className="policy-clip-copy-status" role={state === 'manual' ? 'alert' : 'status'}>
+      {state === 'copied' ? t.copied : t.copyFailed}
+    </p>}
     {state === 'manual' && <textarea ref={fallbackRef} className="policy-clip-copy-fallback" readOnly rows={4}
       value={text} aria-label={t.citationText} />}
   </div>;
@@ -136,6 +140,7 @@ function ClipItem({ clip, language, highlighted, canWrite, canCiteToBrief, desti
   canCiteToBrief: boolean; destination: string;
 }) {
   const t = clipListCopy[language];
+  const cite = clipCiteCopy[language];
   const itemRef = useRef<HTMLLIElement>(null);
   const date = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
@@ -167,6 +172,7 @@ function ClipItem({ clip, language, highlighted, canWrite, canCiteToBrief, desti
           {excerpt.text}
         </p>
       </div>)}
+      <p className="policy-clip-excerpt-note">{cite.excerptNote}</p>
     </details>}
     <p className="workspace-editorial-meta">
       {t.savedBy} {clip.author ?? t.former} · <time dateTime={new Date(clip.createdAt).toISOString()}>
@@ -176,6 +182,10 @@ function ClipItem({ clip, language, highlighted, canWrite, canCiteToBrief, desti
       {playerUrl && <a href={playerUrl} target="_blank" rel="noopener noreferrer"
         aria-label={`${t.open}: ${clip.channel}`}>
         {t.open}<ExternalLink aria-hidden="true" size={13} />
+      </a>}
+      {clip.officialRecordUrl && <a href={clip.officialRecordUrl} target="_blank" rel="noopener noreferrer"
+        aria-label={`${cite.openOfficialRecord}: ${clip.channel}`}>
+        {cite.openOfficialRecord}<ExternalLink aria-hidden="true" size={13} />
       </a>}
       <CopyCitation clip={clip} language={language} />
       {canWrite && <CiteClip clip={clip} language={language} destination={destination} />}
@@ -198,10 +208,10 @@ export function PolicyFileClips({ language, clips, canWrite, canCiteToBrief = tr
   return <section className="workspace-section policy-clips-section" aria-labelledby="policy-clips-title">
     <h2 id="policy-clips-title">{t.title}</h2>
     {!canWrite && <p className="muted">{t.viewer}</p>}
-    <Suspense fallback={<p className="muted" aria-live="polite">{t.loading}</p>}>
-      <Await resolve={clips} errorElement={<p className="muted">{t.unavailable}</p>}>
+    <Suspense fallback={<p className="muted" role="status">{t.loading}</p>}>
+      <Await resolve={clips} errorElement={<p className="muted" role="alert">{t.unavailable}</p>}>
         {read => read.state === 'unavailable'
-          ? <p className="muted">{t.unavailable}</p>
+          ? <p className="muted" role="alert">{t.unavailable}</p>
           : read.clips.length === 0
             ? <p className="muted">{t.empty}</p>
             : <ul className="workspace-list policy-clips">

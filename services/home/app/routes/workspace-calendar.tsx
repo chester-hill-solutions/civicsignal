@@ -1,6 +1,7 @@
+import { useContext } from 'react';
 import { createSearchParams, getOptionalStringParam } from '@chester-hill-solutions/search-params';
 import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
-import { data, Link } from 'react-router';
+import { data, isRouteErrorResponse, Link, useLocation, UNSAFE_DataRouterNavigationContext } from 'react-router';
 import { parlvuPublicPagePath } from '../../../../src/parlvu/captions';
 import { authorizeWorkspace } from '../../../../src/web/workspace-access.server';
 import { readWorkspaceCalendar, type CalendarWeek } from '../../../../src/web/workspace-calendar';
@@ -9,14 +10,18 @@ import { houseSittingOn, liveCopy, liveState, type CalendarLive, type LiveSessio
 import { loadCalendarLive } from '../calendar-live.server';
 import { appEnv } from '../env.server';
 import { resolvedWorkspace, workspaceGate } from '../middleware.server';
-import { languageFromParams, useAppLanguage } from '../root';
+import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceCalendarHref } from '../workspace-paths';
 import { workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/workspace-calendar';
 
-const copy = {
+export const copy = {
   en: {
     title: 'Calendar', description: 'Plan your week around the published House of Commons schedule.',
+    loading: 'Loading calendar…', unavailableTitle: 'Calendar unavailable',
+    loadError: 'The calendar could not load. Published dates and live information are unchanged. Try again.',
+    deniedTitle: 'Workspace unavailable', denied: 'This workspace or page is not available to your account.',
+    backToWorkspaces: 'Your workspaces', retry: 'Retry',
     weeks: 'Week navigation', previous: 'Previous week', current: 'This week', next: 'Next week',
     days: 'Days of the week', today: 'Today', commons: 'House of Commons', senate: 'Senate',
     scheduled: 'Scheduled sitting', tabling: 'Adjournment tabling day', 'not-scheduled': 'No sitting listed', unavailable: 'Outside verified coverage',
@@ -29,6 +34,10 @@ const copy = {
   },
   fr: {
     title: 'Calendrier', description: 'Planifiez votre semaine selon le calendrier publié de la Chambre des communes.',
+    loading: 'Chargement du calendrier…', unavailableTitle: 'Calendrier indisponible',
+    loadError: 'Le calendrier n’a pas pu être chargé. Les dates publiées et les renseignements en direct sont inchangés. Réessayez.',
+    deniedTitle: 'Espace de travail inaccessible', denied: 'Cet espace de travail ou cette page n’est pas accessible avec votre compte.',
+    backToWorkspaces: 'Vos espaces de travail', retry: 'Réessayer',
     weeks: 'Navigation par semaine', previous: 'Semaine précédente', current: 'Cette semaine', next: 'Semaine suivante',
     days: 'Jours de la semaine', today: 'Aujourd’hui', commons: 'Chambre des communes', senate: 'Sénat',
     scheduled: 'Séance prévue', tabling: 'Jour de dépôt pendant l’ajournement', 'not-scheduled': 'Aucune séance indiquée', unavailable: 'Hors de la période vérifiée',
@@ -174,15 +183,21 @@ function SessionSource({ session, language }: { session: LiveSession; language: 
   </p>;
 }
 
-export function LiveProceedings({ live, language, scheduledToday }: { live: CalendarLive; language: Language; scheduledToday: boolean }) {
+export function LiveProceedings({ live, language, scheduledToday, retryHref }: {
+  live: CalendarLive; language: Language; scheduledToday: boolean; retryHref?: string;
+}) {
   const t = copy[language].live;
   return <section className="workspace-calendar-live" aria-labelledby="calendar-live-title">
     <header className="workspace-calendar-live-header">
       <h2 id="calendar-live-title">{t.title}</h2>
       <p>{t.source}</p>
+      <p id="calendar-live-timezone" className="workspace-calendar-live-timezone">{t.timezone}</p>
     </header>
     {live.state === 'unavailable'
-      ? <p className="workspace-calendar-live-state">{t.unavailable}</p>
+      ? <div className="workspace-calendar-live-state">
+          <p>{t.unavailable}</p>
+          {retryHref && <a href={retryHref} aria-label={t.retryLive}>{t.retry}</a>}
+        </div>
       : live.sessions.length === 0
         ? <p className="workspace-calendar-live-state">{scheduledToday ? t.emptyScheduled : t.empty}</p>
         : <ul className="workspace-calendar-live-list">
@@ -191,7 +206,7 @@ export function LiveProceedings({ live, language, scheduledToday }: { live: Cale
             return <li key={session.id} className="workspace-calendar-live-item" data-status={state}>
               <h3>{session.title}</h3>
               <p className="workspace-calendar-live-venue">{t.venue}: {session.venue ?? t.venueUnknown}</p>
-              <dl className="workspace-calendar-live-times">
+              <dl className="workspace-calendar-live-times" aria-describedby="calendar-live-timezone">
                 <LiveTime label={t.scheduledStart} value={session.scheduledStartAt} language={language} />
                 {session.actualStartAt && <LiveTime label={t.actualStart} value={session.actualStartAt} language={language} />}
                 {session.actualEndAt && <LiveTime label={t.actualEnd} value={session.actualEndAt} language={language} />}
@@ -242,14 +257,38 @@ function CalendarCoverage({ week, language }: { week: CalendarWeek; language: La
 export default function WorkspaceCalendar({ loaderData: { week, workspaceId, live } }: Route.ComponentProps) {
   const language = useAppLanguage();
   const t = copy[language];
+  const location = useLocation();
+  const navigation = useContext(UNSAFE_DataRouterNavigationContext)?.navigation;
+  const loading = navigation?.state === 'loading' || navigation?.state === 'submitting';
   const scheduledToday = houseSittingOn(week.days, week.today);
-  return <section className="workspace-surface" aria-labelledby="workspace-calendar-title">
+  return <section className="workspace-surface" aria-labelledby="workspace-calendar-title" aria-busy={loading || undefined}>
     <header className="workspace-surface-header">
       <div><h1 id="workspace-calendar-title">{t.title}</h1><p className="workspace-surface-description">{t.description}</p></div>
       <CalendarWeekNav path={workspaceCalendarHref(workspaceId)} language={language} week={week} />
     </header>
+    {loading && <p className="workspace-calendar-loading" role="status">{t.loading}</p>}
     <CalendarDays week={week} language={language} />
-    {week.today >= week.start && week.today <= week.end && <LiveProceedings live={live} language={language} scheduledToday={scheduledToday} />}
+    {week.today >= week.start && week.today <= week.end && <LiveProceedings live={live} language={language}
+      scheduledToday={scheduledToday} retryHref={location.pathname + location.search} />}
     <CalendarCoverage week={week} language={language} />
+  </section>;
+}
+
+export function ErrorBoundary({ error }: { error: unknown }) {
+  const language = useAppLanguage();
+  const location = useLocation();
+  const t = copy[language];
+  const denied = isRouteErrorResponse(error) && [403, 404].includes(error.status);
+  if (denied) {
+    return <section className="workspace-surface workspace-surface-error" role="alert" aria-labelledby="calendar-error-title">
+      <h1 id="calendar-error-title">{t.deniedTitle}</h1>
+      <p>{t.denied}</p>
+      <Link to={localeHref('/workspaces', language)}>{t.backToWorkspaces}</Link>
+    </section>;
+  }
+  return <section className="workspace-surface workspace-surface-error" role="alert" aria-labelledby="calendar-error-title">
+    <h1 id="calendar-error-title">{t.unavailableTitle}</h1>
+    <p>{t.loadError}</p>
+    <a href={location.pathname + location.search}>{t.retry}</a>
   </section>;
 }

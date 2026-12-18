@@ -1,6 +1,8 @@
 import type { CalendarWeek } from '../../../src/web/workspace-calendar';
 import type { CalendarLive, LiveSession } from './calendar-live';
 import { localeHref } from './language-path';
+import { watchTime } from './watch-state-copy';
+import { workspaceFeedCopy } from './workspace-feed-copy';
 import { briefEditorHref, policyFileHref, policyFileSettingsHref, policyGazetteHref, policySetupHref, policyWatchHref,
   savedBriefHref, savedBriefsHref, workspaceBriefingsHref, workspaceCalendarHref, workspaceFilesHref, workspaceHref,
   workspaceKeysHref, workspaceProcurementHref, workspaceSourceRecordsHref, workspaceSourcesHref, workspaceWatchlistHref }
@@ -13,6 +15,27 @@ export {
 };
 
 export const workspaceFeedHref = (id: string) => `${workspaceHref(id)}/feed`;
+
+/** One localized source label for inbox and digest rows, with an honest unknown fallback. */
+export function workspaceSourceLabel(source: string, language: 'en' | 'fr', fallback: string) {
+  const labels = workspaceFeedCopy[language].sourceLabels as Record<string, string | undefined>;
+  return labels[source] ?? fallback;
+}
+
+/** Format a source-reported date without inventing a day or time when precision is lower. */
+export function workspaceSourceDateLabel(
+  date: { value: string; precision: 'instant' | 'day' | 'month' | 'year' }, language: 'en' | 'fr',
+) {
+  if (date.precision === 'year') return date.value;
+  if (date.precision === 'month' && /^\d{4}-\d{2}$/u.test(date.value)) {
+    const parsed = new Date(`${date.value}-01T00:00:00Z`);
+    if (!Number.isNaN(parsed.getTime())) {
+      return new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA',
+        { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(parsed);
+    }
+  }
+  return watchTime(date.value, language);
+}
 
 /** In-place criteria editor on an existing policy file, preserving the home UI locale. */
 export const policyCriteriaEditHref = (workspaceId: string, fileId: string, language: 'en' | 'fr' = 'en') => {

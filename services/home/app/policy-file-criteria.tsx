@@ -139,6 +139,7 @@ export function PolicyFileCriteriaEditor({ record: initialRecord, fileId, fileTi
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
   const [nextOperationId, setNextOperationId] = useState(operationId);
   const noticeRef = useRef<HTMLParagraphElement>(null);
+  const previewRef = useRef<HTMLElement>(null);
   const pendingIntent = fetcher.formData?.get('intent');
   const busy = fetcher.state !== 'idle';
 
@@ -166,8 +167,21 @@ export function PolicyFileCriteriaEditor({ record: initialRecord, fileId, fileTi
   }, [busy, fetcher.data]);
 
   useEffect(() => {
-    if (notice && notice !== 'previewed') noticeRef.current?.focus();
-  }, [notice]);
+    if (!notice) return;
+    if (notice === 'previewed') {
+      previewRef.current?.focus();
+      return;
+    }
+    if (notice === 'invalid') {
+      const first = invalidFields[0];
+      const field = first ? document.getElementById(`${id}-${first}`) : null;
+      if (field) {
+        field.focus();
+        return;
+      }
+    }
+    noticeRef.current?.focus();
+  }, [id, invalidFields, notice]);
 
   const params = new URLSearchParams(location.search);
   params.set('criteria', 'edit');
@@ -208,7 +222,7 @@ export function PolicyFileCriteriaEditor({ record: initialRecord, fileId, fileTi
   const announcement = busy ? pendingIntent === 'criteria-preview' ? t.previewing : t.saving : noticeText;
   const errorNotice = !busy && notice !== null && notice !== 'previewed' && notice !== 'saved' && notice !== 'unchanged';
 
-  return <section className="workspace-section" aria-labelledby={`${id}-heading`}>
+  return <section className="workspace-section policy-criteria" aria-labelledby={`${id}-heading`}>
     <header>
       <h2 id={`${id}-heading`}>{t.heading}</h2>
       <p className="muted">{fileTitle} · {t.fileId}: <code>{fileId}</code></p>
@@ -221,7 +235,7 @@ export function PolicyFileCriteriaEditor({ record: initialRecord, fileId, fileTi
       {announcement}{notice === 'stale' && !busy && <> <Link reloadDocument to={reloadHref}>{t.reload}</Link></>}
     </p>}
 
-    <fetcher.Form method="post" action={action} noValidate aria-labelledby={`${id}-heading`}
+    <fetcher.Form method="post" action={action} noValidate aria-labelledby={`${id}-heading`} aria-busy={busy || undefined}
       onSubmit={() => { setNotice(null); setInvalidFields([]); }}>
       <input type="hidden" name="expectedRevisionId" value={record.revision.revisionId} />
       <input type="hidden" name="expectedVersion" value={record.headVersion} />
@@ -297,12 +311,12 @@ export function PolicyFileCriteriaEditor({ record: initialRecord, fileId, fileTi
     <section aria-labelledby={`${id}-scope-heading`}>
       <h3 id={`${id}-scope-heading`}>{t.scope}</h3>
       <p>{t.previewBoundary}</p>
-      {preview && <section aria-labelledby={`${id}-preview-heading`}>
+      {preview && <section ref={previewRef} tabIndex={-1} className="policy-criteria-preview" aria-labelledby={`${id}-preview-heading`}>
         <h4 id={`${id}-preview-heading`}>{t.partial}</h4>
         <p>{t.partial}</p>
         <p>{t.window}: <time dateTime={preview.window.from}>{preview.window.from}</time> – <time dateTime={preview.window.through}>{preview.window.through}</time></p>
         {(preview.retainedEventCount === 0 || preview.window.days === 0) && <p>{t.unavailableHistory}</p>}
-        <dl>
+        <dl className="policy-setup-summary">
           <dt>{t.days}</dt><dd>{preview.window.days} / 30</dd>
           {preview.window.retainedHistoryFrom && <><dt>{t.retainedFrom}</dt><dd><time dateTime={preview.window.retainedHistoryFrom}>{preview.window.retainedHistoryFrom}</time></dd></>}
           <dt>{t.retainedEvents}</dt><dd>{preview.retainedEventCount}</dd>

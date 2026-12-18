@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { data, Link, NavLink, Outlet } from 'react-router';
+import { data, Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Binoculars, CalendarDays, ChevronDown, FileSearch, FileStack, Files, KeyRound, LayoutDashboard, LibraryBig, Rss, ShoppingCart, Users } from 'lucide-react';
 import { Badge } from '../../components/ui/badge';
 import { appEnv } from '../env.server';
@@ -56,12 +56,19 @@ export default function WorkspaceScope({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
   // Hooks run before any early return so the hook count never changes.
   const narrow = useNarrowRail();
+  const { pathname } = useLocation();
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={loaderData.name} language={language} />;
   const workspace = loaderData;
   const t = copy[language];
   const destinations = workspaceDestinations(workspace.id, {
     canManageMembers: workspace.canManageMembers,
     canManageKeys: workspace.canManageMembers && workspace.keysEnabled,
+  });
+  // The narrow summary keeps the current location visible while the links are
+  // collapsed; NavLink still marks the active link with aria-current.
+  const currentDestination = destinations.find(({ key, href }) => {
+    const path = localeHref(href, language).split('?')[0];
+    return key === 'overview' ? pathname === path : pathname === path || pathname.startsWith(`${path}/`);
   });
   // The same <nav> in both layouts: at narrow widths it is disclosed from a
   // closed <details>, so the ten links no longer precede the page heading in
@@ -85,8 +92,10 @@ export default function WorkspaceScope({ loaderData }: Route.ComponentProps) {
       </div>
       {narrow
         ? <details>
-            <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
-              <ChevronDown aria-hidden="true" className="size-4 shrink-0" />{t.navigation}
+            <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-2 font-semibold">
+              <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
+              <span>{t.navigation}</span>
+              {currentDestination && <span className="muted font-normal">· {t[currentDestination.key]}</span>}
             </summary>
             {navigation}
           </details>

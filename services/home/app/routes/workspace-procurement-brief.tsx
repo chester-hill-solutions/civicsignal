@@ -28,6 +28,12 @@ const copy = {
     searchSubmit: 'Search', clearSearch: 'Clear search',
     results: 'Matching chains', watched: 'Watched chains', added: 'Added chain',
     watchedNote: 'Your watched chains stay selectable on every page.',
+    addedNote: 'Added from the record you came from and selected automatically.',
+    selectionFull: 'Maximum of 10 chains selected. Deselect one to add another.',
+    hiddenSelection: (n: number) => n === 1
+      ? '1 selected chain is not on this page; it stays selected.'
+      : n + ' selected chains are not on this page; they stay selected.',
+    noMatchesFor: (query: string) => 'No chains match “' + query + '”.',
     showing: (from: number, to: number, total: number) => total === 0 ? '0 chains' : from + '–' + to + ' of ' + total + ' chains',
     pageOf: (page: number, pages: number) => 'Page ' + page + ' of ' + pages,
     previous: 'Previous', next: 'Next', pagesLabel: 'Chain pages',
@@ -41,6 +47,12 @@ const copy = {
     searchSubmit: 'Rechercher', clearSearch: 'Effacer la recherche',
     results: 'Chaînes correspondantes', watched: 'Chaînes suivies', added: 'Chaîne ajoutée',
     watchedNote: 'Vos chaînes suivies restent sélectionnables sur chaque page.',
+    addedNote: 'Ajoutée depuis la fiche d’où vous venez et sélectionnée automatiquement.',
+    selectionFull: 'Maximum de 10 chaînes sélectionnées. Désélectionnez-en une pour en ajouter une autre.',
+    hiddenSelection: (n: number) => n === 1
+      ? '1 chaîne sélectionnée n’est pas sur cette page; elle reste sélectionnée.'
+      : n + ' chaînes sélectionnées ne sont pas sur cette page; elles restent sélectionnées.',
+    noMatchesFor: (query: string) => 'Aucune chaîne ne correspond à « ' + query + ' ».',
     showing: (from: number, to: number, total: number) => total === 0 ? '0 chaîne' : from + '–' + to + ' sur ' + total + ' chaînes',
     pageOf: (page: number, pages: number) => 'Page ' + page + ' sur ' + pages,
     previous: 'Précédent', next: 'Suivant', pagesLabel: 'Pages des chaînes',
@@ -158,35 +170,43 @@ export function meta({ location }: Route.MetaArgs) {
   return [{ title: copy[lang].title + ' · CivicSignal' }];
 }
 
-function actionErrorMessage(
+function titleErrorMessage(t: Copy, actionData: { error?: BriefFormError } | null | undefined): string | null {
+  return actionData?.error === 'title' ? t.titleRequired : null;
+}
+
+function chainsErrorMessage(
   t: Copy, actionData: { error?: BriefFormError } | null | undefined,
   countState: ReturnType<typeof briefChainCountState>, selectedCount: number, lang: ProcurementLang,
 ): string | null {
-  if (actionData?.error === 'title') return t.titleRequired;
   if (actionData?.error !== 'chains') return null;
   return countState !== 'ok' ? briefChainCountMessage(selectedCount, lang) : t.chainsInvalid;
 }
 
-function ChainCheckbox({ chain, lang, checked, disabled, onToggle }: {
+function ChainCheckbox({ chain, lang, checked, disabled, onToggle, describedBy }: {
   chain: BriefChainOption; lang: ProcurementLang; checked: boolean; disabled: boolean;
-  onToggle: (chainId: string, checked: boolean) => void;
+  onToggle: (chainId: string, checked: boolean) => void; describedBy?: string;
 }) {
   return <label className="flex min-h-11 cursor-pointer items-start gap-2 py-2">
     <input type="checkbox" name="chainIds" value={chain.chainId} checked={checked} disabled={disabled}
+      aria-describedby={describedBy}
       className="mt-0.5 size-5 shrink-0" onChange={event => onToggle(chain.chainId, event.currentTarget.checked)} />
-    <span>{chain.title[lang] ?? chain.title.en} · {chain.action.label[lang]}</span>
+    <span className="min-w-0 break-words">{chain.title[lang] ?? chain.title.en} · {chain.action.label[lang]}</span>
   </label>;
 }
 
-function ChainList({ chains, lang, selectedIds, selectionFull, onToggle }: {
+function ChainList({ chains, lang, selectedIds, selectionFull, onToggle, disabledDescription }: {
   chains: readonly BriefChainOption[]; lang: ProcurementLang; selectedIds: ReadonlySet<string>;
-  selectionFull: boolean; onToggle: (chainId: string, checked: boolean) => void;
+  selectionFull: boolean; onToggle: (chainId: string, checked: boolean) => void; disabledDescription?: string;
 }) {
   return <ul className="workspace-editorial-list">
-    {chains.map(chain => <li key={chain.chainId}>
-      <ChainCheckbox chain={chain} lang={lang} checked={selectedIds.has(chain.chainId)}
-        disabled={!selectedIds.has(chain.chainId) && selectionFull} onToggle={onToggle} />
-    </li>)}
+    {chains.map(chain => {
+      const disabled = !selectedIds.has(chain.chainId) && selectionFull;
+      return <li key={chain.chainId}>
+        <ChainCheckbox chain={chain} lang={lang} checked={selectedIds.has(chain.chainId)}
+          disabled={disabled} onToggle={onToggle}
+          describedBy={disabled ? disabledDescription : undefined} />
+      </li>;
+    })}
   </ul>;
 }
 
@@ -209,13 +229,39 @@ function ChainSearchForm({ t, lang, path, query, returnTo, selected, resetHref }
   </Form>;
 }
 
+function PinnedChainSections({ t, lang, pinned, selectedIds, selectionFull, onToggle }: {
+  t: Copy; lang: ProcurementLang; pinned: ReturnType<typeof pinnedBriefChains<BriefChainOption>>;
+  selectedIds: ReadonlySet<string>; selectionFull: boolean;
+  onToggle: (chainId: string, checked: boolean) => void;
+}) {
+  const added = pinned.added;
+  const addedDisabled = added ? !selectedIds.has(added.chainId) && selectionFull : false;
+  return <>
+    {pinned.watched.length > 0 && <section className="grid min-w-0 gap-1" aria-labelledby="brief-watched-title">
+      <h2 id="brief-watched-title">{t.watched}</h2>
+      <p className="muted">{t.watchedNote}</p>
+      <ChainList chains={pinned.watched} lang={lang} selectedIds={selectedIds}
+        selectionFull={selectionFull} onToggle={onToggle} disabledDescription="brief-selection-limit" />
+    </section>}
+    {added && <section className="grid min-w-0 gap-1" aria-labelledby="brief-added-title">
+      <h2 id="brief-added-title">{t.added}</h2>
+      <p className="muted">{t.addedNote}</p>
+      <ul className="workspace-editorial-list"><li>
+        <ChainCheckbox chain={added} lang={lang} checked={selectedIds.has(added.chainId)}
+          disabled={addedDisabled} onToggle={onToggle}
+          describedBy={addedDisabled ? 'brief-selection-limit' : undefined} />
+      </li></ul>
+    </section>}
+  </>;
+}
+
 function ChainPickerFieldset({
-  t, lang, loading, pinned, chains, selected, page, total, pageCount,
+  t, lang, loading, pinned, chains, selected, query, page, total, pageCount,
   actionError, previousHref, nextHref, onToggle,
 }: {
   t: Copy; lang: ProcurementLang; loading: boolean;
   pinned: ReturnType<typeof pinnedBriefChains<BriefChainOption>>; chains: readonly BriefChainOption[];
-  selected: readonly string[]; page: number; total: number; pageCount: number; actionError: string | null;
+  selected: readonly string[]; query: string; page: number; total: number; pageCount: number; actionError: string | null;
   previousHref: string | null; nextHref: string | null; onToggle: (chainId: string, checked: boolean) => void;
 }) {
   const selectedIds = new Set(selected);
@@ -226,32 +272,23 @@ function ChainPickerFieldset({
   const hiddenIds = hiddenBriefChainIds(selected, visibleChains);
   const from = total === 0 || chains.length === 0 ? 0 : (page - 1) * briefPageSize + 1;
   const to = from === 0 ? 0 : from + chains.length - 1;
-  return <fieldset>
-    <legend>{t.chain}</legend>
+  return <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0">
+    <legend className="text-base font-semibold">{t.chain}</legend>
     <p id="brief-chain-status" className="muted" aria-live="polite">
       {t.showing(from, to, total)} · {briefChainCountMessage(selected.length, lang)}
+      {hiddenIds.length > 0 && <> · {t.hiddenSelection(hiddenIds.length)}</>}
     </p>
-    {actionError && <p className="workspace-notice" role="alert">{actionError}</p>}
+    {actionError && <p id="brief-chains-error" className="workspace-notice" role="alert">{actionError}</p>}
+    {selectionFull && <p id="brief-selection-limit" className="muted">{t.selectionFull}</p>}
     {loading && <p className="muted" role="status" aria-live="polite">{t.loading}</p>}
-    {pinned.watched.length > 0 && <section aria-labelledby="brief-watched-title">
-      <h2 id="brief-watched-title">{t.watched}</h2>
-      <p className="muted">{t.watchedNote}</p>
-      <ChainList chains={pinned.watched} lang={lang} selectedIds={selectedIds}
-        selectionFull={selectionFull} onToggle={onToggle} />
-    </section>}
-    {pinned.added && <section aria-labelledby="brief-added-title">
-      <h2 id="brief-added-title">{t.added}</h2>
-      <ul className="workspace-editorial-list"><li>
-        <ChainCheckbox chain={pinned.added} lang={lang} checked={selectedIds.has(pinned.added.chainId)}
-          disabled={!selectedIds.has(pinned.added.chainId) && selectionFull} onToggle={onToggle} />
-      </li></ul>
-    </section>}
-    <section aria-labelledby="brief-results-title">
+    <PinnedChainSections t={t} lang={lang} pinned={pinned} selectedIds={selectedIds}
+      selectionFull={selectionFull} onToggle={onToggle} />
+    <section className="grid min-w-0 gap-1" aria-labelledby="brief-results-title">
       <h2 id="brief-results-title">{t.results}</h2>
       {chains.length > 0
         ? <ChainList chains={chains} lang={lang} selectedIds={selectedIds}
-            selectionFull={selectionFull} onToggle={onToggle} />
-        : <p className="muted">{total === 0 ? t.noMatches : t.noPage}</p>}
+            selectionFull={selectionFull} onToggle={onToggle} disabledDescription="brief-selection-limit" />
+        : <p className="muted" role="status">{total === 0 ? (query ? t.noMatchesFor(query) : t.noMatches) : t.noPage}</p>}
       <p className="muted">{t.pageOf(page, pageCount)}</p>
       {(previousHref || nextHref) && <nav className="flex flex-wrap items-center gap-4" aria-label={t.pagesLabel}>
         {previousHref && <Link className="inline-flex min-h-11 items-center underline underline-offset-4" to={previousHref} rel="prev">{t.previous}</Link>}
@@ -285,7 +322,8 @@ export function BriefBuilderPage({ loaderData, actionData }: {
   const pinned = pinnedBriefChains({ watched: watchedChains, added: addedChain, page: chains });
   const countState = briefChainCountState(selected.length);
   const canSubmit = title.trim().length > 0 && countState === 'ok';
-  const actionError = actionErrorMessage(t, actionData, countState, selected.length, lang);
+  const titleError = titleErrorMessage(t, actionData);
+  const actionError = chainsErrorMessage(t, actionData, countState, selected.length, lang);
   const stateHref = briefBuilderHref({ path, lang, query, page, returnTo, selected });
   const searchResetHref = briefBuilderHref({ path, lang, returnTo, selected });
   const previousHref = page > 1
@@ -302,10 +340,13 @@ export function BriefBuilderPage({ loaderData, actionData }: {
     <p>{t.description}</p>
     <ChainSearchForm t={t} lang={lang} path={path} query={query} returnTo={returnTo}
       selected={selected} resetHref={searchResetHref} />
-    <Form method="post" action={stateHref}>
+    <Form method="post" action={stateHref} className="mt-4 grid gap-3">
       <label className="grid gap-1 text-sm" htmlFor="brief-title">{t.titleLabel}
         <Input id="brief-title" name="title" required maxLength={240} value={title}
+          aria-invalid={titleError ? true : undefined}
+          aria-describedby={titleError ? 'brief-title-error' : undefined}
           onChange={event => setTitle(event.currentTarget.value)} size="touch" />
+        {titleError && <span id="brief-title-error" className="workspace-notice" role="alert">{titleError}</span>}
       </label>
       <label className="grid gap-1 text-sm" htmlFor="brief-name">{t.name}
         <Input id="brief-name" name="name" maxLength={160} size="touch" />
@@ -317,9 +358,11 @@ export function BriefBuilderPage({ loaderData, actionData }: {
         </NativeSelect>
       </label>
       <ChainPickerFieldset t={t} lang={lang} loading={loading} pinned={pinned} chains={chains}
-        selected={selected} page={page} total={total} pageCount={pageCount} actionError={actionError}
+        selected={selected} query={query} page={page} total={total} pageCount={pageCount} actionError={actionError}
         previousHref={previousHref} nextHref={nextHref} onToggle={toggle} />
-      <Button type="submit" size="touch" isDisabled={!canSubmit || loading}>{t.submit}</Button>
+      <div>
+        <Button type="submit" size="touch" isDisabled={!canSubmit || loading}>{t.submit}</Button>
+      </div>
     </Form>
   </section>;
 }

@@ -6,12 +6,21 @@
   min-inline-size: 0;
 }
 
+.workspace-calendar-loading {
+  margin: 0 0 .75rem;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .workspace-calendar-range {
   display: grid;
   gap: .1rem;
+  min-inline-size: 0;
   color: var(--muted-foreground);
   font-size: 12px;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .workspace-calendar-range strong {
@@ -64,6 +73,7 @@
   grid-template-columns: clamp(5.25rem, 25%, 6rem) minmax(0, 1fr);
   align-items: start;
   min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .workspace-calendar-day + .workspace-calendar-day {
@@ -162,6 +172,14 @@
   font-weight: 700;
 }
 
+.workspace-calendar-sitting > a:focus-visible,
+.workspace-calendar-coverage li a:focus-visible,
+.workspace-calendar-live-item > a:focus-visible,
+.workspace-calendar-live-state a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
 .workspace-calendar-sitting:is([data-status='sitting'], [data-status='tabling']) {
   border-color: var(--ring);
   background: var(--aqua-pale);
@@ -248,10 +266,34 @@
 }
 
 .workspace-calendar-live-state {
+  display: grid;
+  gap: .35rem;
+  justify-items: start;
   margin: 0;
   color: var(--muted-foreground);
   font-size: 13px;
   line-height: 1.5;
+}
+
+.workspace-calendar-live-state p {
+  margin: 0;
+}
+
+.workspace-calendar-live-state a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: .2rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.workspace-calendar-live-timezone {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .workspace-calendar-live-list {
@@ -301,6 +343,7 @@
   flex-wrap: wrap;
   gap: .1rem .4rem;
   min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .workspace-calendar-live-times dt {

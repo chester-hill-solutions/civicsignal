@@ -382,6 +382,7 @@ const dismissalReasonLabels: Record<Language, Record<Dismissal['reason'], string
 
 function RowFlags({ record, language, enabled, term }: { record: FeedRecord; language: Language; enabled: boolean; term: string }) {
   const t = copy[language];
+  const dismissId = useId();
   const fetcher = useFetcher<FlagResult>();
   const [last, setLast] = useState<{ flag: FeedFlag; recordKey: string } | null>(null);
   useEffect(() => {
@@ -403,8 +404,8 @@ function RowFlags({ record, language, enabled, term }: { record: FeedRecord; lan
         <input type="hidden" name="recordKey" value={record.recordKey} />
         <input type="hidden" name="intent" value="dismiss" />
         <input type="hidden" name="term" value={term} />
-        <label className="sr-only" htmlFor={`dismiss-reason-${record.recordKey}`}>{t.dismissReason}</label>
-        <select id={`dismiss-reason-${record.recordKey}`} name="reason" className="feed-dismiss-reason" aria-label={`${t.dismissReason}: ${record.title.slice(0, 80)}`} defaultValue="off-topic">
+        <label className="sr-only" htmlFor={`dismiss-reason-${dismissId}`}>{t.dismissReason}</label>
+        <select id={`dismiss-reason-${dismissId}`} name="reason" className="feed-dismiss-reason" aria-label={`${t.dismissReason}: ${record.title.slice(0, 80)}`} defaultValue="off-topic">
           <option value="off-topic">{t.dismissOffTopic}</option>
           <option value="term-ambiguity">{t.dismissTermAmbiguity}</option>
           <option value="wrong-subject">{t.dismissWrongSubject}</option>
@@ -612,7 +613,10 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const visible = shownRows(feed.rows, filters);
   const readerRecord = readerEnabled && readerKey ? feed.rows.find(record => record.recordKey === readerKey) : undefined;
   const readerUnavailable = Boolean(readerEnabled && readerKey && !readerRecord);
-  const activeFilters = [filters.flag !== 'all', filters.language !== 'all', filters.includeExcluded].filter(Boolean).length;
+  const activeFilters = [
+    filters.type !== 'all', Boolean(filters.committee), filters.language !== 'all',
+    filters.flag !== 'all', filters.saved !== 'all', Boolean(filters.from), Boolean(filters.to), filters.includeExcluded,
+  ].filter(Boolean).length;
   const coverageSummary = coverageLine(feed.coverage, language);
   const range = rangeLabel(filters, language);
   const dismissedByKey = new Map(feed.dismissals.map(item => [`${item.recordKey}|${item.term}`, item]));
@@ -640,6 +644,11 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     }
     setParams(next, { replace: true });
   };
+  const clearFilters = () => {
+    const next = new URLSearchParams(params);
+    for (const key of ['type', 'committee', 'flag', 'language', 'from', 'to', 'saved', 'excluded']) next.delete(key);
+    setParams(next, { replace: true });
+  };
   const openReader = (record: FeedRecord, element: HTMLButtonElement) => {
     if (!readerEnabled) return;
     setReturnFocus(element);
@@ -659,7 +668,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const missingLanguage = feed.hasCriteria
     ? languageCoveragePrompt(feed.observation?.monitoredLanguages, language) : null;
 
-  return <section className="workspace-section policy-file-feed" aria-labelledby="policy-file-feed-title">
+  return <section id="policy-file-feed" className="workspace-section policy-file-feed" aria-labelledby="policy-file-feed-title">
     <header className="policy-file-feed-head">
       <div>
         <h2 id="policy-file-feed-title">{t.heading} <span className="feed-count-badge">{visible.length}</span></h2>
@@ -676,7 +685,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     </header>
     {!feed.hasCriteria ? <NewFileEmpty language={language} canWrite={canWrite} briefReady={briefReady} />
       : <>
-    <div className="feed-filter-bar">
+    <div className="feed-filter-bar" role="search" aria-label={t.filters}>
       <label className="sr-only" htmlFor="feed-type">{t.allTypes}</label>
       <select id="feed-type" value={filters.type} onChange={event => setFilter('type', event.currentTarget.value)}>
         <option value="all">{t.allTypes}</option>
@@ -698,6 +707,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
             onChange={event => setFilter('to', event.currentTarget.value)} /></label>
           <label className="feed-inline-check"><input type="checkbox" checked={filters.includeExcluded} onChange={event => setFilter('includeExcluded', event.currentTarget.checked)} />{t.include}</label>
           {feed.hiddenExclusionCount > 0 && <span className="muted">{t.hidden(feed.hiddenExclusionCount)}</span>}
+          {activeFilters > 0 && <button type="button" className="feed-show-all" onClick={clearFilters}>{t.clearFilters}</button>}
         </div>
       </details>
     </div>
@@ -707,11 +717,14 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     </div>}
     {weekChangeStripVisible(feed) && <WeekChangeStrip change={feed.weekChange} language={language} />}
     {visible.length === 0 ? <div className="feed-relevance-empty">
-        <WorkspaceEmpty title={filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all'
+        <WorkspaceEmpty title={activeFilters > 0
           ? t.filtersOnly : covered ? (feed.checkedAt ? t.nothingNew(checkedSources, formatDate(feed.checkedAt, language)) : t.noMatches(range)) : t.notChecked} />
         {!covered && <p className="muted">{t.coverageBoundary}</p>}
         <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
-        <div className="feed-empty-actions"><button type="button" className="feed-show-all" onClick={onAdjustTerms}>{t.adjustTerms}</button></div>
+        <div className="feed-empty-actions">
+          {activeFilters > 0 && <button type="button" className="feed-show-all" onClick={clearFilters}>{t.clearFilters}</button>}
+          <button type="button" className="feed-show-all" onClick={onAdjustTerms}>{t.adjustTerms}</button>
+        </div>
       </div>
         : <FeedResults likely={likely} likelyAll={likelyAll} passing={passing} dismissed={dismissed} visible={visible}
           showAllLikely={showAllLikely} onShowAll={() => setShowAllLikely(true)} criteria={criteria} language={language}

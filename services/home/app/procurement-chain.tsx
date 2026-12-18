@@ -28,20 +28,28 @@ function CitationLink({ n, view, label, onEvidence }: {
   </span>;
 }
 
+type CopyState = 'idle' | 'copied' | 'failed';
+
+function copyButtonLabel(copy: RecordCopy, state: CopyState): string {
+  return state === 'copied' ? copy.copied : state === 'failed' ? copy.copyFailed : copy.copyCitation;
+}
+
 function CopyCitation({ view }: { view: ProcurementRecordView }) {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<CopyState>('idle');
   return <button
     className="proc-btn proc-btn--text"
     type="button"
+    aria-live="polite"
+    data-copy-state={copyState}
     onClick={async () => {
       try {
         await navigator.clipboard.writeText(window.location.href);
-        setCopied(true);
+        setCopyState('copied');
       } catch {
-        setCopied(false);
+        setCopyState('failed');
       }
     }}
-  >{copied ? view.copy.copied : view.copy.copyCitation}</button>;
+  >{copyButtonLabel(view.copy, copyState)}</button>;
 }
 
 export function EvidencePanel({ evidence, copy, lang, onClose, closeRef }: {
@@ -51,7 +59,7 @@ export function EvidencePanel({ evidence, copy, lang, onClose, closeRef }: {
   onClose?: () => void;
   closeRef?: Ref<HTMLButtonElement>;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<CopyState>('idle');
   const gapNotes = [...new Map([
     ...evidence.gaps,
     ...evidence.supportedFacts.flatMap(fact => fact.gaps),
@@ -63,9 +71,9 @@ export function EvidencePanel({ evidence, copy, lang, onClose, closeRef }: {
       : `${window.location.origin}${window.location.pathname}${window.location.search}`;
     try {
       await navigator.clipboard.writeText(`${base}#citation-${evidence.citationIndex}`);
-      setCopied(true);
+      setCopyState('copied');
     } catch {
-      setCopied(false);
+      setCopyState('failed');
     }
   }
 
@@ -113,7 +121,9 @@ export function EvidencePanel({ evidence, copy, lang, onClose, closeRef }: {
       <ul>{gapNotes.map(gap => <li key={gap.code}>{gap.note}</li>)}</ul>
     </section>
     <footer className="proc-evidence-actions">
-      <button type="button" className="proc-evidence-copy" onClick={copyCitation}>{copied ? copy.copied : copy.copyEvidenceCitation}</button>
+      <button type="button" className="proc-evidence-copy" onClick={copyCitation} aria-live="polite" data-copy-state={copyState}>
+        {copyState === 'copied' ? copy.copied : copyState === 'failed' ? copy.copyFailed : copy.copyEvidenceCitation}
+      </button>
       <a className="proc-evidence-primary" href={evidence.officialUrl} target="_blank" rel="noopener noreferrer">{copy.openOfficialSource} ↗</a>
       <a className="proc-evidence-all" href="#proc-citations" onClick={onClose}>{copy.viewAllSources} ↓</a>
     </footer>
@@ -504,7 +514,8 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
                 onClick={event => openEvidence(citation.index, event.currentTarget)}
               >{copy.evidence}</button>}
             </div>
-            <a className="proc-source-open" href={citation.url}>{copy.viewSource} ↗</a>
+            <a className="proc-source-open" href={citation.url}
+              aria-label={`${copy.viewSource}: ${citation.source} ${citation.recordId}`}>{copy.viewSource} ↗</a>
           </li>)}
         </ol>
       </section>

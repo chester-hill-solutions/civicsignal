@@ -452,10 +452,11 @@ function StartAuthoredControls({ t, document, title, language, operationId, work
     <input type="hidden" name="language" value={language} />
     <input type="hidden" name="document" value={document ?? ''} />
     <div className="policy-file-actions">
-      <Button type="submit" size="touch" variant="outline" isDisabled={pending || document === null}>
-        {pending ? t.startingAuthored : t.startAuthored}</Button>
+      <Button type="submit" size="touch" variant="outline" isDisabled={pending || document === null}
+        aria-describedby="brief-authored-hint">{pending ? t.startingAuthored : t.startAuthored}</Button>
     </div>
-    <p className="muted">{t.authoredHint}</p>
+    <p className="muted" id="brief-authored-hint">{t.authoredHint}</p>
+    {document === null && <p className="muted" role="alert">{t.startAuthoredBlocked}</p>}
     {failed && <p className="muted" role="alert">{t.authoredFailed}</p>}
   </fetcher.Form>;
 }
@@ -469,7 +470,7 @@ function BriefPreview({ brief, title, language, fileHref, sourceKind, lookupAvai
   return <section id="brief-preview" className="workspace-section policy-brief-preview" aria-labelledby="brief-preview-title" tabIndex={-1}>
     {canCopy ? controls : <div id="brief-copy-readiness" className="workspace-notice" role="status">
       <h2 id="brief-preview-title">{t.preview}</h2>
-      <p>{sourceKind === 'empty' ? t.blocked : t.selectSource}</p>
+      <p>{sourceKind === 'empty' ? t.blocked : sourceKind === 'gazette' ? t.selectGazette : t.selectSource}</p>
       <Link to={fileHref}>{t.backToFile}</Link>
     </div>}
     {copyState !== undefined && <p className="policy-brief-save-feedback" role="status">{copyState ? t.copied : t.manual}</p>}
@@ -504,9 +505,11 @@ function SkeletonPanel({ t, language, allowed, revising, sourceKeys, noteIds, re
           <input type="hidden" name="language" value={language} />
           <input type="hidden" name="sourceKeys" value={JSON.stringify(sourceKeys)} />
           <input type="hidden" name="noteIds" value={JSON.stringify(noteIds)} />
-          <Button type="submit" size="sm" variant="outline" isDisabled={sourceKeys.length === 0 || drafting}>
+          <Button type="submit" size="sm" variant="outline" isDisabled={sourceKeys.length === 0 || drafting}
+            aria-describedby={sourceKeys.length === 0 ? 'brief-skeleton-source-hint' : undefined}>
             {drafting ? t.drafting : t.draftSkeleton}</Button>
         </fetcher.Form>
+        {sourceKeys.length === 0 && <p className="muted" id="brief-skeleton-source-hint">{t.skeletonNeedsSource}</p>}
         {failed && <p className="muted" role="status">{t.skeletonFailed}</p>}
       </>}
       {activeCount > 0 && (mode || revising) && <p className="muted">{revising ? t.revisionSkeleton : mode === 'ai' ? t.skeletonAi : t.skeletonGrouped}</p>}
@@ -587,6 +590,10 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, revis
   }, [skeletonFetcher.data, skeletonLanguage]);
   const [copyResult, setCopyResult] = useState<{ text: string; ok: boolean } | null>(null);
   const pickedSources = [...sources, ...gazette].filter(source => selectedSources.has(policyBriefSourceKey(source)));
+  const selectedSourceCount = sources.filter(source => selectedSources.has(policyBriefSourceKey(source))).length;
+  const selectedGazetteCount = gazette.filter(source => selectedSources.has(policyBriefSourceKey(source))).length;
+  const selectedCheckCount = checks.filter(check => selectedChecks.has(policyBriefCheckKey(check))).length;
+  const selectedNoteCount = notes.filter(note => selectedNotes.has(note.id)).length;
   let activeSkeleton = pruneSkeleton(skeletons[language], new Set(pickedSources.map(policyBriefSourceKey)));
   const brief = assemblePolicyBrief({ title: file.title, language, skeleton: activeSkeleton,
     sources: pickedSources,
@@ -639,6 +646,7 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, revis
   return <>
     <h2 id="brief-title" className="policy-file-page-title">{revision ? t.revisionHeading : t.heading}</h2>
     <p className="workspace-surface-description">{t.description}</p>
+    {hasChoices && <p className="muted" id="brief-selection-summary" role="status" aria-live="polite">{t.selectionSummary(brief.references.length, brief.notes.length, brief.provisionChecks.length)}</p>}
     {hasChoices && <a className="policy-add-evidence" href="#brief-preview">{t.preview}</a>}
     <StartAuthoredControls t={t} document={preparedSeed.ok ? JSON.stringify(preparedSeed.document) : null}
       title={briefTitle} language={language} operationId={selection.operationId}
@@ -657,7 +665,7 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, revis
     <div className={hasChoices ? 'policy-brief-grid' : 'policy-brief-empty'}>
       {hasChoices && <div>
         {sources.length > 0 && <fieldset className="workspace-section policy-brief-picks">
-          <legend>{bodyCopy.sources}</legend>
+          <legend>{bodyCopy.sources} <span className="muted">({t.groupSelected(selectedSourceCount, sources.length)})</span></legend>
           {sources.map(source => <Selection key={policyBriefSourceKey(source)} label={source.citation} lang={source.language}
             checked={selectedSources.has(policyBriefSourceKey(source))} onChange={checked => choose(setSelectedSources, policyBriefSourceKey(source), checked)}>
             <small>{bodyCopy[source.language]}</small>
@@ -665,7 +673,7 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, revis
           </Selection>)}
         </fieldset>}
         {gazette.length > 0 && <fieldset className="workspace-section policy-brief-picks">
-          <legend>{t.gazette}</legend>
+          <legend>{t.gazette} <span className="muted">({t.groupSelected(selectedGazetteCount, gazette.length)})</span></legend>
           {gazette.map(source => <Selection key={policyBriefSourceKey(source)} label={source.citation} lang={source.language}
             checked={selectedSources.has(policyBriefSourceKey(source))} onChange={checked => choose(setSelectedSources, policyBriefSourceKey(source), checked)}>
             <small>{bodyCopy[source.language]}</small>
@@ -673,14 +681,14 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, revis
           </Selection>)}
         </fieldset>}
         {checks.length > 0 && <fieldset className="workspace-section policy-brief-picks">
-          <legend>{checkCopy.heading}</legend>
+          <legend>{checkCopy.heading} <span className="muted">({t.groupSelected(selectedCheckCount, checks.length)})</span></legend>
           {checks.map(check => <Selection key={policyBriefCheckKey(check)} label={check.citation} lang={check.language}
             checked={selectedChecks.has(policyBriefCheckKey(check))} onChange={checked => choose(setSelectedChecks, policyBriefCheckKey(check), checked)}>
             <small>{checkCopy.latest} · <time dateTime={check.lastCheck.checkedAt}>{briefCheckTime(check.lastCheck.checkedAt, language)}</time></small>
           </Selection>)}
         </fieldset>}
         {notes.length > 0 && <fieldset className="workspace-section policy-brief-picks">
-          <legend>{t.notes}</legend>
+          <legend>{t.notes} <span className="muted">({t.groupSelected(selectedNoteCount, notes.length)})</span></legend>
           {notes.map(note => <Selection key={note.id} label={note.author ?? bodyCopy.former} checked={selectedNotes.has(note.id)}
             onChange={checked => choose(setSelectedNotes, note.id, checked)}><small>{truncate(note.body, 220)}</small></Selection>)}
         </fieldset>}

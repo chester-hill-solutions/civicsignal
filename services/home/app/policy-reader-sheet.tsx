@@ -149,7 +149,8 @@ export function PolicyReaderSheet({ open, record, onClose, returnFocus, language
     wasOpen.current = false;
   }
 
-  return <dialog ref={dialogRef} className="policy-reader-sheet" aria-labelledby="policy-reader-title"
+  return <dialog ref={dialogRef} className="policy-reader-sheet" lang={language} aria-modal="true"
+    aria-labelledby="policy-reader-title"
     onCancel={event => { event.preventDefault(); close(); }} onClick={event => { if (event.target === dialogRef.current) close(); }}
     onClose={closed}>
     {record && <article className="policy-reader-panel">
@@ -181,6 +182,7 @@ export function PolicyReaderSheet({ open, record, onClose, returnFocus, language
             setCopied('copied');
           } catch { setCopied('failed'); }
         }}>{copied === 'copied' ? labels.copied : labels.copy}</button>}
+        {copied === 'copied' && <span className="sr-only" role="status">{labels.copied}</span>}
         {copied === 'failed' && <p className="policy-reader-copy-failed" role="alert">{labels.copyFailed}</p>}
         {record.primaryAction && <a className="policy-reader-primary" href={record.primaryAction.href}>{record.primaryAction.label}</a>}
         {record.officialUrl && <a className="policy-reader-official" href={record.officialUrl} target="_blank" rel="noopener noreferrer">{labels.official} ({labels.officialExternal})</a>}

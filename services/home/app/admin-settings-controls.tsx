@@ -254,13 +254,13 @@ function snapshot(value: unknown) {
 function DiffTable({ diff, t, label, policyLanguage }: {
   diff: { field: string; from: unknown; to: unknown }[]; t: Text; label: string; policyLanguage?: Language;
 }) {
-  return <Table aria-label={label}>
+  return <Table data-control-table aria-label={label}>
     <TableHeader><TableRow>
       <TableHead scope="col">{t.field}</TableHead><TableHead scope="col">{t.before}</TableHead><TableHead scope="col">{t.after}</TableHead>
     </TableRow></TableHeader>
     <TableBody>{diff.map(change => <TableRow key={change.field}>
       <TableHead scope="row">{policyLanguage ? policyFieldLabel(change.field, policyLanguage) : change.field}</TableHead>
-      {[change.from, change.to].map((value, index) => <TableCell key={index}>{policyLanguage
+      {[change.from, change.to].map((value, index) => <TableCell key={index} data-label={index === 0 ? t.before : t.after}>{policyLanguage
         ? <div className="whitespace-pre-wrap break-words">{policyValue(change.field, value, policyLanguage)}</div>
         : <pre className="whitespace-pre-wrap break-all">{snapshot(value)}</pre>}</TableCell>)}
     </TableRow>)}</TableBody>
@@ -277,6 +277,8 @@ function ControlEditor({ view, language, navigating }: { view: Ready; language: 
   const [editedAfterPreview, setEditedAfterPreview] = useState(false);
   const [restoreSelection, setRestoreSelection] = useState('');
   const errorSummary = useRef<HTMLParagraphElement>(null);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const successSummary = useRef<HTMLParagraphElement>(null);
   const canRestore = (value: unknown) => selected.control !== 'template'
     || templateMeetsOwnerRequirements(selected.scopeId, value as WorkspaceCapabilityMatrix);
   const restore = view.restore.find(choice => choice.selection === restoreSelection && canRestore(choice.value));
@@ -299,6 +301,11 @@ function ControlEditor({ view, language, navigating }: { view: Ready; language: 
   useEffect(() => {
     if (!pending && error) errorSummary.current?.focus();
   }, [pending, error]);
+  useEffect(() => {
+    if (pending) return;
+    if (preview) previewHeading.current?.focus();
+    else if (matchesScope && result?.state === 'control-success') successSummary.current?.focus();
+  }, [pending, preview, matchesScope, result]);
   const scope = selected.control === 'platform-gate' ? t.platform
     : selected.control === 'workspace-gate'
       ? `${t.workspace} · ${selected.workspaceName ? `${selected.workspaceName} · ` : ''}${selected.scopeId}`
@@ -348,10 +355,10 @@ function ControlEditor({ view, language, navigating }: { view: Ready; language: 
 
     {pending && <p role="status">{operation === 'preview' ? t.previewing : operation === 'rollback' ? t.restoring : t.applying}</p>}
     {!pending && error && <p ref={errorSummary} role="alert" tabIndex={-1}>{error}{inputHint && ` ${inputHint}`}</p>}
-    {!pending && matchesScope && result.state === 'control-success' && <p role="status">{result.changed
+    {!pending && matchesScope && result.state === 'control-success' && <p role="status" ref={successSummary} tabIndex={-1}>{result.changed
       ? (policy ? p.success : t.success) : t.unchanged}</p>}
     {preview && <section aria-labelledby={`${id}-preview`}>
-      <h4 id={`${id}-preview`}>{t.review}</h4>
+      <h4 id={`${id}-preview`} ref={previewHeading} tabIndex={-1}>{t.review}</h4>
       <p role="status" className="break-words">{t.review} · {t.scope}: {exactScope} · {t.expected}: {preview.expectedVersion} · {t.reason}: {preview.reason}</p>
       <p>{policy ? p.reviewed : t.raw}</p>
       {preview.diff.length > 0 ? <DiffTable diff={preview.diff} t={t} label={t.review}
@@ -421,6 +428,9 @@ export function AdminSettingsControls({ view, lane, language, navigating }: {
   const t = copy[language];
   const p = policyCopy[language];
   const id = useId();
+  const errorAlert = useRef<HTMLParagraphElement>(null);
+  const viewError = view.state === 'error' ? view.code : null;
+  useEffect(() => { if (viewError && !navigating) errorAlert.current?.focus(); }, [viewError, navigating]);
   const scope = view.state === 'ready' ? view.selected.control : view.state === 'error' ? view.requestedControl : null;
   const scopeId = view.state === 'ready' ? view.selected.scopeId : view.state === 'error' ? view.requestedId : null;
   const hidden = <>
@@ -476,7 +486,7 @@ export function AdminSettingsControls({ view, lane, language, navigating }: {
         options={view.qualificationOptions} hidden={hidden} />
     </section>
     {navigating && <p role="status">{t.loading}</p>}
-    {view.state === 'error' && <p role="alert">{t[view.code]}{scope && ` ${t.scope}: ${scope} · ${scopeId ?? '—'}`}</p>}
+    {view.state === 'error' && <p role="alert" ref={errorAlert} tabIndex={-1}>{t[view.code]}{scope && ` ${t.scope}: ${scope} · ${scopeId ?? '—'}`}</p>}
     {view.state === 'ready' && <ControlEditor key={JSON.stringify([scope, scopeId])} view={view} language={language} navigating={navigating} />}
   </section>;
 }

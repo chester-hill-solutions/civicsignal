@@ -6,6 +6,72 @@
   scroll-margin-block-start: 4.5rem;
 }
 
+.workspace-source-loading {
+  margin: 0 0 .75rem;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.workspace-source-library,
+.workspace-source-row,
+.workspace-source-row-body {
+  min-inline-size: 0;
+}
+
+.workspace-source-library .workspace-source-row {
+  overflow-wrap: anywhere;
+}
+
+.workspace-source-library .workspace-editorial-title {
+  overflow-wrap: anywhere;
+}
+
+.workspace-source-attribution {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .9rem;
+  margin: .25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.workspace-source-attribution > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .35rem;
+  min-inline-size: 0;
+}
+
+.workspace-source-attribution dt {
+  font-weight: 700;
+}
+
+.workspace-source-attribution dt::after {
+  content: ':';
+}
+
+.workspace-source-attribution dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.workspace-source-library a:focus-visible,
+.workspace-source-library [data-slot='button']:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.workspace-source-official {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
 .workspace-record-companion {
   display: flex;
   flex-wrap: wrap;
@@ -106,6 +172,21 @@
   overflow-wrap: break-word;
 }
 
+.workspace-record-quote {
+  display: grid;
+  gap: .2rem;
+  margin: 0;
+  padding-inline-start: .75rem;
+  border-inline-start: 3px solid var(--border);
+}
+
+.workspace-record-label {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
 .workspace-record-excerpt {
   max-inline-size: 75ch;
   margin-block: .2rem;
@@ -175,6 +256,14 @@
 .workspace-record-copy [data-slot='textarea'] {
   display: block;
   margin-block-start: .4rem;
+  max-inline-size: 100%;
+}
+
+.workspace-record-copy [data-slot='textarea']:focus-visible,
+.workspace-record-meta a:focus-visible,
+.workspace-record-status a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 @container workspace-main (inline-size >= 40rem) {

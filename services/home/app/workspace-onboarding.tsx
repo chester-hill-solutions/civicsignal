@@ -48,22 +48,25 @@ function noticeAction(kind: WorkspaceOnboardingNoticeKind, language: AppLanguage
 
 export function WorkspaceOnboardingNotice({ kind, language, workspaceId, canWrite, firstFileId, secondary }: Props) {
   const id = useId();
+  const bodyId = id + '-body';
   const t = workspaceMonitoringCopy[language];
   const { title, body } = noticeCopy(kind, language);
   const action = noticeAction(kind, language, workspaceId, firstFileId);
-  return <section className="workspace-onboarding" aria-labelledby={id}>
+  return <section className="workspace-onboarding" data-kind={kind} aria-labelledby={id}>
     <h2 id={id}>{title}</h2>
-    <p>{body}</p>
-    <p className="workspace-onboarding-meta">{t.scopeBody}</p>
-    <p className="workspace-onboarding-meta">{t.quietBoundary}</p>
+    <p id={bodyId}>{body}</p>
+    <div className="workspace-onboarding-boundaries">
+      <p className="workspace-onboarding-meta">{t.scopeBody}</p>
+      <p className="workspace-onboarding-meta">{t.quietBoundary}</p>
+    </div>
     {kind === 'files-empty'
       ? canWrite
         ? <p className="workspace-onboarding-meta">{t.filesWriterHint}</p>
         : <p className="workspace-onboarding-readonly">{t.viewerReadOnly}</p>
       : canWrite && action
-        ? <Link to={action.href} data-slot="button"
+        ? <Link to={action.href} data-slot="button" aria-describedby={bodyId}
           className={buttonVariants({ size: 'touch', className: 'workspace-onboarding-action whitespace-normal' })}>{action.label}</Link>
         : <p className="workspace-onboarding-readonly">{t.viewerReadOnly}</p>}
-    {secondary && <p className="workspace-onboarding-secondary"><Link to={secondary.href}>{secondary.label}</Link></p>}
+    {secondary && <p className="workspace-onboarding-secondary"><Link to={secondary.href} aria-describedby={bodyId}>{secondary.label}</Link></p>}
   </section>;
 }

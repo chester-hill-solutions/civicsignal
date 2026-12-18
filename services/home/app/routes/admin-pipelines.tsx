@@ -489,7 +489,7 @@ export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pip
       <HeartbeatLine heartbeat={heartbeat} t={t} number={number} />
       <Coverage available={available} summary={summary} checkedAt={checkedAt} t={t} number={number} time={time} link={link} />
       {pending && <p role="status" data-catalogue="pending">{t.pending}</p>}
-      {!available && <div role="status" data-catalogue="banner">
+      {!available && <div role="alert" data-catalogue="banner">
         <p>{t.unavailableDetail}</p>
         <Link to={{ search: params.toString() }} reloadDocument>{t.retry}</Link>
       </div>}
@@ -548,7 +548,7 @@ export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pip
         ) : (
           <Empty>
             <EmptyHeader><EmptyTitle>{t.empty}</EmptyTitle><EmptyDescription>{t.tryAgain}</EmptyDescription></EmptyHeader>
-            <Button variant="outline" size="touch" onPress={clearFilters}>{t.clear}</Button>
+            {activeFilters && <Button variant="outline" size="touch" onPress={clearFilters}>{t.clear}</Button>}
           </Empty>
         )}
         {extraFamilies.length > 0 && (

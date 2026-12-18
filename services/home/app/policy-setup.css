@@ -3,6 +3,7 @@
   display: grid;
   gap: 1.25rem;
   max-inline-size: 62rem;
+  min-inline-size: 0;
   padding-block-start: 1rem;
   border-block-start: 1px solid var(--border);
   overflow-wrap: break-word;
@@ -93,6 +94,7 @@
 
 .policy-setup-status:not(:empty) {
   max-inline-size: 62rem;
+  min-inline-size: 0;
   margin-block-end: .65rem;
   padding: .65rem .8rem;
   border: 1px solid var(--border);
@@ -101,7 +103,19 @@
   color: var(--foreground);
   font-size: .875rem;
   line-height: 1.5;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.policy-setup-status[data-state='saving'] {
+  border-color: var(--border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.policy-setup-status[data-state='saved'] {
+  border-color: color-mix(in oklab, var(--ui-success-text) 30%, var(--border));
+  background: var(--aqua-pale);
+  color: var(--foreground);
 }
 
 .policy-setup-status[data-state='error'],
@@ -109,6 +123,61 @@
   border-color: var(--ui-destructive-text);
   background: var(--card);
   color: var(--ui-destructive-text);
+}
+
+.policy-setup-status p { margin: 0; }
+
+.policy-setup-status > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 3rem;
+  min-block-size: 3rem;
+  max-inline-size: 100%;
+  margin-block-start: .55rem;
+  padding-inline: .85rem;
+  border: 1px solid currentColor;
+  border-radius: .4rem;
+  background: var(--card);
+  color: inherit;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.policy-setup-status > a:hover { background: var(--muted); }
+
+.policy-setup-status > a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.policy-setup-error-summary {
+  display: grid;
+  gap: .25rem;
+  margin-block-start: .55rem;
+  padding-block-start: .55rem;
+  border-block-start: 1px solid color-mix(in oklab, currentColor 30%, transparent);
+}
+
+.policy-setup-error-summary > p { font-weight: 650; }
+.policy-setup-error-summary ul { margin: 0; padding-inline-start: 1.25rem; }
+
+.policy-setup-error-summary a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .17em;
+  overflow-wrap: anywhere;
+}
+
+.policy-setup-error-summary a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 .policy-setup-autosave-note {
@@ -187,8 +256,7 @@
   gap: .5rem .8rem;
 }
 
-.policy-setup-actions > a,
-.policy-setup-status > a {
+.policy-setup-actions > a {
   display: inline-flex;
   align-items: center;
   min-inline-size: 3rem;

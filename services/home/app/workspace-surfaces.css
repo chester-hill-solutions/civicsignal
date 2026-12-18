@@ -505,6 +505,93 @@
   outline-offset: 3px;
 }
 
+.policy-file-history > header { display: grid; gap: .3rem; min-inline-size: 0; }
+.policy-file-history > header h2 { margin: 0; }
+.policy-file-history > header p { margin: 0; font-size: 12px; line-height: 1.5; }
+.policy-file-history-list { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.policy-file-history-event { min-inline-size: 0; }
+.policy-file-history-event > article {
+  display: grid;
+  gap: .65rem;
+  min-inline-size: 0;
+  padding: .85rem .9rem;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+.policy-file-history-event[data-read='false'] > article { border-inline-start: 3px solid var(--primary); }
+.policy-file-history-event > article > header { display: grid; gap: .2rem; min-inline-size: 0; }
+.policy-file-history-event > article > header h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.policy-file-history-event > article > header p { margin: 0; font-size: 12px; line-height: 1.45; }
+.policy-file-history-position { color: var(--muted-foreground); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.policy-file-history-event > article > dl {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr);
+  gap: .25rem .75rem;
+  margin: 0;
+  min-inline-size: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.policy-file-history-event > article > dl dt { color: var(--muted-foreground); font-weight: 600; overflow-wrap: anywhere; }
+.policy-file-history-event > article > dl dd { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
+.policy-file-history-event > article > dl a { display: inline-flex; align-items: center; min-block-size: 44px; max-inline-size: 100%; overflow-wrap: anywhere; }
+.policy-file-history-disclosure { min-inline-size: 0; padding-block-start: .35rem; border-block-start: 1px solid var(--border); }
+.policy-file-history-disclosure > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.policy-file-history-disclosure > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.policy-file-history-disclosure > p { margin: .25rem 0; font-size: 12px; line-height: 1.45; }
+.policy-file-history-disclosure > ul { margin: .25rem 0; padding-inline-start: 1.1rem; font-size: 12px; }
+.policy-file-history-disclosure > ul ul { margin: 0; padding-inline-start: 1rem; }
+.policy-file-history-disclosure > pre {
+  margin: .35rem 0 0;
+  padding: .5rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--surface);
+  font-size: 12px;
+}
+.policy-file-history > form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.policy-file-history > form p { margin: 0; font-size: 12px; }
+.policy-file-history > nav a,
+.policy-file-history > p a { display: inline-flex; align-items: center; min-block-size: 44px; max-inline-size: 100%; overflow-wrap: anywhere; }
+.policy-file-history > p { margin: 0; font-size: 12px; line-height: 1.45; }
+.policy-file-history > [role='alert'] {
+  display: grid;
+  gap: .35rem;
+  padding: .75rem .875rem;
+  border: 1px solid var(--ui-destructive-text);
+  border-radius: .45rem;
+  background: var(--card);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.policy-file-history > [role='alert'] p { margin: 0; }
+.policy-file-history > [role='alert'] a { display: inline-flex; align-items: center; min-block-size: 44px; }
+@media (width <= 24rem) {
+  .policy-file-history-event > article { padding: .75rem .65rem; }
+  .policy-file-history-event > article > header h3 { font-size: .95rem; }
+  .policy-file-history-event > article > dl { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+  .policy-file-history-event > article > dl dd + dt { margin-block-start: .45rem; }
+}
+
 .policy-file-history-event-target > article {
   border-radius: .5rem;
   background: color-mix(in oklab, var(--aqua-pale) 70%, transparent);

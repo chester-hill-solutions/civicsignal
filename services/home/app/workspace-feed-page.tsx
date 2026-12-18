@@ -335,7 +335,7 @@ function FeedRowItem({ row, file, workspaceId, language, t, actionPath, canWrite
       <h4 className="workspace-editorial-title">
         {readerEnabled
           ? <button type="button" className="workspace-feed-row-open" lang={languageKey ?? undefined}
-              aria-label={`${row.title} · ${t.openReader}`}
+              aria-haspopup="dialog" aria-label={`${row.title} · ${t.openReader}`}
               onClick={event => onOpenReader(row, event.currentTarget)}>{row.title}</button>
           : <Link to={itemHref(workspaceId, row, language)} lang={languageKey ?? undefined}
               aria-label={`${row.title} · ${t.openInFile}`}>{row.title}</Link>}

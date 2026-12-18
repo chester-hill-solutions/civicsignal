@@ -1,4 +1,4 @@
-import { data } from 'react-router';
+import { data, useLocation } from 'react-router';
 import { attributionFor } from '@chester-hill-solutions/corpus';
 import { createPolicyBriefShares, type ResolvedPolicyBriefShare } from '../../../../src/web/policy-brief-share.server';
 import { STATUTES_CANADA } from '../../../../src/corpora/policies';
@@ -56,6 +56,8 @@ const copy = {
     internalBody: 'Only notes selected in this saved brief are included. Source excerpts appear only when the trusted open-policy snapshot permits them; note-derived content is labeled separately.',
     externalBody: 'Only rights-cleared federal statute excerpts may appear below, with their terms. Other sources are shown as citations and metadata only; saved-brief narrative and notes are not shared.',
     asOf: 'Snapshot as of', sourcedMaterial: 'Sourced material', sources: 'Public citations and source metadata',
+    reference: (number: number) => `Reference ${number}`, snapshotEmpty: 'No shared sources, notes or checks are included in this snapshot.',
+    correctionNeededNext: 'Ask the sender for an updated link once the correction is resolved.', retry: 'Try again',
     selectedNotes: 'Selected notes', noteDerived: 'Note-derived', mixedPrepared: 'Prepared with selected notes and sources',
     provisionChecks: 'Recorded source checks',
     sourceAsOf: 'Source as of', checkedAt: 'Checked', openSource: 'Open source', sourceDate: 'Source date',
@@ -81,6 +83,8 @@ const copy = {
     internalBody: 'Seules les notes sélectionnées dans cette note enregistrée sont incluses. Les extraits de sources ne sont affichés que si l’instantané de droits fiables les autorise; le contenu dérivé de notes est étiqueté séparément.',
     externalBody: 'Seuls les extraits de lois fédérales autorisés par les droits fiables peuvent être affichés ci-dessous, avec leurs conditions. Les autres sources ne sont présentées que par leurs citations et métadonnées; le texte narratif et les notes de la note enregistrée ne sont pas partagés.',
     asOf: 'Instantané au', sourcedMaterial: 'Matériel provenant des sources', sources: 'Citations publiques et métadonnées des sources',
+    reference: (number: number) => `Référence ${number}`, snapshotEmpty: 'Aucune source, note ou vérification partagée n’est incluse dans cet instantané.',
+    correctionNeededNext: 'Demandez à l’expéditeur un lien mis à jour une fois la correction résolue.', retry: 'Réessayer',
     selectedNotes: 'Notes sélectionnées', noteDerived: 'Dérivé de notes', mixedPrepared: 'Préparé avec des notes sélectionnées et des sources',
     provisionChecks: 'Vérifications de sources consignées',
     sourceAsOf: 'Source au', checkedAt: 'Vérifié', openSource: 'Ouvrir la source', sourceDate: 'Date de la source',
@@ -402,7 +406,7 @@ function SnapshotReference({ reference, language }: { reference: ReferenceView; 
   const t = copy[language];
   const { source } = reference;
   return <li id={`brief-source-${reference.number}`}>
-    <p><strong>{source.citation ?? source.title}</strong>
+    <p><span>[{reference.number}]</span> <strong lang={source.language}>{source.citation ?? source.title}</strong>
       {source.citation && source.title && source.citation !== source.title && <> · {source.title}</>}
       {source.language && <> · <span lang={source.language}>{source.language.toUpperCase()}</span></>}
     </p>
@@ -451,7 +455,7 @@ function ExternalSnapshot({ snapshot, expiresAt, language }: {
   snapshot: ExternalSnapshotView; expiresAt: number; language: 'en' | 'fr';
 }) {
   const t = copy[language];
-  return <div lang={snapshot.language}>
+  return <div>
     <p>{t.externalBody}</p>
     <p className="muted">{t.fixed} · {t.expires(formatDate(expiresAt, language))}</p>
     {snapshot.asOf && <p className="muted">{t.asOf}: {formatDate(snapshot.asOf, language)}</p>}
@@ -461,6 +465,7 @@ function ExternalSnapshot({ snapshot, expiresAt, language }: {
         <SnapshotReference key={reference.number} reference={reference} language={language} />)}</ol>
     </section>}
     <ProvisionChecks checks={snapshot.provisionChecks} language={language} />
+    {snapshot.references.length === 0 && snapshot.provisionChecks.length === 0 && <p className="muted">{t.snapshotEmpty}</p>}
   </div>;
 }
 
@@ -470,32 +475,34 @@ function InternalSnapshot({ snapshot, expiresAt, language }: {
   const t = copy[language];
   const sourcedSections = snapshot.sections.filter(section => section.provenance === 'sourced');
   const mixedSections = snapshot.sections.filter(section => section.provenance === 'mixed');
-  return <div lang={snapshot.language}>
+  const hasContent = sourcedSections.length + mixedSections.length + snapshot.notes.length
+    + snapshot.references.length + snapshot.provisionChecks.length > 0;
+  return <div>
     <p>{t.internalBody}</p>
     <p className="muted">{t.fixed} · {t.expires(formatDate(expiresAt, language))}</p>
     {snapshot.asOf && <p className="muted">{t.asOf}: {formatDate(snapshot.asOf, language)}</p>}
     {sourcedSections.length > 0 && <section className="workspace-section" aria-labelledby="brief-share-sourced">
       <h2 id="brief-share-sourced">{t.sourcedMaterial}</h2>
       {sourcedSections.map((section, index) => <div key={`${section.heading}-${index}`}>
-        <h3>{section.heading}</h3>
-        <ul>{section.bullets.map((bullet, bulletIndex) => <li key={bulletIndex}>
-          {bullet.text} <a href={`#brief-source-${bullet.reference}`}>[{bullet.reference}]</a>
+        <h3 lang={snapshot.language}>{section.heading}</h3>
+        <ul lang={snapshot.language}>{section.bullets.map((bullet, bulletIndex) => <li key={bulletIndex}>
+          {bullet.text} <a href={`#brief-source-${bullet.reference}`} aria-label={t.reference(bullet.reference)}>[{bullet.reference}]</a>
         </li>)}</ul>
       </div>)}
     </section>}
     {mixedSections.length > 0 && <section className="workspace-section" aria-labelledby="brief-share-mixed">
       <h2 id="brief-share-mixed">{t.mixedPrepared}</h2>
       {mixedSections.map((section, index) => <div key={`${section.heading}-${index}`}>
-        <h3>{section.heading}</h3>
-        <ul>{section.bullets.map((bullet, bulletIndex) => <li key={bulletIndex}>
-          {bullet.text} <a href={`#brief-source-${bullet.reference}`}>[{bullet.reference}]</a>
+        <h3 lang={snapshot.language}>{section.heading}</h3>
+        <ul lang={snapshot.language}>{section.bullets.map((bullet, bulletIndex) => <li key={bulletIndex}>
+          {bullet.text} <a href={`#brief-source-${bullet.reference}`} aria-label={t.reference(bullet.reference)}>[{bullet.reference}]</a>
         </li>)}</ul>
       </div>)}
     </section>}
     {snapshot.notes.length > 0 && <section className="workspace-section" aria-labelledby="brief-share-notes">
       <h2 id="brief-share-notes">{t.selectedNotes} · {t.noteDerived}</h2>
       <ol className="workspace-list">{snapshot.notes.map((note, index) => <li key={`${note.citation ?? 'note'}-${index}`}>
-        <p>{note.body}</p>
+        <p lang={snapshot.language}>{note.body}</p>
         {(note.citation || note.sourceUrl) && <p>
           {note.sourceUrl ? <a href={note.sourceUrl} target="_blank" rel="noopener noreferrer">
             {note.citation ?? t.openSource}</a> : note.citation}
@@ -508,7 +515,16 @@ function InternalSnapshot({ snapshot, expiresAt, language }: {
         <SnapshotReference key={reference.number} reference={reference} language={language} />)}</ol>
     </section>}
     <ProvisionChecks checks={snapshot.provisionChecks} language={language} />
+    {!hasContent && <p className="muted">{t.snapshotEmpty}</p>}
   </div>;
+}
+
+function shareHeadingLanguage(loaderData: Route.ComponentProps['loaderData']) {
+  return loaderData.view === 'internal' || loaderData.view === 'external' ? loaderData.snapshot.language : undefined;
+}
+
+function CorrectionNextStep({ view, text }: { view: RecipientView['view']; text: string }) {
+  return view === 'correction-needed' ? <p className="muted">{text}</p> : null;
 }
 
 export default function PolicyBriefShare({ loaderData }: Route.ComponentProps) {
@@ -534,10 +550,11 @@ export default function PolicyBriefShare({ loaderData }: Route.ComponentProps) {
                   : view === 'correction-needed' ? t.correctionNeededBody : t.supersededBody;
   return <CivicSignalShell>
     <section className="workspace-page" aria-labelledby="brief-share-title">
-      <h1 id="brief-share-title">{heading}</h1>
+      <h1 id="brief-share-title" lang={shareHeadingLanguage(loaderData)}>{heading}</h1>
       <p>{body}</p>
       {(view === 'correction-needed' || view === 'superseded') &&
         <p className="muted">{t.expires(formatDate(loaderData.expiresAt, language))}</p>}
+      <CorrectionNextStep view={view} text={t.correctionNeededNext} />
       {view === 'superseded' && loaderData.supersededAt !== null &&
         <p className="muted">{t.supersededAt(formatDate(loaderData.supersededAt, language))}</p>}
       {view === 'internal' && <InternalSnapshot snapshot={loaderData.snapshot} expiresAt={loaderData.expiresAt} language={language} />}
@@ -549,10 +566,13 @@ export default function PolicyBriefShare({ loaderData }: Route.ComponentProps) {
 export function ErrorBoundary() {
   const language = useAppLanguage();
   const t = copy[language];
+  const location = useLocation();
   return <CivicSignalShell>
     <section className="workspace-page" aria-labelledby="brief-share-error">
       <h1 id="brief-share-error">{t.unavailableTitle}</h1>
       <p>{t.unavailableBody}</p>
+      <p><a className="inline-flex min-h-11 items-center underline underline-offset-4"
+        href={`${location.pathname}${location.search}`}>{t.retry}</a></p>
     </section>
   </CivicSignalShell>;
 }

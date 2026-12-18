@@ -1,5 +1,5 @@
 import { validateFormDataWithFieldErrors } from '@chester-hill-solutions/validation';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { data, Link, useFetcher } from 'react-router';
 import { z } from 'zod';
 import {
@@ -24,6 +24,7 @@ import {
   KeyStoreError, listWorkspaceKeys,
   mintWorkspaceKey, revokeWorkspaceKey, rotateWorkspaceKey, type KeyErrorCode, type KeyReveal, type KeySummary,
 } from '../workspace-keys.server';
+import '../pipeline-catalogue.css';
 import type { Route } from './+types/workspace-keys';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.api_keys')];
@@ -32,6 +33,7 @@ const copy = {
   en: {
     keys: 'API keys',
     lead: 'Keys let a server or an agent call the CivicSignal API for this workspace.',
+    securityNote: 'The full key is shown once when created or rotated. After that, only its prefix is listed.',
     name: 'Key name', required: 'required', kind: 'Key type', server: 'Server', temporary: 'Temporary',
     expires: 'Expires', mintTitle: 'Create a key', mint: 'Create key', minting: 'Creating…',
     tableTitle: 'Keys', actions: 'Actions',
@@ -69,6 +71,7 @@ const copy = {
   fr: {
     keys: 'Clés API',
     lead: 'Les clés permettent à un serveur ou à un agent d’appeler l’API CivicSignal pour cet espace de travail.',
+    securityNote: 'La clé complète n’est affichée qu’une fois à la création ou au renouvellement. Ensuite, seul son préfixe est indiqué.',
     name: 'Nom de la clé', required: 'obligatoire', kind: 'Type de clé', server: 'Serveur', temporary: 'Temporaire',
     expires: 'Expiration', mintTitle: 'Créer une clé', mint: 'Créer la clé', minting: 'Création…',
     tableTitle: 'Clés', actions: 'Actions',
@@ -245,10 +248,12 @@ function KeyRevealPanel({ reveal, oldKeyExpiresAt, language, onDismiss }: {
 }) {
   const t = copy[language];
   const id = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
   return <section className="workspace-notice" aria-labelledby={`${id}-title`}>
-    <h3 id={`${id}-title`}>{t.revealTitle}</h3>
-    <p>{t.revealOnce}</p>
-    <Input readOnly value={reveal.rawKey} aria-label={t.revealTitle} size="touch" onFocus={event => event.currentTarget.select()} />
+    <h3 id={`${id}-title`} ref={heading} tabIndex={-1}>{t.revealTitle}</h3>
+    <p id={`${id}-once`}>{t.revealOnce}</p>
+    <Input readOnly value={reveal.rawKey} aria-label={t.revealTitle} aria-describedby={`${id}-once`} size="touch" onFocus={event => event.currentTarget.select()} />
     {oldKeyExpiresAt !== undefined && <p className="muted">{t.oldExpires(formatDate(oldKeyExpiresAt, language))}</p>}
     <div className="workspace-member-controls">
       <CopyKey value={reveal.rawKey} language={language} />
@@ -288,7 +293,7 @@ function MintKeyForm({ language, destination }: { language: Language; destinatio
     </>}
     <Button type="submit" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.minting}>{t.mint}</Button>
     <KeyFeedback result={result} language={language} />
-    {shown && <KeyRevealPanel reveal={shown} language={language} onDismiss={() => setDismissed(shown.id)} />}
+    {shown && <KeyRevealPanel key={shown.id} reveal={shown} language={language} onDismiss={() => setDismissed(shown.id)} />}
   </fetcher.Form>;
 }
 
@@ -307,7 +312,7 @@ function RotateKeyDialog({ target, language, destination, rotation, dismiss }: {
       <AlertDialogTitle>{t.rotateTitle(target.name)}</AlertDialogTitle>
       <AlertDialogDescription>{t.rotateDescription}</AlertDialogDescription>
     </AlertDialogHeader>
-    {rotated ? <KeyRevealPanel reveal={rotated.key} oldKeyExpiresAt={rotated.oldKeyExpiresAt} language={language} onDismiss={dismiss} /> :
+    {rotated ? <KeyRevealPanel key={rotated.key.id} reveal={rotated.key} oldKeyExpiresAt={rotated.oldKeyExpiresAt} language={language} onDismiss={dismiss} /> :
       <rotation.Form method="post" action={destination} aria-label={t.rotate}>
         <input type="hidden" name="intent" value="rotate" />
         <input type="hidden" name="keyId" value={target.id} />
@@ -365,13 +370,14 @@ export default function WorkspaceKeys({ loaderData }: Route.ComponentProps) {
       <Link to={localeHref(workspacePath, language)}>{workspace.name}</Link>
       <h1 id="workspace-title">{t.keys}</h1>
       <p className="muted">{t.lead}</p>
+      <p className="muted">{t.securityNote}</p>
     </header>
     <div className="workspace-section">
       <MintKeyForm language={language} destination={destination} />
       <h2>{t.tableTitle}</h2>
       {keys.length === 0
         ? <Empty><EmptyHeader><EmptyTitle>{t.emptyTitle}</EmptyTitle><EmptyDescription>{t.empty}</EmptyDescription></EmptyHeader></Empty>
-        : <Table aria-label={t.tableTitle}>
+        : <Table data-control-table aria-label={t.tableTitle}>
           <TableHeader><TableRow>
             <TableHead scope="col">{t.colName}</TableHead>
             <TableHead scope="col">{t.colPrefix}</TableHead>
@@ -385,17 +391,17 @@ export default function WorkspaceKeys({ loaderData }: Route.ComponentProps) {
           <TableBody>
             {keys.map(key => <TableRow key={key.id}>
               <TableHead scope="row">{key.name}</TableHead>
-              <TableCell><code>{key.displayPrefix}</code></TableCell>
-              <TableCell>{t.kinds[key.kind]}</TableCell>
-              <TableCell>
+              <TableCell data-label={t.colPrefix}><code>{key.displayPrefix}</code></TableCell>
+              <TableCell data-label={t.colKind}>{t.kinds[key.kind]}</TableCell>
+              <TableCell data-label={t.colStatus}>
                 <Badge variant={key.status === 'active' ? 'ok' : key.status === 'expired' ? 'warn' : 'muted'}>
                   {t.status[key.status]}
                 </Badge>
               </TableCell>
-              <TableCell>{formatDate(key.createdAt, language)}</TableCell>
-              <TableCell>{key.expiresAt === null ? t.never : formatDate(key.expiresAt, language)}</TableCell>
-              <TableCell>{key.lastUsedAt === null ? t.notUsed : formatDate(key.lastUsedAt, language)}</TableCell>
-              <TableCell>
+              <TableCell data-label={t.colCreated}>{formatDate(key.createdAt, language)}</TableCell>
+              <TableCell data-label={t.colExpires}>{key.expiresAt === null ? t.never : formatDate(key.expiresAt, language)}</TableCell>
+              <TableCell data-label={t.colLastUsed}>{key.lastUsedAt === null ? t.notUsed : formatDate(key.lastUsedAt, language)}</TableCell>
+              <TableCell data-label={t.actions}>
                 {key.status !== 'revoked' && <div className="workspace-member-controls">
                   {key.kind === 'server' && key.status === 'active' && <Button variant="outline" size="touch"
                     onPress={() => { rotation.reset(); setRotateTarget(key); }}>

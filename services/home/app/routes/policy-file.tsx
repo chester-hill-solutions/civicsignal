@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type Ref } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent, type Ref } from 'react';
 import { validateFormData, validateFormDataWithFieldErrors } from '@chester-hill-solutions/validation';
 import { data, Link, redirect, useFetcher, useLocation, type FetcherWithComponents, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
@@ -59,7 +59,8 @@ const copy = {
     forbidden: 'Your role can read this file.',
     unavailable: 'Couldn’t save the note. Try again.', resubmit: 'Reload the file and try again.', former: 'Former user',
     brief: 'Prepare brief', watch: 'Followed provisions', gazette: 'Canada Gazette',
-    fileSections: 'File sections',
+    fileSections: 'File sections', jumpTo: 'Jump to section', jumpFeed: 'Feed', jumpHistory: 'History',
+    jumpEvidence: 'Evidence', jumpNotes: 'Team notes', jumpWatch: 'Watch setup', cancel: 'Cancel',
     linkedRecords: 'Linked records',
     noStructuralLinks: 'No structural link is recorded for this file.', addStructuralLink: 'Link a record',
     linkPromptHint: 'Choose a committee study, report or government response to connect directly to this file. Links are never inferred from watch terms.',
@@ -81,7 +82,8 @@ const copy = {
     forbidden: 'Votre rôle permet de consulter ce dossier.',
     unavailable: 'Impossible d’enregistrer la note. Réessayez.', resubmit: 'Rechargez le dossier et réessayez.', former: 'Ancien compte',
     brief: 'Préparer une note de breffage', watch: 'Dispositions suivies', gazette: 'Gazette du Canada',
-    fileSections: 'Sections du dossier',
+    fileSections: 'Sections du dossier', jumpTo: 'Aller à la section', jumpFeed: 'Fil', jumpHistory: 'Historique',
+    jumpEvidence: 'Preuves', jumpNotes: 'Notes de l’équipe', jumpWatch: 'Configuration de la veille', cancel: 'Annuler',
     linkedRecords: 'Documents liés',
     noStructuralLinks: 'Aucun lien structurel n’est consigné pour ce dossier.', addStructuralLink: 'Lier un document',
     linkPromptHint: 'Choisissez une étude de comité, un rapport ou une réponse du gouvernement à relier directement à ce dossier. Les liens ne sont jamais déduits des termes de veille.',
@@ -756,9 +758,21 @@ export function meta({ location }: Route.MetaArgs) {
   return [{ title: `${copy[languageFromParams(new URLSearchParams(location.search))].metaTitle} · CivicSignal` }];
 }
 
-function NoteForm({ language, operationId, destination, prefill, bodyRef, fetcher }: {
+function jumpToSection(event: MouseEvent<HTMLAnchorElement>, id: string) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = document.getElementById(id);
+  if (!target) return;
+  event.preventDefault();
+  target.scrollIntoView({ block: 'start' });
+  const heading = target.querySelector<HTMLElement>('h2, h3');
+  const focusTarget = heading ?? target;
+  focusTarget.tabIndex = -1;
+  focusTarget.focus({ preventScroll: true });
+}
+
+function NoteForm({ language, operationId, destination, prefill, bodyRef, fetcher, onCancel }: {
   language: Language; operationId: string; destination: string; prefill: NotePrefill | null; bodyRef: Ref<HTMLTextAreaElement>;
-  fetcher: FetcherWithComponents<NoteResult>;
+  fetcher: FetcherWithComponents<NoteResult>; onCancel: () => void;
 }) {
   const t = copy[language];
   const id = useId();
@@ -766,7 +780,16 @@ function NoteForm({ language, operationId, destination, prefill, bodyRef, fetche
   const fields = result && 'error' in result ? result.fields : undefined;
   const citationError = fields?.citation;
   const sourceError = fields?.sourceUrl;
-  return <fetcher.Form className="workspace-form" method="post" action={destination} aria-labelledby={`${id}-heading`}>
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const data = fetcher.data;
+    if (!data || !('error' in data) || data.error !== 'invalid' || !data.fields) return;
+    const field = data.fields.citation ? 'citation' : data.fields.sourceUrl ? 'sourceUrl' : null;
+    if (!field) return;
+    const frame = requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [fetcher.data]);
+  return <fetcher.Form ref={formRef} className="workspace-form" method="post" action={destination} aria-labelledby={`${id}-heading`}>
     <h3 id={`${id}-heading`}>{t.write}</h3>
     <input type="hidden" name="operationId" value={operationId} />
     <div className="workspace-note-fields" key={operationId}>
@@ -788,25 +811,28 @@ function NoteForm({ language, operationId, destination, prefill, bodyRef, fetche
         {sourceError && <p id={`${id}-url-error`} className="workspace-field-error">{sourceError}</p>}
       </div>
     </div>
-    <Button type="submit" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.saving}>{t.add}</Button>
-    <p role={result && 'error' in result ? 'alert' : 'status'}>{result && ('error' in result ? (result.error === 'invalid' ? t.invalid : t[result.error]) : t.saved)}</p>
+    <div className="workspace-note-actions">
+      <Button type="submit" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.saving}>{t.add}</Button>
+      <Button type="button" variant="outline" size="touch" isDisabled={fetcher.state !== 'idle'} onPress={onCancel}>{t.cancel}</Button>
+    </div>
+    {result && <p role={'error' in result ? 'alert' : 'status'}>{'error' in result ? (result.error === 'invalid' ? t.invalid : t[result.error]) : t.saved}</p>}
   </fetcher.Form>;
 }
 
 type PolicyFileData = Extract<Route.ComponentProps['loaderData'], { denied: null }>;
 
-function PolicyNotes({ language, notes, canWrite, open, onOpen, draft, bodyRef, fetcher, destination, time }: {
-  language: Language; notes: PolicyFileData['notes']; canWrite: boolean; open: boolean; onOpen: () => void;
+function PolicyNotes({ language, notes, canWrite, open, onOpen, onCancel, draft, bodyRef, triggerRef, fetcher, destination, time }: {
+  language: Language; notes: PolicyFileData['notes']; canWrite: boolean; open: boolean; onOpen: () => void; onCancel: () => void;
   draft: { operationId: string; prefill: NotePrefill | null }; bodyRef: Ref<HTMLTextAreaElement>;
-  fetcher: FetcherWithComponents<NoteResult>; destination: string; time: Intl.DateTimeFormat;
+  triggerRef: Ref<HTMLButtonElement>; fetcher: FetcherWithComponents<NoteResult>; destination: string; time: Intl.DateTimeFormat;
 }) {
   const t = copy[language];
-  return <section className="workspace-section policy-notes-section" aria-labelledby="policy-notes-title">
+  return <section id="policy-file-notes" className="workspace-section policy-notes-section" aria-labelledby="policy-notes-title">
     <h2 id="policy-notes-title">{t.notes}</h2>
     {canWrite && (open
       ? <NoteForm language={language} operationId={draft.operationId} destination={destination}
-        prefill={draft.prefill} bodyRef={bodyRef} fetcher={fetcher} />
-      : <button type="button" className="policy-note-trigger" onClick={onOpen}>{t.addNoteTrigger}</button>)}
+        prefill={draft.prefill} bodyRef={bodyRef} fetcher={fetcher} onCancel={onCancel} />
+      : <button ref={triggerRef} type="button" className="policy-note-trigger" onClick={onOpen}>{t.addNoteTrigger}</button>)}
     {!open && fetcher.data && 'outcome' in fetcher.data && <p role="status">{t.saved}</p>}
     {notes.length ? <ol className="workspace-list policy-notes">
       {notes.map(note => <li key={note.id}>
@@ -830,6 +856,8 @@ function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCr
   const [draft, setDraft] = useState<{ operationId: string; prefill: NotePrefill | null }>({ operationId, prefill: null });
   const [noteOpen, setNoteOpen] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const noteTriggerRef = useRef<HTMLButtonElement>(null);
+  const noteWasOpen = useRef(false);
   const noteResult = noteFetcher.data;
   // Reset only after this draft was saved, even if another action refreshed the file.
   if (noteFetcher.state === 'idle' && noteResult && 'outcome' in noteResult && noteResult.operationId === draft.operationId) {
@@ -857,6 +885,14 @@ function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCr
     window.addEventListener('civicsignal:note-focus', open);
     return () => window.removeEventListener('civicsignal:note-focus', open);
   }, []);
+  useEffect(() => {
+    if (noteWasOpen.current && !noteOpen) {
+      noteWasOpen.current = false;
+      const frame = requestAnimationFrame(() => noteTriggerRef.current?.focus({ preventScroll: true }));
+      return () => cancelAnimationFrame(frame);
+    }
+    noteWasOpen.current = noteOpen;
+  }, [noteOpen]);
   const finder = lookupAvailable ? <WorkspaceStatuteLookup language={language} destination={destination} onCite={cite}
     isSaved={(sourceId, sourceLanguage) => typedSources.some(source => source.source === 'statute'
       && source.sourceId === sourceId && source.language === sourceLanguage)} /> : undefined;
@@ -867,6 +903,13 @@ function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCr
       <p>{t.criteriaUnavailable}</p>
       <Link reloadDocument to={`${pathname}${search}`}>{t.resubmit}</Link>
     </section>}
+    {!criteriaEditMode && <nav className="policy-file-jump" aria-label={t.jumpTo}>
+      {feedEnabled && <a href="#policy-file-feed" onClick={event => jumpToSection(event, 'policy-file-feed')}>{t.jumpFeed}</a>}
+      <a href="#policy-file-history" onClick={event => jumpToSection(event, 'policy-file-history')}>{t.jumpHistory}</a>
+      <a href="#policy-file-evidence" onClick={event => jumpToSection(event, 'policy-file-evidence')}>{t.jumpEvidence}</a>
+      <a href="#policy-file-notes" onClick={event => jumpToSection(event, 'policy-file-notes')}>{t.jumpNotes}</a>
+      {workspace.canWritePolicy && <a href="#policy-file-watch-setup" onClick={event => jumpToSection(event, 'policy-file-watch-setup')}>{t.jumpWatch}</a>}
+    </nav>}
     {!criteriaEditMode && feedEnabled && <PolicyFileFeed feed={feed} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled}
       settingsHref={settingsHref} canWrite={workspace.canWritePolicy} canBrief={canBrief} briefReady={briefReady}
       criteria={{ question: feedCriteria?.question ?? '', termEn: feedCriteria?.termEn ?? '', termFr: feedCriteria?.termFr ?? '' }} />}
@@ -878,9 +921,10 @@ function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCr
         <PolicyFileEvidence language={language} evidence={typedSources} canFind={lookupAvailable} destination={destination}
           onCite={workspace.canWritePolicy ? cite : undefined} finder={finder} />
         <PolicyNotes language={language} notes={notes} canWrite={workspace.canWritePolicy} open={noteOpen}
-          onOpen={openNote} draft={draft} bodyRef={bodyRef} fetcher={noteFetcher} destination={destination} time={time} />
+          onOpen={openNote} onCancel={() => setNoteOpen(false)} draft={draft} bodyRef={bodyRef} triggerRef={noteTriggerRef}
+          fetcher={noteFetcher} destination={destination} time={time} />
       </div>
-      {workspace.canWritePolicy && <section className="workspace-section" aria-labelledby="policy-file-watch-setup-title">
+      {workspace.canWritePolicy && <section id="policy-file-watch-setup" className="workspace-section" aria-labelledby="policy-file-watch-setup-title">
         <h2 id="policy-file-watch-setup-title">{t.watchSetup}</h2>
         {fileCriteria ? <PolicyFileCriteriaSummary record={fileCriteria} fileId={file.id} language={language} />
           : setup ? <PolicySetupSummary draft={setup.draft} language={language}

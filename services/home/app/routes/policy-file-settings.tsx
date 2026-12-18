@@ -148,6 +148,8 @@ function PolicyFileStructuralLinks({ links, linksUnavailable = false, language, 
   const [linkOpen, setLinkOpen] = useState(false);
   const candidates = search.data?.state === 'ok' ? search.data.candidates ?? [] : [];
   const notice = structuralLinkNotice(change.data?.state, t);
+  const noticeIsError = change.data?.state === 'not-found' || change.data?.state === 'invalid'
+    || change.data?.state === 'unavailable';
   return <div className="policy-file-links">
     {links.length ? <ul className="workspace-list">
       {links.map(link => <li key={`${link.source}:${link.recordKey}`}>
@@ -180,7 +182,7 @@ function PolicyFileStructuralLinks({ links, linksUnavailable = false, language, 
         <Button type="submit" size="touch" pending={search.state !== 'idle'} pendingLabel={t.searching}>{t.search}</Button>
       </search.Form>
       {search.data?.state === 'invalid' && <p className="workspace-field-error" role="alert">{t.linkInvalid}</p>}
-      {search.data?.state === 'unavailable' && <p className="muted">{t.linkUnavailable}</p>}
+      {search.data?.state === 'unavailable' && <p className="muted" role="alert">{t.linkUnavailable}</p>}
       {search.data?.state === 'ok' && candidates.length === 0 && <p className="muted">{t.linkNoCandidates}</p>}
       {candidates.length > 0 && <ul className="workspace-list">
         {candidates.map(candidate => {
@@ -198,7 +200,7 @@ function PolicyFileStructuralLinks({ links, linksUnavailable = false, language, 
         })}
       </ul>}
     </details>}
-    {notice && <p role="status">{notice}</p>}
+    {notice && <p role={noticeIsError ? 'alert' : 'status'}>{notice}</p>}
   </div>;
 }
 

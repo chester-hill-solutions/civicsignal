@@ -217,11 +217,12 @@ function HistoryEvent({ event, matchObservations, matchObservationsTruncated, la
   const citation = safeCitation(event.sourceUrl);
   const eventLabel = historyEventKindLabel(event.eventKind, language) + ' · #' + event.position;
   return <li className={`policy-file-history-event${deepLinkTarget ? ' policy-file-history-event-target' : ''}`}
-    data-deep-link-target={deepLinkTarget ? 'true' : undefined}>
+    data-deep-link-target={deepLinkTarget ? 'true' : undefined} data-read={event.readAt ? 'true' : 'false'}>
     <article aria-labelledby={`policy-file-event-${event.position}`}>
       <header>
         <h3 id={`policy-file-event-${event.position}`} tabIndex={-1}>
           <span className="sr-only">{t.eventKind}: </span>{historyEventKindLabel(event.eventKind, language)}
+          <span className="policy-file-history-position">#{event.position}</span>
         </h3>
         <p className="muted">{t.noLegalEffect}</p>
         <p><strong>{event.readAt ? t.read : t.unread}</strong>
@@ -371,7 +372,7 @@ export function PolicyFileHistory({ page, cursor, state, language, focusEventPos
     return () => { cancelled = true; cancelAnimationFrame(outer); cancelAnimationFrame(inner); };
   }, [targetPosition, page?.snapshot.highWater, cursor?.afterPosition]);
 
-  return <section className="workspace-section policy-file-history" aria-labelledby="policy-file-history-title">
+  return <section id="policy-file-history" className="workspace-section policy-file-history" aria-labelledby="policy-file-history-title">
     <header>
       <h2 id="policy-file-history-title">{t.heading}</h2>
       <p className="muted">{t.previewBoundary}</p>
@@ -379,14 +380,17 @@ export function PolicyFileHistory({ page, cursor, state, language, focusEventPos
       {loadingEarlier && <p role="status" aria-live="polite">{t.loading}</p>}
     </header>
     {state !== 'ready' || !page
-      ? <div role="alert">{state === 'invalid-cursor' ? t.invalid : t.historyUnavailable}</div>
+      ? <div role="alert">
+        <p>{state === 'invalid-cursor' ? t.invalid : t.historyUnavailable}</p>
+        <p><Link to={refreshHref(location.pathname, location.search)} reloadDocument>{t.refresh}</Link></p>
+      </div>
       : page.events.length === 0 ? <Empty className="policy-file-history-empty">
         <EmptyHeader>
           <EmptyTitle>{t.noEvents}</EmptyTitle>
           <EmptyDescription>{t.emptyCaveat}</EmptyDescription>
         </EmptyHeader>
       </Empty> : <>
-        <ol aria-label={t.heading} className="policy-file-history-list">
+        <ol aria-label={t.heading} className="policy-file-history-list" aria-busy={loadingEarlier || undefined}>
           {page.events.map(event => <HistoryEvent key={event.eventId} event={event}
             matchObservations={matchesByEventPosition.get(event.position) ?? []}
             matchObservationsTruncated={truncatedMatchPositions.has(event.position)} language={language}

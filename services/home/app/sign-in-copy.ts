@@ -15,6 +15,8 @@ export interface SignInCopyInput {
   surface: SignInSurface;
   passwordAuth: boolean;
   staffDomain?: string | null;
+  /** Safe post-login target, used only to describe the next step in static copy. */
+  continueTo?: string | null;
 }
 
 /**
@@ -34,6 +36,8 @@ export interface SignInCopy {
   heading: string;
   lead: string;
   googleCta: string;
+  continueNotice: string | null;
+  passwordHeading: string | null;
   passwordLead: string | null;
   passwordCta: string | null;
   emailLabel: string;
@@ -72,6 +76,19 @@ function lead(french: boolean, surface: SignInSurface, domain: string | null): s
   return french ? 'Connectez-vous à CivicSignal pour continuer.' : 'Sign in to CivicSignal to continue.';
 }
 
+function continueNotice(french: boolean, continueTo: string | null | undefined): string | null {
+  const path = continueTo?.trim() ?? '';
+  if (/^\/accept-invite(?:[/?]|$)/u.test(path)) {
+    return french ? 'Après la connexion, vous reviendrez à votre invitation à un espace.'
+      : 'After signing in, you’ll return to your workspace invitation.';
+  }
+  if (/^\/procurement(?:[/?]|$)/u.test(path)) {
+    return french ? 'Après la connexion, vous reviendrez à votre demande de veille.'
+      : 'After signing in, you’ll return to your watch request.';
+  }
+  return null;
+}
+
 function passwordLead(french: boolean): string {
   return french
     ? 'Participants disposant d’un compte d’aperçu : connectez-vous avec l’e-mail et le mot de passe fournis par l’équipe CivicSignal.'
@@ -84,13 +101,15 @@ function participantPending(french: boolean, passwordAuth: boolean): string | nu
     : 'External participant sign-in is not available on this deployment yet.';
 }
 
-export function signInCopy({ french, surface, passwordAuth, staffDomain }: SignInCopyInput): SignInCopy {
+export function signInCopy({ french, surface, passwordAuth, staffDomain, continueTo }: SignInCopyInput): SignInCopy {
   const domain = staffDomain?.trim().toLowerCase() || null;
   return {
     metaTitle: metaTitle(french, surface),
     heading: heading(french, surface),
     lead: lead(french, surface, domain),
     googleCta: french ? 'Continuer avec Google' : 'Continue with Google',
+    continueNotice: continueNotice(french, continueTo),
+    passwordHeading: passwordAuth ? (french ? 'Compte d’aperçu' : 'Preview account') : null,
     passwordLead: passwordAuth ? passwordLead(french) : null,
     passwordCta: passwordAuth ? (french ? 'Se connecter avec l’e-mail' : 'Sign in with email') : null,
     emailLabel: french ? 'E-mail' : 'Email',

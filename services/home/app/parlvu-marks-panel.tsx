@@ -98,7 +98,9 @@ function SaveStatus({ save, workspaceId, t, statusRef }: {
   t: MarkSaveCopy;
   statusRef: RefObject<HTMLDivElement | null>;
 }) {
-  return <div ref={statusRef} tabIndex={-1} role="status" aria-live="polite"
+  return <div ref={statusRef} tabIndex={-1}
+    role={save.status === 'idle' ? undefined : 'status'}
+    aria-live={save.status === 'idle' ? undefined : 'polite'}
     className="parlvu-mark-save-status" data-state={save.status}>
     {save.status === 'saved' && <p>{t.saved(save.fileTitle || t.fileFallback)}</p>}
     {save.status === 'duplicate' && <p>
@@ -123,7 +125,7 @@ function SaveControls({ fetcher, fields, files, retry, t }: {
   t: MarkSaveCopy;
 }) {
   const pending = fetcher.state !== 'idle';
-  return <Suspense fallback={<span className="parlvu-mark-save-loading">{t.loadingFiles}</span>}>
+  return <Suspense fallback={<span className="parlvu-mark-save-loading" role="status">{t.loadingFiles}</span>}>
     <Await resolve={files}>
       {(options: PolicyFileOptions) => options.state === 'unavailable'
         ? <span className="parlvu-mark-save-error">{t.filesUnavailable}</span>
@@ -185,7 +187,7 @@ function ClipSaveForm({ fetcher, fields, files, targetAvailable, save, workspace
   const retry = save.status === 'failed' || save.status === 'uncertain';
   const pending = fetcher.state !== 'idle';
   return <>
-    <fetcher.Form method="post" className="parlvu-mark-save" onSubmit={onSubmit}>
+    <fetcher.Form method="post" className="parlvu-mark-save" aria-busy={pending || undefined} onSubmit={onSubmit}>
       <input type="hidden" name="intent" value="save-clip" />
       {fields !== null && Object.entries(fields).map(([name, value]) =>
         <input key={name} type="hidden" name={name} value={value} />)}
@@ -362,9 +364,9 @@ export function ParlvuMarkPanel({
         placeholder={t.notePlaceholder}
       />
     </label>
-    <p className="parlvu-mark-status" role="status" aria-live="polite" data-state={canSave ? 'ready' : 'incomplete'}>
-      {draft === null ? '' : canSave ? t.ready : t.incomplete}
-    </p>
+    {draft !== null && <p className="parlvu-mark-status" role="status" aria-live="polite" data-state={canSave ? 'ready' : 'incomplete'}>
+      {canSave ? t.ready : t.incomplete}
+    </p>}
     {canWrite
       ? <ClipSaveForm fetcher={fetcher} fields={fields} files={files} targetAvailable={target !== null}
           save={save} workspaceId={workspaceId} uiLanguage={uiLanguage} canCiteToBrief={canCiteToBrief}

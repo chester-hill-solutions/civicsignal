@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
-import { Await, data, Link } from 'react-router';
+import { Await, data, Link, useRevalidator } from 'react-router';
 import { createBriefAccess, type BriefAccess, type BriefActor } from '../../../../src/web/brief-access.server';
 import { createPolicyBriefs, type PolicyBriefSummary } from '../../../../src/web/policy-briefs.server';
 import { createSavedPolicyBriefs, type SavedPolicyBriefSummary } from '../../../../src/web/policy-saved-briefs.server';
 import { PolicyFileError } from '../../../../src/web/policy-files.server';
-import { buttonVariants } from '../../components/ui/button';
+import { Button, buttonVariants } from '../../components/ui/button';
 import { StatusBadge } from '../../components/ui/status-badge';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
@@ -100,6 +100,16 @@ export function meta({ location }: Route.MetaArgs) {
 
 const touchLink = 'inline-flex min-h-11 items-center underline underline-offset-4';
 
+function ListReadError({ message, retry }: { message: string; retry: string }) {
+  const revalidator = useRevalidator();
+  const busy = revalidator.state !== 'idle';
+  return <div className="workspace-notice" role="alert">
+    <p>{message}</p>
+    <Button type="button" size="touch" variant="outline" pending={busy}
+      onPress={() => revalidator.revalidate()}>{retry}</Button>
+  </div>;
+}
+
 export default function PolicySavedBriefs({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
   const t = savedBriefCopy[language];
@@ -115,9 +125,9 @@ export default function PolicySavedBriefs({ loaderData }: Route.ComponentProps) 
     <section className="workspace-section" aria-labelledby="authored-briefs-title">
       <h3 id="authored-briefs-title">{t.authored}</h3>
       <Suspense fallback={<p className="muted" aria-live="polite">{t.authoredLoading}</p>}>
-        <Await resolve={deferred.authored} errorElement={<p className="muted" role="alert">{t.authoredUnavailable}</p>}>
+        <Await resolve={deferred.authored} errorElement={<ListReadError message={t.authoredUnavailable} retry={t.retry} />}>
           {page => <>
-            {page.briefs.length ? <ul className="workspace-list policy-saved-brief-list">
+            {page.briefs.length ? <ul className="workspace-list policy-saved-brief-list" aria-labelledby="authored-briefs-title">
               {page.briefs.map(brief => <li key={brief.id}>
                 <Link to={localeHref(briefEditorHref(workspaceId, file.id, brief.id), language)}>{brief.title}</Link>
                 <p className="muted">
@@ -140,9 +150,9 @@ export default function PolicySavedBriefs({ loaderData }: Route.ComponentProps) 
     <section className="workspace-section" aria-labelledby="saved-snapshots-title">
       <h3 id="saved-snapshots-title">{t.snapshots}</h3>
       <Suspense fallback={<p className="muted" aria-live="polite">{t.snapshotsLoading}</p>}>
-        <Await resolve={deferred.snapshots} errorElement={<p className="muted" role="alert">{t.snapshotsUnavailable}</p>}>
+        <Await resolve={deferred.snapshots} errorElement={<ListReadError message={t.snapshotsUnavailable} retry={t.retry} />}>
           {page => <>
-            {page.briefs.length ? <ul className="workspace-list policy-saved-brief-list">
+            {page.briefs.length ? <ul className="workspace-list policy-saved-brief-list" aria-labelledby="saved-snapshots-title">
               {page.briefs.map(brief => <li key={brief.id}>
                 <Link to={localeHref(savedBriefHref(workspaceId, file.id, brief.id), language)}>{brief.firstLine || brief.title}</Link>
                 <p className="muted">{t.counts(brief.sourceCount, brief.noteCount)} ·{' '}

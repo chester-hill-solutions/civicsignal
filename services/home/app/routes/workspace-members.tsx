@@ -36,6 +36,8 @@ const copy = {
     inviteTitle: 'Invite a member', inviteEmail: 'Email to invite', invite: 'Create invitation', inviting: 'Creating…',
     inviteHint: 'They receive a one-time link. No account is created until they accept.',
     inviteLink: 'Invitation link', linkOnce: 'Copy this link now. It is shown only once.',
+    copyLink: 'Copy invitation link', linkCopied: 'Link copied.', linkCopyFailed: 'Select the link and copy it manually.',
+    membersList: 'Current members', roleHint: 'The role sets what this person can do in this workspace.',
     pending: 'Pending invitations', noPending: 'No pending invitations.',
     expires: (date: string) => `Expires ${date}`, resend: 'New link', resendHint: 'The previous link stops working.',
     cancelInvite: 'Cancel invitation', invited: 'Invitation created.', 'invite-resent': 'New link created.', 'invite-canceled': 'Invitation canceled.',
@@ -62,6 +64,8 @@ const copy = {
     inviteTitle: 'Inviter un membre', inviteEmail: 'Courriel à inviter', invite: 'Créer l’invitation', inviting: 'Création…',
     inviteHint: 'La personne reçoit un lien à usage unique. Aucun compte n’est créé avant son acceptation.',
     inviteLink: 'Lien d’invitation', linkOnce: 'Copiez ce lien maintenant. Il n’est affiché qu’une fois.',
+    copyLink: 'Copier le lien d’invitation', linkCopied: 'Lien copié.', linkCopyFailed: 'Sélectionnez le lien et copiez-le manuellement.',
+    membersList: 'Membres actuels', roleHint: 'Le rôle détermine ce que cette personne peut faire dans cet espace.',
     pending: 'Invitations en attente', noPending: 'Aucune invitation en attente.',
     expires: (date: string) => `Expire le ${date}`, resend: 'Nouveau lien', resendHint: 'L’ancien lien cessera de fonctionner.',
     cancelInvite: 'Annuler l’invitation', invited: 'Invitation créée.', 'invite-resent': 'Nouveau lien créé.', 'invite-canceled': 'Invitation annulée.',
@@ -237,7 +241,8 @@ function AddMemberForm({ roles, language, destination }: { roles: readonly RoleO
     <Input id={`${id}-email`} name="email" type="email" required maxLength={254} size="touch" aria-describedby={`${id}-hint`} />
     <p className="muted" id={`${id}-hint`}>{t.accountHint}</p>
     <label htmlFor={`${id}-role`}>{t.role}</label>
-    <NativeSelect id={`${id}-role`} name="role" defaultValue={roles.some((role: RoleOption) => role.id === 'member') ? 'member' : roles[0]?.id} size="touch"><RoleOptions roles={roles} language={language} /></NativeSelect>
+    <NativeSelect id={`${id}-role`} name="role" defaultValue={roles.some((role: RoleOption) => role.id === 'member') ? 'member' : roles[0]?.id} size="touch" aria-describedby={`${id}-role-hint`}><RoleOptions roles={roles} language={language} /></NativeSelect>
+    <p className="muted" id={`${id}-role-hint`}>{t.roleHint}</p>
     <Button type="submit" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.saving}>{t.add}</Button>
     <MembershipFeedback result={fetcher.data} language={language} />
   </fetcher.Form>;
@@ -245,9 +250,17 @@ function AddMemberForm({ roles, language, destination }: { roles: readonly RoleO
 
 function InviteLink({ link, language }: { link: string; language: Language }) {
   const t = copy[language];
+  const [notice, setNotice] = useState<'copied' | 'failed' | null>(null);
   return <div className="workspace-invite-link" role="status">
     <p>{t.linkOnce}</p>
     <Input readOnly value={link} aria-label={t.inviteLink} size="touch" onFocus={event => event.currentTarget.select()} />
+    <div className="workspace-member-controls">
+      <Button type="button" variant="outline" size="touch" onPress={async () => {
+        try { await navigator.clipboard.writeText(link); setNotice('copied'); }
+        catch { setNotice('failed'); }
+      }}>{t.copyLink}</Button>
+      {notice && <span className="muted">{notice === 'copied' ? t.linkCopied : t.linkCopyFailed}</span>}
+    </div>
   </div>;
 }
 
@@ -263,7 +276,8 @@ function InviteMemberForm({ roles, language, destination }: { roles: readonly Ro
     <Input id={`${id}-email`} name="email" type="email" required maxLength={254} size="touch" aria-describedby={`${id}-hint`} />
     <p className="muted" id={`${id}-hint`}>{t.inviteHint}</p>
     <label htmlFor={`${id}-role`}>{t.role}</label>
-    <NativeSelect id={`${id}-role`} name="role" defaultValue={roles.some((role: RoleOption) => role.id === 'member') ? 'member' : roles[0]?.id} size="touch"><RoleOptions roles={roles} language={language} /></NativeSelect>
+    <NativeSelect id={`${id}-role`} name="role" defaultValue={roles.some((role: RoleOption) => role.id === 'member') ? 'member' : roles[0]?.id} size="touch" aria-describedby={`${id}-role-hint`}><RoleOptions roles={roles} language={language} /></NativeSelect>
+    <p className="muted" id={`${id}-role-hint`}>{t.roleHint}</p>
     <Button type="submit" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.inviting}>{t.invite}</Button>
     <MembershipFeedback result={fetcher.data} language={language} />
     {link && <InviteLink link={link} language={language} />}
@@ -369,6 +383,7 @@ export default function WorkspaceMembers({ loaderData }: Route.ComponentProps) {
       <AddMemberForm roles={roles} language={language} destination={destination} />
       {passwordAuth && <InviteMemberForm roles={roles} language={language} destination={destination} />}
       <MembershipFeedback result={removed ? removal.data : undefined} language={language} />
+      <h2>{t.membersList}</h2>
       <ul className="workspace-list workspace-members">
         {members.map(member => <li key={member.membershipId}>
           <div><strong>{member.name}</strong><p className="muted">{member.email}</p></div>

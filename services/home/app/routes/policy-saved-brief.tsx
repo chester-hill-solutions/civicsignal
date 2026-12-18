@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { data, Link, useFetcher } from 'react-router';
 import { z } from 'zod';
 import { createPolicyBriefCorrections } from '../../../../src/web/policy-brief-corrections.server';
@@ -214,11 +214,30 @@ export function meta({ location }: Route.MetaArgs) {
   return [{ title: `${savedBriefCopy[languageFromParams(new URLSearchParams(location.search))].detail} · CivicSignal` }];
 }
 
+function shareRowMessage(t: (typeof savedBriefCopy)['en' | 'fr'], result: SavedBriefActionResult | null | undefined): string {
+  if (!result) return '';
+  switch (result.state) {
+    case 'revoked': return t.revokedFeedback;
+    case 'correction-updated': return t.correctionFeedback;
+    case 'forbidden': return t.manageForbidden;
+    case 'invalid': return t.invalid;
+    case 'unavailable': return t.unavailable;
+    default: return '';
+  }
+}
+
+function isShareRowFailure(result: SavedBriefActionResult | null | undefined): boolean {
+  return result?.state === 'invalid' || result?.state === 'forbidden' || result?.state === 'unavailable';
+}
+
 function ShareStatus({ share, language, now }: { share: PolicyBriefShareMetadata; language: 'en' | 'fr'; now: number }) {
   const t = savedBriefCopy[language];
   const status = share.revokedAt !== null ? t.revoked : share.expiresAt <= now ? t.expired : t.active;
+  const tone = share.revokedAt !== null ? 'danger' : share.expiresAt <= now ? 'muted' : 'ok';
+  const correctionTone = share.correctionState === 'correction-needed' ? 'warn' : share.correctionState === 'superseded' ? 'muted' : 'ok';
   return <>
-    <p><strong>{status}</strong> · {t.audienceLabel(share.audience)} · {t.correctionStates[share.correctionState]}</p>
+    <p><StatusBadge tone={tone}>{status}</StatusBadge> · {t.audienceLabel(share.audience)} ·{' '}
+      <StatusBadge tone={correctionTone}>{t.correctionStates[share.correctionState]}</StatusBadge></p>
     <p className="muted">{t.created} {formatSavedBriefTime(share.createdAt, language)} · {t.expires} {formatSavedBriefTime(share.expiresAt, language)}
       {share.correctionState === 'superseded' && share.supersededAt !== null &&
         <> · {t.supersededAt} {formatSavedBriefTime(share.supersededAt, language)}</>}</p>
@@ -235,6 +254,12 @@ function ShareLinkRow({ share, destination, language, canManage, now }: {
   const result = fetcher.data?.state === 'revoked' || fetcher.data?.state === 'correction-updated'
     ? fetcher.data.shareId === share.id ? fetcher.data : null
     : fetcher.data;
+  const resultMessage = shareRowMessage(t, result);
+  const resultFailed = isShareRowFailure(result);
+  const resultRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (resultMessage) resultRef.current?.focus();
+  }, [resultMessage, fetcher.data]);
   return <li>
     <ShareStatus share={share} language={language} now={now} />
     {canManage && status !== 'revoked' && <>
@@ -266,12 +291,7 @@ function ShareLinkRow({ share, destination, language, canManage, now }: {
         <Button type="submit" variant="destructive" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.revoke}>{t.revoke}</Button>
       </fetcher.Form>
     </>}
-    {result && <p role={'state' in result && (result.state === 'invalid' || result.state === 'forbidden' || result.state === 'unavailable') ? 'alert' : 'status'}>
-      {result.state === 'revoked' ? t.revokedFeedback
-        : result.state === 'correction-updated' ? t.correctionFeedback
-          : result.state === 'forbidden' ? t.publishForbidden
-            : result.state === 'invalid' ? t.invalid : result.state === 'unavailable' ? t.unavailable : ''}
-    </p>}
+    {resultMessage && <p ref={resultRef} tabIndex={-1} className="policy-brief-save-feedback" role={resultFailed ? 'alert' : 'status'}>{resultMessage}</p>}
   </li>;
 }
 
@@ -283,19 +303,22 @@ function IssuedShareLink({ issued, language, briefLanguage, announcement, origin
   const issuedPath = savedBriefSharePath(issued.token, briefLanguage);
   const issuedUrl = new URL(issuedPath, origin).href;
   const [copyResult, setCopyResult] = useState<boolean | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { containerRef.current?.focus(); }, []);
   async function copyIssuedLink() {
     try {
       await navigator.clipboard.writeText(issuedUrl);
       setCopyResult(true);
     } catch { setCopyResult(false); }
   }
-  return <div className="workspace-form">
+  return <div ref={containerRef} tabIndex={-1} className="workspace-form" role="region" aria-label={t.issuedLinkLabel}>
     <p role="status">{announcement} · {t.expires} {formatSavedBriefTime(issued.expiresAt, language)}</p>
-    <label htmlFor={`${id}-issued-link`}>{t.copyLink}</label>
+    <p className="muted">{t.deliveryNotice}</p>
+    <label htmlFor={`${id}-issued-link`}>{t.issuedLinkLabel}</label>
     <Input id={`${id}-issued-link`} type="url" readOnly value={issuedUrl}
       onFocus={event => event.currentTarget.select()} />
     <Button type="button" variant="outline" size="touch" onPress={copyIssuedLink}>{t.copyLink}</Button>
-    <p role="status">{copyResult === null ? '' : copyResult ? t.linkCopied : t.copyUnavailable}</p>
+    {copyResult !== null && <p role="status" className="policy-brief-save-feedback">{copyResult ? t.linkCopied : t.copyUnavailable}</p>}
   </div>;
 }
 
@@ -342,7 +365,7 @@ function BriefShareReplacement({ options, destination, briefLanguage, lifetimeDa
       <Button type="submit" size="touch" pending={reissue.state !== 'idle'} pendingLabel={t.pending}>{t.submit}</Button>
     </reissue.Form>}
     {issued && <IssuedShareLink key={issued.shareId} issued={issued} language={language} briefLanguage={briefLanguage} announcement={t.issued} origin={origin} />}
-    <p role="alert">{reissue.state === 'idle' && result && result.state !== 'reissued' ? t[result.state] : ''}</p>
+    {reissue.state === 'idle' && result && result.state !== 'reissued' && <p role="alert" className="policy-brief-save-feedback">{t[result.state]}</p>}
   </section>;
 }
 

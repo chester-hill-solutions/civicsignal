@@ -1,5 +1,6 @@
+import { useContext } from 'react';
 import { getIntParam, getStringParam } from '@chester-hill-solutions/search-params';
-import { data, Form, Link } from 'react-router';
+import { data, Form, isRouteErrorResponse, Link, useLocation, UNSAFE_DataRouterNavigationContext } from 'react-router';
 import { ExternalLink } from 'lucide-react';
 import { readWorkspaceSources, workspaceLibraryMaxPage, workspaceLibraryPageSize } from '../../../../src/web/workspace-library.server';
 import { Button } from '../../components/ui/button';
@@ -18,25 +19,35 @@ import { resolvedWorkspace, workspaceGate } from '../middleware.server';
 import type { Route } from './+types/workspace-sources';
 
 const maxQueryLength = 160;
-const copy = {
+export const copy = {
   en: {
     title: 'Sources', description: 'Look up a federal provision, then find the sources saved to your policy files.',
+    loading: 'Loading saved sources…', unavailableTitle: 'Sources unavailable',
+    loadError: 'Sources could not load. Your saved sources and policy files are unchanged. Try again.',
+    deniedTitle: 'Workspace unavailable', denied: 'This workspace or page is not available to your account.',
+    backToWorkspaces: 'Your workspaces', retry: 'Retry',
     lookup: 'Look up a provision', library: 'Saved sources',
     query: 'Citation, title or policy file', type: 'Source type', all: 'All types', search: 'Search', reset: 'Clear filters',
     provision: 'Federal provision', gazette: 'Canada Gazette', official: 'Official record',
     en: 'English source', fr: 'French source', saved: 'Saved', noResults: 'No saved sources match these filters.',
     empty: 'Open a policy file to find and save source evidence.', readEmpty: 'Your team hasn’t saved any sources yet.',
     emptyPage: 'There are no more saved sources on this page.', files: 'Browse policy files',
+    sourceType: 'Source type', sourceLanguage: 'Source language', savedOn: 'Saved',
     range: (start: number, end: number) => `Showing ${start}–${end}`,
   },
   fr: {
     title: 'Sources', description: 'Recherchez une disposition fédérale, puis retrouvez les sources enregistrées dans vos dossiers.',
+    loading: 'Chargement des sources enregistrées…', unavailableTitle: 'Sources indisponibles',
+    loadError: 'Les sources n’ont pas pu être chargées. Vos sources enregistrées et vos dossiers sont inchangés. Réessayez.',
+    deniedTitle: 'Espace de travail inaccessible', denied: 'Cet espace de travail ou cette page n’est pas accessible avec votre compte.',
+    backToWorkspaces: 'Vos espaces de travail', retry: 'Réessayer',
     lookup: 'Rechercher une disposition', library: 'Sources enregistrées',
     query: 'Référence, titre ou dossier', type: 'Type de source', all: 'Tous les types', search: 'Rechercher', reset: 'Effacer les filtres',
     provision: 'Disposition fédérale', gazette: 'Gazette du Canada', official: 'Document officiel',
     en: 'Source en anglais', fr: 'Source en français', saved: 'Enregistré', noResults: 'Aucune source enregistrée ne correspond à ces filtres.',
     empty: 'Ouvrez un dossier pour trouver et enregistrer des sources.', readEmpty: 'Votre équipe n’a enregistré aucune source pour le moment.',
     emptyPage: 'Cette page ne contient plus de sources enregistrées.', files: 'Parcourir les dossiers',
+    sourceType: 'Type de source', sourceLanguage: 'Langue de la source', savedOn: 'Enregistré',
     range: (start: number, end: number) => `Résultats ${start} à ${end}`,
   },
 };
@@ -103,17 +114,19 @@ function SourceList({ items, language, workspaceId }: {
   const t = copy[language];
   return <ul className="workspace-editorial-list">{items.map(source => {
     const fileHref = `${localeHref(policyFileHref(workspaceId, source.fileId), language)}${source.kind === 'provision' ? '#policy-evidence-title' : ''}`;
-    return <li className="workspace-editorial-row" key={JSON.stringify([source.kind, source.fileId, source.id, source.language])}>
-      <div>
+    return <li className="workspace-editorial-row workspace-source-row" key={JSON.stringify([source.kind, source.fileId, source.id, source.language])}>
+      <div className="workspace-source-row-body">
         <h2 className="workspace-editorial-title" lang={source.language}>{source.label}</h2>
-        <p className="workspace-editorial-meta">
-          {source.part ? `${t.gazette} ${source.part}` : t[source.kind]} · {t[source.language]} · {t.saved}{' '}
-          <time dateTime={new Date(source.savedAt).toISOString()}>{formatSavedBriefTime(source.savedAt, language)}</time>
-        </p>
+        <dl className="workspace-source-attribution">
+          <div><dt>{t.sourceType}</dt><dd>{source.part ? `${t.gazette} ${source.part}` : t[source.kind]}</dd></div>
+          <div><dt>{t.sourceLanguage}</dt><dd>{t[source.language]}</dd></div>
+          <div><dt>{t.savedOn}</dt><dd><time dateTime={new Date(source.savedAt).toISOString()}>{formatSavedBriefTime(source.savedAt, language)}</time></dd></div>
+        </dl>
         <p className="workspace-editorial-meta"><Link to={fileHref}>{source.fileTitle}</Link></p>
       </div>
       <div className="workspace-editorial-actions">
-        <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t.official} · ${source.label}`}>
+        <a className="workspace-source-official" href={source.sourceUrl} target="_blank" rel="noopener noreferrer"
+          aria-label={`${t.official} · ${source.label}`}>
           {t.official}<ExternalLink size={14} aria-hidden="true" />
         </a>
       </div>
@@ -127,15 +140,18 @@ export default function WorkspaceSources({ loaderData }: Route.ComponentProps) {
   const t = copy[language];
   const gate = workspaceSourceRecordsCopy[language];
   const path = workspaceSourcesHref(workspaceId);
+  const navigation = useContext(UNSAFE_DataRouterNavigationContext)?.navigation;
+  const loading = navigation?.state === 'loading' || navigation?.state === 'submitting';
   const unfiltered = !query && !kind;
   const emptyMessage = page > 1 ? t.emptyPage : unfiltered ? (canWritePolicy ? t.empty : t.readEmpty) : t.noResults;
-  return <section className="workspace-surface" aria-labelledby="workspace-sources-title">
+  return <section className="workspace-surface" aria-labelledby="workspace-sources-title" aria-busy={loading || undefined}>
     <header className="workspace-surface-header">
       <div>
         <h1 id="workspace-sources-title">{t.title}</h1>
         <p className="workspace-surface-description">{t.description}</p>
       </div>
     </header>
+    {loading && <p className="workspace-source-loading" role="status">{t.loading}</p>}
     <section className="workspace-surface-section workspace-source-lookup" aria-labelledby="workspace-lookup-title">
       <h2 id="workspace-lookup-title">{t.lookup}</h2>
       {canWritePolicy && lookupAvailable
@@ -155,5 +171,24 @@ export default function WorkspaceSources({ loaderData }: Route.ComponentProps) {
       {items.length > 0 && <SourceList items={items} language={language} workspaceId={workspaceId} />}
       <WorkspaceLibraryPagination path={path} language={language} page={page} hasNext={hasNext} filters={{ q: query || null, type: kind }} />
     </section>
+  </section>;
+}
+
+export function ErrorBoundary({ error }: { error: unknown }) {
+  const language = useAppLanguage();
+  const location = useLocation();
+  const t = copy[language];
+  const denied = isRouteErrorResponse(error) && [403, 404].includes(error.status);
+  if (denied) {
+    return <section className="workspace-surface workspace-surface-error" role="alert" aria-labelledby="workspace-sources-error-title">
+      <h1 id="workspace-sources-error-title">{t.deniedTitle}</h1>
+      <p>{t.denied}</p>
+      <Link to={localeHref('/workspaces', language)}>{t.backToWorkspaces}</Link>
+    </section>;
+  }
+  return <section className="workspace-surface workspace-surface-error" role="alert" aria-labelledby="workspace-sources-error-title">
+    <h1 id="workspace-sources-error-title">{t.unavailableTitle}</h1>
+    <p>{t.loadError}</p>
+    <a href={location.pathname + location.search}>{t.retry}</a>
   </section>;
 }

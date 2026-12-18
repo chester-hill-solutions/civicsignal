@@ -1,7 +1,7 @@
 import { normalizeEmail } from '@chester-hill-solutions/auth';
 import { mergeAuthSetCookieHeaders } from '@chester-hill-solutions/auth-d1';
 import { getOptionalStringParam } from '@chester-hill-solutions/search-params';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { data, Form, Link, useSearchParams } from 'react-router';
 import { consumeRateLimit, createAppAuth, rateLimitKey, rateLimitRetryAfter } from '../../../../src/web/auth.server';
 import {
@@ -10,12 +10,12 @@ import {
 } from '../../../../src/web/invitations.server';
 import { workspaceHref } from '../workspace-paths';
 import { appEnv } from '../env.server';
-import { Button } from '../../components/ui/button';
+import { Button, buttonVariants } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { CivicSignalShell, languageFromParams, localeHref } from '../root';
 import type { Route } from './+types/accept-invite';
 
-const copy = {
+export const copy = {
   en: {
     metaTitle: 'Workspace invitation · CivicSignal', heading: 'Workspace invitation',
     invitedTo: (workspace: string) => `You've been invited to ${workspace}.`,
@@ -25,7 +25,7 @@ const copy = {
     signInCta: 'Sign in', nameLabel: 'Your name', passwordLabel: 'Password',
     passwordHint: 'At least 8 characters.', signUpCta: 'Set password and join', joinCta: 'Join workspace',
     wrongEmail: (email: string) => `This invitation is for ${email}. Sign in with that address.`,
-    signOut: 'Sign out',
+    signOut: 'Sign out', backToSignIn: 'Back to sign in',
     expired: 'This invitation is no longer valid. Ask a workspace admin for a new one.',
     invalid: 'This invitation link is not valid. Ask a workspace admin for a new one.',
     consumed: 'This invitation was already used or canceled. Ask a workspace admin for a new one.',
@@ -33,6 +33,7 @@ const copy = {
     unverified: 'Verify your email address before accepting this invitation.',
     existing: 'An account already exists for this email. Sign in instead.',
     rateLimited: (minutes: number) => `Too many attempts. Try again in ${minutes} minutes.`,
+    unavailable: 'The invitation service is temporarily unavailable. Try again in a moment.',
     invalidName: 'Enter your name.', invalidPassword: 'Use a password of 8 to 128 characters.',
   },
   fr: {
@@ -44,7 +45,7 @@ const copy = {
     signInCta: 'Se connecter', nameLabel: 'Votre nom', passwordLabel: 'Mot de passe',
     passwordHint: 'Au moins 8 caractères.', signUpCta: 'Définir le mot de passe et joindre', joinCta: 'Joindre l’espace',
     wrongEmail: (email: string) => `Cette invitation est pour ${email}. Connectez-vous avec cette adresse.`,
-    signOut: 'Déconnexion',
+    signOut: 'Déconnexion', backToSignIn: 'Retour à la connexion',
     expired: 'Cette invitation n’est plus valide. Demandez-en une nouvelle à un administrateur de l’espace.',
     invalid: 'Ce lien d’invitation n’est pas valide. Demandez-en un nouveau à un administrateur de l’espace.',
     consumed: 'Cette invitation a déjà été utilisée ou annulée. Demandez-en une nouvelle à un administrateur de l’espace.',
@@ -52,6 +53,7 @@ const copy = {
     unverified: 'Vérifiez votre adresse courriel avant d’accepter cette invitation.',
     existing: 'Un compte existe déjà pour ce courriel. Connectez-vous plutôt.',
     rateLimited: (minutes: number) => `Trop de tentatives. Réessayez dans ${minutes} minutes.`,
+    unavailable: 'Le service des invitations est temporairement indisponible. Réessayez dans un instant.',
     invalidName: 'Saisissez votre nom.', invalidPassword: 'Utilisez un mot de passe de 8 à 128 caractères.',
   },
 };
@@ -163,20 +165,22 @@ export function meta({ location }: Route.MetaArgs) {
   ];
 }
 
-function ErrorNotice({ error, retryAfter, email, language }: {
+function ErrorNotice({ error, retryAfter, email, language, alertRef }: {
   error?: ActionError; retryAfter?: number; email: string; language: Language;
+  alertRef: RefObject<HTMLParagraphElement | null>;
 }) {
   if (!error) return null;
   const t = copy[language];
   const message = error === 'limited' ? t.rateLimited(Math.max(1, Math.ceil((retryAfter ?? 60) / 60)))
-    : error === 'unverified' ? t.unverified
-    : error === 'expired' ? t.expired
-      : error === 'wrong-email' ? t.wrongEmail(email)
-        : error === 'consumed' ? t.consumed
-          : error === 'existing-account' ? t.existing
-            : error === 'invalid-password' ? t.invalidPassword
-              : error === 'invalid-name' ? t.invalidName : t.invalid;
-  return <p role="alert">{message}</p>;
+    : error === 'unavailable' ? t.unavailable
+      : error === 'unverified' ? t.unverified
+        : error === 'expired' ? t.expired
+          : error === 'wrong-email' ? t.wrongEmail(email)
+            : error === 'consumed' ? t.consumed
+              : error === 'existing-account' ? t.existing
+                : error === 'invalid-password' ? t.invalidPassword
+                  : error === 'invalid-name' ? t.invalidName : t.invalid;
+  return <p className="auth-alert" role="alert" tabIndex={-1} ref={alertRef}>{message}</p>;
 }
 
 type BodyProps = {
@@ -196,22 +200,34 @@ function InvitationBody({ state, t, language, token, invitePath, invitation, sig
     <input type="hidden" name="token" value={token} />
     {children}
   </Form>;
+  const signInHref = localeHref(`/sign-in?continue=${encodeURIComponent(invitePath)}`, language);
+  const outlineLink = buttonVariants({ variant: 'outline', size: 'touch', className: 'whitespace-normal' });
+  const primaryLink = buttonVariants({ size: 'touch', className: 'whitespace-normal' });
   switch (state) {
-    case 'invalid': return <p>{t.invalid}</p>;
-    case 'expired': return <p>{t.expired}</p>;
-    case 'joined': return <>
+    case 'invalid': return <div className="auth-recovery">
+      <p>{t.invalid}</p>
+      <Link className={outlineLink} to={localeHref('/sign-in', language)}>{t.backToSignIn}</Link>
+    </div>;
+    case 'expired': return <div className="auth-recovery">
+      <p>{t.expired}</p>
+      <Link className={outlineLink} to={localeHref('/sign-in', language)}>{t.backToSignIn}</Link>
+    </div>;
+    case 'joined': return <div className="auth-recovery">
       <p>{t.joined}</p>
-      {workspaceId && <Link to={localeHref(workspaceHref(workspaceId), language)}>{t.openWorkspace}</Link>}
-    </>;
-    case 'wrong-email': return <>
+      {workspaceId && <Link className={primaryLink} to={localeHref(workspaceHref(workspaceId), language)}>{t.openWorkspace}</Link>}
+    </div>;
+    case 'wrong-email': return <div className="auth-recovery">
       <p>{t.wrongEmail(invitation?.email ?? signedInEmail ?? '')}</p>
       {form('sign-out', <Button type="submit" variant="outline" size="touch">{t.signOut}</Button>)}
-    </>;
-    case 'unverified': return <p>{t.unverified}</p>;
-    case 'signed-out': return <>
+    </div>;
+    case 'unverified': return <div className="auth-recovery">
+      <p>{t.unverified}</p>
+      {form('sign-out', <Button type="submit" variant="outline" size="touch">{t.signOut}</Button>)}
+    </div>;
+    case 'signed-out': return <div className="auth-recovery">
       <p>{t.signInLead}</p>
-      <Link to={`/sign-in?continue=${encodeURIComponent(invitePath)}`}>{t.signInCta}</Link>
-    </>;
+      <Link className={primaryLink} to={signInHref}>{t.signInCta}</Link>
+    </div>;
     case 'join': return form('redeem', <Button type="submit" size="touch">{t.joinCta}</Button>);
     case 'sign-up': return <>
       <p>{t.signUpLead}</p>
@@ -222,7 +238,7 @@ function InvitationBody({ state, t, language, token, invitePath, invitation, sig
         <p className="muted" id="password-hint">{t.passwordHint}</p>
         <Button type="submit" size="touch">{t.signUpCta}</Button>
       </>)}
-      <Link to={`/sign-in?continue=${encodeURIComponent(invitePath)}`}>{t.signInCta}</Link>
+      <p><Link className={outlineLink} to={signInHref}>{t.signInCta}</Link></p>
     </>;
   }
 }
@@ -236,12 +252,16 @@ export default function AcceptInvite({ loaderData, actionData }: Route.Component
   const error = (actionData as { error?: ActionError } | undefined)?.error;
   const retryAfter = (actionData as { retryAfter?: number } | undefined)?.retryAfter;
   const invitePath = `/accept-invite?token=${encodeURIComponent(token)}${language === 'fr' ? '&lang=fr' : ''}`;
+  const alertRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) alertRef.current?.focus();
+  }, [error, retryAfter]);
   return <CivicSignalShell>
     <section className="auth-panel" aria-labelledby="accept-invite-heading">
       <h1 id="accept-invite-heading">{t.heading}</h1>
       {invitation && <p>{t.invitedTo(invitation.workspaceName)}</p>}
       {invitation && <p className="muted">{t.inviteFor(invitation.email)}</p>}
-      <ErrorNotice error={error} retryAfter={retryAfter} email={invitation?.email ?? signedInEmail ?? ''} language={language} />
+      <ErrorNotice error={error} retryAfter={retryAfter} email={invitation?.email ?? signedInEmail ?? ''} language={language} alertRef={alertRef} />
       <InvitationBody state={state} t={t} language={language} token={token} invitePath={invitePath}
         invitation={invitation} signedInEmail={signedInEmail} workspaceId={workspaceId} />
     </section>

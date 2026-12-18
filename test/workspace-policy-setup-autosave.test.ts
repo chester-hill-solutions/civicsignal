@@ -100,7 +100,7 @@ describe('policy setup autosave copy and UI contract', () => {
     expect(routeSource).toContain('role="alert"');
     expect(routeSource).toContain('error === \'conflict\' && <Link to={resumeHref}>{t.openCurrent}</Link>');
     expect(routeSource).toContain('tabIndex={-1} ref={alertRef}');
-    expect(routeSource).toContain('{statusText && <p className="policy-setup-status" role="status">{statusText}</p>}');
+    expect(routeSource).toContain("{statusText && <p className=\"policy-setup-status\" role=\"status\" data-state={status === 'saved' ? 'saved' : 'saving'}>{statusText}</p>}");
     expect(routeSource).toContain('available={setup.autosaveAvailable}');
     expect(routeSource).toContain('!available && <p className="policy-setup-autosave-note">{t.autosaveOff}</p>');
     expect(routeSource).toContain('name="intent" value="review"');

@@ -47,6 +47,8 @@ const copy = {
     source: 'Source',
     viewSource: 'View source',
     scope: 'Scope',
+    navLabel: 'Procurement watch views',
+    contextLabel: 'Watch context',
     pursuitScope: 'Pursuit watch',
     organizationScope: 'Organization watch',
     baseline: 'Baseline',
@@ -63,6 +65,7 @@ const copy = {
       generic: 'Procurement could not be loaded. Try again. If it keeps failing, your saved watch may not be up to date.',
       retry: 'Try again',
       actions: 'Actions that should work',
+      watchHome: 'Procurement watch',
       alerts: 'In-app alerts',
       organization: 'Organization watch',
       brief: 'Create a cited brief',
@@ -107,6 +110,8 @@ const copy = {
     source: 'Source',
     viewSource: 'Voir la source',
     scope: 'Portée',
+    navLabel: 'Vues de la veille des approvisionnements',
+    contextLabel: 'Contexte de la veille',
     pursuitScope: 'Veille de poursuite',
     organizationScope: 'Veille de l’organisation',
     baseline: 'Base',
@@ -123,6 +128,7 @@ const copy = {
       generic: 'Les approvisionnements n’ont pas pu être chargés. Réessayez. Si l’échec persiste, votre veille enregistrée peut ne pas être à jour.',
       retry: 'Réessayer',
       actions: 'Actions qui devraient fonctionner',
+      watchHome: 'Veille des approvisionnements',
       alerts: 'Alertes dans l’application',
       organization: 'Veille de l’organisation',
       brief: 'Créer une note citée',
@@ -165,7 +171,8 @@ function WatchRow({ item, lang, t, canUnwatch, workspaceId, returnTo }: {
         {item.unread && <span className="proc-watch-new">{t.events.new}</span>}
       </div>
       <p className="proc-watch-action">{display.label}{' '}
-        <a className="proc-watch-source" href={item.citation.url ?? item.citation.receipt.sourceUrl} aria-label={t.viewSource}>{t.source} ↗</a>
+        <a className="proc-watch-source" href={item.citation.url ?? item.citation.receipt.sourceUrl}
+          aria-label={`${t.viewSource}: ${title}`}>{t.source} ↗</a>
       </p>
       <div className="proc-watch-rowactions">
         <a className="proc-watch-brief" href={briefHref} aria-label={t.addToBriefLabel(title)}>{t.addToBrief}</a>
@@ -261,16 +268,17 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
               description={emptyState === 'nothing-watched' ? t.nothingWatchedNote : undefined}
               action={<a className="proc-btn proc-btn--primary proc-watch-find-empty" href={catalogueHref}>{t.findChain}</a>} />
           </div>}
-        <nav className="proc-watch-nav" aria-label="Procurement watch views">
-          <a href={href('alerts')}>{t.alerts}</a>
-          <a href={href('organization')}>{t.organization}</a>
+        <nav className="proc-watch-nav" aria-label={t.navLabel}>
+          <a href={href('watch')} aria-current={currentView === 'watch' ? 'page' : undefined}>{t.pursuitScope}</a>
+          <a href={href('alerts')} aria-current={currentView === 'alerts' ? 'page' : undefined}>{t.alerts}</a>
+          <a href={href('organization')} aria-current={currentView === 'organization' ? 'page' : undefined}>{t.organization}</a>
           <a href={href('brief')}>{t.brief}</a>
           <a href={catalogueHref}>{t.findChain}</a>
           {backHref && <a href={backHref}>{t.back}</a>}
         </nav>
       </div>
 
-      <aside className="proc-watch-rail" aria-label="Watch context">
+      <aside className="proc-watch-rail" aria-label={t.contextLabel}>
         <div className="proc-watch-card proc-watch-card--first">
           <h2>{t.scope}</h2>
           <div className="proc-watch-item"><span className="proc-name">{scope === 'organization' ? t.organizationScope : t.pursuitScope}</span><span className="proc-state">{scope === 'organization' ? organizationLabel : `${view.watchedCount} ${t.watched}`}</span></div>
@@ -330,6 +338,7 @@ export function ProcurementStoreSurface({ state, lang, workspaceId, returnTo, re
     <div className="proc-store-actions">
       <h2>{t.actions}</h2>
       <ul className="proc-store-links">
+        <li><a href={href('watch')}>{t.watchHome}</a></li>
         <li><a href={href('alerts')}>{t.alerts}</a></li>
         <li><a href={href('organization')}>{t.organization}</a></li>
         <li><a href={href('brief')}>{t.brief}</a></li>

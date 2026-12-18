@@ -1,5 +1,6 @@
+import { useContext } from 'react';
 import { ExternalLink } from 'lucide-react';
-import { data, redirect, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { data, isRouteErrorResponse, Link, redirect, useLocation, UNSAFE_DataRouterNavigationContext, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyClips, type ClipExcerptInput } from '../../../../src/web/policy-clips.server';
 import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
@@ -44,6 +45,10 @@ export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('worksp
 export const copy = {
   en: {
     title: 'Live proceedings',
+    loading: 'Loading live proceedings…', unavailableTitle: 'Live proceedings unavailable',
+    loadError: 'Live proceedings could not load. The published schedule is unchanged. Try again.',
+    deniedTitle: 'Workspace unavailable', denied: 'This workspace or live view is not available to your account.',
+    backToWorkspaces: 'Your workspaces', retry: 'Retry',
     description: 'Follow a live House of Commons sitting or committee meeting. Playback opens in the official ParlVu player; the transcript is machine-generated and unofficial.',
     player: 'Official playback',
     openPlayer: 'Open the official ParlVu player',
@@ -65,6 +70,10 @@ export const copy = {
   },
   fr: {
     title: 'Séance en direct',
+    loading: 'Chargement de la séance en direct…', unavailableTitle: 'Séance en direct indisponible',
+    loadError: 'La séance en direct n’a pas pu être chargée. Le calendrier publié est inchangé. Réessayez.',
+    deniedTitle: 'Espace de travail inaccessible', denied: 'Cet espace de travail ou cette vue en direct n’est pas accessible avec votre compte.',
+    backToWorkspaces: 'Vos espaces de travail', retry: 'Réessayer',
     description: 'Suivez une séance de la Chambre des communes ou une réunion de comité en direct. La lecture s’ouvre dans le lecteur ParlVu officiel; la transcription est automatique et non officielle.',
     player: 'Lecture officielle',
     openPlayer: 'Ouvrir le lecteur ParlVu officiel',
@@ -87,6 +96,10 @@ export const copy = {
 };
 
 type Language = keyof typeof copy;
+
+function navigationIsLoading(navigation: { state?: string } | undefined): boolean {
+  return navigation?.state === 'loading' || navigation?.state === 'submitting';
+}
 
 interface LiveShellData {
   denied: ReturnType<typeof featureDenial>;
@@ -494,6 +507,8 @@ function LiveMarkMoment({ workspaceId, session, timelineStartMs, nowMs, language
 export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
   const t = copy[language];
+  const navigation = useContext(UNSAFE_DataRouterNavigationContext)?.navigation;
+  const loading = navigationIsLoading(navigation);
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={t.title} language={language} />;
   const session = loaderData.session;
   const transcriptSession: TranscriptSession = session === null
@@ -517,11 +532,12 @@ export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
     { key: 'date', label: t.date, value: date ?? t.notDiscovered },
     { key: 'status', label: t.status, value: stripState(session, language) },
   ] as const;
-  return <section className="workspace-surface" aria-labelledby="parlvu-live-title">
+  return <section className="workspace-surface" aria-labelledby="parlvu-live-title" aria-busy={loading || undefined}>
     <header className="workspace-surface-header"><div>
       <h1 id="parlvu-live-title">{t.title}</h1>
       <p className="workspace-surface-description">{t.description}</p>
     </div></header>
+    {loading && <p className="workspace-live-loading" role="status">{t.loading}</p>}
     {!isLive && <section className="workspace-live-offline" aria-labelledby="parlvu-offline-title">
       <h2 id="parlvu-offline-title">{t.offline}</h2>
       <p>{t.offlineBody}</p>
@@ -554,5 +570,24 @@ export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
         playerUrl={loaderData.playerUrl} session={transcriptSession}
         timelineStartMs={loaderData.timelineStartMs} nowMs={loaderData.nowMs} uiLanguage={language} />
     </section>
+  </section>;
+}
+
+export function ErrorBoundary({ error }: { error: unknown }) {
+  const language = useAppLanguage();
+  const location = useLocation();
+  const t = copy[language];
+  const denied = isRouteErrorResponse(error) && [403, 404].includes(error.status);
+  if (denied) {
+    return <section className="workspace-surface workspace-surface-error" role="alert" aria-labelledby="live-error-title">
+      <h1 id="live-error-title">{t.deniedTitle}</h1>
+      <p>{t.denied}</p>
+      <Link to={localeHref('/workspaces', language)}>{t.backToWorkspaces}</Link>
+    </section>;
+  }
+  return <section className="workspace-surface workspace-surface-error" role="alert" aria-labelledby="live-error-title">
+    <h1 id="live-error-title">{t.unavailableTitle}</h1>
+    <p>{t.loadError}</p>
+    <a href={location.pathname + location.search}>{t.retry}</a>
   </section>;
 }

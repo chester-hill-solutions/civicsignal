@@ -20,7 +20,7 @@ import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { savedBriefCopy } from '../saved-brief-copy';
 import { policyCriteriaEditHref, workspaceMonitoringCopy, workspaceOnboardingState,
-  liveOverviewCopy, liveNowSession, workspaceLiveHref } from '../workspace-copy';
+  workspaceSourceDateLabel, workspaceSourceLabel, liveOverviewCopy, liveNowSession, workspaceLiveHref } from '../workspace-copy';
 import { policyFileHref, policyGazetteHref, policySetupHref, policyWatchHref, savedBriefHref,
   workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-paths';
 import { WorkspaceOnboardingNotice } from '../workspace-onboarding';
@@ -72,6 +72,9 @@ const copy = {
     assignmentsBound: 'Shared assignment, backup, due date and resolution are temporarily unavailable. This inbox’s unread state is personal to you; no shared owner, backup or resolution is shown.',
     assignmentsShared: 'Shared assignment, backup, due date and resolution are available on each item below. They are shared with other readers and separate from your personal unread state.',
     published: 'Source-reported date',
+    fileLabel: 'File', sourceLabel: 'Source', languageLabel: 'Language', firstObserved: 'First observed',
+    unknownSource: 'Other source', unreadListLabel: 'Unread changes by policy file',
+    languages: { en: 'English', fr: 'French', unknown: 'Language unknown' },
     coverage: 'Coverage gaps', coverageLink: 'Open policy files',
     coverageSummary: (gaps: number, unchecked: number, unmonitored: number, unknown: number) => gaps + ' with failed, partial or incomplete configured coverage · ' + unchecked + ' configured, no successful check yet · ' + unmonitored + ' not monitored · ' + unknown + ' unknown',
     coveragePreviewBound: (shown: number, total: number, truncated: boolean) => 'Coverage counts below reflect ' + shown + ' of ' + total + ' readable files.' + (truncated ? ' Some lane or criteria data exceeded the bounded read, so affected coverage is marked unknown.' : ''),
@@ -136,6 +139,9 @@ const copy = {
     assignmentsBound: 'L’attribution partagée d’un responsable et d’un suppléant, l’échéance et la résolution sont temporairement indisponibles. L’état non lu de cette boîte de réception est personnel; aucun responsable, suppléant ni résultat partagé n’est affiché.',
     assignmentsShared: 'L’attribution partagée d’un responsable et d’un suppléant, l’échéance et la résolution sont disponibles pour chaque élément ci-dessous. Elles sont partagées avec les autres lecteurs et distinctes de votre état non lu personnel.',
     published: 'Date déclarée par la source',
+    fileLabel: 'Dossier', sourceLabel: 'Source', languageLabel: 'Langue', firstObserved: 'Première observation',
+    unknownSource: 'Autre source', unreadListLabel: 'Changements non lus par dossier',
+    languages: { en: 'Anglais', fr: 'Français', unknown: 'Langue inconnue' },
     coverage: 'Lacunes de couverture', coverageLink: 'Ouvrir les dossiers',
     coverageSummary: (gaps: number, unchecked: number, unmonitored: number, unknown: number) => gaps + ' avec couverture configurée échouée, partielle ou incomplète · ' + unchecked + ' configurés, aucune vérification réussie à ce jour · ' + unmonitored + ' non surveillés · ' + unknown + ' inconnus',
     coveragePreviewBound: (shown: number, total: number, truncated: boolean) => 'Les comptes de couverture ci-dessous portent sur ' + shown + ' des ' + total + ' dossiers consultables.' + (truncated ? ' Certaines données de sources ou de critères dépassent la lecture limitée; la couverture concernée est indiquée comme inconnue.' : ''),
@@ -520,18 +526,23 @@ function InboxItem({ item, workspaceId, language, workflowAvailable, canWrite, a
   const id = useId();
   const href = localeHref(policyFileHref(workspaceId, item.fileId), language) + '#policy-file-event-' + item.position;
   const eventLabel = historyEventKindLabel(item.eventKind, language) + ' · #' + item.position;
+  const sourceName = workspaceSourceLabel(item.source, language, t.unknownSource);
+  const date = item.sourceDate;
+  const visibleDate = date ? workspaceSourceDateLabel(date, language) : null;
   return <li className="workspace-editorial-row">
     <div>
       <h4 className="workspace-editorial-title">
         <Link to={href} aria-describedby={id}>{historyEventKindLabel(item.eventKind, language)}</Link>
       </h4>
-      <p className="workspace-editorial-meta" id={id}>
-        <span>{item.fileTitle}</span>{' · '}
-        <span>{item.source}</span>{' · '}
-        <span lang={item.language === 'unknown' ? undefined : item.language}>{item.language.toUpperCase()}</span>
-        {item.sourceDate && <>{' · '}{t.published}{' '}<time dateTime={item.sourceDate.value}>{item.sourceDate.value}</time></>}
-      </p>
-      <p className="workspace-editorial-meta">{t.unreadForYou}</p>
+      <p className="workspace-inbox-item-state"><StatusBadge tone="action">{t.unreadForYou}</StatusBadge></p>
+      <dl className="workspace-inbox-meta" id={id}>
+        <div><dt>{t.fileLabel}</dt><dd>{item.fileTitle}</dd></div>
+        <div><dt>{t.sourceLabel}</dt><dd>{sourceName}</dd></div>
+        <div><dt>{t.languageLabel}</dt><dd lang={item.language === 'unknown' ? undefined : item.language}>{t.languages[item.language]}</dd></div>
+        {date && visibleDate && <div><dt>{t.published}</dt><dd>{date.precision === 'year' ? visibleDate
+          : <time dateTime={date.value}>{visibleDate}</time>}</dd></div>}
+        <div><dt>{t.firstObserved}</dt><dd><time dateTime={item.firstObservedAt}>{inboxDate(item.firstObservedAt, language)}</time></dd></div>
+      </dl>
       <PolicyFileWorkflow language={language} available={workflowAvailable} state={item.workflow ?? null}
         fileId={item.fileId} eventId={item.eventId} position={item.position} eventLabel={eventLabel}
         canWrite={canWrite} assignableMembers={assignableMembers} destination={destination} />
@@ -555,13 +566,14 @@ function InboxFileGroup({ file, items, workspaceId, language, workflowAvailable,
     fileId = firstItem.fileId;
     fileTitle = firstItem.fileTitle;
   } else return null;
+  const headingId = useId();
   return <li className="workspace-editorial-row">
     <div>
-      <h3 className="workspace-editorial-title">
+      <h3 id={headingId} className="workspace-editorial-title">
         <Link to={localeHref(policyFileHref(workspaceId, fileId), language)}>{fileTitle}</Link>
       </h3>
-      <p className="workspace-editorial-meta">{file ? t.fileUnread(file.unreadCount) : t.fileCountUnavailable}</p>
-      {items.length ? <ul className="workspace-editorial-list" role="list">
+      <p className="workspace-editorial-meta workspace-inbox-file-count">{file ? t.fileUnread(file.unreadCount) : t.fileCountUnavailable}</p>
+      {items.length ? <ul className="workspace-editorial-list" role="list" aria-labelledby={headingId}>
         {items.map(item => <InboxItem key={item.eventId} item={item} workspaceId={workspaceId} language={language}
           workflowAvailable={workflowAvailable} canWrite={canWrite} assignableMembers={assignableMembers}
           destination={destination} />)}
@@ -584,8 +596,8 @@ function UnreadInbox({ inbox, workspaceId, language, canWrite, assignableMembers
   return <section className="workspace-surface-section workspace-home-watch" aria-labelledby="home-unread">
     <LinkedSectionHeader id="home-unread" title={t.unread}
       link={{ label: t.showAll, target: localeHref(workspaceFilesHref(workspaceId), language) }} />
-    <p className="workspace-watch-summary">{t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)}</p>
-    {files.length || previewOnlyFileIds.length ? <ul className="workspace-editorial-list" role="list">
+    <p className="workspace-watch-summary workspace-home-summary">{t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)}</p>
+    {files.length || previewOnlyFileIds.length ? <ul className="workspace-editorial-list" role="list" aria-label={t.unreadListLabel}>
       {files.map(file => <InboxFileGroup key={file.id} file={file} items={groups.get(file.id) ?? []}
         workspaceId={workspaceId} language={language} workflowAvailable={inbox.workflowAvailable}
         canWrite={canWrite} assignableMembers={assignableMembers} destination={destination} />)}
@@ -593,9 +605,9 @@ function UnreadInbox({ inbox, workspaceId, language, canWrite, assignableMembers
         workspaceId={workspaceId} language={language} workflowAvailable={inbox.workflowAvailable}
         canWrite={canWrite} assignableMembers={assignableMembers} destination={destination} />)}
     </ul> : <WorkspaceEmpty title={t.unreadEmpty} />}
-    {inbox.filesTruncated && <p className="workspace-editorial-meta">{t.filesPreviewBound(inbox.files.length, inbox.fileCount)}</p>}
-    {inbox.items.length > 0 && <p className="workspace-editorial-meta">{t.previewBound(inbox.items.length, inbox.limit, inbox.unreadTotal)}</p>}
-    <p className="workspace-editorial-meta">{inbox.workflowAvailable ? t.assignmentsShared : t.assignmentsBound}</p>
+    {inbox.filesTruncated && <p className="workspace-editorial-meta workspace-home-bound-note">{t.filesPreviewBound(inbox.files.length, inbox.fileCount)}</p>}
+    {inbox.items.length > 0 && <p className="workspace-editorial-meta workspace-home-bound-note">{t.previewBound(inbox.items.length, inbox.limit, inbox.unreadTotal)}</p>}
+    <p className={inbox.workflowAvailable ? 'workspace-editorial-meta' : 'workspace-editorial-meta workspace-home-bound-note'}>{inbox.workflowAvailable ? t.assignmentsShared : t.assignmentsBound}</p>
   </section>;
 }
 
@@ -663,11 +675,11 @@ function CoverageGaps({ inbox, workspaceId, language, canWrite }: {
   return <section className="workspace-surface-section workspace-home-watch" aria-labelledby="home-coverage">
     <LinkedSectionHeader id="home-coverage" title={t.coverage}
       link={{ label: t.coverageLink, target: localeHref(workspaceFilesHref(workspaceId), language) }} />
-    <p className="workspace-watch-summary">{t.coverageSummary(gapCount, notCheckedCount, notMonitoredCount, unknownCount)}</p>
-    {(inbox.filesTruncated || inbox.coverageTruncated) && <p className="workspace-editorial-meta">
+    <p className="workspace-watch-summary workspace-home-summary">{t.coverageSummary(gapCount, notCheckedCount, notMonitoredCount, unknownCount)}</p>
+    {(inbox.filesTruncated || inbox.coverageTruncated) && <p className="workspace-editorial-meta workspace-home-bound-note">
       {t.coveragePreviewBound(inbox.files.length, inbox.fileCount, inbox.coverageTruncated)}
     </p>}
-    <p className="workspace-editorial-meta">{t.coverageBoundary}</p>
+    <p className="workspace-editorial-meta workspace-home-boundary">{t.coverageBoundary}</p>
     {files.length ? <ul className="workspace-editorial-list" role="list">
       {files.map(file => <CoverageRow key={file.id} file={file} workspaceId={workspaceId} language={language} canWrite={canWrite} />)}
     </ul> : <WorkspaceEmpty title={inbox.fileCount === 0 ? t.coverageNoFiles

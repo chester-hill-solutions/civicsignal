@@ -15,6 +15,7 @@ import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from 
 import { localeHref, useAppLanguage } from '../root';
 import { workspaceHref, workspaceRolesCopy } from '../workspace-copy';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import '../pipeline-catalogue.css';
 import type { Route } from './+types/workspace-roles';
 
 // Role administration is a members-management surface, so it rides the existing
@@ -25,6 +26,13 @@ const copy = {
   en: {
     heading: 'Roles and capabilities', roles: 'Roles', role: 'Role', scope: 'Scope', version: 'Version',
     builtIn: 'Built-in', custom: 'This workspace', select: 'View capabilities', saving: 'Saving…',
+    membersLink: 'Back to members',
+    capabilities: {
+      'workspace.read': 'Read workspace content', 'workspace.policy.write': 'Edit policy files and notes',
+      'workspace.members.manage': 'Manage members', 'workspace.roles.manage': 'Manage roles and capabilities',
+      'workspace.brief.publish.internal': 'Share briefs with members', 'workspace.brief.publish.external': 'Publish briefs externally',
+      'workspace.items.assign': 'Assign and resolve items', 'workspace.owner': 'Workspace ownership',
+    },
     intro: 'Custom workspace roles grant only the capabilities a colleague needs. Built-in roles are fixed; custom roles belong to this workspace.',
     matrixTitle: (name: string) => `Capabilities for ${name}`,
     matrixEmpty: 'Choose a role to see its capabilities.', capability: 'Capability', allowed: 'Allowed',
@@ -49,6 +57,13 @@ const copy = {
   fr: {
     heading: 'Rôles et capacités', roles: 'Rôles', role: 'Rôle', scope: 'Portée', version: 'Version',
     builtIn: 'Intégré', custom: 'Cet espace', select: 'Voir les capacités', saving: 'Enregistrement…',
+    membersLink: 'Retour aux membres',
+    capabilities: {
+      'workspace.read': 'Lire le contenu de l’espace', 'workspace.policy.write': 'Modifier les dossiers et les notes',
+      'workspace.members.manage': 'Gérer les membres', 'workspace.roles.manage': 'Gérer les rôles et les capacités',
+      'workspace.brief.publish.internal': 'Partager des notes avec les membres', 'workspace.brief.publish.external': 'Publier des notes à l’externe',
+      'workspace.items.assign': 'Attribuer et résoudre les éléments', 'workspace.owner': 'Propriété de l’espace',
+    },
     intro: 'Les rôles personnalisés de l’espace accordent uniquement les capacités dont un collègue a besoin. Les rôles intégrés sont fixes; les rôles personnalisés appartiennent à cet espace.',
     matrixTitle: (name: string) => `Capacités de ${name}`,
     matrixEmpty: 'Choisissez un rôle pour afficher ses capacités.', capability: 'Capacité', allowed: 'Autorisée',
@@ -162,9 +177,15 @@ export function meta() { return [{ title: 'Roles · CivicSignal' }]; }
 
 function RoleFeedback({ result, language }: { result?: RolesResult; language: Language }) {
   const t = copy[language];
-  return <p className="workspace-feedback" role={result && 'error' in result ? 'alert' : 'status'}>
-    {result && ('error' in result ? t.errors[result.error] : t[result.outcome])}
+  if (!result) return null;
+  return <p className="workspace-feedback" role={'error' in result ? 'alert' : 'status'}>
+    {'error' in result ? t.errors[result.error] : t[result.outcome]}
   </p>;
+}
+
+function capabilityLabel(id: string, language: Language) {
+  const labels: Record<string, string> = copy[language].capabilities;
+  return labels[id] ?? id;
 }
 
 function roleLabel(role: RoleRow, language: Language) {
@@ -203,7 +224,7 @@ function CapabilityForm({ role, capability, grantable, language, destination }: 
       <input type="hidden" name="featureId" value={capability.id} />
       <input type="hidden" name="expectedVersion" value={role.version} />
       <div className="workspace-capability-toggle">
-        <label htmlFor={`${id}-allowed`}><code>{capability.id}</code></label>
+        <label htmlFor={`${id}-allowed`}><span>{capabilityLabel(capability.id, language)}</span> <code>{capability.id}</code></label>
         <input id={`${id}-allowed`} type="checkbox" name="allowed" value="true"
           defaultChecked={capability.allowed} disabled={locked} aria-describedby={`${id}-allowed-hint`} />
         <span className="sr-only" id={`${id}-allowed-hint`}>{t.allowed}</span>
@@ -224,7 +245,7 @@ function AuditTable({ audit, language }: { audit: AuditRow[]; language: Language
   return <div className="workspace-section">
     <h2>{t.auditTitle}</h2>
     <p className="muted">{t.auditHint}</p>
-    {audit.length ? <Table aria-label={t.auditTitle}>
+    {audit.length ? <Table data-control-table aria-label={t.auditTitle}>
       <TableHeader><TableRow>
         <TableHead scope="col">{t.columns.actor}</TableHead>
         <TableHead scope="col">{t.columns.action}</TableHead>
@@ -266,9 +287,10 @@ export default function WorkspaceRoles({ loaderData }: Route.ComponentProps) {
       <Link to={localeHref(workspacePath, language)}>{workspace.name}</Link>
       <h1 id="workspace-roles-title">{t.heading}</h1>
       <p className="muted">{t.intro}</p>
+      <p><Link to={localeHref(`${workspacePath}/members`, language)}>{t.membersLink}</Link></p>
     </header>
     <div className="workspace-section">
-      <Table aria-label={t.roles}>
+      <Table data-control-table aria-label={t.roles}>
         <TableHeader><TableRow>
           <TableHead scope="col">{t.role}</TableHead>
           <TableHead scope="col">{t.scope}</TableHead>

@@ -2,11 +2,12 @@ import { useId } from 'react';
 import { Link } from 'react-router';
 import type { WorkspaceInbox, WorkspaceInboxFile, WorkspaceInboxLane } from '../../../src/web/workspace-inbox.server';
 import { buttonVariants } from '../components/ui/button';
-import { Empty, EmptyDescription } from '../components/ui/empty';
+import { StatusBadge } from '../components/ui/status-badge';
+import { WorkspaceEmpty } from '../components/ui/workspace-empty';
 import { localeHref, type AppLanguage } from './language-path';
 import { historyEventKindLabel } from './policy-file-feed-copy';
-import { policyFileHref, policySetupHref, workspaceHref } from './workspace-copy';
-import { workspaceFeedCopy } from './workspace-feed-copy';
+import { policyFileHref, policySetupHref, workspaceFilesHref, workspaceHref,
+  workspaceSourceDateLabel, workspaceSourceLabel } from './workspace-copy';
 import { watchTime } from './watch-state-copy';
 
 export const workspaceDigestCopy = {
@@ -15,6 +16,8 @@ export const workspaceDigestCopy = {
     intro: 'Only eligible unread changes from stored source observations appear here. Changes kept only in history or added by backfill are excluded. Nothing is scheduled or sent.',
     previewBoundary: 'Preview only: no email, notification or scheduled digest is sent. Unread changes are personal to you, and opening this preview does not mark anything as read.',
     changes: 'Source changes', empty: 'No source changes qualify for this preview.',
+    emptyDetail: 'Nothing in stored observations qualifies for this preview yet. Opening the policy files shows their durable history and monitoring coverage.',
+    openFiles: 'Open policy files', unreadForYou: 'Unread for you',
     unavailable: 'Source changes are temporarily unavailable for this preview.',
     unavailableTitle: 'Digest preview unavailable',
     pageUnavailable: 'The digest preview could not load. Your saved files, briefs and watchlist are unchanged. Try again.',
@@ -43,6 +46,8 @@ export const workspaceDigestCopy = {
     intro: 'Seuls les changements non lus admissibles issus d’observations enregistrées figurent ici. Les changements conservés uniquement dans l’historique ou ajoutés rétroactivement sont exclus. Rien n’est planifié ni envoyé.',
     previewBoundary: 'Aperçu seulement : aucun courriel, avis ni récapitulatif planifié n’est envoyé. Les changements non lus sont personnels; ouvrir cet aperçu ne marque rien comme lu.',
     changes: 'Changements signalés par les sources', empty: 'Aucun changement signalé par les sources ne répond aux critères de cet aperçu.',
+    emptyDetail: 'Aucun élément des observations enregistrées ne répond encore aux critères de cet aperçu. Ouvrir les dossiers montre leur historique durable et leur couverture de surveillance.',
+    openFiles: 'Ouvrir les dossiers', unreadForYou: 'Non lu pour vous',
     unavailable: 'Les changements signalés par les sources sont temporairement indisponibles dans cet aperçu.',
     unavailableTitle: 'Aperçu du récapitulatif indisponible',
     pageUnavailable: 'L’aperçu du récapitulatif n’a pas pu être chargé. Vos dossiers, notes de breffage et liste de veille enregistrés sont inchangés. Réessayez.',
@@ -95,23 +100,6 @@ export function WorkspaceDigestLink({ workspaceId, language }: { workspaceId: st
     className={navigationClass}>{workspaceDigestCopy[language].open}</Link>;
 }
 
-function sourceLabel(source: string, language: AppLanguage, fallback: string) {
-  const labels = workspaceFeedCopy[language].sourceLabels as Record<string, string | undefined>;
-  return labels[source] ?? fallback;
-}
-
-function sourceDateLabel(date: NonNullable<DigestItem['sourceDate']>, language: AppLanguage) {
-  if (date.precision === 'year') return date.value;
-  if (date.precision === 'month' && /^\d{4}-\d{2}$/u.test(date.value)) {
-    const parsed = new Date(`${date.value}-01T00:00:00Z`);
-    if (!Number.isNaN(parsed.getTime())) {
-      return new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA',
-        { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(parsed);
-    }
-  }
-  return watchTime(date.value, language);
-}
-
 function SourceEdition({ edition, language }: { edition: DigestItem['language']; language: AppLanguage }) {
   const t = workspaceDigestCopy[language];
   return <>{t.edition}: {t.editions[edition]}</>;
@@ -125,20 +113,23 @@ function DigestEvent({ item, fileHref, language }: { item: DigestItem; fileHref:
   params.set('historyCursor', JSON.stringify(item.historyCursor));
   const historyHref = `${pathname}?${params}#policy-file-event-${item.position}`;
   const date = item.sourceDate;
-  const sourceName = sourceLabel(item.source, language, t.unknownSource);
-  const visibleDate = date ? sourceDateLabel(date, language) : null;
+  const sourceName = workspaceSourceLabel(item.source, language, t.unknownSource);
+  const visibleDate = date ? workspaceSourceDateLabel(date, language) : null;
   return <li className="workspace-editorial-row workspace-digest-event">
     <div className="min-w-0 break-words">
       <h4 className="workspace-editorial-title">
         <Link to={historyHref} aria-describedby={detailId}>{historyEventKindLabel(item.eventKind, language)}</Link>
       </h4>
-      <p className="workspace-editorial-meta" id={detailId}>
-        <span>{t.source}: {sourceName}</span>{' · '}<SourceEdition edition={item.language} language={language} />
-        {date && <>{' · '}{t.sourceDate}: {date.precision === 'year' ? visibleDate : <time dateTime={date.value}>{visibleDate}</time>}</>}
+      <p className="workspace-digest-item-state"><StatusBadge tone="action">{t.unreadForYou}</StatusBadge></p>
+      <p className="workspace-editorial-meta workspace-digest-meta-row" id={detailId}>
+        <span>{t.source}: {sourceName}</span>
+        <span><SourceEdition edition={item.language} language={language} /></span>
+        {date && <span>{t.sourceDate}: {date.precision === 'year' ? visibleDate : <time dateTime={date.value}>{visibleDate}</time>}</span>}
       </p>
-      <p className="workspace-editorial-meta">
-        {t.observed}: <time dateTime={item.firstObservedAt}>{watchTime(item.firstObservedAt, language)}</time>{' · '}
-        {t.sourceRecord}: {item.nativeId}{' · '}{t.revision}: <code>{item.revisionFingerprint}</code>
+      <p className="workspace-editorial-meta workspace-digest-meta-row">
+        <span>{t.observed}: <time dateTime={item.firstObservedAt}>{watchTime(item.firstObservedAt, language)}</time></span>
+        <span>{t.sourceRecord}: {item.nativeId}</span>
+        <span>{t.revision}: <code>{item.revisionFingerprint}</code></span>
       </p>
       <p className="workspace-editorial-meta workspace-digest-source">
         {item.sourceUrl ? <a href={item.sourceUrl} hrefLang={item.language === 'unknown' ? undefined : item.language}
@@ -153,7 +144,7 @@ function DigestEvent({ item, fileHref, language }: { item: DigestItem; fileHref:
 function LaneGap({ lane, language }: { lane: WorkspaceInboxLane; language: AppLanguage }) {
   const t = workspaceDigestCopy[language];
   return <li className="workspace-editorial-meta">
-    {sourceLabel(lane.source, language, t.unknownSource)} · <SourceEdition edition={lane.language} language={language} /> · {t.laneStates[lane.state]}
+    {workspaceSourceLabel(lane.source, language, t.unknownSource)} · <SourceEdition edition={lane.language} language={language} /> · {t.laneStates[lane.state]}
     {lane.knownGapCount > 0 && <> · {t.laneGaps(lane.knownGapCount)}</>}
   </li>;
 }
@@ -162,15 +153,16 @@ function DigestGroup({ group, fileHref, coverageFile, language }: {
   group: DigestPreview['groups'][number]; fileHref: string; coverageFile: CoverageFile | undefined; language: AppLanguage;
 }) {
   const t = workspaceDigestCopy[language];
-  const sources = [...new Set(group.items.map(item => sourceLabel(item.source, language, t.unknownSource)))].join(', ');
+  const groupLabelId = useId();
+  const sources = [...new Set(group.items.map(item => workspaceSourceLabel(item.source, language, t.unknownSource)))].join(', ');
   const coverageLabel = coverageFile ? t.fileStates[coverageFile.coverage.state] : t.coverageUnlisted;
   return <li className="workspace-editorial-row workspace-digest-group">
     <div className="min-w-0">
-      <h3 className="workspace-editorial-title"><Link to={fileHref}>{group.fileTitle}</Link></h3>
+      <h3 className="workspace-editorial-title"><Link id={groupLabelId} to={fileHref}>{group.fileTitle}</Link></h3>
       <p className="workspace-editorial-meta workspace-digest-group-meta">
         {t.groupSummary(group.items.length, sources)}{' · '}{t.coverageLabel}: {coverageLabel}
       </p>
-      <ul className="workspace-editorial-list" role="list">
+      <ul className="workspace-editorial-list" role="list" aria-labelledby={groupLabelId}>
         {group.items.map(item => <DigestEvent key={item.eventId} item={item} fileHref={fileHref} language={language} />)}
       </ul>
     </div>
@@ -193,8 +185,8 @@ function DigestCoverage({ coverage, limited, workspaceId, language }: {
     <p className="workspace-editorial-meta">{t.boundary}</p>
     {coverageLimited && <p className="workspace-editorial-meta">{t.coverageLimited}</p>}
     {coverage.filesTruncated && <p className="workspace-editorial-meta">{t.filesBound(coverage.files.length, coverage.fileCount)}</p>}
-    {!hasObservations && <p className="workspace-surface-empty">{t.noCoverage}</p>}
-    {hasObservations && !coverageLimited && filesWithGaps.length === 0 && <p className="workspace-surface-empty">{t.noGaps}</p>}
+    {!hasObservations && <p className="workspace-editorial-meta workspace-digest-coverage-note">{t.noCoverage}</p>}
+    {hasObservations && !coverageLimited && filesWithGaps.length === 0 && <p className="workspace-editorial-meta workspace-digest-coverage-note">{t.noGaps}</p>}
     {filesWithGaps.length > 0 && <ul className="workspace-editorial-list" role="list">
       {filesWithGaps.map(file => {
         const { state, lanes, missingLanguages } = file.coverage;
@@ -245,7 +237,8 @@ export function WorkspaceDigestPreview({ coverage, preview, workspaceId, languag
           return <DigestGroup key={group.fileId} group={group} fileHref={fileHref}
             coverageFile={coverageByFile.get(group.fileId)} language={language} />;
         })}
-      </ul> : ready ? <Empty><EmptyDescription>{t.empty}</EmptyDescription></Empty>
+      </ul> : ready ? <WorkspaceEmpty title={t.empty} description={t.emptyDetail}
+        action={<Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{t.openFiles}</Link>} />
         : <div className="workspace-home-panel-error workspace-digest-unavailable" role="alert">
           <p>{t.unavailable}</p>
           <a href={retryHref}>{t.retry}</a>

@@ -21,6 +21,16 @@ const copy = {
     title: 'Procurement',
     description: 'Browse federal procurement records. Every record is public; watching one needs an account.',
     records: 'Records',
+    showing: (from: number, to: number, total: number) => 'Showing ' + from + '–' + to + ' of ' + total,
+    clearFilters: 'Clear search and filters',
+    emptyCatalogue: 'No procurement records are published yet.',
+    emptyCatalogueNote: 'Records appear here once the federal catalogue has been materialised.',
+    noMatchesTitle: 'No records match these filters.',
+    noMatchesNote: 'Try a broader search, another organization, or clear the filters.',
+    noPageTitle: 'There are no records on this page.',
+    noPageNote: 'The catalogue has fewer pages than this. Return to the first page to keep browsing.',
+    firstPage: 'Back to page 1',
+    paginationLabel: 'Record pages',
     search: 'Search', searchPlaceholder: 'Title or solicitation number',
     organization: 'Organization', allOrganizations: 'All organizations',
     sort: 'Sort',
@@ -45,6 +55,16 @@ const copy = {
     title: 'Approvisionnement',
     description: 'Parcourez les dossiers d’approvisionnement fédéraux. Chaque dossier est public; le suivre exige un compte.',
     records: 'Dossiers',
+    showing: (from: number, to: number, total: number) => 'Affichage de ' + from + ' à ' + to + ' sur ' + total,
+    clearFilters: 'Effacer la recherche et les filtres',
+    emptyCatalogue: 'Aucun dossier d’approvisionnement n’est publié pour le moment.',
+    emptyCatalogueNote: 'Les dossiers apparaissent ici une fois le catalogue fédéral matérialisé.',
+    noMatchesTitle: 'Aucun dossier ne correspond à ces filtres.',
+    noMatchesNote: 'Essayez une recherche plus large, une autre organisation ou effacez les filtres.',
+    noPageTitle: 'Cette page ne contient aucun dossier.',
+    noPageNote: 'Le catalogue compte moins de pages que celle-ci. Revenez à la première page pour continuer.',
+    firstPage: 'Retour à la page 1',
+    paginationLabel: 'Pages des dossiers',
     search: 'Rechercher', searchPlaceholder: 'Titre ou numéro de sollicitation',
     organization: 'Organisation', allOrganizations: 'Toutes les organisations',
     sort: 'Trier',
@@ -139,13 +159,15 @@ function OrganizationFilterFallback({ lang, value }: { lang: 'en' | 'fr'; value:
   </div>;
 }
 
-function OrganizationFilterError({ lang, value }: { lang: 'en' | 'fr'; value: string | null }) {
+export function OrganizationFilterError({ lang, value, retryHref }: {
+  lang: 'en' | 'fr'; value: string | null; retryHref: string;
+}) {
   const t = copy[lang];
   return <div className="grid gap-1 text-sm" role="alert">
     <span>{t.organization}</span>
     <span>{t.organizationsUnavailable}</span>
     {value && <input type="hidden" name="organization" value={value} />}
-    <a href={value ? '/procurement?organization=' + encodeURIComponent(value) : '/procurement'}>{t.reload}</a>
+    <a className="inline-flex min-h-11 items-center underline underline-offset-4" href={retryHref}>{t.reload}</a>
   </div>;
 }
 
@@ -158,13 +180,83 @@ export function meta({ location }: Route.MetaArgs) {
   return [{ title: (french ? 'Approvisionnement' : 'Procurement') + ' · CivicSignal' }];
 }
 
-export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
-  const { lang, lookup, query, organization, sort, page, from, limit, total, nextOffset, items, deferred } = loaderData;
+export function ProcurementCatalogueResults({ lang, query, organization, sort, page, from, limit, total, nextOffset, items }: {
+  lang: 'en' | 'fr'; query: string; organization: string | null; sort: ProcurementChainSort;
+  page: number; from: string | null; limit: number; total: number; nextOffset: number | null; items: ChainListItem[];
+}) {
   const t = copy[lang];
   const labels = procurementLabels[lang];
   const stages = recordCopy[lang].stages;
   const state: FrontDoorState = { lang, query, organization, sort, page, from };
   const pageCount = Math.max(1, Math.ceil(total / limit));
+  const firstResult = items.length === 0 ? 0 : (page - 1) * limit + 1;
+  const lastResult = firstResult === 0 ? 0 : firstResult + items.length - 1;
+  const filtered = Boolean(query || organization);
+  const clearHref = frontDoorHref(state, { query: '', organization: null, page: 1 });
+  const pageEmpty = total > 0 && items.length === 0 && page > 1;
+  return <>
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+      <p className="workspace-editorial-meta" role="status" aria-live="polite">
+        {items.length > 0 ? t.showing(firstResult, lastResult, total) : t.results(total)}
+        {' · '}{t.pageOf(page, pageCount)}
+      </p>
+      {filtered && <a className="inline-flex min-h-11 items-center text-xs font-semibold" data-proc-clear-filters href={clearHref}>{t.clearFilters}</a>}
+    </div>
+
+    {items.length === 0
+      ? pageEmpty
+        ? <WorkspaceEmpty title={t.noPageTitle} description={t.noPageNote}
+            action={<a href={frontDoorHref(state, { page: 1 })}>{t.firstPage}</a>} />
+        : filtered
+          ? <WorkspaceEmpty title={t.noMatchesTitle} description={t.noMatchesNote}
+              action={<a href={clearHref}>{t.clearFilters}</a>} />
+          : <WorkspaceEmpty title={t.emptyCatalogue} description={t.emptyCatalogueNote} />
+      : <ul className="workspace-editorial-list">
+        {items.map(item => {
+          const closing = formatProcurementDateTime(item.closingAt, lang);
+          const changed = item.latestChange ? formatProcurementObserved(item.latestChange.changedAt, lang) : null;
+          const organizations = organizationNames(item, lang);
+          const verdict = item.actionVerdict;
+          const verdictTone = verdict.verdict === 'yes' ? 'bg-success'
+            : verdict.verdict === 'caution' ? 'bg-warning'
+              : verdict.verdict === 'no' ? 'bg-destructive' : 'bg-muted-foreground';
+          return <li className="workspace-editorial-row" key={item.chainId}>
+            <h3 className="workspace-editorial-title">
+              <a className="text-left" href={recordHref(lang, item.chainId, from)}>{item.title[lang] ?? item.title.en}</a>
+            </h3>
+            <p className="workspace-editorial-meta flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                <span className={`mt-px inline-block size-1.5 shrink-0 rounded-full ${verdictTone}`} aria-hidden="true" />
+                {verdict.label[lang] ?? verdict.label.en}
+              </span>
+              <span className="text-muted-foreground" aria-hidden="true">·</span>
+              {stages[item.stage]}
+              {closing && <><span className="text-muted-foreground" aria-hidden="true">·</span>{t.closing} {closing}</>}
+              {changed && <><span className="text-muted-foreground" aria-hidden="true">·</span>{t.changed} {changed}</>}
+              <span className="text-muted-foreground" aria-hidden="true">·</span>
+              {labels.states[item.coverageState]}
+            </p>
+            {organizations.length > 0 && <p className="workspace-editorial-meta">{organizations.join(' · ')}</p>}
+            <p className="workspace-editorial-meta">
+              {item.editionCount} {t.editions}
+              {' · '}{item.changeCount} {t.changes}
+            </p>
+          </li>;
+        })}
+      </ul>}
+
+    {(page > 1 || nextOffset !== null || page > pageCount) && <nav className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1" aria-label={t.paginationLabel}>
+      {page > pageCount && <a className="inline-flex min-h-11 items-center text-sm font-semibold" href={frontDoorHref(state, { page: 1 })}>← {t.firstPage}</a>}
+      {page > 1 && <a className="inline-flex min-h-11 items-center text-sm font-semibold" rel="prev" href={frontDoorHref(state, { page: page - 1 })}>← {t.previous}</a>}
+      {nextOffset !== null && <a className="inline-flex min-h-11 items-center text-sm font-semibold" rel="next" href={frontDoorHref(state, { page: page + 1 })}>{t.next} →</a>}
+    </nav>}
+  </>;
+}
+
+export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
+  const { lang, lookup, query, organization, sort, page, from, limit, total, nextOffset, items, deferred } = loaderData;
+  const t = copy[lang];
+  const state: FrontDoorState = { lang, query, organization, sort, page, from };
   return <CivicSignalShell>
     <div className="workspace-surface">
       <header className="workspace-surface-header">
@@ -201,7 +293,7 @@ export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
               <Input id="q" name="q" type="search" defaultValue={query} placeholder={t.searchPlaceholder} size="touch" />
             </label>
             <Suspense fallback={<OrganizationFilterFallback lang={lang} value={organization} />}>
-              <Await resolve={deferred.organizations} errorElement={<OrganizationFilterError lang={lang} value={organization} />}>
+              <Await resolve={deferred.organizations} errorElement={<OrganizationFilterError lang={lang} value={organization} retryHref={frontDoorHref(state, { page: 1 })} />}>
                 {(organizations) => <OrganizationFilterField lang={lang} value={organization} organizations={organizations} />}
               </Await>
             </Suspense>
@@ -216,40 +308,8 @@ export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
           </div>
         </form>
 
-        <p className="workspace-editorial-meta" aria-live="polite">
-          {t.results(total)} · {t.pageOf(page, pageCount)}
-        </p>
-
-        {items.length === 0
-          ? <WorkspaceEmpty title={t.empty} />
-          : <ul className="workspace-editorial-list">
-            {items.map(item => {
-              const closing = formatProcurementDateTime(item.closingAt, lang);
-              const changed = item.latestChange ? formatProcurementObserved(item.latestChange.changedAt, lang) : null;
-              const organizations = organizationNames(item, lang);
-              return <li className="workspace-editorial-row" key={item.chainId}>
-                <h3 className="workspace-editorial-title">
-                  <a href={recordHref(lang, item.chainId, from)}>{item.title[lang] ?? item.title.en}</a>
-                </h3>
-                <p className="workspace-editorial-meta">
-                  {stages[item.stage]}
-                  {closing && <>{' · '}{t.closing} {closing}</>}
-                  {changed && <>{' · '}{t.changed} {changed}</>}
-                  {' · '}{labels.states[item.coverageState]}
-                </p>
-                {organizations.length > 0 && <p className="workspace-editorial-meta">{organizations.join(' · ')}</p>}
-                <p className="workspace-editorial-meta">
-                  {item.editionCount} {t.editions}
-                  {' · '}{item.changeCount} {t.changes}
-                </p>
-              </li>;
-            })}
-          </ul>}
-
-        {(page > 1 || nextOffset !== null) && <nav className="flex flex-wrap gap-4" aria-label={t.records}>
-          {page > 1 && <a href={frontDoorHref(state, { page: page - 1 })}>{t.previous}</a>}
-          {nextOffset !== null && <a href={frontDoorHref(state, { page: page + 1 })}>{t.next}</a>}
-        </nav>}
+        <ProcurementCatalogueResults lang={lang} query={query} organization={organization} sort={sort}
+          page={page} from={from} limit={limit} total={total} nextOffset={nextOffset} items={items} />
       </section>
     </div>
   </CivicSignalShell>;

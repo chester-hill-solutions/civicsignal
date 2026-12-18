@@ -5,12 +5,37 @@
 .parlvu-transcript {
   display: grid;
   gap: .75rem;
+  min-inline-size: 0;
   margin-block-start: 1.5rem;
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: .5rem;
   background: var(--card);
   color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.parlvu-public-surface {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.parlvu-public-surface .workspace-surface-header h1,
+.parlvu-public-surface .workspace-transcript-meta dd {
+  overflow-wrap: anywhere;
+}
+
+.parlvu-public-surface .workspace-transcript-meta > div {
+  min-inline-size: 0;
+}
+
+.parlvu-public-surface .workspace-section > a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 
 .parlvu-transcript-header {
@@ -25,11 +50,11 @@
 .parlvu-transcript-caveat { margin: .2rem 0 0; color: var(--muted-foreground); font-size: 12px; }
 .parlvu-transcript-note { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 
-.parlvu-language-toggle { display: inline-flex; gap: .25rem; }
+.parlvu-language-toggle { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
 .parlvu-language-option {
   display: inline-flex;
   align-items: center;
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   padding: .3rem .7rem;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -48,6 +73,8 @@
 .parlvu-segment-time:focus-visible,
 .parlvu-follow-button:focus-visible,
 .parlvu-announce-button:focus-visible,
+.parlvu-skip:focus-visible,
+.parlvu-downloads a:focus-visible,
 .parlvu-transcript-scroll:focus-visible,
 .parlvu-official a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
@@ -112,7 +139,14 @@
 }
 
 .parlvu-transcript-window { display: grid; gap: .5rem; }
-.parlvu-skip { justify-self: start; font-size: 13px; color: var(--primary); }
+.parlvu-skip {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: 2.75rem;
+  font-size: 13px;
+  color: var(--primary);
+}
 .parlvu-transcript-end { margin: 0; color: var(--muted-foreground); font-size: 12px; }
 .parlvu-earlier-error { margin: 0; color: var(--ui-warning-text); font-size: 13px; }
 .parlvu-track-notice {
@@ -125,7 +159,13 @@
   line-height: 1.45;
 }
 .parlvu-downloads { margin: 0; color: var(--muted-foreground); font-size: 13px; }
-.parlvu-downloads a { color: var(--primary); }
+.parlvu-downloads a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: .15rem;
+  color: var(--primary);
+}
 .parlvu-earlier-button {
   justify-self: start;
   min-height: 2.75rem;
@@ -175,7 +215,7 @@
   text-decoration: none;
 }
 .parlvu-segment-time[aria-disabled='true'] { color: var(--muted-foreground); cursor: default; }
-.parlvu-segment p { margin: .3rem 0; line-height: 1.5; }
+.parlvu-segment p { margin: .3rem 0; line-height: 1.5; overflow-wrap: anywhere; }
 
 .parlvu-transcript-empty {
   display: grid;
@@ -192,6 +232,36 @@
 
 @media (max-width: 40rem) {
   .parlvu-segment { grid-template-columns: 3.9rem minmax(0, 1fr); }
+}
+
+@media (max-width: 22rem) {
+  .parlvu-transcript { padding: .7rem; }
+  .parlvu-segment {
+    grid-template-columns: 3.4rem minmax(0, 1fr);
+    gap: .4rem;
+    padding: .5rem .55rem;
+  }
+}
+
+.policy-clip-excerpt-note {
+  margin: .5rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.policy-clip-actions {
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+.policy-clip-actions > a,
+.policy-clip-actions button,
+.policy-clip-actions [data-slot='button'] {
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  white-space: normal;
 }
 
 .parlvu-coverage {

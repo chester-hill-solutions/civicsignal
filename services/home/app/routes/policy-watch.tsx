@@ -1,6 +1,6 @@
-import { useId } from 'react';
+import { useContext, useId } from 'react';
 import { validateFormData } from '@chester-hill-solutions/validation';
-import { data, useFetcher } from 'react-router';
+import { data, isRouteErrorResponse, Link, useFetcher, useLocation, UNSAFE_DataRouterNavigationContext } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
 import { publicationPredatesWatchWindow, sameWatchScope, watchCheckForm, watchCheckLimit, watchPeriods, watchWindow,
@@ -14,7 +14,7 @@ import { policyFileTabLabels } from '../policy-file-copy';
 import { WatchResultText } from '../watch-presentation';
 import { watchTime } from '../watch-state-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyWatchHref } from '../workspace-paths';
+import { policyFileHref, policyWatchHref } from '../workspace-paths';
 import { workspaceStatuteRequest, type WorkspaceRetrievalFailure } from '../workspace-statute.server';
 import { checkWatchedProvision } from '../workspace-watch.server';
 import { readWorkspaceForm, workspaceReadError } from '../workspace.server';
@@ -22,9 +22,13 @@ import type { Route } from './+types/policy-watch';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.provision_watch')];
 
-const copy = {
+export const copy = {
   en: {
     title: policyFileTabLabels.en.watch, empty: 'No followed provisions yet.', start: 'Follow a provision from Saved evidence in the policy file.',
+    loading: 'Loading followed provisions…', unavailableTitle: 'Followed provisions unavailable',
+    loadError: 'Followed provisions could not load. Your watches and saved checks are unchanged. Try again.',
+    deniedTitle: 'Workspace unavailable', denied: 'This policy file watch view is not available to your account.',
+    backToWorkspaces: 'Your workspaces', retry: 'Retry', openEvidence: 'Open saved evidence',
     checkHeading: 'Review recorded changes', provision: 'Provision', period: 'Period', periods: { '1': 'Past 1 day', '7': 'Past 7 days', '30': 'Past 30 days' },
     charge: 'A successful check uses one workspace retrieval unit, including when results are empty or partial.',
     check: 'Check for changes', checking: 'Checking…', complete: 'Check completed.', partial: 'The check returned a partial result.',
@@ -40,6 +44,10 @@ const copy = {
   },
   fr: {
     title: policyFileTabLabels.fr.watch, empty: 'Aucune disposition suivie pour le moment.', start: 'Suivez une disposition dans les sources enregistrées du dossier.',
+    loading: 'Chargement des dispositions suivies…', unavailableTitle: 'Dispositions suivies indisponibles',
+    loadError: 'Les dispositions suivies n’ont pas pu être chargées. Vos veilles et vérifications enregistrées sont inchangées. Réessayez.',
+    deniedTitle: 'Espace de travail inaccessible', denied: 'Cette vue de veille du dossier n’est pas accessible avec votre compte.',
+    backToWorkspaces: 'Vos espaces de travail', retry: 'Réessayer', openEvidence: 'Ouvrir les sources enregistrées',
     checkHeading: 'Consulter les changements enregistrés', provision: 'Disposition', period: 'Période', periods: { '1': 'Dernier jour', '7': '7 derniers jours', '30': '30 derniers jours' },
     charge: 'Une vérification réussie utilise une unité de consultation, même si les résultats sont vides ou partiels.',
     check: 'Vérifier les changements', checking: 'Vérification…', complete: 'Vérification terminée.', partial: 'La vérification a produit un résultat partiel.',
@@ -138,10 +146,11 @@ function WatchForm({ language, watches, destination }: { language: Language; wat
   const result = busy ? undefined : fetcher.data;
   const partial = result?.state === 'partial' ? result.check : null;
   const partialWatch = partial && watches.find(watch => sameWatchScope(partial.scope, watch));
+  const alert = result && ['invalid', 'quota', 'uncertain', 'unavailable', 'inactive'].includes(result.state);
   return <section className="workspace-section" aria-labelledby={`${id}-title`}>
     <h3 id={`${id}-title`}>{t.checkHeading}</h3>
     <fetcher.Form method="post" action={destination} className="workspace-form" aria-labelledby={`${id}-title`}
-      onSubmit={event => { if (busy) event.preventDefault(); }}>
+      aria-busy={busy || undefined} onSubmit={event => { if (busy) event.preventDefault(); }}>
       <label htmlFor={`${id}-provision`}>{t.provision}</label>
       <NativeSelect id={`${id}-provision`} name="watchId" size="touch" required>
         {watches.map(watch => <option key={watch.id} value={watch.id} lang={watch.language}>{watch.citation}</option>)}
@@ -153,7 +162,7 @@ function WatchForm({ language, watches, destination }: { language: Language; wat
       <p className="muted">{t.charge}</p>
       <Button type="submit" size="touch" aria-disabled={busy || undefined}>{busy ? t.checking : t.check}</Button>
     </fetcher.Form>
-    {result && <p role="status">{t[result.state]}{result.state === 'uncertain' && <>
+    {result && <p role={alert ? 'alert' : 'status'}>{t[result.state]}{result.state === 'uncertain' && <>
       {result.operationId && <> {t.operation} <code>{result.operationId}</code></>}
       {result.month && <> · {t.month} <code>{result.month}</code></>}
     </>}</p>}
@@ -170,8 +179,12 @@ export default function PolicyWatch({ loaderData }: Route.ComponentProps) {
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} level="h2" />;
   const { workspace, file, watches, canCheck } = loaderData;
   const t = copy[language];
+  const navigation = useContext(UNSAFE_DataRouterNavigationContext)?.navigation;
+  const loading = navigation?.state === 'loading' || navigation?.state === 'submitting';
+  const evidenceHref = `${localeHref(policyFileHref(workspace.id, file.id), language)}#policy-evidence-title`;
   return <>
     <h2 id="watch-title" className="policy-file-page-title">{t.title}</h2>
+    {loading && <p className="muted" role="status">{t.loading}</p>}
     {watches.length ? <div className="watch-grid" data-checker={canCheck || undefined}>
       {canCheck && <WatchForm language={language} watches={watches} destination={localeHref(policyWatchHref(workspace.id, file.id), language)} />}
       <section className="workspace-section" aria-labelledby="watch-results-title">
@@ -182,6 +195,27 @@ export default function PolicyWatch({ loaderData }: Route.ComponentProps) {
           {watch.lastCheck ? <ChangeCheck check={watch.lastCheck} language={language} /> : <WatchResultText state="never" language={language} className="muted" />}
         </article>)}
       </section>
-    </div> : <div className="workspace-section"><p>{t.empty}</p>{workspace.canWritePolicy && <p className="muted">{t.start}</p>}</div>}
+    </div> : <div className="workspace-section"><p>{t.empty}</p>
+      {workspace.canWritePolicy && <p className="muted">{t.start} <Link to={evidenceHref}>{t.openEvidence}</Link></p>}
+    </div>}
   </>;
+}
+
+export function ErrorBoundary({ error }: { error: unknown }) {
+  const language = useAppLanguage();
+  const location = useLocation();
+  const t = copy[language];
+  const denied = isRouteErrorResponse(error) && [403, 404].includes(error.status);
+  if (denied) {
+    return <section className="workspace-section workspace-surface-error" role="alert" aria-labelledby="policy-watch-error-title">
+      <h2 id="policy-watch-error-title">{t.deniedTitle}</h2>
+      <p>{t.denied}</p>
+      <Link to={localeHref('/workspaces', language)}>{t.backToWorkspaces}</Link>
+    </section>;
+  }
+  return <section className="workspace-section workspace-surface-error" role="alert" aria-labelledby="policy-watch-error-title">
+    <h2 id="policy-watch-error-title">{t.unavailableTitle}</h2>
+    <p>{t.loadError}</p>
+    <a href={location.pathname + location.search}>{t.retry}</a>
+  </section>;
 }

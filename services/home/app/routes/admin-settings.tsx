@@ -1,10 +1,11 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   data,
   Form,
   useFetcher,
   useLoaderData,
   useNavigation,
+  useRevalidator,
   type ActionFunctionArgs,
   type HeadersArgs,
   type LoaderFunctionArgs,
@@ -31,6 +32,7 @@ import {
   type ControlActionData, type ControlLoaderData,
 } from '../admin-settings-controls.server';
 import { AdminWorkspaceCredentials, type CredentialLoaderData } from '../admin-workspace-credentials';
+import '../pipeline-catalogue.css';
 import type { Route } from './+types/admin-settings';
 import {
   issueWorkspaceRetrievalCredential, listCredentialWorkspaces, readWorkspaceCredentialState,
@@ -90,6 +92,7 @@ const copy = {
     unavailable: 'Settings are temporarily unavailable. No change was confirmed; try again.',
     loading: 'Loading source-lane settings…', empty: 'No source lanes are configured.',
     loadError: 'Source-lane settings could not be loaded. This does not indicate that a lane is monitored or healthy.',
+    retry: 'Try again', retrying: 'Reloading…',
     auditHeading: 'Audit history', auditHint: 'Entries are append-only. Rollback adds a new audit entry and does not erase prior changes.',
     auditEmpty: 'No changes have been recorded for this lane.',
     actor: 'Actor', auditAction: 'Action', auditReason: 'Reason', version: 'Version', currentVersion: 'Current settings version', time: 'Time (UTC)', before: 'Before', after: 'After', rollback: 'Restore this version',
@@ -120,6 +123,7 @@ const copy = {
     unavailable: 'Les paramètres sont temporairement indisponibles. Aucun changement n’a été confirmé; réessayez.',
     loading: 'Chargement des paramètres des voies de source…', empty: 'Aucune voie de source configurée.',
     loadError: 'Impossible de charger les paramètres des voies de source. Cela ne signifie pas qu’une voie est surveillée ou en bon état.',
+    retry: 'Réessayer', retrying: 'Rechargement…',
     auditHeading: 'Historique de vérification', auditHint: 'Les entrées sont inaltérables. Un retour arrière ajoute une nouvelle entrée sans effacer les changements antérieurs.',
     auditEmpty: 'Aucun changement consigné pour cette voie.',
     actor: 'Auteur', auditAction: 'Action', auditReason: 'Motif', version: 'Version', currentVersion: 'Version actuelle des paramètres', time: 'Heure (UTC)', before: 'Avant', after: 'Après', rollback: 'Restaurer cette version',
@@ -473,12 +477,19 @@ function BriefDefaultsEditor({ settings, language }: { settings: BriefDefaults |
   const t = copy[language];
   const ids = useId();
   const fetcher = useFetcher<typeof action>();
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const feedback = useRef<HTMLParagraphElement>(null);
   const pending = fetcher.state !== 'idle';
   const result = fetcher.data;
   const message = result?.state === 'error' && result.code === 'invalid'
     ? { role: 'alert', text: t.briefInvalid }
     : actionMessage(result, language);
   const title = `${ids}-title`;
+  useEffect(() => {
+    if (fetcher.state !== 'idle' || !result) return;
+    if (result.state === 'brief-previewed') previewHeading.current?.focus();
+    else if (result.state === 'success' || result.state === 'conflict' || result.state === 'error') feedback.current?.focus();
+  }, [fetcher.state, result]);
 
   return <section aria-labelledby={title}>
     <h2 id={title}>{t.briefHeading}</h2>
@@ -503,7 +514,7 @@ function BriefDefaultsEditor({ settings, language }: { settings: BriefDefaults |
       </fetcher.Form>
       {result?.state === 'brief-previewed' && result.expectedVersion === settings.version &&
         <section aria-labelledby={`${ids}-preview`}>
-          <h3 id={`${ids}-preview`}>{t.previewHeading}</h3>
+          <h3 id={`${ids}-preview`} ref={previewHeading} tabIndex={-1}>{t.previewHeading}</h3>
           <p role="status">{result.current === result.lifetimeDays ? t.noChanges
             : `${result.current} ${t.days} → ${result.lifetimeDays} ${t.days} · ${t.reason}: ${result.reason}`}</p>
           {result.current !== result.lifetimeDays && <fetcher.Form method="post" aria-labelledby={`${ids}-preview`}>
@@ -515,7 +526,7 @@ function BriefDefaultsEditor({ settings, language }: { settings: BriefDefaults |
               pending={pending} pendingLabel={t.applying}>{t.apply}</Button>
           </fetcher.Form>}
         </section>}
-      {message && <p role={message.role} className="workspace-notice">{message.text}</p>}
+      {message && <p role={message.role} className="workspace-notice" ref={feedback} tabIndex={-1}>{message.text}</p>}
       {settings.history.length > 0 && <details>
         <summary>{t.auditHeading}</summary>
         <ul>{settings.history.map(entry => <li key={entry.id}>
@@ -546,7 +557,10 @@ export default function AdminSettings() {
   const language = useAppLanguage();
   const t = copy[language];
   const navigation = useNavigation();
+  const revalidator = useRevalidator();
   const fetcher = useFetcher<typeof action>();
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const feedback = useRef<HTMLParagraphElement>(null);
   const ids = useId();
   const fallbackLane = DEFAULT_RUNTIME_SETTINGS.sourceLanes.find(lane => lane.id === 'gazette.refresh')!;
   const [draft, setDraft] = useState<SourceLane>(loaderData.state === 'ready' ? loaderData.lane : fallbackLane);
@@ -558,12 +572,22 @@ export default function AdminSettings() {
       setReason('');
     }
   }, [loaderData]);
+  const message = actionMessage(fetcher.data, language);
+  useEffect(() => {
+    if (fetcher.state !== 'idle' || !fetcher.data) return;
+    if (fetcher.data.state === 'previewed') previewHeading.current?.focus();
+    else if (fetcher.data.state === 'success' || fetcher.data.state === 'conflict' || fetcher.data.state === 'error') feedback.current?.focus();
+  }, [fetcher.state, fetcher.data]);
 
   if (loaderData.state !== 'ready') {
     return <section aria-labelledby="admin-settings-title">
       <header className="page-head"><div><h1 id="admin-settings-title">{t.heading}</h1><p>{t.intro}</p></div></header>
       {loaderData.state === 'empty' ? <Empty><EmptyHeader><EmptyTitle>{t.empty}</EmptyTitle></EmptyHeader></Empty>
-        : <div role="alert" className="workspace-notice"><p>{t.loadError}</p></div>}
+        : <div role="alert" className="workspace-notice">
+            <p>{t.loadError}</p>
+            <Button type="button" variant="outline" size="touch" pending={revalidator.state !== 'idle'}
+              pendingLabel={t.retrying} onPress={() => revalidator.revalidate()}>{t.retry}</Button>
+          </div>}
     </section>;
   }
 
@@ -576,7 +600,6 @@ export default function AdminSettings() {
     previewResult.candidate.cadenceMinutes === draft.cadenceMinutes && previewResult.candidate.graceMinutes === draft.graceMinutes &&
     sameLanguages(previewResult.candidate.languages, draft.languages));
   const pending = fetcher.state !== 'idle';
-  const message = actionMessage(fetcher.data, language);
   const auditEntries = audit.filter(entry => entry.after !== null);
   const priorVersions = auditEntries.filter(entry => entry.version < version);
   const needsDefaultRollback = version > 1 && snapshotSummary(lane, language) !== snapshotSummary(defaultLane, language);
@@ -668,7 +691,7 @@ export default function AdminSettings() {
 
       {previewResult && previewMatches && <section aria-labelledby={`${ids}-preview-title`}>
         <p role="status" className="sr-only">{t.previewHeading}</p>
-        <h3 id={`${ids}-preview-title`}>{t.previewHeading}</h3>
+        <h3 id={`${ids}-preview-title`} ref={previewHeading} tabIndex={-1}>{t.previewHeading}</h3>
         {previewResult.diff.length ? <Table aria-label={t.previewHeading}>
           <TableHeader><TableRow>
             <TableHead scope="col">{t.field}</TableHead><TableHead scope="col">{t.from}</TableHead><TableHead scope="col">{t.to}</TableHead>
@@ -681,13 +704,13 @@ export default function AdminSettings() {
         </Table> : <p>{t.noChanges}</p>}
       </section>}
 
-      {message && <p role={message.role} className="workspace-notice">{message.text}</p>}
+      {message && <p role={message.role} className="workspace-notice" ref={feedback} tabIndex={-1}>{message.text}</p>}
     </section>
 
     <section aria-labelledby={`${ids}-audit-title`}>
       <h2 id={`${ids}-audit-title`}>{t.auditHeading}</h2>
       <p className="muted">{t.auditHint}</p>
-      {audit.length ? <Table aria-label={t.auditHeading}>
+      {audit.length ? <Table data-control-table aria-label={t.auditHeading}>
         <TableHeader><TableRow>
           <TableHead scope="col">{t.version}</TableHead><TableHead scope="col">{t.actor}</TableHead><TableHead scope="col">{t.auditAction}</TableHead>
           <TableHead scope="col">{t.auditReason}</TableHead><TableHead scope="col">{t.time}</TableHead>
@@ -696,12 +719,12 @@ export default function AdminSettings() {
         <TableBody>
           {audit.map(entry => <TableRow key={entry.id}>
             <TableHead scope="row">{entry.version}</TableHead>
-            <TableCell>{entry.actorUserId}</TableCell>
-            <TableCell>{t.actions[entry.action]}</TableCell>
-            <TableCell>{entry.reason}</TableCell>
-            <TableCell><time dateTime={new Date(entry.createdAt).toISOString()}>{auditTime[language].format(new Date(entry.createdAt))}</time></TableCell>
-            <TableCell>{snapshotSummary(entry.before, language)} → {snapshotSummary(entry.after, language)}</TableCell>
-            <TableCell>{entry.version < version && entry.after !== null && <fetcher.Form method="post" className="workspace-form">
+            <TableCell data-label={t.actor}>{entry.actorUserId}</TableCell>
+            <TableCell data-label={t.auditAction}>{t.actions[entry.action]}</TableCell>
+            <TableCell data-label={t.auditReason}>{entry.reason}</TableCell>
+            <TableCell data-label={t.time}><time dateTime={new Date(entry.createdAt).toISOString()}>{auditTime[language].format(new Date(entry.createdAt))}</time></TableCell>
+            <TableCell data-label={`${t.before} → ${t.after}`}>{snapshotSummary(entry.before, language)} → {snapshotSummary(entry.after, language)}</TableCell>
+            <TableCell data-label={t.rollback}>{entry.version < version && entry.after !== null && <fetcher.Form method="post" className="workspace-form">
               <input type="hidden" name="intent" value="rollback" />
               <input type="hidden" name="laneId" value={lane.id} />
               <input type="hidden" name="toVersion" value={entry.version} />
@@ -713,9 +736,10 @@ export default function AdminSettings() {
           </TableRow>)}
           {needsDefaultRollback && <TableRow>
             <TableHead scope="row">{t.defaultVersion}</TableHead>
-            <TableCell>—</TableCell><TableCell>—</TableCell><TableCell>—</TableCell><TableCell>—</TableCell>
-            <TableCell>{snapshotSummary(defaultLane, language)}</TableCell>
-            <TableCell><fetcher.Form method="post" className="workspace-form">
+            <TableCell data-label={t.actor}>—</TableCell><TableCell data-label={t.auditAction}>—</TableCell>
+            <TableCell data-label={t.auditReason}>—</TableCell><TableCell data-label={t.time}>—</TableCell>
+            <TableCell data-label={`${t.before} → ${t.after}`}>{snapshotSummary(defaultLane, language)}</TableCell>
+            <TableCell data-label={t.rollback}><fetcher.Form method="post" className="workspace-form">
               <input type="hidden" name="intent" value="rollback" />
               <input type="hidden" name="laneId" value={lane.id} />
               <input type="hidden" name="toVersion" value="1" />
@@ -730,6 +754,7 @@ export default function AdminSettings() {
     </section>
     <BriefDefaultsEditor settings={loaderData.briefDefaults} language={language} />
     <AdminSettingsControls view={loaderData.control} lane={laneId} language={language} navigating={navigation.state !== 'idle'} />
-    <AdminWorkspaceCredentials data={loaderData.credentials} lane={laneId} language={language} navigating={navigation.state !== 'idle'} />
+    <AdminWorkspaceCredentials key={loaderData.credentials.selectedId ?? 'none'} data={loaderData.credentials}
+      lane={laneId} language={language} navigating={navigation.state !== 'idle'} />
   </section>;
 }

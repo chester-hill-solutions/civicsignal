@@ -1,9 +1,10 @@
+import { useEffect, useRef } from 'react';
 import { data, Link, useActionData, useSearchParams } from 'react-router';
 import { getOptionalStringParam } from '@chester-hill-solutions/search-params';
 import { createAppAuth } from '../../../../src/web/auth.server';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
-import { CivicSignalShell, languageFromParams } from '../root';
+import { CivicSignalShell, languageFromParams, localeHref } from '../root';
 import { appEnv } from '../env.server';
 import { procurementGateReturnTarget } from '../../../../src/procurement/gate';
 import { signInCopy, signInSurface } from '../sign-in-copy';
@@ -42,16 +43,40 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
   const french = languageFromParams(search) === 'fr';
   const continueTo = getOptionalStringParam(search, 'continue', { trim: false });
   const notNowHref = procurementGateReturnTarget(continueTo);
-  const copy = signInCopy({ french, surface: signInSurface(continueTo), passwordAuth: loaderData.passwordAuth, staffDomain: loaderData.staffDomain });
+  const language = french ? 'fr' : 'en';
+  const copy = signInCopy({ french, surface: signInSurface(continueTo), passwordAuth: loaderData.passwordAuth,
+    staffDomain: loaderData.staffDomain, continueTo });
+  const alerts = [
+    search.has('error') ? copy.error : null,
+    actionData?.rateLimited ? copy.rateLimited(Math.max(1, Math.ceil(actionData.retryAfter / 60))) : null,
+  ].filter((message): message is string => message !== null);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const alertKey = alerts.join('|');
+  useEffect(() => {
+    if (!alertKey) return;
+    let inner = 0;
+    // The app shell focuses the page h1 on route changes; focus the alert one
+    // frame later so an error or rate-limit announcement wins over the heading.
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => alertRef.current?.focus());
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      if (inner) cancelAnimationFrame(inner);
+    };
+  }, [alertKey]);
   return (
     <CivicSignalShell>
       <section className="auth-panel" aria-labelledby="sign-in-heading">
         <h1 id="sign-in-heading">{copy.heading}</h1>
         <p>{copy.lead}</p>
-        {search.has('error') && <p role="alert">{copy.error}</p>}
-        {actionData?.rateLimited && <p role="alert">{copy.rateLimited(Math.max(1, Math.ceil(actionData.retryAfter / 60)))}</p>}
+        {copy.continueNotice && <p className="muted">{copy.continueNotice}</p>}
+        {alerts.length > 0 && <div className="auth-alert" role="alert" tabIndex={-1} ref={alertRef}>
+          {alerts.map(message => <p key={message}>{message}</p>)}
+        </div>}
         <form method="post"><Button type="submit" size="touch">{copy.googleCta}</Button></form>
-        {loaderData.passwordAuth && <>
+        {loaderData.passwordAuth && <section aria-labelledby="password-sign-in-heading">
+          <h2 id="password-sign-in-heading">{copy.passwordHeading}</h2>
           <p>{copy.passwordLead}</p>
           <form method="post">
             <input type="hidden" name="intent" value="password" />
@@ -59,8 +84,8 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
             <label>{copy.passwordLabel}<Input type="password" name="password" autoComplete="current-password" required size="touch" /></label>
             <Button type="submit" size="touch">{copy.passwordCta}</Button>
           </form>
-          {copy.forgotPassword && <p><Link to={`/reset-password${french ? '?lang=fr' : ''}`}>{copy.forgotPassword}</Link></p>}
-        </>}
+          {copy.forgotPassword && <p><Link to={localeHref('/reset-password', language)}>{copy.forgotPassword}</Link></p>}
+        </section>}
         {copy.participantPending && <p>{copy.participantPending}</p>}
         {notNowHref && <p><a href={notNowHref}>{copy.declineCta}</a></p>}
       </section>

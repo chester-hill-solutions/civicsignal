@@ -2,6 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import { data } from 'react-router';
 import { isValidSessionId, type ParlvuCaptionLanguage } from '../../../../src/parlvu/captions';
 import { appEnv } from '../env.server';
+import { displayStatus } from '../calendar-live';
 import { TranscriptPanel, type TranscriptSession } from '../parlvu-transcript';
 import { CivicSignalShell, useAppLanguage } from '../root';
 import { sourceTitle } from '../session-title';
@@ -27,6 +28,7 @@ export const copy = {
     noPlayer: 'No validated official player link is available for this session.',
     noSession: 'This session is not in the live index right now. Any transcript below is still shown; an absent index row is not a statement that there were no proceedings.',
     source: 'Session metadata from ParlVu. The transcript is generated from ParlVu audio.',
+    statusLabel: 'Status',
     parlvuHome: 'Open ParlVu',
     unofficial: 'Machine transcripts are unofficial. Hansard is the official record.',
     channels: { chamber: 'House of Commons', committee: 'Committee', joint: 'Joint committee', other: 'Proceedings' },
@@ -44,6 +46,7 @@ export const copy = {
     noPlayer: 'Aucun lien officiel validé vers le lecteur n’est disponible pour cette séance.',
     noSession: 'Cette séance n’est pas dans l’index en direct pour le moment. Toute transcription ci-dessous demeure affichée; une ligne absente ne signifie pas qu’il n’y a pas eu de délibérations.',
     source: 'Métadonnées de séance provenant de ParlVu. La transcription est générée à partir de l’audio de ParlVu.',
+    statusLabel: 'Statut',
     parlvuHome: 'Ouvrir ParlVu',
     unofficial: 'Les transcriptions automatiques ne sont pas officielles. Le hansard est le compte rendu officiel.',
     channels: { chamber: 'Chambre des communes', committee: 'Comité', joint: 'Comité mixte', other: 'Délibérations' },
@@ -98,7 +101,7 @@ export default function ParlvuPublic({ loaderData }: Route.ComponentProps) {
   // run). A French page marks that switch; it never invents a translation.
   const title = sourceTitle(session?.title ?? null, language, t.title);
   return <CivicSignalShell>
-    <div className="workspace-surface">
+    <div className="workspace-surface parlvu-public-surface">
       <header className="workspace-surface-header"><div>
         <h1>{title}</h1>
         <p className="workspace-surface-description">{t.description}</p>
@@ -109,7 +112,7 @@ export default function ParlvuPublic({ loaderData }: Route.ComponentProps) {
           {date && <div><dt>{t.date}</dt><dd><time dateTime={session?.eventDate}>{date}</time></dd></div>}
           {session && <div><dt>{t.channel}</dt><dd>{t.channels[session.channelKind]}</dd></div>}
           {session?.venue && <div><dt>{t.venue}</dt><dd>{session.venue}</dd></div>}
-          {session && <div><dt>{t.player}</dt><dd>{t.status[session.status]}</dd></div>}
+          {session && <div><dt>{t.statusLabel}</dt><dd>{t.status[displayStatus(session)]}</dd></div>}
         </dl>
         {session?.playerUrl
           ? <a href={session.playerUrl} target="_blank" rel="noopener noreferrer">

@@ -275,6 +275,13 @@
   overflow-wrap: anywhere;
 }
 
+.workspace-feed-flag-menu,
+.workspace-feed-row-flags,
+.feed-flag-menu,
+.semantic-related-list li {
+  overflow-wrap: anywhere;
+}
+
 .workspace-feed-row-open:hover {
   text-decoration: underline;
   text-underline-offset: .17em;

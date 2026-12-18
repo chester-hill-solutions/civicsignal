@@ -75,6 +75,9 @@ export const liveCopy = {
       unknown: 'Status unknown',
     },
     hansardOpen: 'Open the official Hansard record',
+    timezone: 'Live times and snapshot checks are shown in Ottawa time (Eastern).',
+    retry: 'Retry',
+    retryLive: 'Retry live information',
   },
   fr: {
     title: 'Séances en direct aujourd’hui',
@@ -108,6 +111,9 @@ export const liveCopy = {
       unknown: 'Statut inconnu',
     },
     hansardOpen: 'Ouvrir le compte rendu officiel du hansard',
+    timezone: 'Les heures du direct et les vérifications de copie sont affichées à l’heure d’Ottawa (Est).',
+    retry: 'Réessayer',
+    retryLive: 'Réessayer les renseignements en direct',
   },
 } as const;
 

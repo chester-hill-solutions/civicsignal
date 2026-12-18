@@ -397,7 +397,7 @@ function SegmentList({ segments, playerUrl, language, trackLanguage, announce, f
       disabled={earlierState === 'loading'}>
       {earlierState === 'loading' ? t.showEarlierLoading : t.showEarlier}
     </button>}
-    {earlierState === 'error' && <p className="parlvu-earlier-error" role="status">{t.showEarlierError}</p>}
+    {earlierState === 'error' && <p className="parlvu-earlier-error" role="alert">{t.showEarlierError}</p>}
     <a className="parlvu-skip" href={`#${endId}`}>{t.skipTranscript}</a>
     <div ref={scrollRef} className="parlvu-transcript-scroll"
       tabIndex={0}

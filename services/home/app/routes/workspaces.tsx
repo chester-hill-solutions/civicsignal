@@ -8,6 +8,23 @@ import { workspaceHref } from '../workspace-paths';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspaces';
 
+export const copy = {
+  en: {
+    metaTitle: 'Workspaces · CivicSignal', title: 'Your workspaces',
+    lead: 'Choose a workspace to open its Inbox.',
+    listLabel: 'Workspace list',
+    emptyTitle: 'No workspaces yet',
+    emptyDescription: 'Ask your workspace owner to add your account.',
+  },
+  fr: {
+    metaTitle: 'Espaces de travail · CivicSignal', title: 'Vos espaces de travail',
+    lead: 'Choisissez un espace de travail pour ouvrir sa boîte de réception.',
+    listLabel: 'Liste des espaces de travail',
+    emptyTitle: 'Aucun espace de travail',
+    emptyDescription: 'Demandez au propriétaire de votre espace de vous ajouter.',
+  },
+};
+
 export async function loader({ context, request, url }: Route.LoaderArgs) {
   const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
   const workspaces = await access.listWorkspaces(user.id).catch((error: unknown) => workspaceReadError(error, headers));
@@ -23,22 +40,28 @@ export async function loader({ context, request, url }: Route.LoaderArgs) {
 }
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) { return loaderHeaders; }
-export function meta() { return [{ title: 'Workspaces · CivicSignal' }]; }
+export function meta({ location }: Route.MetaArgs) {
+  const language = languageFromParams(new URLSearchParams(location.search));
+  return [{ title: copy[language].metaTitle }];
+}
 
 export default function Workspaces({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  const french = language === 'fr';
+  const t = copy[language];
   return <section className="workspace-page" aria-labelledby="workspaces-title">
-    <header className="page-head"><h1 id="workspaces-title">{french ? 'Vos espaces de travail' : 'Your workspaces'}</h1></header>
-    {loaderData.workspaces.length ? <ul className="workspace-list">
+    <header className="page-head"><div>
+      <h1 id="workspaces-title">{t.title}</h1>
+      <p>{t.lead}</p>
+    </div></header>
+    {loaderData.workspaces.length ? <ul className="workspace-list workspaces-list" aria-label={t.listLabel}>
       {loaderData.workspaces.map(workspace => <li key={workspace.id}>
         <Link to={localeHref(workspaceHref(workspace.id), language)}>{workspace.name}</Link>
         <Badge variant="secondary">{workspaceRoleLabel(language, workspace.role)}</Badge>
       </li>)}
     </ul> : <Empty>
       <EmptyHeader>
-        <EmptyTitle>{french ? 'Aucun espace de travail' : 'No workspaces yet'}</EmptyTitle>
-        <EmptyDescription>{french ? 'Demandez au propriétaire de votre espace de vous ajouter.' : 'Ask your workspace owner to add your account.'}</EmptyDescription>
+        <EmptyTitle>{t.emptyTitle}</EmptyTitle>
+        <EmptyDescription>{t.emptyDescription}</EmptyDescription>
       </EmptyHeader>
     </Empty>}
   </section>;
