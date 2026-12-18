@@ -1,5 +1,5 @@
 import { Suspense, useContext, useEffect, useId, useRef, useState } from 'react';
-import { Await, data, Link, redirect, useLocation, UNSAFE_DataRouterNavigationContext } from 'react-router';
+import { Await, data, isRouteErrorResponse, Link, redirect, useLocation, UNSAFE_DataRouterNavigationContext } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { briefCheckTime } from '../../../../src/web/policy-brief';
 import { markVisited, readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
@@ -33,6 +33,10 @@ import type { Route } from './+types/workspace-home';
 const copy = {
   en: {
     title: 'Inbox', description: 'Unread changes and coverage gaps across the policy files you can read.',
+    pageUnavailableTitle: 'Inbox unavailable',
+    pageUnavailable: 'This view could not load. Your saved files, briefs and watchlist are unchanged. Try again.',
+    deniedTitle: 'Workspace unavailable', denied: 'This workspace or page is not available to your account.',
+    backToWorkspaces: 'Your workspaces',
     inbox: 'Activity', reviewed: 'Reviewed', reviewing: 'Marking…', markedReviewed: 'Marked as reviewed.',
     firstVisit: 'First visit', firstVisitDetail: 'No earlier visit to compare.',
     loadingActivity: 'Loading activity…', activityUnavailable: 'Activity could not load.', retry: 'Retry',
@@ -93,6 +97,10 @@ const copy = {
   },
   fr: {
     title: 'Boîte de réception', description: 'Changements non lus et lacunes de couverture dans les dossiers que vous pouvez consulter.',
+    pageUnavailableTitle: 'Boîte de réception indisponible',
+    pageUnavailable: 'Cette vue n’a pas pu être chargée. Vos dossiers, notes de breffage et liste de veille enregistrés sont inchangés. Réessayez.',
+    deniedTitle: 'Espace de travail inaccessible', denied: 'Cet espace de travail ou cette page n’est pas accessible avec votre compte.',
+    backToWorkspaces: 'Vos espaces de travail',
     inbox: 'Activité', reviewed: 'Examiné', reviewing: 'En cours…', markedReviewed: 'Marqué comme examiné.',
     firstVisit: 'Première visite', firstVisitDetail: 'Aucune visite antérieure à comparer.',
     loadingActivity: 'Chargement de l’activité…', activityUnavailable: 'L’activité n’a pas pu être chargée.', retry: 'Réessayer',
@@ -251,7 +259,7 @@ function LinkedSectionHeader({ id, title, link }: {
 // Streaming placeholders reserve height and say what is loading; the text is polite,
 // not assertive, because a secondary panel arriving late is not an emergency.
 function PanelLoading({ message }: { message: string }) {
-  return <div className="workspace-home-panel-loading" aria-live="polite">
+  return <div className="workspace-home-panel-loading" role="status" aria-live="polite">
     <p>{message}</p>
     <span className="workspace-home-skeleton" aria-hidden="true" />
     <span className="workspace-home-skeleton" aria-hidden="true" />
@@ -274,7 +282,7 @@ function LiveNow({ live, workspace, language }: {
   live: Deferred['live']; workspace: Workspace; language: Language;
 }) {
   const t = liveOverviewCopy[language];
-  return <Suspense fallback={<p className="workspace-home-live-loading" aria-live="polite">{t.loading}</p>}>
+  return <Suspense fallback={<p className="workspace-home-live-loading" role="status" aria-live="polite">{t.loading}</p>}>
     <Await resolve={live} errorElement={null}>
       {status => {
         const session = liveNowSession(status);
@@ -320,7 +328,7 @@ function InboxStrip({ inbox, visitBaseline, workspace, language }: {
     {visitBaseline === null && <p className="workspace-home-inbox-baseline">
       <strong>{t.firstVisit}</strong> <span>{t.firstVisitDetail}</span>
     </p>}
-    <Suspense fallback={<p className="workspace-home-inbox-loading" aria-live="polite">{t.loadingActivity}</p>}>
+    <Suspense fallback={<p className="workspace-home-inbox-loading" role="status" aria-live="polite">{t.loadingActivity}</p>}>
       <Await resolve={inbox} errorElement={<PanelError message={t.activityUnavailable} retry={t.retry} />}>
         {activity => {
           const fresh = activity.newSinceVisit.checks + activity.newSinceVisit.briefs + activity.newSinceVisit.files;
@@ -339,7 +347,7 @@ function InboxStrip({ inbox, visitBaseline, workspace, language }: {
         }}
       </Await>
     </Suspense>
-    <p className="sr-only" aria-live="polite">{announced ? t.markedReviewed : ''}</p>
+    {announced && <p className="sr-only" role="status">{t.markedReviewed}</p>}
   </section>;
 }
 
@@ -721,5 +729,26 @@ export default function WorkspaceHome({ loaderData }: Route.ComponentProps) {
         }}
       </Await>
     </Suspense>
+  </section>;
+}
+
+export function ErrorBoundary({ error }: { error: unknown }) {
+  const language = useAppLanguage();
+  const location = useLocation();
+  const denied = isRouteErrorResponse(error) && [403, 404].includes(error.status);
+  const digest = new URLSearchParams(location.search).get('digest') === 'preview';
+  const t = copy[language];
+  const digestCopy = workspaceDigestCopy[language];
+  if (denied) {
+    return <section className="workspace-surface workspace-surface-error" role="alert" aria-labelledby="workspace-home-error-title">
+      <h1 id="workspace-home-error-title">{t.deniedTitle}</h1>
+      <p>{t.denied}</p>
+      <Link to={localeHref('/workspaces', language)}>{t.backToWorkspaces}</Link>
+    </section>;
+  }
+  return <section className="workspace-surface workspace-surface-error" role="alert" aria-labelledby="workspace-home-error-title">
+    <h1 id="workspace-home-error-title">{digest ? digestCopy.unavailableTitle : t.pageUnavailableTitle}</h1>
+    <p>{digest ? digestCopy.pageUnavailable : t.pageUnavailable}</p>
+    <a href={location.pathname + location.search}>{t.retry}</a>
   </section>;
 }

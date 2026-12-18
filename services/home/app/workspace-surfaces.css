@@ -257,38 +257,80 @@
   gap: .22rem;
 }
 
+.workspace-watchlist {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.workspace-watchlist [data-slot='table-container'] {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
 .workspace-watchlist [data-slot='table-cell'] {
   vertical-align: top;
   white-space: normal;
   padding-block: .45rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 .workspace-watchlist-ellipsis {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-inline-size: 26rem;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
-.workspace-watchlist [data-slot='table-head'] { white-space: nowrap; }
+.workspace-watchlist [data-slot='table-head'] { white-space: normal; }
+.workspace-watchlist-term { min-inline-size: 0; }
 .workspace-watchlist-term > a { font-weight: 600; }
 .workspace-watchlist-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: .1rem .4rem;
+  min-inline-size: 0;
   margin-block-start: .15rem;
   color: var(--muted-foreground);
   font-size: .78rem;
   line-height: 1.4;
 }
-.workspace-watchlist-meta a { display: inline-flex; align-items: center; gap: .25rem; }
+.workspace-watchlist-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
 .workspace-watchlist-muted { color: var(--muted-foreground); }
-.workspace-watchlist-result { display: inline-block; min-inline-size: 11rem; }
+.workspace-watchlist-result {
+  display: inline-block;
+  min-inline-size: 11rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.workspace-watchlist a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.workspace-watchlist-surface a:focus-visible,
+.workspace-watchlist-surface button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.workspace-watchlist [data-slot='table-cell'] time { white-space: normal; }
+.workspace-watchlist-loading {
+  margin: 0 0 .75rem;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
 
 /* Stack the dense table into labelled cards once the table container is narrow
    (the Table primitive makes its scroll box an inline-size container). */
 @container (width < 36rem) {
-  .workspace-watchlist [data-slot='table'] { display: block; min-inline-size: 0; }
+  .workspace-watchlist [data-slot='table'] { display: block; min-inline-size: 0; inline-size: 100%; }
   .workspace-watchlist [data-slot='table'] thead { display: none; }
   .workspace-watchlist [data-slot='table'] tbody { display: block; }
   .workspace-watchlist [data-slot='table'] tr { display: block; padding: .5rem .65rem; }
@@ -296,6 +338,8 @@
     display: block;
     block-size: auto !important;
     inline-size: auto !important;
+    max-inline-size: 100%;
+    min-inline-size: 0;
     border: 0;
     padding: .18rem 0;
     white-space: normal !important;
@@ -309,6 +353,7 @@
     font-weight: 600;
   }
   .workspace-watchlist-result { display: block; min-inline-size: 0; }
+  .workspace-watchlist-ellipsis { max-inline-size: 100%; }
 }
 
 /* WorkspaceEmpty keeps the 44px link target the inline empties had. */

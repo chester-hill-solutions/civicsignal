@@ -5,6 +5,9 @@ import { createPolicyFiles } from '../src/web/policy-files.server';
 import { createEvidenceProofs, type PolicySourceEvidenceInput } from '../src/web/policy-evidence.server';
 import { createPolicyGazette } from '../src/web/policy-gazette.server';
 import { BILLS_CANADA } from '../src/corpora/policies';
+import {
+  CONSULTATION_ATTRIBUTIONS, CONSULTATION_DATASET_URL, CONSULTATION_LICENCE, CONSULTATION_LICENCE_URL,
+} from '../src/corpora/consultations';
 import { billFeedOfficialUrl, billFeedRecordKey, type FeedRecord } from '../src/web/policy-file-feed';
 import { metadataFingerprintV1, policyBriefSourceKey, type PolicyEvidenceReference } from '../src/web/policy-source-evidence';
 import { createWorkspaceAccess } from '../src/web/workspace-access.server';
@@ -38,6 +41,7 @@ const otherWorkspaceId = 'm15-evidence-other';
 const fileId = 'm15-evidence-file';
 const otherFileId = 'm15-evidence-other-file';
 const billFileId = 'm15-evidence-bill-file';
+const consultationFileId = 'm15-evidence-consultation-file';
 const secret = 'm15-evidence-route-test-signing-secret-long-enough';
 const owner = { workspaceId, fileId, userId: 'owner' };
 const committee: PolicySourceEvidenceInput = {
@@ -57,6 +61,36 @@ function catalogueBill(key: string, legisInfoId: number, language: 'en' | 'fr', 
     bill: { session: billSession, key, legisInfoId, status: language === 'fr' ? 'À l’étude' : 'Under consideration', firstReadingDate },
     matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
     reader: { path: '', contentState: 'metadata-only' },
+  };
+}
+
+function consultationMetadata(language: 'en' | 'fr') {
+  const issuer = language === 'fr' ? 'Emploi et Développement social Canada' : 'Employment and Social Development Canada';
+  return {
+    id: 'esdc-edsc_C-1235757', ownerOrg: 'esdc-edsc', registrationNumber: 'C-1235757', language,
+    title: language === 'fr' ? 'Consultation sur l’accessibilité des technologies' : 'Accessibility technologies consultation',
+    issuer, statusCode: 'O', status: language === 'fr' ? 'Ouvert' : 'Open',
+    startDate: '2026-10-27', endDate: '2027-01-29',
+    officialUrl: language === 'fr' ? 'https://www.canada.ca/fr/consultation.html' : 'https://www.canada.ca/en/consultation.html',
+    sourceLinkKind: 'official' as const, sourceLinkGap: false,
+    observedAt: '2026-11-24T12:00:00.000Z', revision: 1, firstObservedAt: '2026-10-27T12:00:00.000Z',
+  };
+}
+
+function catalogueConsultation(language: 'en' | 'fr', overrides: Partial<FeedRecord> = {}): FeedRecord {
+  const metadata = consultationMetadata(language);
+  return {
+    recordKey: `consultation:${metadata.id}:${language}`, source: 'consultation', kind: 'consultation',
+    title: metadata.title,
+    meta: {
+      type: 'Consultation', subtype: `${metadata.issuer} · ${metadata.status}`, language,
+      body: CONSULTATION_ATTRIBUTIONS[language], date: metadata.startDate, dateISO: metadata.startDate,
+      deadline: metadata.endDate, deadlineState: 'stated', deadlineDateISO: metadata.endDate,
+      officialUrl: metadata.officialUrl,
+    },
+    consultation: metadata,
+    matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
+    reader: { path: '', contentState: 'metadata-only' }, ...overrides,
   };
 }
 
@@ -165,6 +199,15 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('policy-file evide
           termEn: 'wetlands', termFr: 'milieux humides', exclusionsEn: [], exclusionsFr: [] })),
       database.prepare(`INSERT INTO policy_file_criteria_head(workspace_id,file_id,current_revision_id,version)
         VALUES (?1,?2,'bills-criteria',1)`).bind(workspaceId, billFileId),
+      database.prepare(`INSERT INTO policy_file(workspace_id,id,title,created_by) VALUES (?1,?2,'Consultations','owner')`)
+        .bind(workspaceId, consultationFileId),
+      database.prepare(`INSERT INTO policy_file_criteria_revision(workspace_id,file_id,revision_id,sequence,criteria_json,
+        origin,actor_user_id,created_at,reason,operation_id)
+        VALUES (?1,?2,'consultations-criteria',1,?3,'edit','owner',1760000000000,'Fixture consultation watch terms','consultations-criteria')`)
+        .bind(workspaceId, consultationFileId, JSON.stringify({ question: 'What consultations affect accessibility?',
+          termEn: 'accessibility', termFr: 'accessibilite', exclusionsEn: [], exclusionsFr: [] })),
+      database.prepare(`INSERT INTO policy_file_criteria_head(workspace_id,file_id,current_revision_id,version)
+        VALUES (?1,?2,'consultations-criteria',1)`).bind(workspaceId, consultationFileId),
     ]);
     files = createPolicyFiles(database, { evidenceSecret: secret });
   }, 120_000);
@@ -443,6 +486,167 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('policy-file evide
     const rows = await database.prepare("SELECT count(*) AS count FROM policy_file_source_evidence WHERE source='bill' AND source_id=?")
       .bind('45-1/c-43').first<{ count: number }>();
     expect(rows?.count).toBe(0);
+  }, 60_000);
+
+  async function consultationFromFileLoader(record: FeedRecord, language: 'en' | 'fr') {
+    const catalogueFetch = catalogueBinding({ ...record, evidenceProof: 'not-a-home-proof', sourceKey: 'not-a-home-source-key' });
+    const result = payload<{ feed: { rows: FeedRecord[] } }>(await policyFileRoute.loader(
+      makeArgs(database, { fileId: consultationFileId, language, catalogueFetch })));
+    expect(catalogueFetch).toHaveBeenCalledOnce();
+    const request = catalogueFetch.mock.calls[0]![0];
+    expect(request.headers.get('X-CivicSignal-Workspace')).toBe(workspaceId);
+    const url = new URL(request.url);
+    expect(url.pathname).toBe('/api/workspace/feed');
+    expect(url.searchParams.get('language')).toBe(language);
+    expect(url.searchParams.get(language === 'en' ? 'termEn' : 'termFr')).toBe(language === 'en' ? 'accessibility' : 'accessibilite');
+    const row = result.feed.rows.find(item => item.recordKey === record.recordKey);
+    if (!row?.evidenceProof || !row.sourceKey) throw new Error('Expected consultation proof and source key issued by the real Home loader');
+    expect(row.evidenceProof).not.toBe('not-a-home-proof');
+    expect(row.sourceKey).not.toBe('not-a-home-source-key');
+    expect(row.excerpt).toBeUndefined();
+    expect(row.reader.contentState).toBe('metadata-only');
+    expect(row.consultation).toEqual(record.consultation);
+    return { proof: row.evidenceProof, sourceKey: row.sourceKey };
+  }
+
+  it('saves consultation metadata without selecting it, then adds exactly one French consultation to a brief', async () => {
+    const english = catalogueConsultation('en');
+    const french = catalogueConsultation('fr');
+    const saved = await consultationFromFileLoader(english, 'en');
+    const added = await consultationFromFileLoader(french, 'fr');
+    const sourceId = 'esdc-edsc_C-1235757';
+    expect(saved.sourceKey).not.toBe(added.sourceKey);
+    const forged = { title: 'Forged consultation title', officialUrl: 'https://attacker.test/',
+      excerpt: 'Forged consultation body', description: 'Forged description', anchors: '[{"start":0,"end":10}]',
+      revisionId: 'alternative-revision', language: 'en', sourceId: 'esdc-edsc_C-9999999' };
+    const saveArgs = () => makeArgs(database, { fileId: consultationFileId, disabled: ['workspace.brief'], form: form({
+      ...forged, intent: 'save-source-evidence', proof: saved.proof,
+    }) });
+    expect(payload(await policyFileRoute.action(saveArgs()))).toEqual({ state: 'saved' });
+    expect(payload(await policyFileRoute.action(saveArgs()))).toEqual({ state: 'already-saved' });
+    expect(await sourceCount(sourceId, consultationFileId)).toBe(1);
+    const stored = await database.prepare(`SELECT title,official_url AS officialUrl,attribution,excerpt,
+        anchors_json AS anchorsJson,metadata_json AS metadataJson
+      FROM policy_file_source_evidence WHERE workspace_id=?1 AND file_id=?2 AND source_id=?3 AND language='en'`)
+      .bind(workspaceId, consultationFileId, sourceId).first<Record<string, unknown>>();
+    expect(stored).toMatchObject({
+      title: english.title, officialUrl: english.meta.officialUrl,
+      attribution: CONSULTATION_ATTRIBUTIONS.en, excerpt: null, anchorsJson: null,
+    });
+    expect(JSON.parse(String(stored?.metadataJson))).toMatchObject({
+      ...english.consultation, attribution: CONSULTATION_ATTRIBUTIONS.en, licence: CONSULTATION_LICENCE,
+      licenceUrl: CONSULTATION_LICENCE_URL, datasetUrl: CONSULTATION_DATASET_URL,
+    });
+    expect(JSON.stringify(stored)).not.toMatch(/"(?:description|rationale|reportUrl|participationNotices|submissions)":|Forged/iu);
+
+    type BriefData = { sources: PolicyEvidenceReference[];
+      initialSelection: { sourceKeys: string[]; noteIds: string[]; checkKeys: string[] } };
+    const blank = payload<BriefData>(await policyBriefRoute.loader(makeArgs(database, { fileId: consultationFileId })));
+    expect(blank.initialSelection).toEqual({ sourceKeys: [], noteIds: [], checkKeys: [] });
+    expect(blank.sources).toHaveLength(1);
+    const [englishSource] = blank.sources;
+    expect(englishSource).toMatchObject({
+      source: 'consultation', sourceId, language: 'en', title: english.title,
+      officialUrl: english.meta.officialUrl, attribution: CONSULTATION_ATTRIBUTIONS.en,
+      excerpt: null, anchors: null, revisionBasis: 'metadata-fingerprint-v1', sourceDate: '2026-10-27',
+      metadata: {
+        ...english.consultation, attribution: CONSULTATION_ATTRIBUTIONS.en,
+        licence: CONSULTATION_LICENCE, licenceUrl: CONSULTATION_LICENCE_URL, datasetUrl: CONSULTATION_DATASET_URL,
+      },
+    });
+    expect(policyBriefSourceKey(englishSource!)).toBe(saved.sourceKey);
+
+    const add = () => policyFileRoute.action(makeArgs(database, { fileId: consultationFileId, language: 'fr', form: form({
+      ...forged, intent: 'add-source-to-brief', proof: added.proof, sourceKey: saved.sourceKey,
+    }) }));
+    const result = await add();
+    expect(result).toBeInstanceOf(Response);
+    const location = new URL((result as Response).headers.get('Location')!, 'https://civicsignal.test');
+    expect(location.searchParams.get('lang')).toBe('fr');
+    expect(location.searchParams.get('add')).toBe(added.sourceKey);
+    expect((await add() as Response).headers.get('Location')).toBe((result as Response).headers.get('Location'));
+    expect(await sourceCount(sourceId, consultationFileId)).toBe(2);
+
+    const args = makeArgs(database, { fileId: consultationFileId, language: 'fr' });
+    const brief = payload<BriefData>(await policyBriefRoute.loader({ ...args, url: location,
+      request: new Request(location, { headers: args.request.headers }) }));
+    expect(brief.initialSelection).toEqual({ sourceKeys: [added.sourceKey], noteIds: [], checkKeys: [] });
+    const frenchSource = brief.sources.find(source => source.language === 'fr');
+    const metadata = { ...french.consultation,
+      attribution: CONSULTATION_ATTRIBUTIONS.fr, licence: CONSULTATION_LICENCE,
+      licenceUrl: CONSULTATION_LICENCE_URL, datasetUrl: CONSULTATION_DATASET_URL } as Record<string, unknown>;
+    const revisionId = await metadataFingerprintV1('consultation', {
+      id: metadata.id, ownerOrg: metadata.ownerOrg, registrationNumber: metadata.registrationNumber,
+      language: metadata.language, title: metadata.title, issuer: metadata.issuer,
+      statusCode: metadata.statusCode, status: metadata.status, startDate: metadata.startDate, endDate: metadata.endDate,
+      officialUrl: metadata.officialUrl, sourceLinkKind: metadata.sourceLinkKind, sourceLinkGap: metadata.sourceLinkGap,
+      attribution: metadata.attribution, licence: metadata.licence, licenceUrl: metadata.licenceUrl,
+      datasetUrl: metadata.datasetUrl,
+    });
+    expect(frenchSource).toMatchObject({
+      source: 'consultation', sourceId, language: 'fr', title: french.title, officialUrl: french.meta.officialUrl,
+      citation: 'Consultation C-1235757 — ' + french.title, revisionId,
+      revisionBasis: 'metadata-fingerprint-v1', attribution: CONSULTATION_ATTRIBUTIONS.fr,
+      excerpt: null, anchors: null, metadata,
+    });
+    expect(added.sourceKey).toBe(JSON.stringify(['consultation', sourceId, revisionId, 'metadata-fingerprint-v1', 'fr']));
+    expect(await sourceCount(forged.sourceId, consultationFileId)).toBe(0);
+    expect(JSON.stringify(brief)).not.toMatch(/"(?:description|rationale|reportUrl|participationNotices|submissions)":|Forged/iu);
+  }, 60_000);
+
+  it('rejects unproven consultation rows, forged consultation proofs, role and route-gate denials, and proof replay', async () => {
+    const record = catalogueConsultation('en');
+    const unproven: FeedRecord = {
+      recordKey: 'consultation:esdc-edsc_C-1235758:en', source: 'consultation', kind: 'consultation',
+      title: 'Read-only consultation',
+      meta: { type: 'Consultation', language: 'en', body: CONSULTATION_ATTRIBUTIONS.en,
+        officialUrl: 'https://www.canada.ca/en/read-only.html' },
+      matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
+      reader: { path: '', contentState: 'metadata-only' },
+    };
+    const binding = catalogueBinding({ ...record, evidenceProof: 'forged-consultation-proof', sourceKey: 'forged-key' }, unproven);
+    const loaded = payload<{ feed: { rows: FeedRecord[] } }>(await policyFileRoute.loader(
+      makeArgs(database, { fileId: consultationFileId, language: 'en', catalogueFetch: binding })));
+    const provenRow = loaded.feed.rows.find(row => row.recordKey === record.recordKey);
+    const unprovenRow = loaded.feed.rows.find(row => row.recordKey === unproven.recordKey);
+    expect(provenRow?.evidenceProof).toBeTruthy();
+    expect(provenRow?.sourceKey).toBeTruthy();
+    expect(unprovenRow?.evidenceProof).toBeUndefined();
+    expect(unprovenRow?.sourceKey).toBeUndefined();
+    expect(unprovenRow?.consultation).toBeUndefined();
+
+    const { proof, sourceKey } = await consultationFromFileLoader(record, 'en');
+    const tampered = `${proof.startsWith('A') ? 'B' : 'A'}${proof.slice(1)}`;
+    const save = form({ intent: 'save-source-evidence', proof });
+    const add = form({ intent: 'add-source-to-brief', proof });
+    const post = (body: FormData, options: Parameters<typeof makeArgs>[1] = {}) =>
+      policyFileRoute.action(makeArgs(database, { fileId: consultationFileId, ...options, form: body }));
+
+    const disabled = payload<{ feedEnabled: boolean; feed: { rows: FeedRecord[] } }>(await policyFileRoute.loader(
+      makeArgs(database, { fileId: consultationFileId, catalogueFetch: catalogueBinding(record), disabled: ['workspace.file_feed'] })));
+    expect(disabled.feedEnabled).toBe(false);
+    expect(disabled.feed.rows.some(item => item.recordKey === record.recordKey)).toBe(false);
+    await expectGateDenied(post(save, { disabled: ['workspace.file_feed'] }));
+    await expectGateDenied(post(add, { disabled: ['workspace.file_feed'] }));
+    await expectGateDenied(post(add, { disabled: ['workspace.brief'] }));
+
+    expect(payload(await post(form({ intent: 'save-source-evidence', proof: tampered, title: record.title }))))
+      .toEqual({ state: 'invalid' });
+    const forgedKey = JSON.stringify(['consultation', 'esdc-edsc_C-1235757', 'f'.repeat(64), 'metadata-fingerprint-v1', 'en']);
+    expect(payload(await post(form({ intent: 'add-source-to-brief', sourceKey: forgedKey, title: record.title }))))
+      .toEqual({ state: 'invalid' });
+    const viewerProof = await createEvidenceProofs({ evidenceSecret: secret }).issue(
+      { workspaceId, fileId: consultationFileId, userId: 'viewer' },
+      { source: 'consultation', ...record.consultation!, excerpt: null });
+    if (!viewerProof) throw new Error('Expected a scoped consultation fixture proof');
+    expect(payload(await post(form({ intent: 'save-source-evidence', proof: viewerProof }), { userId: 'viewer' })))
+      .toEqual({ state: 'forbidden' });
+    expect(payload(await post(save, { fileId: otherFileId }))).toEqual({ state: 'invalid' });
+    expect(payload(await post(add, { workspaceId: otherWorkspaceId, fileId: 'm15-other-tenant-file', userId: 'other-owner' })))
+      .toEqual({ state: 'invalid' });
+    expect(payload(await post(form({ intent: 'save-source-evidence', proof: 'forged' }))))
+      .toEqual({ state: 'invalid' });
+    expect(await sourceCount('esdc-edsc_C-1235757', consultationFileId)).toBe(2);
   }, 60_000);
 
   it('offers committee structural links but keeps bills out of search and rejects direct bill attachment', async () => {

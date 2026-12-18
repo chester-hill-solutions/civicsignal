@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { consultationFromRow, parseConsultationCsv, readConsultationDictionary } from '../src/corpora/consultations';
+import { CONSULTATION_ATTRIBUTIONS, CONSULTATION_DATASET_URL, consultationFromRow, parseConsultationCsv, readConsultationDictionary } from '../src/corpora/consultations';
 import { materializeConsultations } from '../src/corpora/consultations-materialize';
 import { clearConsultationFeedCache } from '../src/routes/consultations-feed';
 import { prepareWorkspaceFeed, WORKSPACE_FEED_PATH } from '../src/routes/workspace-feed';
@@ -71,6 +71,8 @@ async function feed(env: Env, query: string) {
       meta: Record<string, unknown> & { type: string; subtype?: string; body?: string; language?: string;
         officialUrl?: string; date?: string; dateISO?: string; deadline?: string; deadlineState?: string;
         deadlineDateISO?: string };
+      consultation?: Record<string, unknown>;
+      evidenceProof?: string; sourceKey?: string;
       matchReasons: string[]; reader: { contentState: string };
     }>;
     coverage: Array<{ source: string; state: string; note?: string }>;
@@ -120,6 +122,32 @@ describe.each(['preview', 'staging-view'] as const)('workspace feed consultation
         },
         matchReasons: ['term'], reader: { contentState: 'metadata-only' },
       });
+      expect(english?.consultation).toEqual({
+        id: 'esdc-edsc_C-1235757', ownerOrg: 'esdc-edsc', registrationNumber: 'C-1235757',
+        language: 'en',
+        title: 'Early Engagement on Phase 2 Digital Technologies Accessibility Regulations (Accessible Canada Act)',
+        issuer: 'Employment and Social Development Canada', statusCode: 'O', status: 'Open – Accepting Input',
+        startDate: '2026-10-27', endDate: '2027-01-29',
+        officialUrl: 'https://www.canada.ca/en/employment-social-development/programs/accessible-canada/consultation-accessibility-regulations-information-communication-technologies-phase-two.html',
+        sourceLinkKind: 'official', sourceLinkGap: false,
+        observedAt, revision: 1, firstObservedAt: observedAt,
+      });
+      expect(Object.keys(english?.consultation ?? {}).sort()).toEqual([
+        'endDate', 'firstObservedAt', 'id', 'issuer', 'language', 'observedAt', 'officialUrl', 'ownerOrg',
+        'registrationNumber', 'revision', 'sourceLinkGap', 'sourceLinkKind', 'startDate', 'status', 'statusCode', 'title',
+      ]);
+      expect(french).toMatchObject({
+        consultation: {
+          id: 'esdc-edsc_C-1235757', ownerOrg: 'esdc-edsc', registrationNumber: 'C-1235757', language: 'fr',
+          issuer: 'Emploi et Développement social Canada', statusCode: 'O', status: 'Ouverte – Avis acceptés',
+          startDate: '2026-10-27', endDate: '2027-01-29', sourceLinkKind: 'official', sourceLinkGap: false,
+          observedAt, revision: 1, firstObservedAt: observedAt,
+        },
+      });
+      expect(english?.meta.body).toBe(CONSULTATION_ATTRIBUTIONS.en);
+      expect(french?.meta.body).toBe(CONSULTATION_ATTRIBUTIONS.fr);
+      expect(english?.evidenceProof).toBeUndefined();
+      expect(english?.sourceKey).toBeUndefined();
       expect(french).toMatchObject({
         source: 'consultation', kind: 'consultation',
         title: 'Consultation préliminaire sur le règlement de la phase 2 relatif à l’accessibilité des technologies numériques (Loi canadienne sur l’accessibilité)',
@@ -146,6 +174,52 @@ describe.each(['preview', 'staging-view'] as const)('workspace feed consultation
         expect(feedRecordSchema.safeParse(record).success).toBe(true);
       }
       expect(JSON.stringify(result.records)).not.toMatch(/Roundtable discussion|EN_MSC-Final-Report|reportUrl|report_available_online|facts_json/iu);
+      expect(JSON.stringify(result.records)).not.toMatch(/"(?:description|rationale|audience|reportUrl|participationNotices|submissions|noticeText|excerpt)":/u);
+    } finally { target.close(); }
+  });
+
+  it('validates strict metadata-only consultation rows in the feed schema and rejects forged or extra fields', async () => {
+    const target = fixture(kind);
+    try {
+      const result = await feed(target.env, 'termEn=phase%202&language=en');
+      const valid = result.records[0];
+      if (!valid?.consultation) throw new Error('Expected consultation metadata.');
+      expect(feedRecordSchema.safeParse(valid).success).toBe(true);
+      const base = valid.consultation;
+      const rejected: Array<Partial<typeof valid> | Record<string, unknown>> = [
+        { ...valid, consultation: { ...base, description: 'Description text' } },
+        { ...valid, consultation: { ...base, rationale: 'Rationale text' } },
+        { ...valid, consultation: { ...base, audience: 'Audience text' } },
+        { ...valid, consultation: { ...base, reportUrl: 'https://example.test/report.pdf' } },
+        { ...valid, consultation: { ...base, participationNotices: [] } },
+        { ...valid, consultation: { ...base, submissions: [] } },
+        { ...valid, consultation: { ...base, body: 'Body text' } },
+        { ...valid, consultation: { ...base, sourceLinkGap: true } },
+        { ...valid, consultation: { ...base, sourceLinkKind: 'missing' } },
+        { ...valid, source: 'funding' },
+        { ...valid, kind: 'funding' },
+        { ...valid, meta: { ...valid.meta, language: 'fr' } },
+        { ...valid, title: 'Forged title' },
+        { ...valid, meta: { ...valid.meta, officialUrl: 'https://example.test/forged' } },
+        { ...valid, meta: { ...valid.meta, date: '2026-10-28' } },
+        { ...valid, meta: { ...valid.meta, dateISO: '2026-10-28' } },
+        { ...valid, meta: { ...valid.meta, deadline: '2027-01-30' } },
+        { ...valid, meta: { ...valid.meta, body: 'Forged attribution' } },
+        { ...valid, recordKey: 'consultation:esdc-edsc_C-1235757:fr' },
+        { ...valid, recordKey: 'consultation:forged:en' },
+        { ...valid, excerpt: 'Forged excerpt' },
+        { ...valid, reader: { path: '', contentState: 'excerpt' } },
+      ];
+      for (const invalid of rejected) {
+        expect(feedRecordSchema.safeParse(invalid).success, JSON.stringify(invalid)).toBe(false);
+      }
+      // The proof schema supports the fixed portal dataset fallback with a visible gap flag.
+      const fallback = {
+        ...valid,
+        meta: { ...valid.meta, officialUrl: CONSULTATION_DATASET_URL },
+        consultation: { ...base, officialUrl: CONSULTATION_DATASET_URL, sourceLinkKind: 'missing', sourceLinkGap: true },
+      };
+      expect(feedRecordSchema.safeParse(fallback).success).toBe(true);
     } finally { target.close(); }
   });
 
@@ -334,6 +408,17 @@ describe('workspace feed consultations states and allocation', () => {
       expect(result.records).toHaveLength(2);
       expect(new Set(result.records.map(record => record.source))).toEqual(new Set(['funding', 'consultation']));
       expect(result.records.every(record => feedRecordSchema.safeParse(record).success)).toBe(true);
+      const fundingRow = result.records.find(record => record.source === 'funding');
+      expect(fundingRow).toBeDefined();
+      expect(fundingRow?.consultation).toBeUndefined();
+      expect(fundingRow?.evidenceProof).toBeUndefined();
+      expect(fundingRow?.sourceKey).toBeUndefined();
+      expect(fundingRow?.reader.contentState).toBe('metadata-only');
+      expect(JSON.stringify(fundingRow)).not.toMatch(/Roundtable|SECRET|Official deadline wording|Modalités officielles/u);
+      const consultationRow = result.records.find(record => record.source === 'consultation');
+      expect(consultationRow?.consultation).toMatchObject({ id: 'esdc-edsc_C-1235757', language: 'en' });
+      expect(consultationRow?.evidenceProof).toBeUndefined();
+      expect(consultationRow?.sourceKey).toBeUndefined();
     } finally { target.close(); }
   });
 });

@@ -43,6 +43,8 @@ export type WorkspaceFeedRow = {
   gazetteEvent?: FeedRecord['gazetteEvent'];
   /** Retained LEGISinfo metadata for exact bill language editions only. */
   bill?: FeedRecord['bill'];
+  /** D-08 metadata-only consultations catalogue fields for this language edition only. */
+  consultation?: FeedRecord['consultation'];
   /** Reader content state, forced to metadata-only outside evidence/note rows. */
   readerContentState?: ReaderContentState;
   /** Bounded reader excerpt, only for evidence/note rows with excerpt/full content. */

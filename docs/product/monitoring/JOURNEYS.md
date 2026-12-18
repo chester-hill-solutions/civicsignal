@@ -2,11 +2,11 @@
 
 **Status:** product map updated 18 December 2026 for the docs truth pass. Current-state columns describe the source tree after journey waves 1–2 and the S8 workflow slice; migration-gated behavior is stated explicitly and is not a hosted deployment claim. The 16 December 2026 baseline is preserved only as marked historical context.
 **Basis:** current routes in `services/home/app/routes.ts`, route loaders/actions/components, [MONITORING-STRATEGY.md](../../MONITORING-STRATEGY.md), [EXPERIENCE.md](EXPERIENCE.md) and [FRICTION.md](FRICTION.md).
-**Boundaries:** local product map only. No hosted data, source qualification, scheduled delivery, external brief email delivery, pilot results, new data claims or legal-effect claims are made. Digest is preview-only; urgent alerts and notification delivery are not implemented and remain blocked; S4 proof expansion and the S9 source×language coverage matrix are not built and remain deferred; procurement V5.3/FIN-15/FIN-16 rules and public scope are unchanged; Gazette manual checks remain a dark feature that reports unavailability where gated off.
+**Boundaries:** local product map only. No hosted data, source qualification, scheduled delivery, external brief email delivery, pilot results, new data claims or legal-effect claims are made. Digest is preview-only; urgent alerts and notification delivery are not implemented and remain blocked; S4 proof expansion for funding evidence, publications, written questions and other source types beyond the signed D-08 consultations catalogue metadata-only scope and the S9 source×language coverage matrix are not built and remain deferred; procurement V5.3/FIN-15/FIN-16 rules and public scope are unchanged; Gazette manual checks remain a dark feature that reports unavailability where gated off. Consultation catalogue metadata-only proof-gated Save to file / Add to brief is delivered in the source tree under signed D-08 OGL terms with attribution/OGL/dataset links and no descriptions, reports, notices, submissions or excerpts; hosted use requires operator migration 0029 plus API worker and Home redeploy (not a hosted deployment claim).
 
 ## Historical note (16 December 2026, superseded)
 
-The original version of this map was dated 16 December 2026. It predated the journey work now in the tree: single-workspace post-login Inbox landing, setup draft autosave with resumable/discardable drafts, proof-gated cross-file Feed actions and the in-place reader, in-place criteria editing, saved brief snapshot sharing/revision/correction, custom workspace roles, procurement Find-a-chain/watch confirmation/server-side brief search, live clip cite-to-brief, and the S8 assignment/backup/due/resolve/reopen workflow delivered through migration 0028. Earlier current-state statements are kept only as dated history and must not be read as current behavior.
+The original version of this map was dated 16 December 2026. It predated the journey work now in the tree: single-workspace post-login Inbox landing, setup draft autosave with resumable/discardable drafts, proof-gated cross-file Feed actions and the in-place reader, in-place criteria editing, saved brief snapshot sharing/revision/correction, custom workspace roles, procurement Find-a-chain/watch confirmation/server-side brief search, live clip cite-to-brief, consultations catalogue metadata-only proof-gated Save to file / Add to brief under D-08 through additive migration 0029, and the S8 assignment/backup/due/resolve/reopen workflow delivered through migration 0028. Earlier current-state statements are kept only as dated history and must not be read as current behavior.
 
 ## 1. Primary actors and jobs
 
@@ -54,7 +54,7 @@ flowchart LR
 | ID | Journey | Main actor | Entry | Current state | Target state |
 |---|---|---|---|---|---|
 | J1 | Configure a monitored policy file | Analyst, GR lead | `/workspaces/:workspaceId` (Inbox); `/workspaces/:workspaceId/files/setup` | Single-workspace post-login lands in Inbox; setup autosaves drafts with explicit Save and review/Confirm decisions; drafts resume or discard in Files; existing file criteria edit in place | Bilingual terms, source coverage preview, outcome and expected cadence shown before confirmation |
-| J2 | Triage the morning inbox | GR lead, analyst, staffer | `/workspaces/:workspaceId` and `/workspaces/:workspaceId/feed` | Personal unread preview and coverage gaps in Inbox (bounded; M05 durable paging not built); cross-file Feed explains matches, supports proof-gated actions and in-place reader; per-user review baseline | Cross-file personal unread inbox with groups, assignment, urgency and honest coverage |
+| J2 | Triage the morning inbox | GR lead, analyst, staffer | `/workspaces/:workspaceId` and `/workspaces/:workspaceId/feed` | Personal unread preview and coverage gaps in Inbox (bounded; M05 durable paging not built); cross-file Feed explains matches, supports proof-gated actions and in-place reader; consultations catalogue metadata rows support proof-gated Save to file / Add to brief under D-08 metadata-only scope (requires migration 0029 and API worker + Home redeploy hosted); per-user review baseline | Cross-file personal unread inbox with groups, assignment, urgency and honest coverage |
 | J3 | Investigate a change and compare revisions | Analyst, journalist | File feed / reader; cross-file Feed | Feed rows, in-place reader, history events with before/after when available, criteria editing | Append-only timeline, full before/after comparison, original language and linked corrections |
 | J4 | Assign, resolve and hand off | Team member | File event or Inbox item | Assignment, backup, due date, resolve and reopen delivered in the source tree via additive migration 0028 (requires operator migration apply for hosted use); personal unread/review independent; append-only history; viewers read-only; editors assign readable members; membership loss shown and history preserved | Team handoff queue across durable paging and views, with due/assignment visibility and full audit |
 | J5 | Check coverage and freshness | All users, operator | Inbox coverage, Feed, file feed and admin/pipeline views | Conservative stored-observation coverage states and gaps surfaced; S9 source×language coverage matrix deferred; source qualification remains a local baseline | Source-by-language state (verified, late, gap, unknown, not monitored), last success, processing lag |
@@ -105,7 +105,7 @@ flowchart TD
 | 4 | Coverage control | Inspect any gap affecting displayed files | Coverage gaps and stored-observation caveats present; S9 source×language matrix deferred | Clear verified/late/gap/unknown scope; no blanket all-clear |
 | 5 | Digest/urgent controls | Decide whether to opt in | Digest preview-only; urgent alerts and delivery not implemented/blocked | Preview only first; explicit opt-in later |
 
-Cross-file Feed (`/workspaces/:workspaceId/feed`) is bounded to 12 policy files, 60 rows and 20 rows per file and states that a quiet or partial view is not an all-clear. Proof-backed rows offer Save to file / Add to brief; non-proof rows remain read-only for structured save with copy citation, official link and reader. Opening a row opens the reader in place and preserves filters, scroll, URL and focus.
+Cross-file Feed (`/workspaces/:workspaceId/feed`) is bounded to 12 policy files, 60 rows and 20 rows per file and states that a quiet or partial view is not an all-clear. Proof-backed rows offer Save to file / Add to brief; non-proof rows remain read-only for structured save with copy citation, official link and reader. Consultation catalogue rows carry strict metadata-only fields and proof/attribution; proof-backed consultation rows offer Save to file / Add to brief under D-08 OGL metadata-only scope, while rows without a server proof remain read-only. Funding evidence, publications, written questions and other S4 source types remain read-only and deferred. Opening a row opens the reader in place and preserves filters, scroll, URL and focus.
 
 ```mermaid
 flowchart LR
@@ -239,7 +239,7 @@ flowchart LR
 
 | Step | Screen / route | Action | Current | Target |
 |---|---|---|---|---|
-| 1 | File / cross-file Feed row or reader / saved source / live clip | Select source revisions into an evidence set | Saved evidence, notes, flags, brief UI and proof-gated Save to file / Add to brief exist; live clip has one-action `cite-clip-to-brief`; non-proof rows still copy citation or note (S4 deferred) | Selection carries source revision, language, URL and span |
+| 1 | File / cross-file Feed row or reader / saved source / live clip | Select source revisions into an evidence set | Saved evidence, notes, flags, brief UI and proof-gated Save to file / Add to brief exist; live clip has one-action `cite-clip-to-brief`; consultations catalogue metadata rows support metadata-only Save to file / Add to brief under D-08 OGL scope (migration 0029 required hosted); non-proof rows (funding evidence, publications, written questions and other S4 source types) still copy citation or note (S4 deferred) | Selection carries source revision, language, URL and span |
 | 2 | `/workspaces/:workspaceId/files/:fileId/brief` | Draft internal note, client update or source-only packet | Deterministic and AI-assisted skeleton paths exist behind gates; auth/authored brief flows | Separate facts, interpretation, open questions and next action; optional reviewable AI assistance |
 | 3 | Brief page | Review citations and audience | Brief saving and citation review exist; proof-gated selection; audience boundary enforced on share | Uncited text marked interpretation; audience and file permissions checked |
 | 4 | `/workspaces/:workspaceId/files/:fileId/briefs` | Save immutable snapshot | Saved briefs immutable and persisted; saved brief detail supports share, revision and correction review | Show as-of time and evidence snapshot with correction state |
@@ -256,7 +256,7 @@ flowchart TD
 ```
 
 **Outcome:** A saved note can be traced to exact sources and reviewed before sharing.
-**Pain to remove:** Selection is not yet revision-aware for all sources; AI output correctness remains unmeasured. **Remaining:** S4 proof expansion is deferred for non-proof-capable rows.
+**Pain to remove:** Selection is not yet revision-aware for all sources; AI output correctness remains unmeasured. **Remaining:** S4 proof expansion is deferred for funding evidence, publications, written questions and other non-proof-capable source types; consultations catalogue metadata-only rows are supported under D-08 scope. Hosted use of consultation evidence requires operator migration `services/home/auth-migrations/0029_policy_file_consultation_evidence.sql` plus API worker and Home redeploy; this document describes the source tree and is not a hosted deployment claim.
 
 ## 11. J8 Share, correct and reissue
 
@@ -337,7 +337,7 @@ flowchart LR
 ```
 
 **Outcome:** Early discovery of primary material with reproducible citations.
-**Pain to remove:** No durable revision diff, no reliable alert of obscure revisions and no source-only packet template yet. **Remaining:** alerts blocked; S4 proof gaps limit which sources can be saved structurally; S9 coverage matrix deferred.
+**Pain to remove:** No durable revision diff, no reliable alert of obscure revisions and no source-only packet template yet. **Remaining:** alerts blocked; S4 proof gaps limit funding evidence, publications, written questions and other source types (consultations catalogue metadata-only proof exists under D-08); S9 coverage matrix deferred.
 
 ## 14. J11 Procurement discovery, watch and public brief
 

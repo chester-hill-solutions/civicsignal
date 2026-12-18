@@ -52,6 +52,12 @@ const CONDITIONAL: [string, string, string][] = [
     '{status && <p className="workspace-save-feedback" role="status">'],
   ['workspace-statute-lookup.tsx lookup', 'services/home/app/workspace-statute-lookup.tsx',
     '{result && <p role="status">{t[result.state]}'],
+  ['workspace-home.tsx panel loading', 'services/home/app/routes/workspace-home.tsx',
+    'return <div className="workspace-home-panel-loading" role="status" aria-live="polite">'],
+  ['workspace-home.tsx review announcement', 'services/home/app/routes/workspace-home.tsx',
+    '{announced && <p className="sr-only" role="status">{t.markedReviewed}</p>}'],
+  ['workspace-watchlist.tsx loading', 'services/home/app/routes/workspace-watchlist.tsx',
+    '{loading && <p className="workspace-watchlist-loading" role="status">{t.loading}</p>}'],
 ];
 
 const KEPT: [string, string, string][] = [
@@ -100,9 +106,29 @@ describe('status regions', () => {
       ['services/home/app/routes/workspace-source-records.tsx', "{copied === true ? t.copied : copied === false ? t.copyManual : ''}"],
       ['services/home/app/routes/workspace-policy-setup.tsx', "{busy && t.busy}"],
       ['services/home/app/workspace-statute-lookup.tsx', "{result && t[result.state]}"],
+      ['services/home/app/routes/workspace-home.tsx', "<p className=\"sr-only\" aria-live=\"polite\">{announced ? t.markedReviewed : ''}</p>"],
+      ['services/home/app/routes/workspace-home.tsx', "{announced ? t.markedReviewed : ''}"],
     ];
     for (const [path, expression] of retired) {
       expect(source(path), `${path} ${expression}`).not.toContain(expression);
     }
+  });
+
+  it('keeps the daily surfaces free of idle-empty status and alert regions', () => {
+    const home = source('services/home/app/routes/workspace-home.tsx');
+    const watchlist = source('services/home/app/routes/workspace-watchlist.tsx');
+    const digest = source('services/home/app/workspace-digest-preview.tsx');
+    expect(home).not.toMatch(/role="status"[^>]*>\s*<\/p>/u);
+    expect(watchlist).not.toMatch(/role="status"[^>]*>\s*<\/p>/u);
+    expect(digest).not.toContain('role="status"');
+    expect(home).toContain('{announced && <p className="sr-only" role="status">{t.markedReviewed}</p>}');
+    expect(watchlist).toContain('{loading && <p className="workspace-watchlist-loading" role="status">{t.loading}</p>}');
+    expect(watchlist).toContain('{!gazetteAvailable && <div className="workspace-notice" role="status"><p>{t.capabilityUnavailable}</p></div>}');
+    expect(home).toContain('role="alert"');
+    expect(watchlist).toContain('role="alert"');
+    expect(digest).toContain('role="alert"');
+    expect(home).not.toContain('<p role="alert"></p>');
+    expect(watchlist).not.toContain('<p role="alert"></p>');
+    expect(digest).not.toContain('<p role="alert"></p>');
   });
 });

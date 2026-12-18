@@ -508,6 +508,52 @@ describe('readWorkspaceFeed reader and proof projection', () => {
       expect(rows.get(key)).not.toHaveProperty('bill');
     }
   });
+
+  it('projects consultation metadata and proof only for consultation rows and never for funding or forged metadata', async () => {
+    createFiles.mockReturnValue({ list: vi.fn(async () => files({ id: 'alpha', title: 'Alpha' })) } as never);
+    const consultation = {
+      id: 'esdc-edsc_C-1235757', ownerOrg: 'esdc-edsc', registrationNumber: 'C-1235757', language: 'en' as const,
+      title: 'Accessibility consultation', issuer: 'Employment and Social Development Canada',
+      statusCode: 'O', status: 'Open', startDate: '2026-10-27', endDate: '2027-01-29',
+      officialUrl: 'https://www.canada.ca/en/consultation.html', sourceLinkKind: 'official' as const, sourceLinkGap: false,
+      observedAt: '2026-11-24T12:00:00.000Z', revision: 1, firstObservedAt: '2026-10-27T12:00:00.000Z',
+    };
+    const consultationMeta = {
+      type: 'Consultation', subtype: 'Employment and Social Development Canada · Open', language: 'en' as const,
+      date: '2026-10-27', dateISO: '2026-10-27', deadline: '2027-01-29', deadlineState: 'stated' as const,
+      deadlineDateISO: '2027-01-29', officialUrl: consultation.officialUrl,
+      body: 'Contains information licensed under the Open Government Licence – Canada.',
+    };
+    const rowsIn = [
+      record({ recordKey: 'consultation:proof:en', source: 'consultation', kind: 'consultation',
+        title: consultation.title, meta: consultationMeta, consultation, matchReasons: ['term'], saved: true,
+        evidenceProof: 'p-consultation', sourceKey: 'k-consultation', excerpt: 'CONSULTATION PROSE SECRET',
+        reader: { path: '', contentState: 'full' } }),
+      record({ recordKey: 'consultation:no-meta:en', source: 'consultation', kind: 'consultation',
+        title: 'Read-only consultation', meta: { type: 'Consultation', language: 'en' },
+        evidenceProof: 'forged-consultation-proof', sourceKey: 'forged-consultation-key', matchReasons: ['term'] }),
+      record({ recordKey: 'funding:prose:en', source: 'funding', kind: 'funding', title: 'Funding fixture',
+        meta: { type: 'Funding opportunity', language: 'en' }, consultation, evidenceProof: 'forged-funding-proof',
+        sourceKey: 'forged-funding-key', matchReasons: ['term'], saved: true }),
+    ];
+    readFeed.mockResolvedValue(feedResult(rowsIn));
+    const result = await readWorkspaceFeed(noDirectDatabase, actor);
+    const rows = new Map(result.rows.map(row => [row.recordKey, row]));
+    expect(rows.get('consultation:proof:en')).toMatchObject({
+      evidenceProof: 'p-consultation', sourceKey: 'k-consultation', consultation,
+      readerContentState: 'metadata-only',
+    });
+    expect(rows.get('consultation:proof:en')).not.toHaveProperty('readerExcerpt');
+    expect(rows.get('consultation:no-meta:en')).not.toHaveProperty('consultation');
+    expect(rows.get('consultation:no-meta:en')).not.toHaveProperty('evidenceProof');
+    expect(rows.get('consultation:no-meta:en')).not.toHaveProperty('sourceKey');
+    expect(rows.get('funding:prose:en')).not.toHaveProperty('consultation');
+    expect(rows.get('funding:prose:en')).not.toHaveProperty('evidenceProof');
+    expect(rows.get('funding:prose:en')).not.toHaveProperty('sourceKey');
+    expect(rows.get('funding:prose:en')).toMatchObject({ readerContentState: 'metadata-only' });
+    expect(JSON.stringify(result)).not.toContain('CONSULTATION PROSE SECRET');
+    expect(JSON.stringify(result)).not.toMatch(/forged-(?:consultation|funding)-(?:proof|key)/u);
+  });
 });
 
 describe('workspace feed route component wiring', () => {

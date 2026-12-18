@@ -3,9 +3,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { billFeedOfficialUrl, billFeedRecordKey, buildFeedWeekChange, type FeedRecord } from '../src/web/policy-file-feed';
+import { CONSULTATION_ATTRIBUTIONS, CONSULTATION_DATASET_URL } from '../src/corpora/consultations';
+import { billFeedOfficialUrl, billFeedRecordKey, feedRecordSchema, buildFeedWeekChange, type FeedRecord } from '../src/web/policy-file-feed';
 // @ts-expect-error Vitest transforms TSX; the root tooling config has JSX disabled.
 import { editableFeedEvidenceActions, PolicyFileFeed } from '../services/home/app/policy-file-feed';
+// @ts-expect-error Vitest transforms TSX; the root tooling config has JSX disabled.
+import { PolicyFileEvidence } from '../services/home/app/policy-file-evidence';
 
 const feedSource = readFileSync(new URL('../services/home/app/policy-file-feed.tsx', import.meta.url), 'utf8');
 const readerSource = readFileSync(new URL('../services/home/app/policy-reader-sheet.tsx', import.meta.url), 'utf8');
@@ -37,6 +40,7 @@ describe('M15 editable-feed evidence actions', () => {
     expect(actionPolicy).toContain('if (!canWrite || !action) return undefined;');
     expect(actionPolicy).toContain("record.source === 'committee' || record.source === 'committee-report'");
     expect(actionPolicy).toContain("record.source === 'hansard' || record.source === 'bill'");
+    expect(actionPolicy).toContain("record.source === 'consultation' && Boolean(record.consultation)");
     expect(actionPolicy).toContain('const canSave = proofSource && Boolean(record.evidenceProof);');
     expect(actionPolicy).toContain('const canAdd = canBrief && Boolean(record.sourceKey)');
     expect(actionPolicy).toContain('if (!canSave && !canAdd) return undefined;');
@@ -94,12 +98,15 @@ describe('M15 editable-feed evidence actions', () => {
     expect(fileRouteSource).toContain("excerptChoice === 'omit' ? await files.selectEvidenceExcerpt(actor, proof, null) : proof");
   });
 
-  it('withholds Hansard and committee bodies in reader surfaces', () => {
+  it('withholds Hansard, committee and consultation bodies in reader surfaces', () => {
     expect(readerBuilder).toContain("record.source === 'hansard' || record.source === 'committee' || record.source === 'committee-report'");
+    expect(readerBuilder).toContain("|| record.source === 'consultation'");
     expect(readerBuilder).toContain("contentState: isGazette || citeOnly ? 'metadata-only' : record.reader.contentState");
     expect(readerBuilder).toContain('body: isGazette || citeOnly ? null : (record.excerpt ?? null)');
     expect(readerBuilder).toContain('Hansard text is not stored here');
     expect(readerBuilder).toContain('committee text is not stored here');
+    expect(readerBuilder).toContain('no description, outcome report, participation notice or submission is stored here');
+    expect(readerBuilder).toContain('aucune description, aucun rapport de résultats, avis de participation ni mémoire n’est enregistré ici');
   });
 
   it('posts only intents plus server proof/key and leaves the shared read-only reader action-free', () => {
@@ -202,8 +209,129 @@ describe('bill evidence controls', () => {
     expect(editableFeedEvidenceActions(record, true, action, false)).toMatchObject({ canSave: true, canAdd: false });
     expect(editableFeedEvidenceActions({ ...record, saved: true }, true, action, true))
       .toMatchObject({ canSave: false, canAdd: true, saved: true });
-    for (const source of ['consultation', 'publication', 'gazette'] as const) {
+    for (const source of ['publication', 'gazette', 'funding', 'written-question'] as const) {
       expect(editableFeedEvidenceActions({ ...record, source, saved: true }, true, action, true)).toBeUndefined();
     }
+    // Consultation proof actions require both the server proof and strict metadata; funding never qualifies.
+    expect(editableFeedEvidenceActions({ ...record, source: 'consultation', saved: true }, true, action, true))
+      .toBeUndefined();
+    const consultationRecord = consultation('en');
+    expect(editableFeedEvidenceActions(consultationRecord, false, action, true)).toBeUndefined();
+    expect(editableFeedEvidenceActions({ ...consultationRecord, evidenceProof: undefined }, true, action, true))
+      .toBeUndefined();
+    expect(editableFeedEvidenceActions({ ...consultationRecord, sourceKey: undefined }, true, action, true))
+      .toMatchObject({ canSave: true, canAdd: false });
+    expect(editableFeedEvidenceActions(consultationRecord, true, action, false))
+      .toMatchObject({ canSave: true, canAdd: false });
+    expect(editableFeedEvidenceActions({ ...consultationRecord, saved: true }, true, action, true))
+      .toMatchObject({ canSave: false, canAdd: true, saved: true });
+    expect(editableFeedEvidenceActions({ ...consultationRecord, consultation: undefined }, true, action, true))
+      .toBeUndefined();
+    expect(editableFeedEvidenceActions({ ...consultationRecord, meta: { ...consultationRecord.meta, language: 'fr' } },
+      true, action, true)).toBeDefined();
+  });
+
+  it('keeps consultation metadata out of proof-free rows and preserves EN/FR evidence copy', async () => {
+    const consultationRecord = consultation('en');
+    const path = '/workspaces/example/files/consultation';
+    const renderConsultation = async (language: 'en' | 'fr', readerEnabled = true) => {
+      const handler = createStaticHandler([{
+        path,
+        Component: () => createElement(PolicyFileFeed, {
+          language, flagsEnabled: false, readerEnabled, setupHref: '/setup', canWrite: true, canBrief: true,
+          lookupAvailable: false, briefReady: true, criteria: { question: '', termEn: 'accessibility', termFr: 'accessibilite' },
+          feed: { rows: [consultationRecord], coverage: [], hasCriteria: true, hiddenExclusionCount: 0, comingUpKeys: [],
+            checkedAt: null, dismissals: [], weekChange: buildFeedWeekChange([consultationRecord], []) },
+        }),
+      }]);
+      const context = await handler.query(new Request(
+        `https://civicsignal.test${path}?lang=${language}&reader=${encodeURIComponent(consultationRecord.recordKey)}`));
+      if (context instanceof Response) throw new Error('Expected static feed route context');
+      return renderToStaticMarkup(createElement(StaticRouterProvider, {
+        router: createStaticRouter(handler.dataRoutes, context), context, hydrate: false,
+      }));
+    };
+    for (const language of ['en', 'fr'] as const) {
+      const html = await renderConsultation(language);
+      const surfaces = [html.slice(0, html.indexOf('<dialog')), html.slice(html.indexOf('<dialog'))];
+      for (const surface of surfaces) {
+        expect(surface).toContain(language === 'fr' ? 'Enregistrer dans le dossier' : 'Save to file');
+        expect(surface).toContain(language === 'fr' ? 'Ajouter à la note de breffage' : 'Add to brief');
+        expect(surface).toContain('name="proof" value="fixture-consultation-proof"');
+        expect(surface).toContain('name="sourceKey" value="fixture-consultation-key"');
+        expect(surface).not.toMatch(/SECRET_CONSULTATION|retained description|participation notice text/iu);
+      }
+      expect(surfaces[1]).toContain('Contains information licensed under the Open Government Licence – Canada.');
+      expect(surfaces[1]).toContain('https://open.canada.ca/en/open-government-licence-canada');
+      expect(surfaces[1]).toContain(CONSULTATION_DATASET_URL);
+      expect(surfaces[1]).toContain(language === 'fr' ? 'Droits et attribution' : 'Rights and attribution');
+      expect(surfaces[1]).toContain(language === 'fr'
+        ? 'Métadonnées seulement — aucune description, aucun rapport de résultats, avis de participation ni mémoire n’est enregistré ici. Consultez l’avis officiel.'
+        : 'Metadata only — no description, outcome report, participation notice or submission is stored here. Read the official notice.');
+      expect(surfaces[1]).not.toContain('policy-reader-body');
+    }
+    const evidenceSource = readFileSync(new URL('../services/home/app/policy-file-evidence.tsx', import.meta.url), 'utf8');
+    expect(evidenceSource).toContain("consultation: 'Consultations'");
+    const renderEvidence = (language: 'en' | 'fr') => renderToStaticMarkup(createElement(PolicyFileEvidence, {
+      language, canFind: false, destination: '/workspaces/example/files/consultation',
+      evidence: [{
+        source: 'consultation', sourceId: 'esdc-edsc_C-1235757', revisionId: 'a'.repeat(64),
+        revisionBasis: 'metadata-fingerprint-v1', language, officialUrl: consultationRecord.meta.officialUrl!,
+        sourceUrl: consultationRecord.meta.officialUrl!, citation: 'Consultation C-1235757 — Accessibility consultation',
+        title: 'Accessibility consultation', kind: 'consultation', sourceDate: '2026-10-27', excerpt: null, anchors: null,
+        attribution: CONSULTATION_ATTRIBUTIONS[language],
+      }],
+    }));
+    const englishEvidence = renderEvidence('en');
+    expect(englishEvidence).toContain('Consultations');
+    expect(englishEvidence).toContain('Source: Consultations');
+    expect(englishEvidence).toContain(CONSULTATION_ATTRIBUTIONS.en);
+    expect(englishEvidence).not.toContain('Read saved excerpt');
+    expect(englishEvidence).not.toContain('SECRET');
+    const frenchEvidence = renderEvidence('fr');
+    expect(frenchEvidence).toContain('Source: Consultations');
+    expect(frenchEvidence).toContain('lang="fr"');
+    expect(frenchEvidence).toContain(CONSULTATION_ATTRIBUTIONS.fr);
+    expect(frenchEvidence).not.toContain('Lire l’extrait enregistré');
+  });
+
+  it('validates consultation feed metadata strictly at the shared feed schema boundary', () => {
+    const record: FeedRecord = { ...consultation('en'), excerpt: undefined,
+      reader: { path: '', contentState: 'metadata-only' } };
+    expect(feedRecordSchema.safeParse(record).success).toBe(true);
+    expect(feedRecordSchema.safeParse({ ...record, source: 'funding' }).success).toBe(false);
+    expect(feedRecordSchema.safeParse({ ...record, kind: 'funding' }).success).toBe(false);
+    expect(feedRecordSchema.safeParse({ ...record, excerpt: 'Forbidden consultation text' }).success).toBe(false);
+    expect(feedRecordSchema.safeParse({ ...record, reader: { path: '', contentState: 'excerpt' } }).success).toBe(false);
+    expect(feedRecordSchema.safeParse({ ...record, meta: { ...record.meta, officialUrl: CONSULTATION_DATASET_URL } }).success)
+      .toBe(false);
+    expect(feedRecordSchema.safeParse({ ...record, meta: { ...record.meta, language: 'fr' } }).success).toBe(false);
+    expect(feedRecordSchema.safeParse({ ...record, recordKey: 'consultation:forged:en' }).success).toBe(false);
+    expect(feedRecordSchema.safeParse({ ...record, consultation: { ...record.consultation, description: 'Description' } as never }).success)
+      .toBe(false);
   });
 });
+
+function consultation(language: 'en' | 'fr'): FeedRecord {
+  const metadata = {
+    id: 'esdc-edsc_C-1235757', ownerOrg: 'esdc-edsc', registrationNumber: 'C-1235757', language,
+    title: 'Accessibility consultation', issuer: 'Employment and Social Development Canada',
+    statusCode: 'O', status: 'Open', startDate: '2026-10-27', endDate: '2027-01-29',
+    officialUrl: 'https://www.canada.ca/en/consultation.html', sourceLinkKind: 'official' as const, sourceLinkGap: false,
+    observedAt: '2026-11-24T12:00:00.000Z', revision: 1, firstObservedAt: '2026-10-27T12:00:00.000Z',
+  };
+  return {
+    source: 'consultation', kind: 'consultation', recordKey: `consultation:esdc-edsc_C-1235757:${language}`,
+    title: metadata.title, consultation: metadata,
+    meta: {
+      type: 'Consultation', subtype: 'Employment and Social Development Canada · Open',
+      language, body: CONSULTATION_ATTRIBUTIONS[language], officialUrl: metadata.officialUrl,
+      date: metadata.startDate, dateISO: metadata.startDate,
+      deadline: metadata.endDate, deadlineState: 'stated', deadlineDateISO: metadata.endDate,
+    },
+    excerpt: 'SECRET_CONSULTATION retained description',
+    reader: { path: '?reader=consultation', contentState: 'full' },
+    matchReasons: ['term'], hiddenExclusionCount: 0, saved: false, tracked: false, flags: [],
+    evidenceProof: 'fixture-consultation-proof', sourceKey: 'fixture-consultation-key',
+  };
+}

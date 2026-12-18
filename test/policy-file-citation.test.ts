@@ -219,7 +219,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip citat
     const saved = await clips.saveClip({ ...owner, fileId }, { ...input, operationId: crypto.randomUUID() });
     expect(saved.result).toBe('saved');
     const before = await evidenceCount(fileId);
-    const first = await files.citeClipWithSourceKey({ ...owner, fileId }, saved.clipId, 'en');
+    const first = await files.citeClipForBrief({ ...owner, fileId }, saved.clipId, 'en');
     expect(first.state).toBe('saved');
     const projected = (await files.typedEvidence({ ...owner, fileId })).find(item =>
       item.sourceId === clipSourceId(saved.clipId) && item.language === 'en');
@@ -228,13 +228,13 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip citat
     expect(first.sourceKey).toBe(policyBriefSourceKey(projected));
     expect(await evidenceCount(fileId)).toBe(before + 1);
 
-    const repeated = await files.citeClipWithSourceKey({ ...writer, fileId }, saved.clipId, 'en');
+    const repeated = await files.citeClipForBrief({ ...writer, fileId }, saved.clipId, 'en');
     expect(repeated).toEqual({ state: 'already-saved', sourceKey: first.sourceKey });
     expect(await evidenceCount(fileId)).toBe(before + 1);
 
     const duplicate = await clips.saveClip({ ...owner, fileId }, { ...input, operationId: crypto.randomUUID() });
     expect(duplicate).toEqual({ result: 'duplicate', clipId: saved.clipId });
-    const duplicateCite = await files.citeClipWithSourceKey({ ...owner, fileId }, duplicate.clipId, 'en');
+    const duplicateCite = await files.citeClipForBrief({ ...owner, fileId }, duplicate.clipId, 'en');
     expect(duplicateCite).toEqual({ state: 'already-saved', sourceKey: first.sourceKey });
     expect(await evidenceCount(fileId)).toBe(before + 1);
     await expect(createSavedPolicyBriefs(db).resolveAddToBrief({ ...owner, fileId }, first.sourceKey))

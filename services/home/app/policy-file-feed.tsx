@@ -22,7 +22,8 @@ export function editableFeedEvidenceActions(record: FeedRecord, canWrite: boolea
   canBrief: boolean): EditableFeedEvidenceActions | undefined {
   if (!canWrite || !action) return undefined;
   const proofSource = record.source === 'committee' || record.source === 'committee-report'
-    || record.source === 'hansard' || record.source === 'bill';
+    || record.source === 'hansard' || record.source === 'bill'
+    || (record.source === 'consultation' && Boolean(record.consultation));
   const canSave = proofSource && Boolean(record.evidenceProof);
   const savedStatute = record.source === 'evidence' && record.kind === 'Provision' && record.saved;
   const linkedSavedGazette = record.source === 'gazette' && record.saved
@@ -300,7 +301,8 @@ export function buildReader(record: FeedRecord, language: Language,
     };
   }
   const isGazette = record.source === 'gazette';
-  const citeOnly = record.source === 'hansard' || record.source === 'committee' || record.source === 'committee-report';
+  const citeOnly = record.source === 'hansard' || record.source === 'committee' || record.source === 'committee-report'
+    || record.source === 'consultation';
   const gazetteCoverageNote = coverage?.find(item => item.source === 'gazette')?.note;
   const gazetteMetadata = isGazette ? gazetteReaderMetadata(record, language, gazetteCoverageNote, checkedAt) : [];
   const statedDeadline = record.meta.deadlineState === 'stated' ? readerDeadlineFor(record, language)?.value : undefined;
@@ -318,8 +320,11 @@ export function buildReader(record: FeedRecord, language: Language,
       : citeOnly ? (record.source === 'hansard'
         ? (fr ? 'Référence seulement — le texte du Hansard n’est pas enregistré ici. Consultez la source officielle.'
           : 'Citation only — Hansard text is not stored here. Read the official source.')
-        : (fr ? 'Métadonnées seulement — le texte du comité n’est pas enregistré ici. Consultez la source officielle.'
-          : 'Metadata only — committee text is not stored here. Read the official source.'))
+        : record.source === 'consultation'
+          ? (fr ? 'Métadonnées seulement — aucune description, aucun rapport de résultats, avis de participation ni mémoire n’est enregistré ici. Consultez l’avis officiel.'
+            : 'Metadata only — no description, outcome report, participation notice or submission is stored here. Read the official notice.')
+          : (fr ? 'Métadonnées seulement — le texte du comité n’est pas enregistré ici. Consultez la source officielle.'
+            : 'Metadata only — committee text is not stored here. Read the official source.'))
       : undefined,
     recordKey: record.recordKey,
     caption: `${sourceLabels[language][record.source]} · ${readerKindLabel(record, language)}`,

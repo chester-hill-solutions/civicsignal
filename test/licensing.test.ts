@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { emitCorpusItem, emitCorpusItems } from '@chester-hill-solutions/corpus';
 import { CANADA_GAZETTE, CONSULTATIONS_CANADA, CORPUS_POLICIES, FUNDING_CANADA, STATUTES_CANADA, HANSARD_FEDERAL, NEWS_CANADA, GDELT } from '../src/corpora/policies';
+import {
+  CONSULTATION_ATTRIBUTIONS, CONSULTATION_DATASET_URL, CONSULTATION_LICENCE,
+  CONSULTATION_LICENCE_URL,
+} from '../src/corpora/consultations';
 import { MetadataScopeViolation, assertMetadataOnlyResponse, consultationRights, fundingRights } from '../src/corpora/metadata-scope';
 import { PROCUREMENT_POLICIES, PROCUREMENT_POLICY_BY_ID, ProcurementLicenceViolation, assertPublicProcurementPolicy, emitPrivateValidationItem, emitPublicProcurementItem, emitPublicProcurementItems } from '../src/procurement/licensing';
 
@@ -225,6 +229,24 @@ describe('D-08 metadata-only funding and consultations scopes', () => {
     for (const extra of consultationExcluded) {
       expect(() => assertMetadataOnlyResponse(CONSULTATIONS_CANADA.id, { ...consultations, ...extra }))
         .toThrow(MetadataScopeViolation);
+    }
+  });
+
+  it('keeps consultation feed, proof and saved-evidence attribution and licence links aligned with the signed D-08 scope', () => {
+    expect(CONSULTATION_LICENCE).toBe('Open Government Licence – Canada');
+    expect(CONSULTATION_LICENCE_URL).toBe(CONSULTATIONS_CANADA.licenceUrl);
+    expect(CONSULTATION_DATASET_URL).toBe('https://open.canada.ca/data/en/dataset/7c03f039-3753-4093-af60-74b0f7b2385d');
+    expect(consultationRights()).toMatchObject({
+      attribution: CONSULTATIONS_CANADA.attribution, licence: CONSULTATIONS_CANADA.licence,
+      licenceUrl: CONSULTATION_LICENCE_URL, datasetUrl: CONSULTATION_DATASET_URL, metadataOnly: true,
+    });
+    for (const [language, attribution] of Object.entries(CONSULTATION_ATTRIBUTIONS)) {
+      expect(attribution).toContain('Contains information licensed under the Open Government Licence – Canada.');
+      expect(attribution).toContain(CONSULTATION_LICENCE_URL);
+      expect(attribution).toContain(CONSULTATION_DATASET_URL);
+      expect(attribution).toMatch(language === 'en' ? /not endorsed by the Government of Canada/ : /non approuvée par le gouvernement du Canada/);
+      expect(attribution).toMatch(language === 'en' ? /descriptions, outcome reports, participation notices and submissions are not included/ : /les descriptions, rapports de résultats, avis de participation et mémoires ne sont pas inclus/);
+      expect(attribution).not.toMatch(/expands? (?:rights|scope)|grants? new rights/i);
     }
   });
 });

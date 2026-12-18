@@ -3,6 +3,7 @@ import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createStaticHandler, createStaticRouter, MemoryRouter, StaticRouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import { CONSULTATION_ATTRIBUTIONS, CONSULTATION_DATASET_URL } from '../src/corpora/consultations';
 import type { WorkspaceFeedFile, WorkspaceFeedResult, WorkspaceFeedRow } from '../src/web/workspace-feed';
 import { workspaceDestinationLabels, workspaceFeedHref } from '../services/home/app/workspace-copy';
 import { workspaceFeedCopy, workspaceFeedDeadline, workspaceFeedFileStateKey, workspaceFeedSourceCoverageState, workspaceFeedWhyReasons, workspaceFeedWhyText } from '../services/home/app/workspace-feed-copy';
@@ -390,6 +391,28 @@ describe('workspace feed row explanation, actions and in-place reader', () => {
     officialUrl: 'https://example.test/funding', matchReasons: ['term'], flags: [],
     dismissed: false, saved: false, tracked: false,
   };
+  const consultationMetadata = {
+    id: 'esdc-edsc_C-1235757', ownerOrg: 'esdc-edsc', registrationNumber: 'C-1235757', language: 'en' as const,
+    title: 'Accessibility consultation', issuer: 'Employment and Social Development Canada',
+    statusCode: 'O', status: 'Open', startDate: '2026-10-27', endDate: '2027-01-29',
+    officialUrl: 'https://www.canada.ca/en/consultation.html', sourceLinkKind: 'official' as const, sourceLinkGap: false,
+    observedAt: '2026-11-24T12:00:00.000Z', revision: 1, firstObservedAt: '2026-10-27T12:00:00.000Z',
+  };
+  const proofConsultationRow: WorkspaceFeedRow = {
+    fileId: 'alpha', fileTitle: 'Clean electricity', recordKey: 'consultation:proof:en', source: 'consultation',
+    kind: 'consultation', title: 'Accessibility consultation',
+    meta: { type: 'Consultation', subtype: 'Employment and Social Development Canada · Open',
+      date: '2026-10-27', dateISO: '2026-10-27', deadline: '2027-01-29', deadlineState: 'stated',
+      deadlineDateISO: '2027-01-29', language: 'en', attribution: CONSULTATION_ATTRIBUTIONS.en },
+    officialUrl: consultationMetadata.officialUrl, matchReasons: ['term'], flags: [], dismissed: false,
+    saved: false, tracked: false, evidenceProof: 'fixture-proof-consultation',
+    sourceKey: 'fixture-source-consultation', consultation: consultationMetadata,
+    readerContentState: 'metadata-only',
+  };
+  const readOnlyConsultationRow: WorkspaceFeedRow = {
+    ...proofConsultationRow, recordKey: 'consultation:read-only:en', title: 'Unproven consultation',
+    evidenceProof: undefined, sourceKey: undefined,
+  };
   const whyRow: WorkspaceFeedRow = {
     ...noteReaderRow, recordKey: 'note:why', title: 'Why row', saved: true,
     matchReasons: ['term', 'question', 'study-link', 'structural-link', 'saved', 'flagged', 'excluded'],
@@ -467,6 +490,58 @@ describe('workspace feed row explanation, actions and in-place reader', () => {
     expect(readOnlyViewer).not.toContain('save-source-evidence');
     expect(readOnlyViewer).not.toContain('add-source-to-brief');
     expect(readOnlyViewer).toContain('Read-only record');
+  });
+
+  it('renders proof-backed consultation Save and Add only with server proof and metadata, in both row and metadata-only reader', async () => {
+    const proofData = feedDataWith([proofConsultationRow]);
+    const english = await renderDataFeed('?file=alpha&reader=' + encodeURIComponent(proofConsultationRow.recordKey), {
+      data: proofData, language: 'en', readerEnabled: true, canWrite: true, canBrief: true,
+    });
+    const rowSurface = english.slice(0, english.indexOf('<dialog'));
+    const dialog = english.slice(english.indexOf('<dialog'));
+    for (const surface of [rowSurface, dialog]) {
+      expect(surface).toContain('name="intent" value="save-source-evidence"');
+      expect(surface).toContain('name="intent" value="add-source-to-brief"');
+      expect(surface).toContain('name="proof" value="fixture-proof-consultation"');
+      expect(surface).toContain('name="sourceKey" value="fixture-source-consultation"');
+      expect(surface).toContain('Save to file');
+      expect(surface).toContain('Add to brief');
+      expect(surface).toContain('Open Government Licence – Canada');
+      expect(surface).toContain('https://open.canada.ca/en/open-government-licence-canada');
+      expect(surface).toContain(CONSULTATION_DATASET_URL);
+    }
+    expect(dialog).toContain('policy-reader-caption');
+    expect(dialog).toContain('Consultations · consultation');
+    expect(dialog).toContain('Metadata only — no description, outcome report, participation notice or submission is stored here.');
+    expect(dialog).not.toContain('policy-reader-body');
+    expect(dialog).toContain('<ul class="feed-attribution-list" lang="en">');
+
+    const french = await renderDataFeed('?lang=fr&file=alpha&reader=' + encodeURIComponent(proofConsultationRow.recordKey), {
+      data: proofData, language: 'fr', readerEnabled: true, canWrite: true, canBrief: true,
+    });
+    expect(french).toContain('Enregistrer dans le dossier');
+    expect(french).toContain('Ajouter à la note de breffage');
+    expect(french).toContain('Métadonnées seulement — aucune description, aucun rapport de résultats, avis de participation ni mémoire n’est enregistré ici. Consultez l’avis officiel.');
+    expect(french).toContain('Famille de source : Consultations');
+
+    const readOnlyData = feedDataWith([readOnlyConsultationRow]);
+    const readOnly = await renderDataFeed('?file=alpha', {
+      data: readOnlyData, language: 'en', readerEnabled: true, canWrite: true, canBrief: true,
+    });
+    expect(readOnly).not.toContain('save-source-evidence');
+    expect(readOnly).not.toContain('add-source-to-brief');
+    expect(readOnly).not.toContain('name="proof"');
+    expect(readOnly).toContain('Read-only record — Save to file and Add to brief are not available for this source.');
+    expect(readOnly).toContain('Open Government Licence – Canada');
+
+    const forgedMetadata = feedDataWith([{ ...readOnlyConsultationRow, consultation: undefined,
+      evidenceProof: 'forged-proof', sourceKey: 'forged-key' }]);
+    const forged = await renderDataFeed('?file=alpha', {
+      data: forgedMetadata, language: 'en', readerEnabled: true, canWrite: true, canBrief: true,
+    });
+    expect(forged).not.toContain('save-source-evidence');
+    expect(forged).not.toContain('add-source-to-brief');
+    expect(forged).not.toContain('forged-proof');
   });
 
   it('never shows Save or Add for non-proof rows and offers official link, read-only note and Copy citation', async () => {

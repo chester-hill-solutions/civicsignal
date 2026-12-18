@@ -56,6 +56,18 @@ describe('M17 workspace inbox home UI contract', () => {
     expect(copyKeys(en ?? '').length).toBeGreaterThan(0);
   });
 
+  it('keeps route-level unavailable and retry copy in EN and FR parity without new delivery claims', () => {
+    for (const key of ['pageUnavailableTitle', 'pageUnavailable', 'deniedTitle', 'denied', 'backToWorkspaces', 'retry']) {
+      expect(homeSource.match(new RegExp(`\\b${key}:`, 'g'))?.length, key).toBeGreaterThanOrEqual(2);
+    }
+    const copyStart = homeSource.indexOf('const copy = {');
+    const copyEnd = homeSource.indexOf('\ntype Language');
+    const copySource = homeSource.slice(copyStart, copyEnd);
+    expect(copySource).not.toMatch(/subscribe|opt[- ]in|newsletter|will send|sera envoyé/iu);
+    expect(homeSource).toContain('export function ErrorBoundary({ error }: { error: unknown })');
+    expect(homeSource).toContain('href={location.pathname + location.search}');
+  });
+
   it('keeps coverage copy truthful: configured vs unconfigured/not-monitored, no verified, late or all-clear claims', () => {
     const copyStart = homeSource.indexOf('const copy = {');
     const copyEnd = homeSource.indexOf('\ntype Language');

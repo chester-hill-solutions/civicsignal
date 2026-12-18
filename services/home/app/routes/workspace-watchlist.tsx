@@ -1,6 +1,6 @@
-import { useId } from 'react';
+import { useContext, useId } from 'react';
 import { ExternalLink } from 'lucide-react';
-import { data, Form, Link } from 'react-router';
+import { data, Form, isRouteErrorResponse, Link, useLocation, UNSAFE_DataRouterNavigationContext } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles } from '../../../../src/web/policy-files.server';
 import { parseWorkspaceWatchlistFilters, workspaceWatchCheckStates, type WorkspaceWatch, type WorkspaceWatchlistFilters } from '../../../../src/web/workspace-watchlist';
@@ -157,11 +157,14 @@ export default function WorkspaceWatchlist({ loaderData: { workspace, items, fil
   const t = workspaceWatchCopy[language];
   const path = workspaceWatchlistHref(workspace.id);
   const filtered = Boolean(filters.kind || filters.state || filters.fileId);
-  return <section className="workspace-surface" aria-labelledby="watchlist-title">
+  const navigation = useContext(UNSAFE_DataRouterNavigationContext)?.navigation;
+  const loading = navigation?.state === 'loading' || navigation?.state === 'submitting';
+  return <section className="workspace-surface workspace-watchlist-surface" aria-labelledby="watchlist-title" aria-busy={loading || undefined}>
     <header className="workspace-surface-header"><div>
       <h1 id="watchlist-title">{t.heading}</h1>
       <p className="workspace-surface-description">{t.description}</p>
     </div></header>
+    {loading && <p className="workspace-watchlist-loading" role="status">{t.loading}</p>}
     {!gazetteAvailable && <div className="workspace-notice" role="status"><p>{t.capabilityUnavailable}</p></div>}
     <WatchlistFilters path={path} language={language} filters={filters} files={files} />
     {items.length ? <div className="workspace-watchlist"><Table aria-label={t.items}>
@@ -202,5 +205,24 @@ export default function WorkspaceWatchlist({ loaderData: { workspace, items, fil
       {after && <Link to={watchlistHref(path, language, filters)}>{t.first}</Link>}
       {next && <Link to={watchlistHref(path, language, filters, next)} rel="next">{t.next}</Link>}
     </nav>}
+  </section>;
+}
+
+export function ErrorBoundary({ error }: { error: unknown }) {
+  const language = useAppLanguage();
+  const location = useLocation();
+  const t = workspaceWatchCopy[language];
+  const denied = isRouteErrorResponse(error) && [403, 404].includes(error.status);
+  if (denied) {
+    return <section className="workspace-surface workspace-surface-error" role="alert" aria-labelledby="watchlist-error-title">
+      <h1 id="watchlist-error-title">{t.deniedTitle}</h1>
+      <p>{t.denied}</p>
+      <Link to={localeHref('/workspaces', language)}>{t.backToWorkspaces}</Link>
+    </section>;
+  }
+  return <section className="workspace-surface workspace-surface-error" role="alert" aria-labelledby="watchlist-error-title">
+    <h1 id="watchlist-error-title">{t.unavailableTitle}</h1>
+    <p>{t.loadError}</p>
+    <a href={location.pathname + location.search}>{t.retry}</a>
   </section>;
 }

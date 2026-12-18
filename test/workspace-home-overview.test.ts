@@ -140,12 +140,26 @@ describe('Workspace overview streaming', () => {
 
   it('gives fallbacks and error elements their own honest UI', () => {
     const loading = between('function PanelLoading(', 'function PanelError(');
+    expect(loading).toContain('role="status"');
     expect(loading).toContain('aria-live="polite"');
     expect(loading).toContain('workspace-home-skeleton');
+    expect(loading).toContain('aria-hidden="true"');
     const error = between('function PanelError(', 'function InboxStrip(');
     expect(error).toContain('role="alert"');
     expect(error).toContain('{retry}');
-    expect(error).toContain('href=');
+    expect(error).toContain('href={location.pathname + location.search}');
+  });
+
+  it('adds a route-level error boundary with an honest retry that reloads the same URL', () => {
+    const boundary = between('export function ErrorBoundary', '\n}');
+    expect(source).toContain("import { Await, data, isRouteErrorResponse, Link, redirect, useLocation, UNSAFE_DataRouterNavigationContext } from 'react-router';");
+    expect(boundary).toContain('role="alert"');
+    expect(boundary).toContain('href={location.pathname + location.search}');
+    expect(boundary).toContain('t.pageUnavailableTitle');
+    expect(boundary).toContain('digestCopy.unavailableTitle');
+    expect(boundary).toContain('t.deniedTitle');
+    expect(boundary).toContain('digest ? digestCopy.pageUnavailable : t.pageUnavailable');
+    expect(boundary).toContain('localeHref(\'/workspaces\', language)');
   });
 });
 
@@ -159,9 +173,10 @@ describe('Workspace overview inbox', () => {
     expect(strip).toContain('disabled={reviewing}');
   });
 
-  it('announces the review only after the redirect, never on first paint', () => {
-    expect(strip).toContain('aria-live="polite"');
-    expect(strip).toContain("announced ? t.markedReviewed : ''");
+  it('mounts the review status only after the redirect, never as an idle-empty live region', () => {
+    expect(strip).toContain('{announced && <p className="sr-only" role="status">{t.markedReviewed}</p>}');
+    expect(strip).not.toContain("announced ? t.markedReviewed : ''");
+    expect(strip).not.toContain('aria-live="polite">{announced ?');
     expect(strip).toContain('useState(false)');
     expect(strip).toContain('wasReviewing.current');
   });

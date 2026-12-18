@@ -35,6 +35,18 @@ function evidenceInputForFeedRecord(record: FeedRecord): PolicySourceEvidenceInp
   if (record.source === 'bill' && record.bill && record.matchReasons.includes('term')) {
     return { source: 'bill', ...record.bill, language, title: record.title, officialUrl };
   }
+  if (record.source === 'consultation' && record.consultation && record.matchReasons.includes('term')) {
+    const consultation = record.consultation;
+    if (consultation.language !== language || consultation.officialUrl !== officialUrl
+      || consultation.title !== record.title) return null;
+    return { source: 'consultation', id: consultation.id, ownerOrg: consultation.ownerOrg,
+      registrationNumber: consultation.registrationNumber, language: consultation.language,
+      title: consultation.title, issuer: consultation.issuer, statusCode: consultation.statusCode,
+      status: consultation.status, startDate: consultation.startDate, endDate: consultation.endDate,
+      officialUrl: consultation.officialUrl, sourceLinkKind: consultation.sourceLinkKind,
+      sourceLinkGap: consultation.sourceLinkGap, observedAt: consultation.observedAt,
+      revision: consultation.revision, firstObservedAt: consultation.firstObservedAt, excerpt: null };
+  }
   const sourceDate = record.meta.dateISO ?? record.meta.date ?? null;
   if (record.source === 'committee' || record.source === 'committee-report') {
     const match = /^committee(?:-report)?:([\s\S]+):(en|fr)$/u.exec(record.recordKey);

@@ -15,7 +15,7 @@ export const copy = {
     savedBy: 'Saved by', former: 'Former user', excerpt: 'Read saved excerpt', cite: 'Use citation in note',
     source: 'Source', type: 'Type', revision: 'Revision',
     statute: 'Federal legislation', committee: 'Committee record', hansard: 'House and Senate debate', gazette: 'Canada Gazette',
-    bill: feedCopy.en.bill.type,
+    consultation: 'Consultations', bill: feedCopy.en.bill.type,
     follow: 'Follow provision', unfollow: 'Unfollow provision', following: 'Following', adding: 'Following…', removing: 'Unfollowing…',
     followed: 'Following this provision.', unfollowed: 'Stopped following this provision.', followError: 'Couldn’t update this provision. Try again.',
     parlvu: 'ParlVu source', range: 'Time range',
@@ -27,7 +27,7 @@ export const copy = {
     savedBy: 'Enregistré par', former: 'Ancien compte', excerpt: 'Lire l’extrait enregistré', cite: 'Insérer la référence dans la note',
     source: 'Source', type: 'Type', revision: 'Révision',
     statute: 'Législation fédérale', committee: 'Document de comité', hansard: 'Débats de la Chambre et du Sénat', gazette: 'Gazette du Canada',
-    bill: feedCopy.fr.bill.type,
+    consultation: 'Consultations', bill: feedCopy.fr.bill.type,
     follow: 'Suivre la disposition', unfollow: 'Cesser de suivre la disposition', following: 'Suivie', adding: 'Activation du suivi…', removing: 'Arrêt du suivi…',
     followed: 'Vous suivez cette disposition.', unfollowed: 'Le suivi de cette disposition a été arrêté.', followError: 'Impossible de modifier le suivi. Réessayez.',
     parlvu: 'Source ParlVu', range: 'Plage horaire',
@@ -89,7 +89,7 @@ export function PolicyFileEvidence({ language, evidence, canFind, onCite, destin
             {parlvu && source.section && <p className="muted">{t.range}: <span>{source.section}</span></p>}
             {parlvu && <p className="muted">{t.parlvuCaveat}</p>}
             {isBill ? <p className="muted">{feedCopy[language].bill.attribution}</p>
-              : source.attribution && <p className="muted" lang={parlvu ? source.language : 'en'}>{source.attribution}</p>}
+              : source.attribution && <p className="muted" lang={parlvu || source.source === 'consultation' ? source.language : 'en'}>{source.attribution}</p>}
           </div>
           {!isBill && source.excerpt && <details>
             <summary>{t.excerpt}</summary><p className="policy-note-body" lang={source.language}>{source.excerpt}</p>

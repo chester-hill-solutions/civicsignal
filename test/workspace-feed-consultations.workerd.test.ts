@@ -3,7 +3,7 @@ import { Miniflare } from 'miniflare';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { consultationFromRow, parseConsultationCsv, readConsultationDictionary } from '../src/corpora/consultations';
+import { CONSULTATION_ATTRIBUTIONS, consultationFromRow, parseConsultationCsv, readConsultationDictionary } from '../src/corpora/consultations';
 import { prepareWorkspaceKey } from '../src/key-operations';
 import { feedResponseSchema } from '../src/web/policy-file-feed';
 import { splitSqlStatements } from './helpers/home-migrations';
@@ -84,14 +84,31 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace consult
       title: 'Early Engagement on Phase 2 Digital Technologies Accessibility Regulations (Accessible Canada Act)',
       meta: {
         type: 'Consultation', subtype: 'Employment and Social Development Canada · Open – Accepting Input',
-        language: 'en', date: '2026-10-27', dateISO: '2026-10-27',
+        language: 'en', date: '2026-10-27', dateISO: '2026-10-27', body: CONSULTATION_ATTRIBUTIONS.en,
         deadline: '2027-01-29', deadlineState: 'stated', deadlineDateISO: '2027-01-29',
         officialUrl: 'https://www.canada.ca/en/employment-social-development/programs/accessible-canada/consultation-accessibility-regulations-information-communication-technologies-phase-two.html',
       },
+      consultation: {
+        id: 'esdc-edsc_C-1235757', ownerOrg: 'esdc-edsc', registrationNumber: 'C-1235757', language: 'en',
+        title: 'Early Engagement on Phase 2 Digital Technologies Accessibility Regulations (Accessible Canada Act)',
+        issuer: 'Employment and Social Development Canada', statusCode: 'O', status: 'Open – Accepting Input',
+        startDate: '2026-10-27', endDate: '2027-01-29',
+        officialUrl: 'https://www.canada.ca/en/employment-social-development/programs/accessible-canada/consultation-accessibility-regulations-information-communication-technologies-phase-two.html',
+        sourceLinkKind: 'official', sourceLinkGap: false,
+        observedAt, revision: 1, firstObservedAt: observedAt,
+      },
       reader: { contentState: 'metadata-only' },
     });
+    expect(Object.keys(records[0]?.consultation ?? {}).sort()).toEqual([
+      'endDate', 'firstObservedAt', 'id', 'issuer', 'language', 'observedAt', 'officialUrl', 'ownerOrg',
+      'registrationNumber', 'revision', 'sourceLinkGap', 'sourceLinkKind', 'startDate', 'status', 'statusCode', 'title',
+    ]);
+    expect(feedResponseSchema.safeParse({ ...body, records }).success).toBe(true);
+    expect(JSON.stringify(records)).not.toMatch(/"evidenceProof"|"sourceKey"/u);
     expect(JSON.stringify(records))
       .not.toMatch(/Roundtable discussion|EN_MSC-Final-Report|reportUrl|report_available_online|facts_json|sections_json|excerpt|deadlineAt/u);
+    expect(JSON.stringify(records))
+      .not.toMatch(/"(?:description|rationale|audience|participationNotices|submissions|noticeText)":/u);
     const coverage = body.coverage.find(item => item.source === 'consultation');
     expect(coverage?.state).toBe('partial');
     expect(coverage?.note).toContain('observed 2026-12-17T15:15:00.000Z');

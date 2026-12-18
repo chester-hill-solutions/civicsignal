@@ -1,6 +1,7 @@
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BILLS_CANADA } from '../src/corpora/policies';
+import { CONSULTATION_ATTRIBUTIONS, CONSULTATION_DATASET_URL, CONSULTATION_LICENCE, CONSULTATION_LICENCE_URL } from '../src/corpora/consultations';
 import { assemblePolicyBrief, policyBriefFingerprint, policyBriefSourceKey } from '../src/web/policy-brief';
 import { createPolicyFiles } from '../src/web/policy-files.server';
 import { createSavedPolicyBriefs } from '../src/web/policy-saved-briefs.server';
@@ -548,5 +549,56 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('typed policy sour
     expect(savedStatute?.sourceKey).toMatch(/^\["statute"/u);
     expect(await files.addEvidenceToBrief({ ...owner, proof: savedStatute!.evidenceProof! }))
       .toMatchObject({ state: 'already-saved', sourceKey: savedStatute?.sourceKey });
+  }, 20_000);
+
+  it('issues and saves consultation metadata-only feed proofs without descriptions or excerpts', async () => {
+    const consultation: NonNullable<FeedRecord['consultation']> = {
+      id: 'esdc-edsc_C-1235757', ownerOrg: 'esdc-edsc', registrationNumber: 'C-1235757', language: 'en',
+      title: 'Accessibility technologies consultation', issuer: 'Employment and Social Development Canada',
+      statusCode: 'O', status: 'Open', startDate: '2026-10-27', endDate: '2027-01-29',
+      officialUrl: 'https://www.canada.ca/en/consultation.html', sourceLinkKind: 'official', sourceLinkGap: false,
+      observedAt: '2026-11-24T12:00:00.000Z', revision: 1, firstObservedAt: '2026-10-27T12:00:00.000Z',
+    };
+    const record = feedRecord({
+      recordKey: `consultation:${consultation.id}:en`, source: 'consultation', kind: 'consultation',
+      title: consultation.title, consultation,
+      meta: { type: 'Consultation', subtype: `${consultation.issuer} · ${consultation.status}`, language: 'en',
+        body: CONSULTATION_ATTRIBUTIONS.en, date: '2026-10-27', dateISO: '2026-10-27',
+        deadline: '2027-01-29', deadlineState: 'stated', deadlineDateISO: '2027-01-29',
+        officialUrl: consultation.officialUrl },
+      matchReasons: ['term'],
+    });
+    const result = await readPolicyFileFeed(db, owner, { language: 'en', evidenceSecret: secret,
+      criteria: { question: '', termEn: 'accessibility', termFr: '', exclusionsEn: [], exclusionsFr: [] },
+      committeeRequest: async () => Response.json({ records: [record], coverage: [{ source: 'consultation', state: 'partial' }],
+        hiddenExclusionCount: 0, checkedAt: null }) });
+    const row = result.rows.find(item => item.recordKey === record.recordKey);
+    expect(row).toMatchObject({ source: 'consultation', consultation, reader: { contentState: 'metadata-only' } });
+    expect(row?.evidenceProof).toBeTruthy();
+    expect(row?.sourceKey).toMatch(/^\["consultation"/u);
+    expect(row?.excerpt).toBeUndefined();
+
+    const save = { ...owner, proof: row!.evidenceProof!, title: 'Forged title', description: 'Forged description',
+      excerpt: 'Forged excerpt' };
+    expect(await files.saveSourceEvidence(save)).toBe('saved');
+    expect(await files.saveSourceEvidence(save)).toBe('already-saved');
+    const saved = (await files.typedEvidence(owner)).find(item => item.source === 'consultation'
+      && item.sourceId === consultation.id && item.language === 'en');
+    expect(saved).toMatchObject({
+      source: 'consultation', sourceId: consultation.id, language: 'en', title: consultation.title,
+      citation: 'Consultation C-1235757 — ' + consultation.title, officialUrl: consultation.officialUrl,
+      sourceUrl: consultation.officialUrl, sourceDate: consultation.startDate,
+      attribution: CONSULTATION_ATTRIBUTIONS.en, excerpt: null, anchors: null,
+      revisionBasis: 'metadata-fingerprint-v1',
+      metadata: { ...consultation, attribution: CONSULTATION_ATTRIBUTIONS.en, licence: CONSULTATION_LICENCE,
+        licenceUrl: CONSULTATION_LICENCE_URL, datasetUrl: CONSULTATION_DATASET_URL },
+    });
+    const briefs = createSavedPolicyBriefs(db);
+    expect(await briefs.resolveAddToBrief(owner, row!.sourceKey!)).toBe(row!.sourceKey);
+    const stored = await db.prepare(`SELECT title, excerpt, metadata_json AS metadataJson
+      FROM policy_file_source_evidence WHERE workspace_id=?1 AND file_id=?2 AND source='consultation' AND source_id=?3`)
+      .bind(workspaceId, fileId, consultation.id).first<Record<string, unknown>>();
+    expect(stored).toMatchObject({ title: consultation.title, excerpt: null });
+    expect(String(stored?.metadataJson)).not.toMatch(/"(?:description|rationale|reportUrl|participationNotices|submissions)":|Forged/iu);
   }, 20_000);
 });

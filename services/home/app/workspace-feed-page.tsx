@@ -107,6 +107,7 @@ function feedRecordForRow(row: WorkspaceFeedRow): FeedRecord {
     sourceKey: row.sourceKey,
     gazetteEvent: row.gazetteEvent,
     bill: row.bill,
+    consultation: row.consultation,
   };
 }
 

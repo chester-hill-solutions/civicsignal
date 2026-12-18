@@ -339,4 +339,21 @@ describe('watchlist copy', () => {
       .toEqual({ kind: undefined, state: undefined, fileId: undefined });
     expect(parseWorkspaceWatchlistFilters(new URLSearchParams(`file=${'a'.repeat(400)}`)).fileId).toHaveLength(240);
   });
+
+  it('keeps honest loading, unavailable and retry copy in both languages', () => {
+    for (const language of ['en', 'fr'] as const) {
+      const t = workspaceWatchCopy[language];
+      expect(t.loading.trim().length).toBeGreaterThan(0);
+      expect(t.unavailableTitle.trim().length).toBeGreaterThan(0);
+      expect(t.loadError.trim().length).toBeGreaterThan(0);
+      expect(t.deniedTitle.trim().length).toBeGreaterThan(0);
+      expect(t.denied.trim().length).toBeGreaterThan(0);
+      expect(t.backToWorkspaces.trim().length).toBeGreaterThan(0);
+      expect(t.retry.trim().length).toBeGreaterThan(0);
+      expect(t.loadError).toContain(language === 'fr' ? 'inchangés' : 'unchanged');
+      expect(t.capabilityUnavailable).toContain(language === 'fr' ? 'indisponibles' : 'unavailable');
+    }
+    expect(workspaceWatchCopy.en.loadError).not.toMatch(/all[- ]clear|verified|late/iu);
+    expect(workspaceWatchCopy.fr.loadError).not.toMatch(/vérifié|retard/iu);
+  });
 });

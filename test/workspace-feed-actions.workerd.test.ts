@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createPolicyFiles, maxEvidenceProofLength } from '../src/web/policy-files.server';
 import { createEvidenceProofs, type PolicySourceEvidenceInput } from '../src/web/policy-evidence.server';
 import { policyBriefSourceKey } from '../src/web/policy-source-evidence';
+import { CONSULTATION_ATTRIBUTIONS, CONSULTATION_LICENCE, CONSULTATION_DATASET_URL, CONSULTATION_LICENCE_URL } from '../src/corpora/consultations';
 import { createWorkspaceAccess } from '../src/web/workspace-access.server';
 import { normalizeForSearch } from '../src/text';
 import { applyHomeAuthMigrations } from './helpers/home-migrations';
@@ -610,6 +611,148 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
       'FORGED_LIVE_PROOF', 'FORGED_LIVE_KEY', 'OTHER TENANT SECRET NOTE']) {
       expect(json).not.toContain(secretValue);
     }
+  }, 60_000);
+
+  it('issues and saves consultation metadata-only proofs through the cross-file Feed and Add to brief', async () => {
+    const metadata = {
+      id: 'esdc-edsc_C-900001', ownerOrg: 'esdc-edsc', registrationNumber: 'C-900001', language: 'en' as const,
+      title: 'Accessibility consultation for clean electricity',
+      issuer: 'Employment and Social Development Canada', statusCode: 'O', status: 'Open',
+      startDate: '2026-10-27', endDate: '2027-01-29',
+      officialUrl: 'https://www.canada.ca/en/consultation-clean-electricity.html',
+      sourceLinkKind: 'official' as const, sourceLinkGap: false,
+      observedAt: '2026-11-24T12:00:00.000Z', revision: 1, firstObservedAt: '2026-10-27T12:00:00.000Z',
+    };
+    const proven = {
+      recordKey: 'consultation:esdc-edsc_C-900001:en', source: 'consultation', kind: 'consultation',
+      title: metadata.title,
+      meta: {
+        type: 'Consultation', subtype: 'Employment and Social Development Canada · Open',
+        language: 'en', body: CONSULTATION_ATTRIBUTIONS.en, date: metadata.startDate, dateISO: metadata.startDate,
+        deadline: metadata.endDate, deadlineState: 'stated', deadlineDateISO: metadata.endDate,
+        officialUrl: metadata.officialUrl,
+      },
+      consultation: metadata, matchReasons: ['term'], flags: [], saved: false, tracked: false,
+      evidenceProof: 'FORGED_CONSULTATION_PROOF', sourceKey: 'FORGED_CONSULTATION_KEY',
+      reader: { path: '', contentState: 'metadata-only' },
+    };
+    const unproven = {
+      ...proven, recordKey: 'consultation:esdc-edsc_C-900002:en', title: 'Read-only consultation',
+      consultation: undefined, evidenceProof: 'FORGED_READ_ONLY_PROOF', sourceKey: 'FORGED_READ_ONLY_KEY',
+      excerpt: 'SECRET_READ_ONLY_DESCRIPTION', reader: { path: '', contentState: 'full' },
+    };
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const request = input instanceof Request ? input : new Request(input);
+      const url = new URL(request.url);
+      if (url.pathname !== '/api/workspace/feed') {
+        return Response.json({ records: [], coverage: [], hiddenExclusionCount: 0, checkedAt: null });
+      }
+      const term = url.searchParams.get('termEn') ?? url.searchParams.get('termFr') ?? '';
+      if (!term.includes('clean')) {
+        return Response.json({ records: [], coverage: [{ source: 'consultation', state: 'partial' }],
+          hiddenExclusionCount: 0, checkedAt: '2026-12-16T12:00:00Z' });
+      }
+      return Response.json({
+        records: [proven, unproven],
+        coverage: [{ source: 'consultation', state: 'partial' }],
+        hiddenExclusionCount: 0, checkedAt: '2026-12-16T12:00:00Z',
+      });
+    });
+    const env = {
+      CIVICSIGNAL_API: { fetch: fetchMock } as unknown as AppEnv['CIVICSIGNAL_API'],
+      WORKSPACE_API_CREDENTIALS: API_CREDENTIALS,
+    };
+    const loaded = payload<{
+      rows: Array<{
+        recordKey: string; source: string; kind: string; title: string;
+        evidenceProof?: string; sourceKey?: string; consultation?: typeof metadata;
+        readerContentState?: string; readerExcerpt?: string; meta: Record<string, unknown>;
+      }>;
+      canWrite: boolean; canBrief: boolean;
+    }>(await loadFeed({ env }));
+    const rows = new Map(loaded.rows.map(row => [row.recordKey, row]));
+    const provenRow = rows.get(proven.recordKey);
+    expect(provenRow).toMatchObject({
+      source: 'consultation', kind: 'consultation', consultation: metadata,
+      readerContentState: 'metadata-only',
+    });
+    expect(typeof provenRow?.evidenceProof).toBe('string');
+    expect(provenRow?.evidenceProof).not.toBe('FORGED_CONSULTATION_PROOF');
+    expect(typeof provenRow?.sourceKey).toBe('string');
+    expect(provenRow?.sourceKey).not.toBe('FORGED_CONSULTATION_KEY');
+    expect(provenRow).not.toHaveProperty('readerExcerpt');
+    const unprovenRow = rows.get(unproven.recordKey);
+    expect(unprovenRow).toMatchObject({ source: 'consultation', readerContentState: 'metadata-only' });
+    expect(unprovenRow).not.toHaveProperty('consultation');
+    expect(unprovenRow).not.toHaveProperty('evidenceProof');
+    expect(unprovenRow).not.toHaveProperty('sourceKey');
+    expect(JSON.stringify(loaded)).not.toMatch(/SECRET_CONSULTATION_DESCRIPTION|SECRET_READ_ONLY_DESCRIPTION|FORGED_CONSULTATION_PROOF|FORGED_READ_ONLY_PROOF/iu);
+
+    const proof = provenRow!.evidenceProof!;
+    const sourceKey = provenRow!.sourceKey!;
+    const save = await post({
+      intent: 'save-source-evidence', fileId, proof,
+      title: 'Forged consultation title', officialUrl: 'https://attacker.test/',
+      excerpt: 'Forged consultation body', description: 'Forged description', revisionId: 'forged',
+    });
+    expect(payload<{ state: string }>(save)).toEqual({ state: 'saved' });
+    expectStatus(save, 200);
+    const repeated = await post({ intent: 'save-source-evidence', fileId, proof });
+    expect(payload<{ state: string }>(repeated)).toEqual({ state: 'already-saved' });
+    expectStatus(repeated, 200);
+    expect(await sourceCount(metadata.id)).toBe(1);
+    const stored = await database.prepare(`SELECT title, citation, official_url AS officialUrl, attribution,
+        excerpt, anchors_json AS anchorsJson, metadata_json AS metadataJson
+      FROM policy_file_source_evidence WHERE workspace_id=?1 AND file_id=?2 AND source_id=?3`)
+      .bind(workspaceId, fileId, metadata.id).first<Record<string, unknown>>();
+    expect(stored).toMatchObject({
+      title: metadata.title, citation: 'Consultation C-900001 — ' + metadata.title,
+      officialUrl: metadata.officialUrl, attribution: CONSULTATION_ATTRIBUTIONS.en,
+      excerpt: null, anchorsJson: null,
+    });
+    const storedMetadata = JSON.parse(String(stored?.metadataJson)) as Record<string, unknown>;
+    expect(storedMetadata).toMatchObject({
+      ...metadata, attribution: CONSULTATION_ATTRIBUTIONS.en, licence: CONSULTATION_LICENCE,
+      licenceUrl: CONSULTATION_LICENCE_URL, datasetUrl: CONSULTATION_DATASET_URL,
+    });
+    expect(JSON.stringify(storedMetadata)).not.toMatch(/"(?:description|rationale|reportUrl|participationNotices|submissions)":|SECRET/iu);
+
+    const added = await post({
+      intent: 'add-source-to-brief', fileId, proof,
+      sourceKey: JSON.stringify(['consultation', 'forged', 'forged', 'metadata-fingerprint-v1', 'fr']),
+      title: 'Forged title', excerpt: 'Forged body', description: 'Forged description',
+    }, { search: '?lang=fr' });
+    expect(added).toBeInstanceOf(Response);
+    const location = redirectLocation(added);
+    expect(location.pathname).toBe(`/workspaces/${workspaceId}/files/${fileId}/brief`);
+    expect(location.searchParams.get('lang')).toBe('fr');
+    expect(location.searchParams.get('add')).toBe(sourceKey);
+    expect(await sourceCount(metadata.id)).toBe(1);
+    const briefContext = makeArgs(database, { search: '?lang=fr' });
+    const brief = payload<{
+      sources: Array<{ source: string; sourceId: string; metadata?: Record<string, unknown> }>;
+      initialSelection: { sourceKeys: string[]; noteIds: string[]; checkKeys: string[] };
+    }>(await policyBriefRoute.loader({
+      context: briefContext.context,
+      request: new Request(location, { headers: { 'x-fixture-user': 'owner' } }),
+      url: location, params: { workspaceId, fileId },
+    }));
+    expect(brief.initialSelection).toEqual({ sourceKeys: [sourceKey], noteIds: [], checkKeys: [] });
+    const savedSource = brief.sources.find(source => source.source === 'consultation' && source.sourceId === metadata.id);
+    expect(savedSource).toBeTruthy();
+    expect(savedSource?.metadata).toMatchObject({ id: metadata.id, language: 'en', title: metadata.title });
+    expect(JSON.stringify(brief)).not.toMatch(/"(?:description|rationale|reportUrl|participationNotices|submissions)":|SECRET/iu);
+
+    const viewerProof = await scopedProof({ workspaceId, fileId, userId: 'viewer' },
+      { source: 'consultation', ...metadata, excerpt: null });
+    const viewerResult = await post({ intent: 'save-source-evidence', fileId, proof: viewerProof },
+      { userId: 'viewer', role: 'viewer', canWritePolicy: false });
+    expect(payload<{ state: string }>(viewerResult)).toEqual({ state: 'forbidden' });
+    expectStatus(viewerResult, 403);
+    const crossWorkspace = await post({ intent: 'save-source-evidence', fileId: foreignFileId, proof },
+      { workspaceId: otherWorkspaceId, userId: 'other-owner' });
+    expect(payload<{ state: string }>(crossWorkspace)).toEqual({ state: 'invalid' });
+    expect(await sourceCount(metadata.id)).toBe(1);
   }, 60_000);
 
   it('rejects oversized inputs before writes and tolerates many extra form fields', async () => {

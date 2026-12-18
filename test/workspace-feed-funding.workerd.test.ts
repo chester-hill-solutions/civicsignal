@@ -89,7 +89,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace funding
     });
     expect(body.records[0]?.excerpt).toBeUndefined();
     expect(JSON.stringify(body.records))
-      .not.toMatch(/SECRET_TERMS_MARKER|sections_json|evidenceProof|sourceKey|excerpt|revision|details_json|deadlineAt|deadlineDateISO|deadlineState/u);
+      .not.toMatch(/SECRET_TERMS_MARKER|sections_json|evidenceProof|sourceKey|excerpt|revision|details_json|deadlineAt|deadlineDateISO|deadlineState|"consultation":/u);
     expect(JSON.stringify(body)).not.toMatch(/SECRET_TERMS_MARKER|sections_json|details_json/u);
     expect(body.coverage.find(item => item.source === 'funding')).toMatchObject({
       state: 'partial',

@@ -130,6 +130,9 @@ describe('workspace feed retained funding catalogue', () => {
       expect(english?.meta.body).not.toContain('Open Government Licence');
       for (const record of result.records) {
         expect(record.excerpt).toBeUndefined();
+        expect(record).not.toHaveProperty('consultation');
+        expect(record).not.toHaveProperty('evidenceProof');
+        expect(record).not.toHaveProperty('sourceKey');
         expect(record.meta).not.toHaveProperty('deadline');
         expect(record.meta).not.toHaveProperty('deadlineAt');
         expect(record.meta).not.toHaveProperty('deadlineDateISO');
@@ -137,6 +140,7 @@ describe('workspace feed retained funding catalogue', () => {
         expect(feedRecordSchema.safeParse(record).success).toBe(true);
       }
       expect(JSON.stringify(result.records)).not.toMatch(/SECRET_TERMS_MARKER|March 1, 2027|sections_json|Admissibilité|Eligibility/u);
+      expect(JSON.stringify(result.records)).not.toMatch(/"(?:consultation|evidenceProof|sourceKey)":/u);
     } finally { fixture.close(); }
   });
 

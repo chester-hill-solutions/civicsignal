@@ -1,4 +1,4 @@
-export const policyEvidenceSources = ['statute', 'gazette', 'committee', 'hansard', 'bill'] as const;
+export const policyEvidenceSources = ['statute', 'gazette', 'committee', 'hansard', 'bill', 'consultation'] as const;
 export type PolicyEvidenceSource = typeof policyEvidenceSources[number];
 
 export const policyRevisionBases = [

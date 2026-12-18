@@ -1,5 +1,8 @@
 import { AccessError } from '../access';
-import type { ConsultationCoverage } from '../corpora/consultations';
+import {
+  CONSULTATION_ATTRIBUTIONS, ConsultationFeedMetadataSchema,
+  type ConsultationCoverage, type ConsultationFeedMetadata,
+} from '../corpora/consultations';
 import { normalizeForSearch } from '../text';
 import type { Env } from '../types';
 import { feedDeadlineMeta, type FeedCoverage, type FeedMeta, type FeedRecord } from '../web/policy-file-feed';
@@ -26,6 +29,9 @@ type ConsultationEditionRow = {
   profileUrlEn: string | null;
   profileKindFr: string | null;
   profileUrlFr: string | null;
+  observedAt: string | null;
+  firstObservedAt: string | null;
+  revision: number | null;
 };
 
 type ConsultationCandidate = {
@@ -40,6 +46,9 @@ type ConsultationCandidate = {
   profileUrl: string | null;
   startDate: string | null;
   endDate: string | null;
+  observedAt: string | null;
+  firstObservedAt: string | null;
+  revision: number | null;
 };
 
 type ValidConsultationEdition = ConsultationCandidate & { officialUrl: string };
@@ -90,12 +99,6 @@ function cachedSnapshot<T>(cache: Map<string, CachedPromise<T>>, key: string, lo
 }
 
 const typeLabels = { en: 'Consultation', fr: 'Consultation' } as const;
-const oglUrl = 'https://open.canada.ca/en/open-government-licence-canada';
-const datasetUrl = 'https://open.canada.ca/data/en/dataset/7c03f039-3753-4093-af60-74b0f7b2385d';
-const attributions = {
-  en: `Contains information licensed under the Open Government Licence – Canada. Source: Government of Canada Open Dialogue – Consultations catalogue (Open Government Portal, Privy Council Office). Metadata only; not the official version and not endorsed by the Government of Canada. Licence: ${oglUrl}; dataset: ${datasetUrl}. Publisher-stated title, issuer, status, dates where published (day precision) and official profile link; descriptions, outcome reports, participation notices and submissions are not included; consult the official notice for full details.`,
-  fr: `Contains information licensed under the Open Government Licence – Canada. Source : Gouvernement du Canada, catalogue Dialogue ouvert – Consultations (Portail du gouvernement ouvert, Bureau du Conseil privé). Métadonnées seulement; version non officielle et non approuvée par le gouvernement du Canada. Licence : ${oglUrl}; ensemble de données : ${datasetUrl}. Titre, émetteur, état, dates publiées (précision au jour) et lien officiel du profil indiqués par la source; les descriptions, rapports de résultats, avis de participation et mémoires ne sont pas inclus; consultez l’avis officiel pour tous les détails.`,
-} as const;
 
 function textValue(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim() : null;
@@ -104,6 +107,11 @@ function textValue(value: unknown): string | null {
 function sourceDate(value: unknown): string | null {
   const text = textValue(value);
   return text && /^\d{4}-\d{2}-\d{2}$/u.test(text) ? text : null;
+}
+
+function sourceRevision(value: unknown): number | null {
+  const parsed = typeof value === 'number' ? value : typeof value === 'string' && /^\d+$/u.test(value) ? Number(value) : Number.NaN;
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
 }
 
 function officialConsultationUrl(value: unknown): string | null {
@@ -115,7 +123,7 @@ function officialConsultationUrl(value: unknown): string | null {
   } catch { return null; }
 }
 
-async function consultationRecordKey(id: string, language: 'en' | 'fr') {
+export async function consultationRecordKey(id: string, language: 'en' | 'fr') {
   const key = `consultation:${id}:${language}`;
   if (key.length <= 300) return key;
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${id}:${language}`));
@@ -136,22 +144,51 @@ function candidateFromRow(row: ConsultationEditionRow, language: 'en' | 'fr'): C
     profileUrl: textValue(english ? row.profileUrlEn : row.profileUrlFr),
     startDate: sourceDate(row.startDate),
     endDate: sourceDate(row.endDate),
+    observedAt: textValue(row.observedAt),
+    firstObservedAt: textValue(row.firstObservedAt),
+    revision: sourceRevision(row.revision),
   };
 }
 
 function validEdition(candidate: ConsultationCandidate): ValidConsultationEdition | null {
-  if (!candidate.id || !candidate.title || !candidate.issuer || !candidate.status) return null;
+  if (!candidate.id || !candidate.ownerOrg || !candidate.registrationNumber
+    || !candidate.title || !candidate.issuer || !candidate.status) return null;
+  if (!/^[A-Z]{1,3}$/u.test(candidate.statusCode)) return null;
+  if (!candidate.observedAt || !candidate.firstObservedAt || candidate.revision === null) return null;
   if (candidate.profileKind !== 'official') return null;
   const officialUrl = officialConsultationUrl(candidate.profileUrl);
   return officialUrl ? { ...candidate, officialUrl } : null;
 }
 
+function consultationFeedMetadata(edition: ValidConsultationEdition, language: 'en' | 'fr'): ConsultationFeedMetadata | null {
+  const parsed = ConsultationFeedMetadataSchema.safeParse({
+    id: edition.id,
+    ownerOrg: edition.ownerOrg,
+    registrationNumber: edition.registrationNumber,
+    language,
+    title: edition.title,
+    issuer: edition.issuer,
+    statusCode: edition.statusCode,
+    status: edition.status,
+    startDate: edition.startDate,
+    endDate: edition.endDate,
+    officialUrl: edition.officialUrl,
+    sourceLinkKind: 'official',
+    sourceLinkGap: false,
+    observedAt: edition.observedAt,
+    revision: edition.revision,
+    firstObservedAt: edition.firstObservedAt,
+  });
+  return parsed.success ? parsed.data : null;
+}
+
 /** Metadata-only record: no description, submission, outcome report, participation notice or inferred deadline. */
-async function consultationRecord(edition: ValidConsultationEdition, language: 'en' | 'fr'): Promise<FeedRecord> {
+async function consultationRecord(edition: ValidConsultationEdition, language: 'en' | 'fr',
+  consultation: ConsultationFeedMetadata): Promise<FeedRecord> {
   const meta: FeedMeta = {
     type: typeLabels[language],
     subtype: `${edition.issuer} · ${edition.status}`,
-    body: attributions[language],
+    body: CONSULTATION_ATTRIBUTIONS[language],
     language,
     officialUrl: edition.officialUrl,
     ...(edition.startDate ? { date: edition.startDate } : {}),
@@ -160,7 +197,7 @@ async function consultationRecord(edition: ValidConsultationEdition, language: '
   return {
     recordKey: await consultationRecordKey(edition.id, language),
     source: 'consultation', kind: 'consultation', title: edition.title,
-    meta,
+    meta, consultation,
     matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
     reader: { path: '', contentState: 'metadata-only' },
   };
@@ -198,10 +235,16 @@ async function loadConsultationRows(db: D1Database, useBase: boolean) {
   const statusCode = useBase
     ? `json_extract(${alias}.facts_json, '$.statusCode')`
     : `${alias}.status_code`;
-  const source = useBase ? 'consultation_items i' : 'consultations_records i';
+  const source = useBase
+    ? `consultation_items ${alias} LEFT JOIN consultations_catalogues catalogue ON catalogue.source = 'canada'`
+    : `consultations_records ${alias}`;
+  const observedAt = useBase
+    ? `COALESCE(${alias}.last_seen_before_removal, catalogue.observed_at)`
+    : `${alias}.observed_at`;
   const result = await db.prepare(`SELECT ${alias}.id,
       ${alias}.owner_org AS ownerOrg, ${registration} AS registrationNumber, ${statusCode} AS statusCode,
       ${alias}.start_date AS startDate, ${alias}.end_date AS endDate,
+      ${observedAt} AS observedAt, ${alias}.first_observed_at AS firstObservedAt, ${alias}.revision AS revision,
       json_extract(${alias}.facts_json, '$.institution.en') AS institutionEn,
       json_extract(${alias}.facts_json, '$.institution.fr') AS institutionFr,
       json_extract(${alias}.facts_json, '$.status.label.en') AS statusLabelEn,
@@ -266,10 +309,12 @@ async function collectConsultationScopes(
       const edition = validEdition(candidate);
       if (!edition) { state.invalid += 1; continue; }
       if (excluded.some(exclusion => entry.haystack.includes(exclusion))) { hidden += 1; continue; }
+      const metadata = consultationFeedMetadata(edition, scope.language);
+      if (!metadata) { state.invalid += 1; continue; }
       const key = await consultationRecordKey(edition.id, scope.language);
       if (state.seen.has(key)) continue;
       state.seen.add(key);
-      records.push(await consultationRecord(edition, scope.language));
+      records.push(await consultationRecord(edition, scope.language, metadata));
     }
   }
   return { records, hidden, searched: true };

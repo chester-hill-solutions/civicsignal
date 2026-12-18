@@ -460,7 +460,7 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
    * was saved (or was already present). The key is resolved from typedEvidence
    * so it matches the brief loader's identity byte for byte.
    */
-  async function citeClipWithSourceKey(actor: FileActor, clipId: string, requested: unknown) {
+  async function citeClipForBrief(actor: FileActor, clipId: string, requested: unknown) {
     await requireLookupAccess(actor);
     const language = z.enum(['en', 'fr']).safeParse(requested);
     if (!language.success || typeof clipId !== 'string' || clipId.length < 1
@@ -500,7 +500,7 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
   }
 
   async function saveClipCitation(actor: FileActor, clipId: string, requested: unknown) {
-    return (await citeClipWithSourceKey(actor, clipId, requested)).state;
+    return (await citeClipForBrief(actor, clipId, requested)).state;
   }
 
   async function followEvidence(actor: FileActor & { sourceId: string; language: 'en' | 'fr' }) {
@@ -579,7 +579,7 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
 
   return { list, read, readFile, create, addNote, requireLookupAccess, issueEvidenceProof: proofs.issue, saveEvidence,
     issueSourceEvidenceProof, issueSavedEvidenceProof, selectEvidenceExcerpt, typedEvidence, saveSourceEvidence,
-    addEvidenceToBrief, saveClipCitation, citeClipWithSourceKey,
+    addEvidenceToBrief, saveClipCitation, citeClipForBrief,
     followEvidence, unfollowEvidence, readWatches, readSelectedCheckResults, watchForCheck, recordWatchCheck };
 }
 

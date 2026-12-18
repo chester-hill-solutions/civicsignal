@@ -438,7 +438,7 @@ async function citeClip({ context, env, files, actor, form, headers, database, u
   }
   try {
     if (toBrief) {
-      const { sourceKey } = await files.citeClipWithSourceKey(actor, clipId, language);
+      const { sourceKey } = await files.citeClipForBrief(actor, clipId, language);
       const canonical = await createSavedPolicyBriefs(database).resolveAddToBrief(actor, sourceKey);
       const destination = new URL(localeHref(policyBriefHref(actor.workspaceId, actor.fileId),
         languageFromParams(url.searchParams)), url);

@@ -405,3 +405,88 @@
   .workspace-home-inbox .policy-workflow,
   .workspace-home-inbox .policy-workflow-form { min-inline-size: 0; }
 }
+
+/* Route-level unavailable state shared by daily workspace surfaces. */
+.workspace-surface-error {
+  display: grid;
+  gap: .65rem;
+  align-content: start;
+  min-block-size: 10rem;
+  padding-block-start: .5rem;
+}
+.workspace-surface-error h1 {
+  font-size: clamp(1.5rem, 1.3rem + .8vw, 2rem);
+  line-height: 1.2;
+}
+.workspace-surface-error a:not([data-slot='button']) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  color: var(--primary);
+}
+.workspace-surface-error a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Digest preview: preview-only boundary, readable source/date/coverage context. */
+.workspace-digest-group,
+.workspace-digest-source { min-inline-size: 0; }
+.workspace-digest-preview a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.workspace-digest-boundary {
+  max-inline-size: 62ch;
+  margin-block-start: .35rem;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.workspace-digest-group-meta { margin-block-start: .15rem; }
+.workspace-digest-event { padding-block: .65rem; }
+.workspace-digest-event .workspace-editorial-meta { overflow-wrap: anywhere; }
+.workspace-digest-event code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.workspace-digest-source-link,
+.workspace-digest-event .workspace-editorial-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.workspace-digest-unavailable { min-block-size: 0; }
+.workspace-digest-coverage .workspace-home-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .15rem .75rem;
+  min-block-size: 2.75rem;
+}
+.workspace-digest-coverage .workspace-home-section-header h2 {
+  font-size: clamp(1.125rem, 1.025rem + .44vw, 1.35rem);
+  line-height: 1.25;
+}
+.workspace-digest-coverage .workspace-home-section-header > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  max-inline-size: 100%;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+@media (width <= 22rem) {
+  .workspace-digest-preview .workspace-surface-header > div { min-inline-size: 0; }
+  .workspace-digest-event { padding-inline: .15rem; }
+}

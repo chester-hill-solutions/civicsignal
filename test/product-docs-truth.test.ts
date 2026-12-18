@@ -9,6 +9,7 @@ const cssSource = source('services/home/app/api-docs.css');
 const journeys = source('docs/product/monitoring/JOURNEYS.md');
 const friction = source('docs/product/monitoring/FRICTION.md');
 const experience = source('docs/product/monitoring/EXPERIENCE.md');
+const licenceRegister = source('docs/LICENCE-REGISTER.md');
 
 function surfaceText(surface: DocsProductSurface): string {
   return [surface.heading, surface.intro, surface.boundariesHeading,
@@ -84,6 +85,15 @@ function expectProcurementAndClipFacts(language: 'en' | 'fr', text: string) {
 
 function expectWorkflowAndBoundaryFacts(language: 'en' | 'fr', text: string) {
   expect(text).toContain('0028_policy_file_event_workflow.sql');
+  expect(text).toContain('0029_policy_file_consultation_evidence.sql');
+  expect(text).toMatch(language === 'en' ? /metadata-only scope/i : /limitées? aux métadonnées/i);
+  expect(text).toMatch(language === 'en'
+    ? /funding evidence, publications, written questions and other S4 source types remain read-only and deferred/i
+    : /financement, les publications, les questions écrites et les autres types de sources S4 restent en lecture seule et reportés/i);
+  expect(text).toMatch(language === 'en'
+    ? /Descriptions, rationale, target audiences, outcome reports or report links, participation notices, submissions, notice text, excerpts and body text are not emitted/si
+    : /descriptions, la raison d’être, le public cible/i);
+  expect(text).toMatch(language === 'en' ? /redeploy the API worker and Home/i : /redéploie le travailleur API et Home/i);
   expect(text).toMatch(language === 'en' ? /delivered in this source tree/i : /livrés dans cet arbre source/i);
   expect(text).toMatch(language === 'en' ? /requires an operator to apply migration 0028/i : /exige qu’un opérateur applique la migration 0028/i);
   expect(text).toMatch(language === 'en' ? /Personal unread\/review state remains per-user/i : /L’état non lu\/examiné personnel reste propre à chaque utilisateur/i);
@@ -198,6 +208,10 @@ describe('product docs truth', () => {
     expect(journeys).toMatch(/12 policy files, 60 rows and 20 rows per file/i);
     expect(journeys).toMatch(/proof-backed rows offer Save to file \/ Add to brief/i);
     expect(journeys).toMatch(/non-proof rows remain read-only/i);
+    expect(journeys).toMatch(/consultations catalogue metadata-only/);
+    expect(journeys).toMatch(/0029_policy_file_consultation_evidence\.sql/);
+    expect(journeys).toMatch(/API worker and Home redeploy/i);
+    expect(journeys).toMatch(/funding evidence, publications, written questions/i);
     expect(journeys).toMatch(/reader in place and preserves filters, scroll, URL and focus/i);
     expect(journeys).toMatch(/Saved brief snapshot share internal\/external/i);
     expect(journeys).toMatch(/create revision and replacement link/i);
@@ -238,6 +252,19 @@ describe('product docs truth', () => {
     expect(friction).toMatch(/digest is preview-only/i);
     expect(friction).toMatch(/manual invite copy|must be copied manually/i);
     expect(friction).toMatch(/no external brief email delivery/i);
+    expect(friction).toMatch(/consultation catalogue metadata-only rows under D-08 OGL scope/);
+    expect(friction).toMatch(/0029_policy_file_consultation_evidence\.sql/);
+    expect(friction).toMatch(/API worker and Home redeploy/i);
+    expect(friction).toMatch(/funding evidence, publications, written questions/i);
+  });
+
+  it('keeps the licence register honest about consultation metadata-only evidence and deferred sources', () => {
+    expect(licenceRegister).toMatch(/Workspace feed and saved evidence/);
+    expect(licenceRegister).toContain('0029_policy_file_consultation_evidence.sql');
+    expect(licenceRegister).toMatch(/never include descriptions, rationale, target audience, outcome reports or report links, participation notices, submissions, notice text, excerpts or body text/i);
+    expect(licenceRegister).toMatch(/Funding evidence expansion, publications, written questions, ordinary Gazette watch rows and other S4 source types remain read-only\/deferred/i);
+    expect(licenceRegister).toMatch(/migration was not applied and nothing was deployed by this change/i);
+    expect(licenceRegister).toMatch(/not a hosted deployment claim/i);
   });
 
   it('updates only the stale current-state boundary in EXPERIENCE', () => {

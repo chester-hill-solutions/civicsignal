@@ -3,7 +3,28 @@ import { parseCsvText } from '../csv';
 import { normalizeForSearch } from '../text';
 
 export const CONSULTATION_SOURCE = 'canada';
+export const CONSULTATION_LICENCE = 'Open Government Licence – Canada';
+export const CONSULTATION_LICENCE_URL = 'https://open.canada.ca/en/open-government-licence-canada';
 export const CONSULTATION_DATASET_URL = 'https://open.canada.ca/data/en/dataset/7c03f039-3753-4093-af60-74b0f7b2385d';
+
+/** D-08 required OGL – Canada attribution statement, shared by the feed and saved evidence. */
+export const CONSULTATION_ATTRIBUTIONS = {
+  en: `Contains information licensed under the Open Government Licence – Canada. Source: Government of Canada Open Dialogue – Consultations catalogue (Open Government Portal, Privy Council Office). Metadata only; not the official version and not endorsed by the Government of Canada. Licence: ${CONSULTATION_LICENCE_URL}; dataset: ${CONSULTATION_DATASET_URL}. Publisher-stated title, issuer, status, dates where published (day precision) and official profile link; descriptions, outcome reports, participation notices and submissions are not included; consult the official notice for full details.`,
+  fr: `Contains information licensed under the Open Government Licence – Canada. Source : Gouvernement du Canada, catalogue Dialogue ouvert – Consultations (Portail du gouvernement ouvert, Bureau du Conseil privé). Métadonnées seulement; version non officielle et non approuvée par le gouvernement du Canada. Licence : ${CONSULTATION_LICENCE_URL}; ensemble de données : ${CONSULTATION_DATASET_URL}. Titre, émetteur, état, dates publiées (précision au jour) et lien officiel du profil indiqués par la source; les descriptions, rapports de résultats, avis de participation et mémoires ne sont pas inclus; consultez l’avis officiel pour tous les détails.`,
+} as const;
+
+export function consultationAttribution(language: 'en' | 'fr'): string {
+  return CONSULTATION_ATTRIBUTIONS[language];
+}
+
+export function consultationLicenceMetadata(language: 'en' | 'fr') {
+  return {
+    attribution: consultationAttribution(language),
+    licence: CONSULTATION_LICENCE,
+    licenceUrl: CONSULTATION_LICENCE_URL,
+    datasetUrl: CONSULTATION_DATASET_URL,
+  };
+}
 
 export const ConsultationLanguageSchema = z.enum(['en', 'fr']);
 export const ConsultationStateSchema = z.enum(['open', 'planned', 'closed', 'unknown']);
@@ -90,6 +111,56 @@ export const ConsultationMetadataEditionSchema = z.strictObject({
   sourceLinkKind: z.enum(['official', 'third-party-wrapper', 'missing', 'unparsable']),
   sourceLinkGap: z.boolean(),
 });
+export const consultationMetadataIdPattern = /^[a-z0-9.-]+_[A-Za-z0-9.-]+$/u;
+export const consultationSourceLinkKinds = ['official', 'third-party-wrapper', 'missing', 'unparsable'] as const;
+export type ConsultationSourceLinkKind = typeof consultationSourceLinkKinds[number];
+
+export function isSafeConsultationHttpsUrl(value: unknown): value is string {
+  if (typeof value !== 'string' || !value || value.length > 1500) return false;
+  if (!/^https:\/\/[^/?#@]+(?:[/?#]|$)/iu.test(value) || /[\s\p{Cc}\p{Cf}\\]/u.test(value)) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' && !parsed.username && !parsed.password;
+  } catch { return false; }
+}
+
+export function consultationSourceLinkIsValid(link: {
+  officialUrl: string; sourceLinkKind: string; sourceLinkGap: boolean;
+}): boolean {
+  if (!isSafeConsultationHttpsUrl(link.officialUrl)) return false;
+  if (link.sourceLinkKind === 'official') return link.sourceLinkGap === false;
+  return link.sourceLinkGap === true
+    && (consultationSourceLinkKinds as readonly string[]).includes(link.sourceLinkKind)
+    && link.officialUrl === CONSULTATION_DATASET_URL;
+}
+
+/** Strict metadata-only consultation fields carried on workspace feed records. */
+export const ConsultationFeedMetadataSchema = z.strictObject({
+  id: z.string().min(1).max(500).regex(consultationMetadataIdPattern),
+  ownerOrg: z.string().min(1).max(200),
+  registrationNumber: z.string().min(1).max(100),
+  language: ConsultationLanguageSchema,
+  title: z.string().min(1).max(500),
+  issuer: z.string().min(1).max(300),
+  statusCode: ConsultationStatusCodeSchema,
+  status: z.string().min(1).max(200),
+  startDate: z.iso.date().nullable(),
+  endDate: z.iso.date().nullable(),
+  officialUrl: z.string().min(1).max(1500).refine(isSafeConsultationHttpsUrl),
+  sourceLinkKind: z.enum(consultationSourceLinkKinds),
+  sourceLinkGap: z.boolean(),
+  observedAt: z.iso.datetime({ offset: true }),
+  revision: z.number().int().nonnegative(),
+  firstObservedAt: z.iso.datetime({ offset: true }),
+}).superRefine((metadata, context) => {
+  if (!consultationSourceLinkIsValid(metadata)) {
+    context.addIssue({ code: 'custom', path: ['officialUrl'],
+      message: 'Consultation metadata requires an official HTTPS profile link or the gap-flagged portal dataset fallback.' });
+  }
+});
+
+export type ConsultationFeedMetadata = z.infer<typeof ConsultationFeedMetadataSchema>;
+
 export const ConsultationMetadataRecordSchema = z.strictObject({
   id: ConsultationFactsSchema.shape.id,
   source: z.literal(CONSULTATION_SOURCE),

@@ -147,6 +147,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
     expect((empty.data as DigestData).coverage.files.every(file => file.coverage.lanes.length === 0)).toBe(true);
     const emptyHtml = renderHome(empty.data, '?digest=preview&lang=fr');
     expect(emptyHtml).toContain('Aperçu du récapitulatif');
+    expect(emptyHtml).toContain('Aperçu seulement');
     expect(emptyHtml).not.toContain('Changements non lus');
   }, 45_000);
 
@@ -179,6 +180,9 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
     expect(latest.page?.events.some(event => event.eventId === item.eventId)).toBe(false);
     const html = renderHome(result.data, '?digest=preview&lang=fr');
     expect(html).toContain(`href="${sourceUrl.replace('&', '&amp;')}" hrefLang="fr"`);
+    expect(html).toContain('Source: Gazette');
+    expect(html).toContain('Révision de la source');
+    expect(html).not.toContain('regular');
     const href = /href="([^"]*#policy-file-event-1)"/u.exec(html)?.[1]?.replaceAll('&amp;', '&');
     if (!href) throw new Error('Expected the route to link to the original event');
     const target = new URL(href, origin);

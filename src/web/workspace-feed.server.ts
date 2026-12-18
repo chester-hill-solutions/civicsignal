@@ -105,7 +105,8 @@ function workspaceFeedRow(file: { id: string; title: string }, record: FeedRecor
   };
 
   const proofSource = record.source === 'committee' || record.source === 'committee-report'
-    || record.source === 'hansard' || record.source === 'bill';
+    || record.source === 'hansard' || record.source === 'bill'
+    || (record.source === 'consultation' && Boolean(record.consultation));
   const savedStatute = record.source === 'evidence' && record.kind === 'Provision' && record.saved === true;
   if (proofSource || savedStatute) {
     if (typeof record.evidenceProof === 'string' && record.evidenceProof.length > 0) row.evidenceProof = record.evidenceProof;
@@ -117,6 +118,9 @@ function workspaceFeedRow(file: { id: string; title: string }, record: FeedRecor
     row.gazetteEvent = record.gazetteEvent;
   }
   if (record.source === 'bill' && record.bill && typeof record.bill === 'object') row.bill = record.bill;
+  if (record.source === 'consultation' && record.consultation && typeof record.consultation === 'object') {
+    row.consultation = record.consultation;
+  }
   return row;
 }
 

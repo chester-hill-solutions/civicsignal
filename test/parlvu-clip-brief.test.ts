@@ -71,7 +71,7 @@ describe('one-action clip to brief wiring', () => {
 
   it('routes both panels through the same citation, saved-source and redirect machinery', () => {
     expect(liveRouteSource).toContain("form.get('intent') === 'cite-clip-to-brief'");
-    expect(liveRouteSource).toContain('citeClipWithSourceKey(actor, clipId, language)');
+    expect(liveRouteSource).toContain('citeClipForBrief(actor, clipId, language)');
     expect(liveRouteSource).toContain('resolveAddToBrief(actor, sourceKey)');
     expect(liveRouteSource).toContain("destination.searchParams.set('add', canonical)");
     expect(liveRouteSource).toContain('return redirect(`${destination.pathname}${destination.search}`, { status: 303, headers })');
@@ -82,7 +82,7 @@ describe('one-action clip to brief wiring', () => {
     expect(fileRouteSource).toContain("if (options.intent === 'cite-clip-to-brief') return citeClip({ ...options, toBrief: true })");
     expect(fileRouteSource).toContain('requireFeature(context, \'workspace.file_feed\')');
     expect(fileRouteSource).toContain('requireFeature(context, \'workspace.brief\')');
-    expect(fileRouteSource).toContain('citeClipWithSourceKey(actor, clipId, language)');
+    expect(fileRouteSource).toContain('citeClipForBrief(actor, clipId, language)');
     expect(fileRouteSource).toContain('resolveAddToBrief(actor, sourceKey)');
     expect(fileRouteSource).toContain("{ status: 303, headers }");
     expect(fileRouteSource).toContain("destination.searchParams.set('add', canonical)");

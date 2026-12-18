@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import {
+  CONSULTATION_DATASET_URL, CONSULTATION_LICENCE, CONSULTATION_LICENCE_URL,
+  consultationAttribution, consultationLicenceMetadata, consultationMetadataIdPattern,
+  consultationSourceLinkKinds, consultationSourceLinkIsValid, isSafeConsultationHttpsUrl,
+} from '../corpora/consultations';
 import { hansardCitation, hansardPolicy, hansardSpeechIdentity } from '../corpora/hansard';
 import { detailsByCollection, keyPattern, ParliamentEdition, ParliamentLanguage, ParliamentSession } from '../corpora/parliament-catalogue';
 import { BILLS_CANADA } from '../corpora/policies';
@@ -62,8 +67,71 @@ const billInput = billMetadata.extend({
 /** Exact metadata from one trusted bills catalogue edition and its session. */
 export type BillEvidenceInput = z.infer<typeof billInput>;
 
+const consultationText = (max: number) => z.string().min(1).max(max)
+  .refine(value => value === value.trim() && !/[\u0000-\u001f]/u.test(value));
+const consultationCoreFields = {
+  id: z.string().min(1).max(500).regex(consultationMetadataIdPattern),
+  ownerOrg: consultationText(200),
+  registrationNumber: consultationText(100),
+  language: z.enum(['en', 'fr']),
+  title: consultationText(500),
+  issuer: consultationText(300),
+  statusCode: z.string().regex(/^[A-Z]{1,3}$/u),
+  status: consultationText(200),
+  startDate: z.iso.date().nullable(),
+  endDate: z.iso.date().nullable(),
+  officialUrl: z.string().min(1).max(1500).refine(isSafeConsultationHttpsUrl),
+  sourceLinkKind: z.enum(consultationSourceLinkKinds),
+  sourceLinkGap: z.boolean(),
+  observedAt: z.iso.datetime({ offset: true }),
+  revision: z.number().int().nonnegative(),
+  firstObservedAt: z.iso.datetime({ offset: true }),
+};
+function refineConsultationLink(value: { officialUrl: string; sourceLinkKind: string; sourceLinkGap: boolean }, ctx: z.RefinementCtx) {
+  if (!consultationSourceLinkIsValid(value)) {
+    ctx.addIssue({ code: 'custom', path: ['officialUrl'],
+      message: 'Consultation evidence requires an official HTTPS profile or the gap-flagged portal dataset fallback.' });
+  }
+}
+const consultationInput = z.strictObject({
+  source: z.literal('consultation'),
+  ...consultationCoreFields,
+  excerpt: z.null().optional(), anchors: z.null().optional(),
+}).superRefine(refineConsultationLink);
+/** Exact metadata-only Open Dialogue consultations catalogue edition. */
+export type ConsultationEvidenceInput = z.infer<typeof consultationInput>;
+const consultationMetadataSchema = z.strictObject({
+  ...consultationCoreFields,
+  attribution: z.string().min(1).max(1600),
+  licence: z.literal(CONSULTATION_LICENCE),
+  licenceUrl: z.literal(CONSULTATION_LICENCE_URL),
+  datasetUrl: z.literal(CONSULTATION_DATASET_URL),
+}).superRefine(refineConsultationLink);
+type ConsultationEvidenceMetadata = z.infer<typeof consultationMetadataSchema>;
+
+function consultationCitation(metadata: Pick<ConsultationEvidenceMetadata, 'registrationNumber' | 'title'>) {
+  return `Consultation ${metadata.registrationNumber} — ${metadata.title}`;
+}
+
+function consultationStableProjection(metadata: ConsultationEvidenceMetadata) {
+  return {
+    id: metadata.id, ownerOrg: metadata.ownerOrg, registrationNumber: metadata.registrationNumber,
+    language: metadata.language, title: metadata.title, issuer: metadata.issuer,
+    statusCode: metadata.statusCode, status: metadata.status,
+    startDate: metadata.startDate, endDate: metadata.endDate,
+    officialUrl: metadata.officialUrl, sourceLinkKind: metadata.sourceLinkKind, sourceLinkGap: metadata.sourceLinkGap,
+    attribution: metadata.attribution, licence: metadata.licence, licenceUrl: metadata.licenceUrl,
+    datasetUrl: metadata.datasetUrl,
+  };
+}
+
+async function consultationFingerprint(metadata: ConsultationEvidenceMetadata) {
+  return metadataFingerprintV1('consultation', consultationStableProjection(metadata));
+}
+
 const sourceInput = z.discriminatedUnion('source', [
   billInput,
+  consultationInput,
   z.strictObject({
     source: z.literal('committee'), sourceId, language: z.enum(['en', 'fr']), kind: z.string().min(1).max(80),
     title: z.string().trim().min(1).max(1000), citation: z.string().trim().min(1).max(1000),
@@ -99,6 +167,16 @@ const resolvedEvidence = z.discriminatedUnion('source', [
     sourceUrl: billInput.shape.officialUrl, officialUrl: billInput.shape.officialUrl,
     sourceDate: billMetadata.shape.firstReadingDate, chamber: z.null(), speaker: z.null(),
     attribution: z.literal(BILLS_CANADA.attribution), excerpt: z.null(), anchors: z.null(),
+    revisionId: z.string().regex(/^[a-f0-9]{64}$/u), revisionBasis: z.literal('metadata-fingerprint-v1'),
+    observedAt: z.iso.datetime(), observationId: z.uuid(), metadataJson: z.string().max(8192),
+  }),
+  z.strictObject({
+    source: z.literal('consultation'), sourceId: z.string().min(1).max(500), language: z.enum(['en', 'fr']),
+    kind: z.literal('consultation'), title: z.string().min(1).max(500), citation: z.string().min(1).max(1000),
+    sourceUrl: z.string().min(1).max(1500).refine(isSafeConsultationHttpsUrl),
+    officialUrl: z.string().min(1).max(1500).refine(isSafeConsultationHttpsUrl),
+    sourceDate: z.iso.date().nullable(), chamber: z.null(), speaker: z.null(),
+    attribution: z.string().min(1).max(1600), excerpt: z.null(), anchors: z.null(),
     revisionId: z.string().regex(/^[a-f0-9]{64}$/u), revisionBasis: z.literal('metadata-fingerprint-v1'),
     observedAt: z.iso.datetime(), observationId: z.uuid(), metadataJson: z.string().max(8192),
   }),
@@ -199,6 +277,23 @@ async function validateSourcePolicy(evidence: VerifiedPolicySourceEvidence, opti
       && evidence.citation === citation && evidence.sourceDate === metadata.data.firstReadingDate
       && evidence.revisionId === await billFingerprint(metadata.data, evidence);
   }
+  if (evidence.source === 'consultation') {
+    let raw: unknown;
+    try { raw = JSON.parse(evidence.metadataJson); } catch { return false; }
+    const parsed = consultationMetadataSchema.safeParse(raw);
+    if (!parsed.success || canonicalJson(parsed.data) !== evidence.metadataJson) return false;
+    const metadata = parsed.data;
+    const attribution = consultationAttribution(metadata.language);
+    return metadata.attribution === attribution
+      && evidence.sourceId === metadata.id && evidence.language === metadata.language
+      && evidence.title === metadata.title && evidence.officialUrl === metadata.officialUrl
+      && evidence.sourceUrl === metadata.officialUrl && evidence.sourceDate === metadata.startDate
+      && evidence.citation === consultationCitation(metadata)
+      && evidence.attribution === attribution
+      && evidence.excerpt === null && evidence.anchors === null
+      && evidence.revisionBasis === 'metadata-fingerprint-v1'
+      && evidence.revisionId === await consultationFingerprint(metadata);
+  }
   if (evidence.source === 'statute') {
     if (evidence.excerpt === null) return evidence.anchors === null;
     return Boolean(evidence.anchors?.some(item => item.kind === 'statute-section'
@@ -249,6 +344,25 @@ async function resolveInput(input: PolicySourceEvidenceInput, issuedAt: number,
       excerpt: null, anchors: null, revisionBasis: 'metadata-fingerprint-v1',
       revisionId: await billFingerprint(metadata, { ...identity, language, title }),
       observedAt: new Date(issuedAt).toISOString(), observationId: crypto.randomUUID(), metadataJson: canonicalJson(metadata) };
+  }
+  if (value.source === 'consultation') {
+    const licence = consultationLicenceMetadata(value.language);
+    const metadata = consultationMetadataSchema.parse({
+      id: value.id, ownerOrg: value.ownerOrg, registrationNumber: value.registrationNumber,
+      language: value.language, title: value.title, issuer: value.issuer,
+      statusCode: value.statusCode, status: value.status,
+      startDate: value.startDate, endDate: value.endDate,
+      officialUrl: value.officialUrl, sourceLinkKind: value.sourceLinkKind, sourceLinkGap: value.sourceLinkGap,
+      observedAt: value.observedAt, revision: value.revision, firstObservedAt: value.firstObservedAt,
+      ...licence,
+    });
+    return { source: 'consultation', sourceId: value.id, language: value.language, kind: 'consultation',
+      title: value.title, citation: consultationCitation(metadata), sourceUrl: value.officialUrl,
+      officialUrl: value.officialUrl, sourceDate: value.startDate, chamber: null, speaker: null,
+      attribution: licence.attribution, excerpt: null, anchors: null,
+      revisionId: await consultationFingerprint(metadata), revisionBasis: 'metadata-fingerprint-v1',
+      observedAt: new Date(issuedAt).toISOString(), observationId: crypto.randomUUID(),
+      metadataJson: canonicalJson(metadata) };
   }
   let sourceUrl = value.officialUrl;
   let excerpt = value.excerpt ?? null;

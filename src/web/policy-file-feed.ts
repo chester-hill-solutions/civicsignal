@@ -1,7 +1,11 @@
 import { z } from 'zod';
+import { CONSULTATION_ATTRIBUTIONS, ConsultationFeedMetadataSchema, type ConsultationFeedMetadata } from '../corpora/consultations';
 import { detailsByCollection, keyPattern, ParliamentEdition, ParliamentSession } from '../corpora/parliament-catalogue';
 import { normalizeForSearch } from '../text';
 import { billEvidenceOfficialUrl, billEvidenceSourceId } from './policy-source-evidence';
+
+export { ConsultationFeedMetadataSchema as consultationFeedMetadataSchema };
+export type { ConsultationFeedMetadata };
 
 export { billEvidenceOfficialUrl as billFeedOfficialUrl };
 
@@ -139,10 +143,52 @@ export type FeedRecord = {
   gazetteEvent?: { position: number; nativeId: string; revisionId: string; language: 'en' | 'fr' };
   /** Retained LEGISinfo metadata for an exact language edition. */
   bill?: z.infer<typeof billFeedMetadataSchema>;
+  /** D-08 metadata-only consultation catalogue fields for this language edition. */
+  consultation?: ConsultationFeedMetadata;
   reader: { path: string; contentState: ReaderContentState };
 };
 
-export const feedRecordSchema = z.object({
+function consultationRecordKeyMatches(recordKey: string, id: string, language: 'en' | 'fr') {
+  const plain = `consultation:${id}:${language}`;
+  if (plain.length <= 300) return recordKey === plain;
+  return /^consultation:[a-f0-9]{64}$/u.test(recordKey);
+}
+
+type FeedRecordRefinementInput = {
+  recordKey: string; source: FeedSource; kind: string; title: string;
+  meta: { type: string; body?: string; language?: 'en' | 'fr'; officialUrl?: string; date?: string; dateISO?: string;
+    deadline?: string; deadlineAt?: string; deadlineDateISO?: string; deadlineState?: FeedDeadlineState };
+  excerpt?: string; consultation?: ConsultationFeedMetadata;
+  reader: { contentState: ReaderContentState };
+};
+
+function refineConsultationRecord(record: FeedRecordRefinementInput, ctx: z.RefinementCtx) {
+  const consultation = record.consultation;
+  if (!consultation) return;
+  const language = record.meta.language;
+  const invalid = record.source !== 'consultation' || record.kind !== 'consultation' || !language
+    || consultation.language !== language || consultation.title !== record.title
+    || record.meta.officialUrl !== consultation.officialUrl
+    || record.meta.body !== CONSULTATION_ATTRIBUTIONS[consultation.language]
+    || (consultation.startDate ?? undefined) !== (record.meta.date ?? undefined)
+    || (consultation.startDate !== null && record.meta.dateISO !== undefined
+      && record.meta.dateISO !== consultation.startDate)
+    || (consultation.startDate === null && record.meta.dateISO !== undefined)
+    || (consultation.endDate !== null
+      ? record.meta.deadline !== consultation.endDate || record.meta.deadlineAt !== undefined
+        || record.meta.deadlineDateISO !== consultation.endDate || record.meta.deadlineState !== 'stated'
+      : record.meta.deadline !== undefined || record.meta.deadlineAt !== undefined
+        || record.meta.deadlineDateISO !== undefined || record.meta.deadlineState !== undefined)
+    || record.excerpt !== undefined
+    || record.reader.contentState !== 'metadata-only'
+    || !consultationRecordKeyMatches(record.recordKey, consultation.id, consultation.language);
+  if (invalid) {
+    ctx.addIssue({ code: 'custom', path: ['consultation'],
+      message: 'Expected an exact metadata-only Open Dialogue consultation edition.' });
+  }
+}
+
+const feedRecordObject = z.object({
   recordKey: z.string().min(1).max(300), source: z.enum(feedSourceKeys), kind: z.string().min(1).max(80),
   title: z.string().min(1), meta: z.object({ type: z.string().min(1), subtype: z.string().optional(), body: z.string().optional(),
     date: z.string().optional(), language: z.enum(['en', 'fr']).optional(), saved: z.boolean().optional(),
@@ -168,11 +214,17 @@ export const feedRecordSchema = z.object({
   gazetteEvent: z.object({ position: z.number().int().positive(), nativeId: z.string().min(1).max(500),
     revisionId: z.string().min(1).max(500), language: z.enum(['en', 'fr']) }).optional(),
   bill: billFeedMetadataSchema.optional(),
+  consultation: ConsultationFeedMetadataSchema.optional(),
   reader: z.object({ path: z.string(), contentState: z.enum(readerContentStates) }),
 });
 
-const apiFeedRecordSchema = feedRecordSchema.omit({ evidenceProof: true, sourceKey: true, gazetteEvent: true })
+export const feedRecordSchema = feedRecordObject.superRefine((record, ctx) => {
+  refineConsultationRecord(record, ctx);
+});
+
+const apiFeedRecordSchema = feedRecordObject.omit({ evidenceProof: true, sourceKey: true, gazetteEvent: true })
   .superRefine((record, ctx) => {
+    refineConsultationRecord(record, ctx);
     if (record.source !== 'bill' && !record.bill) return;
     const { bill, meta: { language, officialUrl, date, dateISO } } = record;
     if (record.source !== 'bill' || record.kind !== 'bill' || !bill || !language
