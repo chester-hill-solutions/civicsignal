@@ -28,6 +28,7 @@ const GENERATION = 'brief-workerd-generation';
 const originMigrationFiles = [
   '0011_procurement.sql', '0012_procurement_workspace.sql',
   '0013_procurement_events.sql', '0016_procurement_generations.sql',
+  '0021_procurement_events_check.sql',
 ];
 
 type Crosswalk = { id: string; nameEn: string; nameFr: string | null; names: string[] }[];

@@ -66,14 +66,6 @@ vi.mock('../src/web/auth.server', async importOriginal => {
   };
 });
 
-// The existing migration 0013 CHECK uses a GLOB pattern that this Workerd D1
-// build rejects as too complex. The watch rows themselves stay in real D1;
-// only the audit-event insert is stubbed so the route journey can run.
-vi.mock('../src/procurement/events', async importOriginal => {
-  const actual = await importOriginal<typeof import('../src/procurement/events')>();
-  return { ...actual, recordProcurementEvent: vi.fn(async () => '2026-12-05T00:00:00Z') };
-});
-
 import { loadProcurementEntry } from '../services/home/app/routes/procurement-entry.server';
 import { loadProcurementRecord } from '../services/home/app/routes/procurement-record.server';
 
@@ -199,7 +191,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('procur
     });
     database = await worker.getD1Database('DB', name);
     await applyHomeAuthMigrations(database);
-    for (const file of ['0011_procurement.sql', '0012_procurement_workspace.sql', '0013_procurement_events.sql', '0016_procurement_generations.sql']) {
+    for (const file of ['0011_procurement.sql', '0012_procurement_workspace.sql', '0013_procurement_events.sql', '0016_procurement_generations.sql', '0021_procurement_events_check.sql']) {
       const sql = await readFile('migrations/' + file, 'utf8');
       const statements = splitSqlStatements(sql);
       if (statements.length) await database.batch(statements.map(statement => database.prepare(statement)));
@@ -250,6 +242,13 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('procur
     expect((watchResult as Response).status).toBe(302);
     expect((watchResult as Response).headers.get('Location')).toBe('/en/record/' + encodeURIComponent(chainId) + '#watch');
     expect(await watchRows()).toEqual([{ workspaceId, userId: 'owner', chainId }]);
+    // The real D1 audit-event insert must succeed under migration 0021.
+    const watchEvents = await database.prepare(`SELECT user_id AS userId, action, entity_id AS entityId,
+      occurred_at AS occurredAt FROM procurement_events WHERE workspace_id=? AND action='watch'`)
+      .bind(workspaceId).all<{ userId: string; action: string; entityId: string; occurredAt: string }>();
+    expect(watchEvents.results).toHaveLength(1);
+    expect(watchEvents.results[0]).toMatchObject({ userId: 'owner', action: 'watch', entityId: chainId });
+    expect(watchEvents.results[0]?.occurredAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/u);
 
     // The returned public record is private for the signed-in reader and confirms the watch.
     const htmlResult = await recordRoute.loader({
@@ -410,5 +409,11 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('procur
       { workspaceId: otherWorkspaceId, userId: 'other-owner', chainId },
       { workspaceId: otherWorkspaceId, userId: 'owner', chainId },
     ]);
+    const unwatchEvents = await database.prepare(`SELECT user_id AS userId, action, entity_id AS entityId,
+      occurred_at AS occurredAt FROM procurement_events WHERE workspace_id=? AND action='unwatch'`)
+      .bind(workspaceId).all<{ userId: string; action: string; entityId: string; occurredAt: string }>();
+    expect(unwatchEvents.results).toHaveLength(1);
+    expect(unwatchEvents.results[0]).toMatchObject({ userId: 'owner', action: 'unwatch', entityId: chainId });
+    expect(unwatchEvents.results[0]?.occurredAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/u);
   });
 });
