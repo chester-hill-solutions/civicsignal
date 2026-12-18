@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FeedCoverage, FeedObservation, FeedRecord, FeedSource } from '../src/web/policy-file-feed';
 import {
@@ -7,6 +8,7 @@ import {
   filterWorkspaceFeedRows,
   readWorkspaceFeedFilters,
   workspaceFeedConnectedSources,
+  workspaceFeedDismissalTerm,
   workspaceFeedFilterParamKeys,
   workspaceFeedFilterParams,
   workspaceFeedFilterSearchParams,
@@ -29,11 +31,15 @@ vi.mock('../src/web/policy-criteria.server', () => ({
 vi.mock('../src/web/policy-file-feed.server', () => ({
   readPolicyFileFeed: vi.fn(),
 }));
+vi.mock('../src/web/policy-setup.server', () => ({
+  createPolicySetups: vi.fn(),
+}));
 
 import { createWorkspaceAccess } from '../src/web/workspace-access.server';
 import { createPolicyFiles } from '../src/web/policy-files.server';
 import { createPolicyFileCriteria } from '../src/web/policy-criteria.server';
 import { readPolicyFileFeed } from '../src/web/policy-file-feed.server';
+import { createPolicySetups } from '../src/web/policy-setup.server';
 import { readWorkspaceFeed, WORKSPACE_FEED_PER_FILE_ROW_LIMIT } from '../src/web/workspace-feed.server';
 
 const actor = { workspaceId: 'ws-1', userId: 'user-1' };
@@ -41,6 +47,7 @@ const requireWorkspace = vi.mocked(createWorkspaceAccess);
 const createFiles = vi.mocked(createPolicyFiles);
 const createCriteria = vi.mocked(createPolicyFileCriteria);
 const readFeed = vi.mocked(readPolicyFileFeed);
+const createSetups = vi.mocked(createPolicySetups);
 const noDirectDatabase = { prepare: () => { throw new Error('The workspace feed must not run raw SQL.'); } } as unknown as D1Database;
 
 function record(overrides: Partial<FeedRecord> & { source?: FeedSource } = {}): FeedRecord {
@@ -84,6 +91,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   requireWorkspace.mockReturnValue({ requireWorkspace: vi.fn(async () => ({ id: 'ws-1', name: 'Workspace' })) } as never);
   createCriteria.mockReturnValue({ read: vi.fn(async () => null) } as never);
+  createSetups.mockReturnValue({ readFileSetup: vi.fn(async () => null) } as never);
 });
 
 describe('workspace feed sorting and filtering', () => {
@@ -240,6 +248,29 @@ describe('readWorkspaceFeed aggregation', () => {
     expect(result.files[1]).toMatchObject({ state: 'available', rowCount: 3, coverage });
     expect(result.totalRowCount).toBe(6);
     expect(result.rowsTruncated).toBe(false);
+    // Only a file with a usable watch term can scope a dismissal.
+    expect(result.rows.find(item => item.recordKey === 'alpha:new')?.dismissible).toBe(true);
+    expect(result.rows.find(item => item.recordKey === 'beta:note')?.dismissible).toBe(false);
+  });
+
+  it('marks rows dismissible only when current criteria carry a watch term', async () => {
+    createFiles.mockReturnValue({
+      list: vi.fn(async () => files({ id: 'with-term', title: 'With term' }, { id: 'question-only', title: 'Question only' })),
+    } as never);
+    createCriteria.mockReturnValue({
+      read: vi.fn(async (fileActor: { fileId: string }) => ({
+        revision: { criteria: {
+          question: 'q', termEn: fileActor.fileId === 'with-term' ? 'clean' : '', termFr: '',
+          exclusionsEn: [], exclusionsFr: [],
+        } },
+      })),
+    } as never);
+    readFeed.mockImplementation(async (_database, fileActor) => feedResult([
+      record({ recordKey: fileActor.fileId + ':row', saved: false, meta: { type: 'Note', dateISO: '2026-12-10', language: 'en' } }),
+    ]));
+    const result = await readWorkspaceFeed(noDirectDatabase, actor);
+    expect(result.rows.find(item => item.fileId === 'with-term')?.dismissible).toBe(true);
+    expect(result.rows.find(item => item.fileId === 'question-only')?.dismissible).toBe(false);
   });
 
   it('keeps available files usable and marks a failed file unavailable with empty coverage', async () => {
@@ -321,7 +352,7 @@ describe('readWorkspaceFeed aggregation', () => {
 });
 
 describe('readWorkspaceFeed attribution safety', () => {
-  it('carries only funding and consultation rights attribution and drops excerpts, proofs and excluded prose', async () => {
+  it('carries only funding and consultation rights attribution and keeps safe note excerpts only in readerExcerpt', async () => {
     createFiles.mockReturnValue({ list: vi.fn(async () => files({ id: 'alpha', title: 'Alpha' })) } as never);
     const fundingNotice = 'Source: Natural Sciences and Engineering Research Council of Canada (NSERC). Metadata only; not the official version. Non-commercial use only under the Canada.ca Terms and conditions (https://www.canada.ca/en/transparency/terms.html); commercial reproduction is not approved.';
     const consultationNotice = 'Contains information licensed under the Open Government Licence – Canada. Source: Government of Canada Open Dialogue – Consultations catalogue. Licence: https://open.canada.ca/en/open-government-licence-canada; dataset: https://open.canada.ca/data/en/dataset/example.';
@@ -334,7 +365,8 @@ describe('readWorkspaceFeed attribution safety', () => {
     const consultation = record({
       recordKey: 'consultation:1:en', source: 'consultation', kind: 'consultation', title: 'Consultation fixture',
       meta: { type: 'Consultation', subtype: 'ESDC · Open', language: 'en', body: consultationNotice, officialUrl: 'https://example.test/consultation' },
-      excerpt: 'CONSULTATION SECRET PROSE', matchReasons: ['term'], saved: false, tracked: false,
+      excerpt: 'CONSULTATION SECRET PROSE', evidenceProof: 'forged-proof', sourceKey: 'forged-key',
+      matchReasons: ['term'], saved: false, tracked: false,
     });
     const excluded = record({
       recordKey: 'consultation:excluded:en', source: 'consultation', kind: 'consultation', title: 'Excluded consultation',
@@ -344,7 +376,8 @@ describe('readWorkspaceFeed attribution safety', () => {
     const note = record({
       recordKey: 'note:1', source: 'note', kind: 'Note', title: 'Shared note',
       meta: { type: 'Shared note', language: 'en', body: 'AUTHOR NAME SECRET' },
-      excerpt: 'NOTE BODY SECRET', saved: true, tracked: false,
+      excerpt: 'NOTE BODY SECRET', evidenceProof: 'forged-note-proof', sourceKey: 'forged-note-key',
+      saved: true, tracked: false,
     });
     readFeed.mockResolvedValue(feedResult([funding, consultation, excluded, note]));
     const result = await readWorkspaceFeed(noDirectDatabase, actor);
@@ -352,16 +385,166 @@ describe('readWorkspaceFeed attribution safety', () => {
     expect(rows.get('funding:1:en')?.meta).toMatchObject({ attribution: fundingNotice });
     expect(rows.get('consultation:1:en')?.meta).toMatchObject({ attribution: consultationNotice });
     expect(rows.get('note:1')?.meta).not.toHaveProperty('attribution');
+    expect(rows.get('note:1')).toMatchObject({
+      readerContentState: 'full', readerExcerpt: 'NOTE BODY SECRET',
+    });
+    expect(rows.get('note:1')).not.toHaveProperty('evidenceProof');
+    expect(rows.get('note:1')).not.toHaveProperty('sourceKey');
     expect(rows.has('consultation:excluded:en')).toBe(false);
+    for (const key of ['funding:1:en', 'consultation:1:en']) {
+      const row = rows.get(key);
+      expect(row).toMatchObject({ readerContentState: 'metadata-only' });
+      expect(row).not.toHaveProperty('readerExcerpt');
+      expect(row).not.toHaveProperty('evidenceProof');
+      expect(row).not.toHaveProperty('sourceKey');
+      expect(row).not.toHaveProperty('excerpt');
+    }
     const json = JSON.stringify(result);
-    for (const secret of ['FUNDING SECRET PROSE', 'CONSULTATION SECRET PROSE', 'EXCLUDED ATTRIBUTION SECRET', 'AUTHOR NAME SECRET', 'NOTE BODY SECRET', 'proof-secret', 'source-key-secret']) {
+    for (const secret of [
+      'FUNDING SECRET PROSE', 'CONSULTATION SECRET PROSE', 'EXCLUDED ATTRIBUTION SECRET', 'AUTHOR NAME SECRET',
+      'proof-secret', 'source-key-secret', 'forged-proof', 'forged-key', 'forged-note-proof', 'forged-note-key',
+    ]) {
       expect(json).not.toContain(secret);
     }
     for (const row of result.rows) {
       expect(row).not.toHaveProperty('excerpt');
-      expect(row).not.toHaveProperty('evidenceProof');
-      expect(row).not.toHaveProperty('sourceKey');
       expect(row.meta).not.toHaveProperty('body');
     }
+  });
+});
+
+describe('readWorkspaceFeed reader and proof projection', () => {
+  it('forces metadata-only reader state outside evidence/note and bounds readerExcerpt to allowed states', async () => {
+    createFiles.mockReturnValue({ list: vi.fn(async () => files({ id: 'alpha', title: 'Alpha' })) } as never);
+    const rowsIn = [
+      record({ recordKey: 'note:full', source: 'note', excerpt: 'Note excerpt', reader: { path: '', contentState: 'full' } }),
+      record({ recordKey: 'note:meta', source: 'note', excerpt: 'Note hidden', reader: { path: '', contentState: 'metadata-only' } }),
+      record({ recordKey: 'evidence:provision', source: 'evidence', kind: 'Provision', saved: true, excerpt: 'Provision excerpt',
+        reader: { path: '', contentState: 'excerpt' }, meta: { type: 'Saved source', language: 'en', saved: true } }),
+      record({ recordKey: 'evidence:unavailable', source: 'evidence', kind: 'Provision', saved: true, excerpt: 'Provision hidden',
+        reader: { path: '', contentState: 'unavailable' }, meta: { type: 'Saved source', language: 'en', saved: true } }),
+      record({ recordKey: 'committee:1:en', source: 'committee', excerpt: 'Committee secret', reader: { path: '', contentState: 'full' } }),
+      record({ recordKey: 'committee-report:1:en', source: 'committee-report', excerpt: 'Report secret', reader: { path: '', contentState: 'excerpt' } }),
+      record({ recordKey: 'hansard:1', source: 'hansard', excerpt: 'Hansard secret', reader: { path: '', contentState: 'full' } }),
+      record({ recordKey: 'gazette:1:en', source: 'gazette', saved: true, kind: 'notice', excerpt: 'Gazette secret',
+        reader: { path: '', contentState: 'excerpt' } }),
+      record({ recordKey: 'funding:1:en', source: 'funding', kind: 'funding', excerpt: 'Funding secret', reader: { path: '', contentState: 'full' } }),
+    ];
+    readFeed.mockResolvedValue(feedResult(rowsIn));
+    const result = await readWorkspaceFeed(noDirectDatabase, actor);
+    const rows = new Map(result.rows.map(row => [row.recordKey, row]));
+    expect(rows.get('note:full')).toMatchObject({ readerContentState: 'full', readerExcerpt: 'Note excerpt' });
+    expect(rows.get('note:meta')).toMatchObject({ readerContentState: 'metadata-only' });
+    expect(rows.get('note:meta')).not.toHaveProperty('readerExcerpt');
+    expect(rows.get('evidence:provision')).toMatchObject({ readerContentState: 'excerpt', readerExcerpt: 'Provision excerpt' });
+    expect(rows.get('evidence:unavailable')).toMatchObject({ readerContentState: 'metadata-only' });
+    expect(rows.get('evidence:unavailable')).not.toHaveProperty('readerExcerpt');
+    for (const key of ['committee:1:en', 'committee-report:1:en', 'hansard:1', 'gazette:1:en', 'funding:1:en']) {
+      const row = rows.get(key);
+      expect(row).toMatchObject({ readerContentState: 'metadata-only' });
+      expect(row).not.toHaveProperty('readerExcerpt');
+    }
+    const json = JSON.stringify(result);
+    for (const secret of ['Committee secret', 'Report secret', 'Hansard secret', 'Gazette secret', 'Funding secret',
+      'Note hidden', 'Provision hidden']) expect(json).not.toContain(secret);
+  });
+
+  it('carries proof fields and bill metadata only for proof-capable records', async () => {
+    createFiles.mockReturnValue({ list: vi.fn(async () => files({ id: 'alpha', title: 'Alpha' })) } as never);
+    const gazetteEvent = { position: 2, nativeId: 'native-2', revisionId: 'rev-2', language: 'fr' as const };
+    const bill = { session: '45-1', key: 'c-42', legisInfoId: 42, status: 'Under consideration', firstReadingDate: '2026-12-01' };
+    const rowsIn = [
+      record({ recordKey: 'committee:1:en', source: 'committee', evidenceProof: 'p-committee', sourceKey: 'k-committee' }),
+      record({ recordKey: 'committee-report:1:en', source: 'committee-report', evidenceProof: 'p-report', sourceKey: 'k-report' }),
+      record({ recordKey: 'hansard:1', source: 'hansard', evidenceProof: 'p-hansard', sourceKey: 'k-hansard' }),
+      record({ recordKey: 'bill:45-1/c-42:en', source: 'bill', kind: 'bill', evidenceProof: 'p-bill', sourceKey: 'k-bill', bill }),
+      record({ recordKey: 'committee:2:en', source: 'committee', evidenceProof: 'p-no-bill', sourceKey: 'k-no-bill',
+        bill: { ...bill, key: 'c-99' } }),
+      record({ recordKey: 'evidence:saved', source: 'evidence', kind: 'Provision', saved: true,
+        evidenceProof: 'p-statute', sourceKey: 'k-statute', meta: { type: 'Saved source', language: 'en', saved: true } }),
+      record({ recordKey: 'evidence:unsaved', source: 'evidence', kind: 'Provision', saved: false,
+        evidenceProof: 'p-unsaved', sourceKey: 'k-unsaved', meta: { type: 'Saved source', language: 'en' } }),
+      record({ recordKey: 'evidence:followed', source: 'evidence', kind: 'Followed provision', saved: true,
+        evidenceProof: 'p-followed', sourceKey: 'k-followed', meta: { type: 'Followed provision', language: 'en' } }),
+      record({ recordKey: 'gazette:saved-linked', source: 'gazette', kind: 'notice', saved: true,
+        evidenceProof: 'p-gazette-forged', sourceKey: 'k-gazette', gazetteEvent }),
+      record({ recordKey: 'gazette:watch-term', source: 'gazette', kind: 'Gazette watch term', saved: true,
+        sourceKey: 'k-watch', gazetteEvent }),
+      record({ recordKey: 'gazette:unsaved-linked', source: 'gazette', kind: 'notice', saved: false,
+        sourceKey: 'k-unsaved-gazette', gazetteEvent }),
+      record({ recordKey: 'gazette:saved-unlinked', source: 'gazette', kind: 'notice', saved: true,
+        sourceKey: 'k-unlinked' }),
+      record({ recordKey: 'funding:1:en', source: 'funding', kind: 'funding', saved: true,
+        evidenceProof: 'p-funding', sourceKey: 'k-funding', gazetteEvent, bill }),
+      record({ recordKey: 'consultation:1:en', source: 'consultation', kind: 'consultation', saved: true,
+        evidenceProof: 'p-consultation', sourceKey: 'k-consultation', gazetteEvent, bill }),
+      record({ recordKey: 'note:1', source: 'note', kind: 'Note', saved: true,
+        evidenceProof: 'p-note', sourceKey: 'k-note', gazetteEvent, bill }),
+      record({ recordKey: 'publication:1:en', source: 'publication', kind: 'publication', saved: true,
+        evidenceProof: 'p-publication', sourceKey: 'k-publication', gazetteEvent, bill }),
+    ];
+    readFeed.mockResolvedValue(feedResult(rowsIn));
+    const result = await readWorkspaceFeed(noDirectDatabase, actor);
+    const rows = new Map(result.rows.map(row => [row.recordKey, row]));
+    for (const [key, proof, sourceKey] of [
+      ['committee:1:en', 'p-committee', 'k-committee'],
+      ['committee-report:1:en', 'p-report', 'k-report'],
+      ['hansard:1', 'p-hansard', 'k-hansard'],
+      ['bill:45-1/c-42:en', 'p-bill', 'k-bill'],
+      ['evidence:saved', 'p-statute', 'k-statute'],
+    ] as const) {
+      expect(rows.get(key)).toMatchObject({ evidenceProof: proof, sourceKey });
+    }
+    expect(rows.get('bill:45-1/c-42:en')?.bill).toEqual(bill);
+    expect(rows.get('committee:2:en')).toMatchObject({ evidenceProof: 'p-no-bill', sourceKey: 'k-no-bill' });
+    expect(rows.get('committee:2:en')).not.toHaveProperty('bill');
+    expect(rows.get('gazette:saved-linked')).toMatchObject({ sourceKey: 'k-gazette', gazetteEvent });
+    expect(rows.get('gazette:saved-linked')).not.toHaveProperty('evidenceProof');
+    for (const key of ['evidence:unsaved', 'evidence:followed', 'gazette:watch-term', 'gazette:unsaved-linked',
+      'gazette:saved-unlinked', 'funding:1:en', 'consultation:1:en', 'note:1', 'publication:1:en']) {
+      expect(rows.get(key)).not.toHaveProperty('evidenceProof');
+      expect(rows.get(key)).not.toHaveProperty('sourceKey');
+      expect(rows.get(key)).not.toHaveProperty('gazetteEvent');
+      expect(rows.get(key)).not.toHaveProperty('bill');
+    }
+  });
+});
+
+describe('workspace feed route component wiring', () => {
+  // Source-level check: the route component cannot be rendered in isolation without loaderData,
+  // navigation and router context. Guard against silently dropping the loader capability flags.
+  it('forwards all loader capability flags to WorkspaceFeedView', () => {
+    const source = readFileSync(new URL('../services/home/app/routes/workspace-feed.tsx', import.meta.url), 'utf8');
+    const [view] = source.match(/<WorkspaceFeedView\b[\s\S]*?\/>/) ?? [];
+    expect(view).toBeTruthy();
+    for (const name of ['flagsEnabled', 'readerEnabled', 'canWrite', 'canBrief']) {
+      expect(view).toContain(`${name}={loaderData.${name}}`);
+    }
+  });
+});
+
+describe('workspaceFeedDismissalTerm', () => {
+  const criteria = { termEn: '  clean electricity  ', termFr: '  électricité propre  ' };
+
+  it('prefers the row language term and trims it', () => {
+    expect(workspaceFeedDismissalTerm(criteria, 'en', 'fr')).toBe('clean electricity');
+    expect(workspaceFeedDismissalTerm(criteria, 'fr', 'en')).toBe('électricité propre');
+  });
+
+  it('falls back to the UI language term, then the other term, when the row language is absent or empty', () => {
+    expect(workspaceFeedDismissalTerm(criteria, null, 'fr')).toBe('électricité propre');
+    expect(workspaceFeedDismissalTerm(criteria, undefined, 'en')).toBe('clean electricity');
+    expect(workspaceFeedDismissalTerm({ termEn: 'clean electricity', termFr: '   ' }, 'fr', 'en')).toBe('clean electricity');
+    expect(workspaceFeedDismissalTerm({ termEn: '', termFr: 'électricité propre' }, 'en', 'fr')).toBe('électricité propre');
+    expect(workspaceFeedDismissalTerm({ termEn: '', termFr: '' }, 'fr', 'en')).toBe('');
+  });
+
+  it('returns empty for missing criteria or terms over 300 characters without truncating', () => {
+    expect(workspaceFeedDismissalTerm(null, 'en', 'en')).toBe('');
+    expect(workspaceFeedDismissalTerm(undefined, 'fr', 'fr')).toBe('');
+    const exact = 'a'.repeat(300);
+    expect(workspaceFeedDismissalTerm({ termEn: exact, termFr: '' }, 'en', 'en')).toBe(exact);
+    expect(workspaceFeedDismissalTerm({ termEn: 'a'.repeat(301), termFr: 'ok' }, 'en', 'en')).toBe('');
+    expect(workspaceFeedDismissalTerm({ termEn: 'ok', termFr: 'b'.repeat(301) }, 'fr', 'en')).toBe('');
   });
 });

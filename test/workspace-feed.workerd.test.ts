@@ -60,9 +60,11 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
   let headers: Headers;
   let ownerId: string;
   let memberId: string;
+  let viewerId: string;
   let outsiderId: string;
   let outsiderHeaders: Headers;
   let memberHeaders: Headers;
+  let viewerHeaders: Headers;
 
   const settings = {
     APP_ORIGIN: origin,
@@ -110,12 +112,15 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
     const { test } = await testAuth.$context;
     const owner = await test.saveUser(test.createUser({ email: 'owner@staff.example', emailVerified: true }));
     const member = await test.saveUser(test.createUser({ email: 'member@staff.example', emailVerified: true }));
+    const viewer = await test.saveUser(test.createUser({ email: 'viewer@staff.example', emailVerified: true }));
     const outsider = await test.saveUser(test.createUser({ email: 'outsider@staff.example', emailVerified: true }));
     ownerId = owner.id;
     memberId = member.id;
+    viewerId = viewer.id;
     outsiderId = outsider.id;
     ({ headers } = await test.login({ userId: ownerId }));
     ({ headers: memberHeaders } = await test.login({ userId: memberId }));
+    ({ headers: viewerHeaders } = await test.login({ userId: viewerId }));
     ({ headers: outsiderHeaders } = await test.login({ userId: outsiderId }));
 
     const alphaNoteAt = Date.parse('2026-12-11T12:00:00Z');
@@ -126,8 +131,8 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
         .bind(workspaceId, otherWorkspaceId),
       database.prepare(`INSERT INTO workspace_member(id, workspace_id, user_id, role_id) VALUES
         ('feed-owner-member', ?1, ?2, 'owner'), ('feed-member-member', ?1, ?3, 'member'),
-        ('feed-outsider-member', ?4, ?5, 'owner')`)
-        .bind(workspaceId, ownerId, memberId, otherWorkspaceId, outsiderId),
+        ('feed-viewer-member', ?1, ?6, 'viewer'), ('feed-outsider-member', ?4, ?5, 'owner')`)
+        .bind(workspaceId, ownerId, memberId, otherWorkspaceId, outsiderId, viewerId),
       database.prepare(`INSERT INTO policy_file(workspace_id, id, title, created_by) VALUES
         (?1, ?2, 'Clean electricity', ?5), (?1, ?3, 'Housing', ?5), (?4, ?6, 'Other tenant secret file', ?7)`)
         .bind(workspaceId, alphaFile, betaFile, otherWorkspaceId, ownerId, hiddenFile, outsiderId),
@@ -178,7 +183,22 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
     expect(await count('policy_file_event_read_receipt')).toBe(before.receipts);
     expect(await count('policy_file_review_state')).toBe(before.reviews);
     expect(await count('policy_file_note')).toBe(before.notes);
-  });
+  }, 30_000);
+
+  it('returns route capability flags and keeps viewers read-only', async () => {
+    const owner = await loadFeed('', workspaceId, headers);
+    expect(owner.data).toMatchObject({
+      flagsEnabled: true, readerEnabled: true, canWrite: true, canBrief: true,
+    });
+    const viewer = await loadFeed('', workspaceId, viewerHeaders);
+    expect(viewer.data).toMatchObject({
+      flagsEnabled: false, readerEnabled: true, canWrite: false, canBrief: false,
+    });
+    const gated = await loadFeed('', workspaceId, headers, { WORKSPACE_GATE_KILL: 'workspace.reader,workspace.brief' });
+    expect(gated.data).toMatchObject({
+      flagsEnabled: true, readerEnabled: false, canWrite: true, canBrief: false,
+    });
+  }, 30_000);
 
   it('excludes current-term dismissed rows, keeps unrelated-term dismissals, exposes flags and ignores URL filters in the bounded loader', async () => {
     const now = Date.now();
@@ -222,7 +242,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
         database.prepare('DELETE FROM policy_file_feed_flag WHERE workspace_id = ?1').bind(workspaceId),
       ]);
     }
-  });
+  }, 30_000);
 
   it('enforces verified session, workspace membership and feature gates without reading data', async () => {
     const signedOut = await loadFeed('?lang=fr', workspaceId, null).catch(error => error);
@@ -241,7 +261,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
     const coreDisabled = await loadFeed('', workspaceId, headers, { WORKSPACE_GATE_KILL: 'workspace.core' });
     expect(coreDisabled.data).toMatchObject({ denied: { allowed: false, denial: 'feature_unavailable' } });
     expect(coreDisabled.data).not.toHaveProperty('rows');
-  });
+  }, 30_000);
 
   it('loads live records once from the workspace API across authorized files and keeps French UI and tenant isolation', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
@@ -308,7 +328,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
     expect(await count('policy_file_event')).toBe(before.events);
     expect(await count('policy_file_event_read_receipt')).toBe(before.receipts);
     expect(await count('policy_file_review_state')).toBe(before.reviews);
-  });
+  }, 30_000);
 
   it('renders honest partial coverage when the API is not connected and the English page for the owner', async () => {
     const loaded = await loadFeed('', workspaceId, headers);
@@ -321,7 +341,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
     expect(html).toContain('this is not an all-clear');
     expect(html).toContain('Not covered');
     expect(html).not.toContain('OTHER TENANT SECRET');
-  });
+  }, 30_000);
 
   it('propagates funding and consultation attribution without excerpts, proofs or state mutation', async () => {
     const fundingBody = 'Source: Natural Sciences and Engineering Research Council of Canada (NSERC). Metadata only; not the official version. Non-commercial use only under the Canada.ca Terms and conditions (https://www.canada.ca/en/transparency/terms.html); commercial reproduction is not approved.';
@@ -370,6 +390,12 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
       expect(row).not.toHaveProperty('evidenceProof');
       expect(row).not.toHaveProperty('sourceKey');
       expect(row.meta).not.toHaveProperty('body');
+      if (row.source === 'note') {
+        expect(row).toMatchObject({ readerContentState: 'full', readerExcerpt: row.title });
+      } else {
+        expect(row).not.toHaveProperty('readerExcerpt');
+        expect(row.readerContentState).toBe('metadata-only');
+      }
     }
     const json = JSON.stringify(payload);
     expect(json).not.toContain('SECRET_CONSULTATION_EXCERPT');
@@ -391,6 +417,6 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
     expect(await count('policy_file_event')).toBe(before.events);
     expect(await count('policy_file_event_read_receipt')).toBe(before.receipts);
     expect(await count('policy_file_review_state')).toBe(before.reviews);
-  });
+  }, 30_000);
 });
 

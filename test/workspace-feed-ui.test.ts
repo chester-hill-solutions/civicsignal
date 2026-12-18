@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router';
+import { createStaticHandler, createStaticRouter, MemoryRouter, StaticRouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import type { WorkspaceFeedFile, WorkspaceFeedResult, WorkspaceFeedRow } from '../src/web/workspace-feed';
 import { workspaceDestinationLabels, workspaceFeedHref } from '../services/home/app/workspace-copy';
-import { workspaceFeedCopy, workspaceFeedDeadline, workspaceFeedFileStateKey, workspaceFeedSourceCoverageState } from '../services/home/app/workspace-feed-copy';
+import { workspaceFeedCopy, workspaceFeedDeadline, workspaceFeedFileStateKey, workspaceFeedSourceCoverageState, workspaceFeedWhyReasons, workspaceFeedWhyText } from '../services/home/app/workspace-feed-copy';
 // @ts-expect-error Vitest transforms TSX; tooling's tsconfig leaves JSX disabled.
 import { WorkspaceFeedView } from '../services/home/app/workspace-feed-page';
 
@@ -60,6 +60,27 @@ function renderAt(search: string, language: 'en' | 'fr' = 'en', dataOverride: Wo
   return renderToStaticMarkup(createElement(MemoryRouter,
     { initialEntries: [`/workspaces/${workspaceId}/feed${search}`] },
     createElement(WorkspaceFeedView, { workspaceId, data: dataOverride, language })));
+}
+
+async function renderDataFeed(search: string, options: {
+  language?: 'en' | 'fr'; data?: WorkspaceFeedResult; flagsEnabled?: boolean; readerEnabled?: boolean;
+  canWrite?: boolean; canBrief?: boolean;
+} = {}) {
+  const path = `/workspaces/${workspaceId}/feed`;
+  const language = options.language ?? 'en';
+  const handler = createStaticHandler([{
+    path,
+    Component: () => createElement(WorkspaceFeedView, {
+      workspaceId, data: options.data ?? data, language,
+      flagsEnabled: options.flagsEnabled ?? false, readerEnabled: options.readerEnabled ?? false,
+      canWrite: options.canWrite ?? false, canBrief: options.canBrief ?? false,
+    }),
+  }]);
+  const context = await handler.query(new Request(`https://civicsignal.test${path}${search}`));
+  if (context instanceof Response) throw new Error('Expected static feed route context');
+  return renderToStaticMarkup(createElement(StaticRouterProvider, {
+    router: createStaticRouter(handler.dataRoutes, context), context, hydrate: false,
+  }));
 }
 
 function copyShape(value: unknown): unknown {
@@ -220,16 +241,54 @@ describe('workspace feed UI rendering', () => {
     expect(routeSource).toContain('workspaceReadError(error, gate.headers)');
     expect(routeSource).toContain('shouldRevalidate');
     expect(routeSource).toContain('workspaceFeedFilterParamKeys');
-    expect(routeSource).not.toContain('export function action');
+    expect(routeSource).toContain('export async function action');
+    expect(routeSource).toContain("intent === 'save-source-evidence'");
+    expect(routeSource).toContain("intent === 'add-source-to-brief'");
+    expect(routeSource).toContain("intent === 'flag' || intent === 'unflag'");
+    expect(routeSource).toContain("intent === 'dismiss'");
+    expect(routeSource).toContain("intent === 'undismiss'");
+    expect(routeSource).not.toContain('review-file');
+    expect(routeSource).not.toContain('markRead');
+    expect(routeSource).not.toContain('reviewedAt');
     expect(routeSource).not.toContain('useFetcher');
+    expect(routeSource).toContain("requireFeature(context, 'workspace.flags')");
+    expect(routeSource).toContain("requireFeature(context, 'workspace.brief')");
+    expect(routeSource).toContain("featureState(context, 'workspace.flags').allowed");
+    expect(routeSource).toContain("featureState(context, 'workspace.reader').allowed");
+    expect(routeSource).toContain('canWrite: gate.canWritePolicy');
+    expect(routeSource).toContain("featureState(context, 'workspace.brief').allowed");
+    expect(routeSource).toContain('workspaceFeedDismissalTerm');
+    expect(routeSource).toContain('addEvidenceToBrief');
+    expect(routeSource).toContain('saveSourceEvidence');
     expect(pageSource).toContain('useSearchParams');
     expect(pageSource).toContain('readWorkspaceFeedFilters');
-    expect(pageSource).not.toContain('<form');
-    expect(pageSource).not.toContain('useFetcher');
-    expect(pageSource).not.toContain('method="post"');
+    expect(pageSource).toContain('useLocation');
+    expect(pageSource).toContain('const actionPath = `${pathname}${search}`;');
+    expect(pageSource).toContain('<PolicyFileEvidenceActions');
+    expect(pageSource).toContain('editableFeedEvidenceActions');
+    expect(pageSource).toContain('buildReader');
+    expect(pageSource).toContain('readerCitation(record, readerCitationLabels(language))');
+    expect(pageSource).toContain('evidenceProof: row.evidenceProof');
+    expect(pageSource).toContain('sourceKey: row.sourceKey');
+    expect(pageSource).not.toContain('name="proof"');
+    expect(pageSource).not.toContain('name="sourceKey"');
+    expect(pageSource).not.toContain('save-source-evidence');
+    expect(pageSource).not.toContain('add-source-to-brief');
     expect(pageSource).not.toContain('markRead');
     expect(pageSource).not.toContain('reviewedAt');
     expect(pageSource).not.toContain('review-file');
+    expect(pageSource).not.toContain('value="flag"');
+    const openReaderBlock = pageSource.slice(pageSource.indexOf('const openRowReader'), pageSource.indexOf('const closeReader'));
+    expect(openReaderBlock).toContain('setLocalReaderKey(row.recordKey)');
+    expect(openReaderBlock).not.toContain('setSearchParams');
+    expect(openReaderBlock).not.toContain('navigate(');
+    expect(openReaderBlock).not.toContain('window.location');
+    const closeReaderBlock = pageSource.slice(pageSource.indexOf('const closeReader'), pageSource.indexOf('const content'));
+    expect(closeReaderBlock).toContain("next.delete('reader')");
+    expect(closeReaderBlock).toContain("next.delete('official')");
+    expect(closeReaderBlock).toContain('{ replace: true }');
+    expect(pageSource).toContain('!rowActions && <p className="workspace-editorial-meta workspace-feed-readonly">');
+    expect(pageSource).toContain('flagsEnabled && canWrite');
     expect(serverSource).toContain('await createWorkspaceAccess(database).requireWorkspace(actor)');
     expect(serverSource).toContain('createPolicyFiles(database).list(actor)');
     expect(serverSource).toContain('criteria: criteria?.revision.criteria');
@@ -237,6 +296,7 @@ describe('workspace feed UI rendering', () => {
     expect(serverSource).toContain('Promise.allSettled');
     expect(serverSource).not.toContain('markRead');
     expect(serverSource).not.toContain('review_state');
+    expect(serverSource).not.toMatch(/\b(?:SELECT|INSERT|UPDATE|DELETE)\b/u);
     expect(copySource).toContain('workspaceFeedHref');
     expect(copySource).toContain("feed: 'Feed'");
     expect(copySource).toContain("feed: 'Fil'");
@@ -280,5 +340,322 @@ describe('workspace feed rights attribution', () => {
     expect(html).toContain('reader=funding%3A1%3Aen&amp;official=https%3A%2F%2Fexample.test%2Ffunding');
     expect(html).not.toContain('<form');
     expect(html).not.toContain('method="post"');
+  });
+});
+
+describe('workspace feed row explanation, actions and in-place reader', () => {
+  const proofBillRow: WorkspaceFeedRow = {
+    fileId: 'alpha', fileTitle: 'Clean electricity', recordKey: 'bill:45-1-c-42:en', source: 'bill', kind: 'bill',
+    title: 'Wetlands Act',
+    meta: { type: 'Bill', date: '2026-12-01', dateISO: '2026-12-01', language: 'en' },
+    officialUrl: 'https://parl.example/bill/c-42', matchReasons: ['term', 'question'], flags: [],
+    dismissed: false, saved: false, tracked: false,
+    evidenceProof: 'fixture-proof-bill', sourceKey: 'fixture-source-bill', readerContentState: 'metadata-only',
+    bill: { session: '45-1', key: 'c-42', legisInfoId: 42, status: 'Under consideration', firstReadingDate: '2026-12-01' },
+  };
+  const savedStatuteRow: WorkspaceFeedRow = {
+    fileId: 'alpha', fileTitle: 'Clean electricity', recordKey: 'evidence:provision-1', source: 'evidence', kind: 'Provision',
+    title: 'Clean Electricity Act, s. 4',
+    meta: { type: 'Followed provision', date: '2026-12-10', dateISO: '2026-12-10', language: 'en' },
+    officialUrl: 'https://laws-lois.justice.gc.ca/eng/acts/c-1/', matchReasons: ['saved'], flags: [],
+    dismissed: false, saved: true, tracked: false, sourceKey: 'fixture-source-statute',
+    readerContentState: 'excerpt', readerExcerpt: 'Provision excerpt from server.',
+  };
+  const savedGazetteRow: WorkspaceFeedRow = {
+    fileId: 'alpha', fileTitle: 'Clean electricity', recordKey: 'gazette:saved-1', source: 'gazette', kind: 'Notice',
+    title: 'Saved Gazette notice',
+    meta: { type: 'Notice', date: '2026-12-14', dateISO: '2026-12-14', language: 'fr' },
+    officialUrl: 'https://gazette.example/saved', matchReasons: ['saved'], flags: ['priority'],
+    dismissed: false, saved: true, tracked: false, sourceKey: 'fixture-source-gazette',
+    gazetteEvent: { position: 1, nativeId: 'native-1', revisionId: 'rev-1', language: 'fr' },
+    readerContentState: 'metadata-only',
+  };
+  const noteReaderRow: WorkspaceFeedRow = {
+    fileId: 'alpha', fileTitle: 'Clean electricity', recordKey: 'note:reader-1', source: 'note', kind: 'Note',
+    title: 'Source note',
+    meta: { type: 'Shared note', date: '2026-12-13', dateISO: '2026-12-13', language: 'fr' },
+    officialUrl: 'https://example.test/note', matchReasons: ['structural-link'], flags: [],
+    dismissed: false, saved: true, tracked: false,
+    readerContentState: 'full', readerExcerpt: 'Texte source de la note.',
+  };
+  const noteMissingStateRow: WorkspaceFeedRow = {
+    ...noteReaderRow, recordKey: 'note:no-state', title: 'Outside preview note',
+    readerContentState: undefined, readerExcerpt: undefined,
+  };
+  const fundingRow: WorkspaceFeedRow = {
+    fileId: 'alpha', fileTitle: 'Clean electricity', recordKey: 'funding:nserc:en', source: 'funding', kind: 'funding',
+    title: 'Funding opportunity',
+    meta: { type: 'Funding opportunity', subtype: 'NSERC · Open', language: 'en',
+      attribution: 'Source: NSERC. Non-commercial use only under the Canada.ca Terms and conditions (https://www.canada.ca/en/transparency/terms.html).' },
+    officialUrl: 'https://example.test/funding', matchReasons: ['term'], flags: [],
+    dismissed: false, saved: false, tracked: false,
+  };
+  const whyRow: WorkspaceFeedRow = {
+    ...noteReaderRow, recordKey: 'note:why', title: 'Why row', saved: true,
+    matchReasons: ['term', 'question', 'study-link', 'structural-link', 'saved', 'flagged', 'excluded'],
+  };
+  function feedDataWith(rowsOverride: WorkspaceFeedRow[]): WorkspaceFeedResult {
+    return {
+      ...data,
+      files: [{ ...alpha, rowCount: rowsOverride.length }],
+      rows: rowsOverride,
+      totalRowCount: rowsOverride.length,
+      rowsTruncated: false,
+      filesTruncated: false,
+      fileCount: 1,
+    };
+  }
+
+  it('explains why each row matched, names file membership and labels source/language/date/deadline', async () => {
+    const whyData = feedDataWith([whyRow]);
+    const english = await renderDataFeed('', { data: whyData, language: 'en' });
+    expect(english).toContain('Why this matched:');
+    expect(english).toContain('Matched a watch term · Matched the policy question · Linked to a study · Linked to this file · Saved to this file · Flagged');
+    expect(english).not.toContain('No watch criteria');
+    expect(english).not.toContain('filterWorkspaceFeedRows');
+
+    const french = await renderDataFeed('?lang=fr', { data: whyData, language: 'fr' });
+    expect(french).toContain('Pourquoi ce résultat correspond :');
+    expect(french).toContain('Correspond à un terme de veille · Correspond à la question de politique · Lié à une étude · Lié à ce dossier · Enregistré dans ce dossier · Signalé');
+    expect(french).not.toContain('Matched a watch term');
+
+    const englishLabels = renderAt('', 'en');
+    for (const label of ['Policy file:', 'Source family: Gazette', 'Source language: ', 'Source-reported date:', 'Deadline']) {
+      expect(englishLabels).toContain(label);
+    }
+    const frenchLabels = renderAt('?lang=fr', 'fr');
+    for (const label of ['Dossier :', 'Famille de source :', 'Langue de la source :', 'Date déclarée par la source :', 'Échéance']) {
+      expect(frenchLabels).toContain(label);
+    }
+    expect(workspaceFeedWhyReasons(['term', 'question', 'study-link', 'structural-link', 'saved', 'flagged', 'excluded'], 'en'))
+      .toEqual(['Matched a watch term', 'Matched the policy question', 'Linked to a study', 'Linked to this file', 'Saved to this file', 'Flagged']);
+    expect(workspaceFeedWhyText(['excluded', 'unknown' as never], 'en')).toBe('');
+    expect(workspaceFeedCopy.en.whyLabel).toBe('Why this matched');
+    expect(workspaceFeedCopy.fr.whyLabel).toBe('Pourquoi ce résultat correspond');
+    expect(workspaceFeedCopy.en.sourceFamily).toBe('Source family');
+    expect(workspaceFeedCopy.fr.sourceFamily).toBe('Famille de source');
+
+    const noWhy = await renderDataFeed('', { data: feedDataWith([{ ...whyRow, matchReasons: [] }]), language: 'en' });
+    expect(noWhy).not.toContain('Why this matched:');
+  });
+
+  it('renders proof-backed Save and Add forms only from server proof fields and preserves filters and language', async () => {
+    const proofData = feedDataWith([proofBillRow]);
+    const french = await renderDataFeed('?lang=fr&file=alpha', {
+      data: proofData, language: 'fr', canWrite: true, canBrief: true,
+    });
+    expect(french).toContain('action="/workspaces/ws/feed?lang=fr&amp;file=alpha"');
+    expect(french).toContain('name="intent" value="save-source-evidence"');
+    expect(french).toContain('name="intent" value="add-source-to-brief"');
+    expect(french.match(/name="fileId" value="alpha"/gu)?.length).toBeGreaterThanOrEqual(2);
+    expect(french).toContain('name="proof" value="fixture-proof-bill"');
+    expect(french).toContain('name="sourceKey" value="fixture-source-bill"');
+    expect(french).toContain('Enregistrer dans le dossier');
+    expect(french).toContain('Ajouter à la note de breffage');
+    expect(french).not.toContain('Document en lecture seule');
+
+    const noProofData = feedDataWith([{ ...proofBillRow, evidenceProof: undefined, sourceKey: undefined }]);
+    const noProof = await renderDataFeed('?file=alpha', { data: noProofData, language: 'en', canWrite: true, canBrief: true });
+    expect(noProof).not.toContain('save-source-evidence');
+    expect(noProof).not.toContain('add-source-to-brief');
+    expect(noProof).toContain('Read-only record — Save to file and Add to brief are not available for this source.');
+
+    const proofWithoutBrief = await renderDataFeed('?file=alpha', { data: proofData, language: 'en', canWrite: true, canBrief: false });
+    expect(proofWithoutBrief).toContain('name="intent" value="save-source-evidence"');
+    expect(proofWithoutBrief).not.toContain('name="intent" value="add-source-to-brief"');
+    const readOnlyViewer = await renderDataFeed('?file=alpha', { data: proofData, language: 'en', canWrite: false, canBrief: true });
+    expect(readOnlyViewer).not.toContain('save-source-evidence');
+    expect(readOnlyViewer).not.toContain('add-source-to-brief');
+    expect(readOnlyViewer).toContain('Read-only record');
+  });
+
+  it('never shows Save or Add for non-proof rows and offers official link, read-only note and Copy citation', async () => {
+    const nonProofData = feedDataWith([fundingRow]);
+    const english = await renderDataFeed('?file=alpha', { data: nonProofData, language: 'en', canWrite: true, canBrief: true });
+    expect(english).not.toContain('save-source-evidence');
+    expect(english).not.toContain('add-source-to-brief');
+    expect(english).not.toContain('name="proof"');
+    expect(english).not.toContain('name="sourceKey"');
+    expect(english).toContain('Read-only record — Save to file and Add to brief are not available for this source.');
+    expect(english).toContain('href="https://example.test/funding"');
+    expect(english).toContain('>Copy citation</button>');
+    const french = await renderDataFeed('?lang=fr&file=alpha', { data: nonProofData, language: 'fr', canWrite: true, canBrief: true });
+    expect(french).toContain('Document en lecture seule — Enregistrer dans le dossier et Ajouter à la note de breffage ne sont pas disponibles pour cette source.');
+    expect(french).toContain('>Copier la référence</button>');
+  });
+
+  it('shows Add only for a saved statute and a linked saved Gazette row while keeping Save absent', async () => {
+    const statuteData = feedDataWith([savedStatuteRow]);
+    const statute = await renderDataFeed('?file=alpha', { data: statuteData, language: 'en', canWrite: true, canBrief: true });
+    expect(statute).not.toContain('name="intent" value="save-source-evidence"');
+    expect(statute).toContain('name="intent" value="add-source-to-brief"');
+    expect(statute).toContain('name="sourceKey" value="fixture-source-statute"');
+    expect(statute).not.toContain('Read-only record');
+
+    const gazetteData = feedDataWith([savedGazetteRow]);
+    const gazette = await renderDataFeed('?lang=fr&file=alpha', { data: gazetteData, language: 'fr', canWrite: true, canBrief: true });
+    expect(gazette).not.toContain('name="intent" value="save-source-evidence"');
+    expect(gazette).toContain('name="intent" value="add-source-to-brief"');
+    expect(gazette).toContain('name="sourceKey" value="fixture-source-gazette"');
+    expect(gazette).toContain('name="fileId" value="alpha"');
+  });
+
+  it('renders all four flags with active state plus dismiss reasons only when flags and write are allowed', async () => {
+    const flagData = feedDataWith([proofBillRow, savedGazetteRow]);
+    const english = await renderDataFeed('?lang=en&file=alpha', {
+      data: flagData, language: 'en', flagsEnabled: true, canWrite: true,
+    });
+    expect(english).toContain('action="/workspaces/ws/feed?lang=en&amp;file=alpha"');
+    for (const flag of ['priority', 'review', 'follow-up', 'irrelevant']) {
+      expect(english).toContain('name="flag" value="' + flag + '"');
+    }
+    for (const label of ['Priority', 'Review', 'Follow-up', 'Irrelevant', 'Dismiss', 'Reason', 'Off topic', 'Term ambiguity', 'Wrong subject']) {
+      expect(english).toContain(label);
+    }
+    expect(english).toContain('name="intent" value="flag"');
+    expect(english).toContain('name="intent" value="unflag"');
+    expect(english).toContain('aria-pressed="true"');
+    expect(english).toContain('name="intent" value="dismiss"');
+    expect(english).toContain('name="reason"');
+    expect(english.match(/name="fileId" value="alpha"/gu)?.length).toBeGreaterThanOrEqual(5);
+    expect(english).toContain('name="language" value="en"');
+    expect(english).toContain('name="language" value="fr"');
+    expect(english).not.toContain('review-file');
+    expect(english).not.toContain('markRead');
+    expect(english).not.toContain('reviewedAt');
+    expect(english).not.toContain('Reviewed');
+    expect(english).not.toContain('Mark read');
+
+    const french = await renderDataFeed('?lang=fr&file=alpha', {
+      data: flagData, language: 'fr', flagsEnabled: true, canWrite: true,
+    });
+    for (const label of ['Priorité', 'À revoir', 'Relance', 'Non pertinent', 'Écarter', 'Motif', 'Hors sujet', 'Terme ambigu', 'Mauvais sujet']) {
+      expect(french).toContain(label);
+    }
+    expect(french).toContain('action="/workspaces/ws/feed?lang=fr&amp;file=alpha"');
+
+    const flagsOff = await renderDataFeed('?file=alpha', {
+      data: flagData, language: 'en', flagsEnabled: false, canWrite: true,
+    });
+    expect(flagsOff).not.toContain('workspace-feed-flag-option');
+    expect(flagsOff).not.toContain('name="intent" value="dismiss"');
+    expect(flagsOff).not.toContain('name="flag"');
+    expect(flagsOff).toContain('name="intent" value="save-source-evidence"');
+
+    const readOnly = await renderDataFeed('?file=alpha', {
+      data: flagData, language: 'en', flagsEnabled: true, canWrite: false,
+    });
+    expect(readOnly).not.toContain('workspace-feed-flag-option');
+    expect(readOnly).not.toContain('name="intent" value="dismiss"');
+    expect(readOnly).not.toContain('name="flag"');
+    expect(readOnly).not.toContain('save-source-evidence');
+    expect(readOnly).not.toContain('add-source-to-brief');
+    expect(readOnly).toContain('Read-only record');
+
+    const noTerm = await renderDataFeed('?file=alpha', {
+      data: feedDataWith([{ ...proofBillRow, dismissible: false }]), language: 'en', flagsEnabled: true, canWrite: true,
+    });
+    expect(noTerm).toContain('name="intent" value="flag"');
+    expect(noTerm).not.toContain('name="intent" value="dismiss"');
+  });
+
+  it('lifts flag and dismiss feedback plus Undo into persistent parent-level state', () => {
+    const pageSource = readFileSync(new URL('../services/home/app/workspace-feed-page.tsx', import.meta.url), 'utf8');
+    expect(pageSource).toContain('function FeedFlagDismissBoundary');
+    expect(pageSource).toContain('const flag = useFetcher<FlagResponse>();');
+    expect(pageSource).toContain('const dismiss = useFetcher<DismissResponse>();');
+    expect(pageSource).toContain('const undismiss = useFetcher<UndismissResponse>();');
+    expect(pageSource).toContain('setDismissed({ fileId: dismissRequest.fileId, recordKey: data.recordKey, term: data.term, title: dismissRequest.title })');
+    expect(pageSource).toContain("intent: 'undismiss', fileId: dismissed.fileId, recordKey: dismissed.recordKey, term: dismissed.term");
+    expect(pageSource).toContain("flagFeedback.flag === 'irrelevant'");
+    expect(pageSource.indexOf('function FeedFlagDismissBoundary')).toBeLessThan(pageSource.indexOf('function FeedRowItem'));
+  });
+
+  it('renders the shared reader in place with source-language content and app-language chrome, without editing actions when read-only', async () => {
+    const noteData = feedDataWith([noteReaderRow]);
+    const english = await renderDataFeed('?reader=note%3Areader-1', {
+      data: noteData, language: 'en', readerEnabled: true, canWrite: false,
+    });
+    expect(english).toContain('class="workspace-feed-row-open"');
+    expect(english).toContain('aria-label="Source note · Open reader"');
+    expect(english).toContain('<dialog');
+    expect(english).toContain('<article class="policy-reader-panel">');
+    expect(english).toContain('<h2 id="policy-reader-title" lang="fr">Source note</h2>');
+    expect(english).toContain('<p class="policy-reader-body" lang="fr">Texte source de la note.</p>');
+    expect(english).toContain('Close');
+    expect(english).toContain('Copy citation');
+    expect(english).toContain('Official source (external)');
+    expect(english).not.toContain('Fermer');
+    expect(english).not.toContain('save-source-evidence');
+    expect(english).not.toContain('add-source-to-brief');
+
+    const french = await renderDataFeed('?lang=fr&reader=note%3Areader-1', {
+      data: noteData, language: 'fr', readerEnabled: true, canWrite: true, canBrief: true,
+    });
+    expect(french).toContain('Fermer');
+    expect(french).toContain('Copier la référence');
+    expect(french).toContain('Source officielle (externe)');
+    expect(french).toContain('<h2 id="policy-reader-title" lang="fr">Source note</h2>');
+    expect(french).not.toContain('save-source-evidence');
+    expect(french).not.toContain('add-source-to-brief');
+    expect(french).toContain('Document en lecture seule');
+  });
+
+  it('passes file-scoped editable actions to the reader only for proof-capable rows with write access', async () => {
+    const billData = feedDataWith([proofBillRow]);
+    const readerSearch = '?lang=fr&reader=' + encodeURIComponent(proofBillRow.recordKey);
+    const writable = await renderDataFeed(readerSearch, {
+      data: billData, language: 'fr', readerEnabled: true, canWrite: true, canBrief: true,
+    });
+    const dialog = writable.slice(writable.indexOf('<dialog'));
+    expect(dialog).toContain('Enregistrer dans le dossier');
+    expect(dialog).toContain('Ajouter à la note de breffage');
+    expect(dialog).toContain('name="fileId" value="alpha"');
+    expect(dialog).toContain('name="proof" value="fixture-proof-bill"');
+    expect(dialog).toContain('name="sourceKey" value="fixture-source-bill"');
+    expect(writable.indexOf('name="intent" value="save-source-evidence"')).toBeLessThan(writable.indexOf('<dialog'));
+
+    const readOnly = await renderDataFeed(readerSearch, {
+      data: billData, language: 'fr', readerEnabled: true, canWrite: false,
+    });
+    const readOnlyDialog = readOnly.slice(readOnly.indexOf('<dialog'));
+    expect(readOnlyDialog).not.toContain('save-source-evidence');
+    expect(readOnlyDialog).not.toContain('add-source-to-brief');
+    expect(readOnlyDialog).not.toContain('name="fileId"');
+  });
+
+  it('shows explicit unavailable reader states for unknown keys, unsafe official URLs and rows outside the loaded payload', async () => {
+    const noteData = feedDataWith([noteReaderRow]);
+    const missing = await renderDataFeed('?reader=missing&official=' + encodeURIComponent('https://example.test/missing'), {
+      data: noteData, language: 'en', readerEnabled: true,
+    });
+    expect(missing).toContain('Reader unavailable');
+    expect(missing).toContain('outside the 20-record preview');
+    expect(missing).toContain('href="https://example.test/missing"');
+    expect(missing).toContain('Back to feed');
+    expect(missing).not.toContain('Texte source de la note.');
+
+    const unsafe = await renderDataFeed('?reader=missing&official=javascript%3Aalert(1)', {
+      data: noteData, language: 'en', readerEnabled: true,
+    });
+    expect(unsafe).toContain('Reader unavailable');
+    expect(unsafe).not.toContain('javascript:');
+    const unsafeDialog = unsafe.slice(unsafe.indexOf('<dialog'));
+    expect(unsafeDialog).not.toContain('Official source');
+
+    const noStateData = feedDataWith([noteMissingStateRow]);
+    const noState = await renderDataFeed('?reader=note%3Ano-state', {
+      data: noStateData, language: 'en', readerEnabled: true,
+    });
+    expect(noState).toContain('Reader unavailable');
+    expect(noState).toContain('href="https://example.test/note"');
+    expect(noState).not.toContain('policy-reader-body');
+
+    const disabled = await renderDataFeed('?reader=note%3Areader-1', {
+      data: noteData, language: 'en', readerEnabled: false,
+    });
+    expect(disabled).not.toContain('Reader unavailable');
+    expect(disabled).not.toContain('<article class="policy-reader-panel">');
+    expect(disabled).not.toContain('workspace-feed-row-open');
   });
 });

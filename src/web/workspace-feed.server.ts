@@ -1,6 +1,7 @@
 import { createPolicyFileCriteria } from './policy-criteria.server';
 import { createPolicyFiles } from './policy-files.server';
 import { readPolicyFileFeed } from './policy-file-feed.server';
+import { createPolicySetups } from './policy-setup.server';
 import { feedAttributionFor, type FeedCoverage, type FeedMeta, type FeedObservation, type FeedRecord } from './policy-file-feed';
 import { safeHttpsSourceUrl } from './policy-reader';
 import { createWorkspaceAccess } from './workspace-access.server';
@@ -59,11 +60,33 @@ function pickedMeta(meta: FeedMeta): WorkspaceFeedMeta {
   };
 }
 
-function workspaceFeedRow(file: { id: string; title: string }, record: FeedRecord, dismissed: boolean): WorkspaceFeedRow {
+function validGazetteEvent(value: unknown): value is NonNullable<FeedRecord['gazetteEvent']> {
+  if (!value || typeof value !== 'object') return false;
+  const event = value as Record<string, unknown>;
+  return typeof event.position === 'number' && Number.isInteger(event.position) && event.position > 0
+    && typeof event.nativeId === 'string' && event.nativeId.length > 0 && event.nativeId.length <= 500
+    && typeof event.revisionId === 'string' && event.revisionId.length > 0 && event.revisionId.length <= 500
+    && (event.language === 'en' || event.language === 'fr');
+}
+
+function readerProjection(record: FeedRecord) {
+  const allowed = record.source === 'evidence' || record.source === 'note';
+  const state = allowed
+    && (record.reader?.contentState === 'excerpt' || record.reader?.contentState === 'full'
+      || record.reader?.contentState === 'metadata-only')
+    ? record.reader.contentState : 'metadata-only' as const;
+  return {
+    readerContentState: state,
+    ...(allowed && (state === 'excerpt' || state === 'full') && typeof record.excerpt === 'string'
+      ? { readerExcerpt: record.excerpt } : {}),
+  };
+}
+
+function workspaceFeedRow(file: { id: string; title: string }, record: FeedRecord, dismissed: boolean, dismissible: boolean): WorkspaceFeedRow {
   const meta = pickedMeta(record.meta);
   const attribution = feedAttributionFor(record.source, record.meta);
   if (attribution) meta.attribution = attribution;
-  return {
+  const row: WorkspaceFeedRow = {
     fileId: file.id,
     fileTitle: file.title,
     recordKey: record.recordKey,
@@ -77,12 +100,30 @@ function workspaceFeedRow(file: { id: string; title: string }, record: FeedRecor
     dismissed,
     saved: record.saved,
     tracked: record.tracked,
+    dismissible,
+    ...readerProjection(record),
   };
+
+  const proofSource = record.source === 'committee' || record.source === 'committee-report'
+    || record.source === 'hansard' || record.source === 'bill';
+  const savedStatute = record.source === 'evidence' && record.kind === 'Provision' && record.saved === true;
+  if (proofSource || savedStatute) {
+    if (typeof record.evidenceProof === 'string' && record.evidenceProof.length > 0) row.evidenceProof = record.evidenceProof;
+    if (typeof record.sourceKey === 'string' && record.sourceKey.length > 0) row.sourceKey = record.sourceKey;
+  }
+  if (record.source === 'gazette' && record.saved === true && record.kind !== 'Gazette watch term'
+    && validGazetteEvent(record.gazetteEvent)) {
+    if (typeof record.sourceKey === 'string' && record.sourceKey.length > 0) row.sourceKey = record.sourceKey;
+    row.gazetteEvent = record.gazetteEvent;
+  }
+  if (record.source === 'bill' && record.bill && typeof record.bill === 'object') row.bill = record.bill;
+  return row;
 }
 
 type FileReadOutcome = {
   file: { id: string; title: string };
   feed: Awaited<ReturnType<typeof readPolicyFileFeed>>;
+  dismissible: boolean;
 };
 
 /**
@@ -115,7 +156,13 @@ export async function readWorkspaceFeed(
       evidenceSecret: options.evidenceSecret,
       criteria: criteria?.revision.criteria,
     });
-    return { file, feed } satisfies FileReadOutcome;
+    // Mirror the dismissal action's term source so rows without a usable term
+    // never offer a Dismiss control that the server must reject.
+    const dismissalSource = criteria?.revision.criteria
+      ?? (await createPolicySetups(database).readFileSetup(fileActor).catch(() => null))?.draft
+      ?? null;
+    const dismissible = Boolean(dismissalSource?.termEn?.trim() || dismissalSource?.termFr?.trim());
+    return { file, feed, dismissible } satisfies FileReadOutcome;
   }));
 
   const files: WorkspaceFeedFile[] = [];
@@ -141,14 +188,14 @@ export async function readWorkspaceFeed(
       });
       return;
     }
-    const { feed } = outcome.value;
+    const { feed, dismissible } = outcome.value;
     // Reuse the file feed's own current-term dismissal match rather than re-deriving terms here.
     const dismissedRecordKeys = new Set(feed.dismissedRecordKeys ?? []);
     const notExcluded = feed.rows.filter(record => !record.excludedBy && !record.flags.includes('irrelevant'));
     const dismissedCount = notExcluded.filter(record => dismissedRecordKeys.has(record.recordKey)).length;
     const eligible = notExcluded.filter(record => !dismissedRecordKeys.has(record.recordKey));
     const selected = eligible.slice(0, WORKSPACE_FEED_PER_FILE_ROW_LIMIT)
-      .map(record => workspaceFeedRow(file, record, dismissedRecordKeys.has(record.recordKey)));
+      .map(record => workspaceFeedRow(file, record, dismissedRecordKeys.has(record.recordKey), dismissible));
     for (const row of selected) {
       collected.push(row);
       const date = workspaceFeedRowDate(row);

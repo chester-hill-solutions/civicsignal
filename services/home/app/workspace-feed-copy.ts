@@ -1,4 +1,4 @@
-import type { FeedCoverage, FeedFlag, FeedSource } from '../../../src/web/policy-file-feed';
+import type { FeedCoverage, FeedFlag, FeedMatchReason, FeedSource } from '../../../src/web/policy-file-feed';
 import type { WorkspaceFeedMeta } from '../../../src/web/workspace-feed';
 import { formatDate } from './policy-file-feed-copy';
 
@@ -102,6 +102,39 @@ const en = {
   saved: 'Saved in file',
   tracked: 'Tracked',
   languageLabel: 'Source language',
+  sourceFamily: 'Source family',
+  policyFile: 'Policy file',
+  whyLabel: 'Why this matched',
+  whyReasons: {
+    term: 'Matched a watch term',
+    question: 'Matched the policy question',
+    'study-link': 'Linked to a study',
+    'structural-link': 'Linked to this file',
+    saved: 'Saved to this file',
+    flagged: 'Flagged',
+  },
+  readOnlyRecord: 'Read-only record — Save to file and Add to brief are not available for this source.',
+  copyCitation: 'Copy citation',
+  copied: 'Copied',
+  copyFailed: 'Couldn’t copy the citation. Select the text manually.',
+  openReader: 'Open reader',
+  flagActions: 'Flag actions',
+  flagSaved: (flag: string) => `Flag saved: ${flag}`,
+  flagCleared: (flag: string) => `Flag cleared: ${flag}`,
+  flagError: 'Couldn’t update the flag. Nothing changed. Try again.',
+  dismiss: 'Dismiss',
+  dismissReason: 'Reason',
+  dismissReasons: {
+    'off-topic': 'Off topic',
+    'term-ambiguity': 'Term ambiguity',
+    'wrong-subject': 'Wrong subject',
+  },
+  dismissedNotice: (title: string) => `Dismissed “${title}”.`,
+  dismissError: 'Couldn’t dismiss this record. Nothing changed. Try again.',
+  undoneNotice: 'Dismissal undone.',
+  undismissError: 'Couldn’t undo the dismissal. Try again.',
+  undo: 'Undo',
+  saving: 'Saving…',
   chamber: { house: 'House of Commons', senate: 'Senate' },
 };
 
@@ -176,6 +209,39 @@ const fr: WorkspaceFeedCopy = {
   saved: 'Enregistré dans le dossier',
   tracked: 'Suivi',
   languageLabel: 'Langue de la source',
+  sourceFamily: 'Famille de source',
+  policyFile: 'Dossier',
+  whyLabel: 'Pourquoi ce résultat correspond',
+  whyReasons: {
+    term: 'Correspond à un terme de veille',
+    question: 'Correspond à la question de politique',
+    'study-link': 'Lié à une étude',
+    'structural-link': 'Lié à ce dossier',
+    saved: 'Enregistré dans ce dossier',
+    flagged: 'Signalé',
+  },
+  readOnlyRecord: 'Document en lecture seule — Enregistrer dans le dossier et Ajouter à la note de breffage ne sont pas disponibles pour cette source.',
+  copyCitation: 'Copier la référence',
+  copied: 'Copié',
+  copyFailed: 'Impossible de copier la référence. Sélectionnez le texte manuellement.',
+  openReader: 'Ouvrir le lecteur',
+  flagActions: 'Actions de drapeau',
+  flagSaved: flag => `Drapeau enregistré : ${flag}`,
+  flagCleared: flag => `Drapeau retiré : ${flag}`,
+  flagError: 'Impossible de mettre à jour le drapeau. Rien n’a changé. Réessayez.',
+  dismiss: 'Écarter',
+  dismissReason: 'Motif',
+  dismissReasons: {
+    'off-topic': 'Hors sujet',
+    'term-ambiguity': 'Terme ambigu',
+    'wrong-subject': 'Mauvais sujet',
+  },
+  dismissedNotice: title => `Document écarté : « ${title} ».`,
+  dismissError: 'Impossible d’écarter ce document. Rien n’a changé. Réessayez.',
+  undoneNotice: 'Exclusion annulée.',
+  undismissError: 'Impossible d’annuler l’exclusion. Réessayez.',
+  undo: 'Annuler',
+  saving: 'Enregistrement…',
   chamber: { house: 'Chambre des communes', senate: 'Sénat' },
 };
 
@@ -210,6 +276,22 @@ export function workspaceFeedFileStateKey(file: {
 }): WorkspaceFeedFileState {
   if (file.state === 'unavailable') return 'unavailable';
   return file.observation?.outcome ?? 'unknown';
+}
+
+export function workspaceFeedWhyReasons(matchReasons: readonly FeedMatchReason[], language: Language): string[] {
+  const reasons = workspaceFeedCopy[language].whyReasons as Record<string, string | undefined>;
+  const labels: string[] = [];
+  for (const reason of matchReasons) {
+    if (reason === 'excluded') continue;
+    const label = reasons[reason];
+    if (!label || labels.includes(label)) continue;
+    labels.push(label);
+  }
+  return labels;
+}
+
+export function workspaceFeedWhyText(matchReasons: readonly FeedMatchReason[], language: Language): string {
+  return workspaceFeedWhyReasons(matchReasons, language).join(' · ');
 }
 
 export function workspaceFeedSourceCoverageState(file: {

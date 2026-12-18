@@ -230,3 +230,287 @@
   min-block-size: 0;
   overflow-wrap: anywhere;
 }
+
+.workspace-feed-row-file,
+.workspace-feed-row-why,
+.workspace-feed-readonly,
+.workspace-feed-action-status,
+.workspace-feed-copy-status {
+  overflow-wrap: anywhere;
+}
+
+.workspace-feed-row-why-label {
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.workspace-feed-row-open {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-block-size: 2.75rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.workspace-feed-row-open:hover {
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+
+.workspace-feed-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .35rem .6rem;
+  min-inline-size: 0;
+  margin-block-start: .35rem;
+}
+
+.workspace-feed-row-actions .feed-evidence-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .6rem;
+  min-inline-size: 0;
+}
+
+.workspace-feed-row-actions .workspace-save-feedback {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.workspace-feed-button,
+.workspace-feed-undo-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  max-inline-size: 100%;
+  padding-inline: .65rem;
+  border: 1px solid var(--border);
+  border-radius: .35rem;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.workspace-feed-button:hover,
+.workspace-feed-undo-button:hover {
+  border-color: var(--ring);
+}
+
+.workspace-feed-button:disabled,
+.workspace-feed-undo-button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.workspace-feed-undo-button {
+  border-color: transparent;
+  background: none;
+  color: var(--primary);
+  padding-inline: .35rem;
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+
+.workspace-feed-copy {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem .5rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.workspace-feed-copy-status,
+.workspace-feed-readonly {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.workspace-feed-readonly {
+  margin: .25rem 0 0;
+}
+
+.workspace-feed-flag-details {
+  position: relative;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.workspace-feed-flag-details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: .65rem;
+  border: 1px solid var(--border);
+  border-radius: .35rem;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.workspace-feed-flag-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.workspace-feed-flag-details[open] > summary {
+  border-color: var(--ring);
+}
+
+.workspace-feed-flag-menu {
+  display: grid;
+  gap: .25rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-block-start: .35rem;
+  padding: .45rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--card);
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+.workspace-feed-flag-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding-inline: .6rem;
+  border: 1px solid transparent;
+  border-radius: .3rem;
+  background: none;
+  color: var(--foreground);
+  font-size: 12px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.workspace-feed-flag-option[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--aqua-pale);
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.workspace-feed-flag-option[aria-pressed='true']::after {
+  content: '✓';
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.workspace-feed-flag-option:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.workspace-feed-dismiss-form {
+  display: grid;
+  gap: .35rem;
+  min-inline-size: 0;
+  margin-block-start: .25rem;
+  padding-block-start: .35rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.workspace-feed-dismiss-form > label {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.workspace-feed-dismiss-reason {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: .35rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.workspace-feed-dismiss-form .workspace-feed-button {
+  justify-self: start;
+}
+
+.workspace-feed-action-status {
+  display: grid;
+  gap: .25rem;
+  margin-block: .35rem;
+  font-size: 12px;
+}
+
+.workspace-feed-undo-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .6rem;
+  margin: 0;
+}
+
+.workspace-feed-row-open:focus-visible,
+.workspace-feed-button:focus-visible,
+.workspace-feed-undo-button:focus-visible,
+.workspace-feed-flag-details > summary:focus-visible,
+.workspace-feed-flag-option:focus-visible,
+.workspace-feed-dismiss-reason:focus-visible,
+.workspace-feed-copy button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.policy-reader-copy-failed {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ui-destructive-text);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 24rem) {
+  .workspace-feed-group {
+    padding: .7rem .6rem;
+  }
+
+  .workspace-feed-row-actions,
+  .workspace-feed-copy,
+  .workspace-feed-undo-status {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .workspace-feed-button,
+  .workspace-feed-undo-button,
+  .workspace-feed-flag-details > summary {
+    inline-size: 100%;
+  }
+
+  .workspace-feed-flag-details {
+    inline-size: 100%;
+  }
+}

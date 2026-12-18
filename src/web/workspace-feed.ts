@@ -1,7 +1,8 @@
 import { createSearchParams, getOptionalStringParam, updateSearchParams } from '@chester-hill-solutions/search-params';
 import {
   feedSourceKeys, isoDateOnly,
-  type FeedCoverage, type FeedFlag, type FeedMatchReason, type FeedMeta, type FeedObservation, type FeedSource,
+  type FeedCoverage, type FeedFlag, type FeedMatchReason, type FeedMeta, type FeedObservation, type FeedRecord,
+  type FeedSource, type ReaderContentState,
 } from './policy-file-feed';
 
 export type WorkspaceFeedLanguage = 'en' | 'fr';
@@ -32,6 +33,20 @@ export type WorkspaceFeedRow = {
   dismissed: boolean;
   saved: boolean;
   tracked: boolean;
+  /** Whether this row's file supplies a watch term the dismissal can be scoped to. */
+  dismissible?: boolean;
+  /** Server-issued proof for proof-capable feed records only. */
+  evidenceProof?: string;
+  /** Canonical server-derived source key for proof-capable feed records only. */
+  sourceKey?: string;
+  /** Existing durable Gazette reference pointer for linked saved Gazette rows only. */
+  gazetteEvent?: FeedRecord['gazetteEvent'];
+  /** Retained LEGISinfo metadata for exact bill language editions only. */
+  bill?: FeedRecord['bill'];
+  /** Reader content state, forced to metadata-only outside evidence/note rows. */
+  readerContentState?: ReaderContentState;
+  /** Bounded reader excerpt, only for evidence/note rows with excerpt/full content. */
+  readerExcerpt?: string;
 };
 
 export type WorkspaceFeedFile = {
@@ -195,6 +210,25 @@ export function compareWorkspaceFeedRows(left: WorkspaceFeedRow, right: Workspac
     || left.fileTitle.localeCompare(right.fileTitle)
     || left.fileId.localeCompare(right.fileId)
     || left.recordKey.localeCompare(right.recordKey);
+}
+
+/** Trimmed watch term to store for a dismissal; empty when criteria supply no usable term. */
+export function workspaceFeedDismissalTerm(
+  criteria: { termEn: string; termFr: string } | null | undefined,
+  rowLanguage: 'en' | 'fr' | null | undefined,
+  uiLanguage: 'en' | 'fr',
+): string {
+  const candidates = [
+    rowLanguage === 'fr' ? criteria?.termFr : rowLanguage === 'en' ? criteria?.termEn : undefined,
+    uiLanguage === 'fr' ? criteria?.termFr : criteria?.termEn,
+    uiLanguage === 'fr' ? criteria?.termEn : criteria?.termFr,
+  ];
+  for (const candidate of candidates) {
+    const term = candidate?.trim() ?? '';
+    if (!term) continue;
+    return term.length > 300 ? '' : term;
+  }
+  return '';
 }
 
 export function workspaceFeedRowMatchesFilters(row: WorkspaceFeedRow, filters: WorkspaceFeedFilters) {
