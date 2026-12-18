@@ -78,7 +78,7 @@ describe('procurement store connection', () => {
       const migrations = (await readdir(resolve('migrations'))).filter(name => name.endsWith('.sql')).sort();
       for (const migration of migrations) actual.exec(await readFile(resolve('migrations', migration), 'utf8'));
       const admitted = admitProtectedSourceSchema(actual, reference, resolve('migrations'));
-      expect(admitted.profile).toBe('migrations-through-0016');
+      expect(admitted.profile).toBe('migrations-through-0021');
       expect(admitted.inventory.objects.find(object => object.name === 'procurement_chains')?.columns
         ?.map(column => column['name'])).toContain('canonical_chain_id');
     } finally {

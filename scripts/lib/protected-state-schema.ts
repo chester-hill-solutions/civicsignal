@@ -12,7 +12,8 @@ export const PROTECTED_SOURCE_SCHEMA_CONTRACT='protected-source-schema-v1';
 // origin/main's 0016, 0017 and 0019 migrations stay pinned first; the additive
 // procurement 0016 generation migration follows them so merged full-schema
 // databases admit as migrations-through-0016 while main-only schemas keep 0019.
-const profiles=['migrations-through-0003','migrations-through-0004','migrations-through-0005','migrations-through-0006','migrations-through-0007','migrations-through-0008','migrations-through-0009','migrations-through-0011','migrations-through-0012','migrations-through-0013','migrations-through-0014','migrations-through-0015','migrations-through-0016','migrations-through-0017','migrations-through-0019','migrations-through-0016'] as const;
+// The 0021 procurement-events check repair follows last for current full schemas.
+const profiles=['migrations-through-0003','migrations-through-0004','migrations-through-0005','migrations-through-0006','migrations-through-0007','migrations-through-0008','migrations-through-0009','migrations-through-0011','migrations-through-0012','migrations-through-0013','migrations-through-0014','migrations-through-0015','migrations-through-0016','migrations-through-0017','migrations-through-0019','migrations-through-0016','migrations-through-0021'] as const;
 // Reference DDL stays in its authoritative files. The fixed pins also protect
 // bundled local clients, whose executable lives outside the source directory.
 const migrations=Object.entries(migrationAssets);

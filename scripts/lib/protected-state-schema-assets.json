@@ -16,5 +16,6 @@
   "0016_parlvu_supersession_retention.sql": "dd738c4d63f0d032d2d16003f6515aabee999bb39337e252b95436c19a088ce6",
   "0017_parlvu_captions.sql": "6992977a167b9f4885495eab9d40f0200411d41df204c0c3c37b0b7d4e34fad3",
   "0019_workspace_key_lifecycle.sql": "7b7ca3a3c6f730529938ebdbbc039a9bd41a94af6315e5026540a1b721e12ce8",
-  "0016_procurement_generations.sql": "7f03030476f3e9535b4abd72fd929f7ea1108cfc3302ed09a6fc79ffa7ae3013"
+  "0016_procurement_generations.sql": "7f03030476f3e9535b4abd72fd929f7ea1108cfc3302ed09a6fc79ffa7ae3013",
+  "0021_procurement_events_check.sql": "f142ab1af4fb9220fcb14de999f7658bb307a0d977328d3e4cfaec6167ca402a"
 }
