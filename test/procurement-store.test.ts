@@ -394,4 +394,36 @@ describe('procurement read-model store', () => {
     expect(found.items.map(item => item.chainId).sort()).toEqual(expected);
     expect((await listChains(db, { query: '%', limit: 100 })).total).toBe(0);
   });
+
+  it('keeps a full 100-row page within D1 bound-parameter limits when reading roles', async () => {
+    await publishTestChains(db, chains);
+    const columns = sqlite.prepare('PRAGMA table_info(procurement_chains)').all()
+      .map(row => String((row as { name: string }).name));
+    const source = sqlite.prepare('SELECT * FROM procurement_chains LIMIT 1').get() as Record<string, unknown>;
+    const insert = sqlite.prepare(`INSERT INTO procurement_chains (${columns.join(',')})
+      VALUES (${columns.map(() => '?').join(',')})`);
+    for (let index = 0; index < 105; index += 1) {
+      const id = 'pchain:bulk-' + index;
+      insert.run(...columns.map(column => column === 'chain_id' || column === 'canonical_chain_id'
+        ? id : source[column] as string | number | null));
+    }
+    const limited: ProcurementDatabase = {
+      prepare(sql) {
+        const statement = db.prepare(sql);
+        const wrap = (current: ProcurementStatement): ProcurementStatement => ({
+          bind(...values) {
+            if (values.length > 100) throw new Error('D1 max bound parameters exceeded');
+            return wrap(current.bind(...values));
+          },
+          first: <T>() => current.first<T>(),
+          all: <T>() => current.all<T>(),
+          run: () => current.run(),
+        });
+        return wrap(statement);
+      },
+    };
+    const listed = await listChains(limited, { limit: 100 });
+    expect(listed.items).toHaveLength(100);
+    expect(listed.items.every(item => item.chainId.startsWith('pchain:'))).toBe(true);
+  });
 });

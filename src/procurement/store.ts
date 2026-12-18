@@ -944,15 +944,21 @@ export async function listChains(db: ProcurementDatabase, criteria: StoredChainC
     LIMIT ? OFFSET ?`).bind(...bind, limit, offset).all<ChainRow>();
   const total = await db.prepare(`SELECT COUNT(*) AS count FROM procurement_chains c WHERE ${where.join(' AND ')}`)
     .bind(...bind).first<{ count: number }>();
-  const roles = rows.results.length
-      ? await db.prepare(`SELECT chain_id, role FROM procurement_chain_roles
-        WHERE generation_id=? AND chain_id IN (${rows.results.map(() => '?').join(',')})
-        ${criteria.organizationId ? 'AND org_id=?' : ''}`)
-      .bind(generationId, ...rows.results.map(row => row.chain_id), ...(criteria.organizationId ? [criteria.organizationId] : []))
-      .all<{ chain_id: string; role: ProcurementRole }>()
-    : { results: [] };
+  // D1 caps bound parameters per query (100). A 100-row page plus
+  // generation/org arguments would exceed it, so read roles in bounded chunks.
+  const chainIds = rows.results.map(row => row.chain_id);
+  const roles: Array<{ chain_id: string; role: ProcurementRole }> = [];
+  for (let start = 0; start < chainIds.length; start += 80) {
+    const chunk = chainIds.slice(start, start + 80);
+    const result = await db.prepare(`SELECT chain_id, role FROM procurement_chain_roles
+      WHERE generation_id=? AND chain_id IN (${chunk.map(() => '?').join(',')})
+      ${criteria.organizationId ? 'AND org_id=?' : ''}`)
+      .bind(generationId, ...chunk, ...(criteria.organizationId ? [criteria.organizationId] : []))
+      .all<{ chain_id: string; role: ProcurementRole }>();
+    roles.push(...result.results);
+  }
   const rolesByChain = new Map<string, ProcurementRole[]>();
-  for (const role of roles.results) {
+  for (const role of roles) {
     if (role.role === 'buyer') continue;
     const list = rolesByChain.get(role.chain_id) ?? [];
     list.push(role.role);
