@@ -14,6 +14,9 @@ import './procurement.css';
 const copy = {
   en: {
     title: 'Since your last visit',
+    firstVisitTitle: 'Your watch starts here',
+    firstVisitNote: 'Reviewed sets the baseline.',
+    firstVisitSince: 'Watch start',
     alertsTitle: 'In-app alerts',
     description: 'Changes since your last review. Needs action today first.',
     needsActionToday: 'Needs action today',
@@ -67,6 +70,9 @@ const copy = {
   },
   fr: {
     title: 'Depuis votre dernière visite',
+    firstVisitTitle: 'Votre veille commence ici',
+    firstVisitNote: 'Examiné établit la base.',
+    firstVisitSince: 'Début de la veille',
     alertsTitle: 'Alertes dans l’application',
     description: 'Changements depuis votre dernier examen. L’action du jour d’abord.',
     needsActionToday: 'À traiter aujourd’hui',
@@ -179,9 +185,12 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
   const t = copy[lang];
   const href = (target: ProcurementWorkspaceView) => procurementWorkspaceViewHref(workspaceId, target, { lang, returnTo });
   const organizationLabel = view.organizationLabel?.[lang] ?? view.organizationLabel?.en ?? t.organizationFallback;
+  // Pursuit without a review uses the open sentinel '0000-01-01' as its window start;
+  // that is not a date to print as "Jan 1, 1". Say this is the first visit instead.
+  const firstVisit = !view.reviewedAt && view.since === '0000-01-01';
   const heading = scope === 'alerts' ? t.alertsTitle
     : scope === 'organization' ? t.thisWeek + ' · ' + organizationLabel
-      : t.title;
+      : firstVisit ? t.firstVisitTitle : t.title;
   // Alerts are unread-only by contract. Filter again at the surface so a read
   // row can never reappear in the alerts UI, whatever the loader returned.
   const items = scope === 'alerts' ? unreadWatchItems(view) : view.items;
@@ -206,7 +215,9 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
             <p className="proc-watch-sub">
               <strong className="proc-watch-count">{view.unreadCount}</strong> {t.unread}
               <span aria-hidden="true">·</span>
-              <span>{t.since} {watchTime(view.since, lang)}</span>
+              {firstVisit
+                ? <span>{t.firstVisitNote}</span>
+                : <span>{t.since} {watchTime(view.since, lang)}</span>}
               {reviewed && <><span aria-hidden="true">·</span><span>{t.reviewedAt} {reviewed}</span></>}
             </p>
           </div>
@@ -236,7 +247,7 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
         <div className="proc-watch-card proc-watch-card--first">
           <h2>{t.scope}</h2>
           <div className="proc-watch-item"><span className="proc-name">{scope === 'organization' ? t.organizationScope : t.pursuitScope}</span><span className="proc-state">{scope === 'organization' ? organizationLabel : `${view.watchedCount} ${t.watched}`}</span></div>
-          <div className="proc-watch-item"><span className="proc-name">{t.since}</span><span className="proc-state">{watchTime(view.since, lang)}</span></div>
+          <div className="proc-watch-item"><span className="proc-name">{t.since}</span><span className="proc-state">{firstVisit ? t.firstVisitSince : watchTime(view.since, lang)}</span></div>
           <div className="proc-watch-item"><span className="proc-name">{t.lastReviewed}</span><span className="proc-state">{reviewed ?? '—'}</span></div>
         </div>
         <div className="proc-watch-card">

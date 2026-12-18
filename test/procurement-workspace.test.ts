@@ -300,6 +300,13 @@ describe('procurement workspace state', () => {
     const ui = await readFile(new URL('../services/home/app/workspace-procurement.tsx', import.meta.url), 'utf8');
     expect(ui).not.toMatch(/DND/);
     expect(ui).not.toContain('This week for');
+    // Never print the open sentinel window start as a date ("Jan 1, 1").
+    expect(ui).toContain("view.since === '0000-01-01'");
+    expect(ui).toContain('t.firstVisitTitle');
+    expect(ui).toContain('t.firstVisitNote');
+    expect(ui).toContain('t.firstVisitSince');
+    const route = await readFile(new URL('../services/home/app/routes/workspace-procurement.tsx', import.meta.url), 'utf8');
+    expect(route).toContain('export function meta');
     // The back link only appears for a real record target; other links keep returnTo.
     expect(ui).toContain('isProcurementRecordTarget(returnTo)');
     // The store normaliser lives in the one procurement env helper.

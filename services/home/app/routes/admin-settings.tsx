@@ -31,6 +31,7 @@ import {
   type ControlActionData, type ControlLoaderData,
 } from '../admin-settings-controls.server';
 import { AdminWorkspaceCredentials, type CredentialLoaderData } from '../admin-workspace-credentials';
+import type { Route } from './+types/admin-settings';
 import {
   issueWorkspaceRetrievalCredential, listCredentialWorkspaces, readWorkspaceCredentialState,
   revokeWorkspaceRetrievalCredential, WorkspaceCredentialError,
@@ -405,6 +406,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
 
 export function headers({ loaderHeaders, actionHeaders }: HeadersArgs) {
   return actionHeaders.has('Cache-Control') ? actionHeaders : loaderHeaders;
+}
+
+export function meta({ location }: Route.MetaArgs) {
+  const french = new URLSearchParams(location.search).get('lang') === 'fr';
+  return [{ title: (french ? 'Paramètres opérationnels' : 'Operational settings') + ' · CivicSignal' }];
 }
 
 export function shouldRevalidate({ actionResult, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {

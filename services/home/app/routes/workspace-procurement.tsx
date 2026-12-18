@@ -20,6 +20,11 @@ export async function action({ context, request }: Route.ActionArgs) {
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) { return loaderHeaders; }
 
+export function meta({ location }: Route.MetaArgs) {
+  const french = new URLSearchParams(location.search).get('lang') === 'fr';
+  return [{ title: (french ? 'Approvisionnement' : 'Procurement') + ' · CivicSignal' }];
+}
+
 export default function Route() {
   return <ProcurementWatchRoute />;
 }
