@@ -71,17 +71,21 @@ describe('Inbox hierarchy, state clarity and 320px readability', () => {
     expect(groupSource).toContain('aria-labelledby={headingId}');
     expect(groupSource).toContain('t.fileUnread(file.unreadCount)');
     expect(groupSource).toContain('t.fileCountUnavailable');
-    expect(groupSource).toContain('t.fileOutsidePreview');
+    expect(groupSource).not.toContain('t.fileOutsidePreview');
+    expect(homeSource).toContain('t.filesNotOnPage(unreadFilesNotOnPage)');
     expect(homeSource).toContain('<ul className="workspace-editorial-list" role="list" aria-label={t.unreadListLabel}>');
     expect(homeSource).toContain('t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)');
     expect(homeSource).toContain('t.coverageSummary(gapCount, notCheckedCount, notMonitoredCount, unknownCount)');
     expect(homeSource).toContain('workspace-watch-summary workspace-home-summary');
   });
 
-  it('marks bounded previews, truncated coverage and unavailable shared workflow as visible notes', () => {
+  it('marks paging, bounded file/coverage reads and unavailable shared workflow as visible notes', () => {
     expect(homeSource).toContain('t.filesPreviewBound(inbox.files.length, inbox.fileCount)}</p>');
     expect(homeSource).toContain('workspace-editorial-meta workspace-home-bound-note');
-    expect(homeSource).toContain('t.previewBound(inbox.items.length, inbox.limit, inbox.unreadTotal)');
+    expect(homeSource).toContain('t.pageSummary(inbox.items.length, inbox.unreadTotal)');
+    expect(homeSource).toContain('t.pageSummaryLater(inbox.items.length, inbox.unreadTotal)');
+    expect(homeSource).toContain('t.filesNotOnPage(unreadFilesNotOnPage)');
+    expect(homeSource).not.toContain('t.previewBound');
     expect(homeSource).toContain('t.coveragePreviewBound(inbox.files.length, inbox.fileCount, inbox.coverageTruncated)');
     expect(homeSource).toContain("{inbox.workflowAvailable ? t.assignmentsShared : t.assignmentsBound}</p>");
     expect(homeSource).toContain('t.coverageBoundary');

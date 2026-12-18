@@ -1,5 +1,6 @@
 import { NOTIFICATION_POLICY_IDENTITY, type NotificationPolicy } from '../admin/settings';
 import { createRuntimeSettings } from '../admin/settings.server';
+import { RequestInputError } from '../http';
 import {
   policyFileEventHistoryCursor,
   type PolicyFileEventDatePrecision,
@@ -14,6 +15,9 @@ import {
   type PolicyEventWorkflowState,
 } from './policy-file-workflow.server';
 import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
+import { parseInboxCursorToken, validateInboxCursor, type WorkspaceInboxCursor } from './workspace-inbox-cursor';
+
+export { encodeWorkspaceInboxCursor, type WorkspaceInboxCursor } from './workspace-inbox-cursor';
 
 /**
  * Authorized workspace inbox: per-member unread counts and stored coverage
@@ -126,6 +130,8 @@ export type WorkspaceInbox = {
   items: WorkspaceInboxItem[];
   limit: number;
   truncated: boolean;
+  /** Keyset continuation for the next page, or null on the final page. */
+  nextCursor: WorkspaceInboxCursor | null;
   filesTruncated: boolean;
   coverageTruncated: boolean;
   /** True when the shared event workflow table is available. */
@@ -136,12 +142,30 @@ export type WorkspaceInbox = {
   digestPreview?: WorkspaceDigestPreview;
 };
 
-export type WorkspaceInboxOptions = { limit?: number; includeDigestPreview?: boolean };
+export type WorkspaceInboxOptions = {
+  limit?: number;
+  includeDigestPreview?: boolean;
+  cursor?: WorkspaceInboxCursor | null;
+};
 
 const DEFAULT_ITEM_LIMIT = 20;
 const MAX_ITEM_LIMIT = 50;
 const FILE_LIMIT = 200;
 const LANE_LIMIT = 1000;
+
+const INVALID_CURSOR_MESSAGE = 'Invalid inbox cursor.';
+
+export function parseWorkspaceInboxCursor(token: string, workspaceId: string): WorkspaceInboxCursor {
+  const cursor = parseInboxCursorToken(token, workspaceId);
+  if (!cursor) throw new RequestInputError(INVALID_CURSOR_MESSAGE);
+  return cursor;
+}
+
+function requireInboxCursor(value: unknown, workspaceId: string): WorkspaceInboxCursor {
+  const cursor = validateInboxCursor(value, workspaceId);
+  if (!cursor) throw new RequestInputError(INVALID_CURSOR_MESSAGE);
+  return cursor;
+}
 
 const readable = allowedPolicyFileMember('workspace.read');
 
@@ -194,11 +218,20 @@ const itemOrderTieBreak = 'position DESC, fileId ASC, eventId ASC';
 const inboxItemOrder = `ORDER BY firstObservedAt DESC, ${itemOrderTieBreak}`;
 const digestItemOrder = `ORDER BY julianday(firstObservedAt) DESC, ${itemOrderTieBreak}`;
 
-const itemsQuery = `${readPositionCte}
+const inboxCursorPredicate = `  AND (
+    event.first_observed_at < ?4
+    OR (event.first_observed_at = ?4 AND event.position < ?5)
+    OR (event.first_observed_at = ?4 AND event.position = ?5 AND event.file_id > ?6)
+    OR (event.first_observed_at = ?4 AND event.position = ?5 AND event.file_id = ?6 AND event.event_id > ?7)
+  )`;
+
+function itemsQuery(cursor: WorkspaceInboxCursor | null) {
+  return `${readPositionCte}
 SELECT ${inboxItemColumns}
-${unreadEvents}
+${unreadEvents}${cursor ? `\n${inboxCursorPredicate}` : ''}
 ${inboxItemOrder}
 LIMIT ?3`;
+}
 
 // The first recorded association must be live and from the acquisition that
 // first observed the event. A later live match cannot promote a backfill or a
@@ -497,14 +530,36 @@ async function attachEventWorkflow(database: D1Database, actor: WorkspaceActor,
   }
 }
 
+function itemQueryBindings(actor: WorkspaceActor, limit: number, cursor: WorkspaceInboxCursor | null) {
+  const base = [actor.workspaceId, actor.userId, limit + 1];
+  return cursor
+    ? [...base, cursor.firstObservedAt, cursor.position, cursor.fileId, cursor.eventId]
+    : base;
+}
+
+function pageNextCursor(workspaceId: string, itemRows: readonly ItemRow[],
+  visibleItems: readonly WorkspaceInboxItem[], limit: number): WorkspaceInboxCursor | null {
+  const lastVisible = visibleItems.at(-1);
+  if (itemRows.length <= limit || !lastVisible) return null;
+  return {
+    workspaceId,
+    firstObservedAt: lastVisible.firstObservedAt,
+    position: lastVisible.position,
+    fileId: lastVisible.fileId,
+    eventId: lastVisible.eventId,
+  };
+}
+
 export async function readWorkspaceInbox(database: D1Database, actor: WorkspaceActor,
   options: WorkspaceInboxOptions = {}): Promise<WorkspaceInbox> {
   await createWorkspaceAccess(database).requireWorkspace(actor);
   const limit = boundedLimit(options.limit);
+  const cursor = options.cursor == null ? null : requireInboxCursor(options.cursor, actor.workspaceId);
+  const itemBindings = itemQueryBindings(actor, limit, cursor);
   const [files, totals, items, lanes, criteria] = await database.batch<Record<string, unknown>>([
     database.prepare(filesQuery).bind(actor.workspaceId, actor.userId, FILE_LIMIT + 1),
     database.prepare(totalsQuery).bind(actor.workspaceId, actor.userId),
-    database.prepare(itemsQuery).bind(actor.workspaceId, actor.userId, limit + 1),
+    database.prepare(itemsQuery(cursor)).bind(...itemBindings),
     database.prepare(lanesQuery).bind(actor.workspaceId, actor.userId, LANE_LIMIT + 1),
     database.prepare(criteriaQuery).bind(actor.workspaceId, actor.userId, FILE_LIMIT + 1),
   ]);
@@ -517,12 +572,13 @@ export async function readWorkspaceInbox(database: D1Database, actor: WorkspaceA
 
   const filesTruncated = fileRows.length > FILE_LIMIT;
   const visibleFiles = fileRows.slice(0, FILE_LIMIT);
-  const truncated = itemRows.length > limit;
   const coverageTruncated = laneRows.length > LANE_LIMIT || criteriaRows.length > FILE_LIMIT;
 
   const { lanesByFile, criteriaByFile } = coverageByFile(laneRows, criteriaRows);
 
   const visibleItems = itemRows.slice(0, limit).map(itemFromRow);
+  const nextCursor = pageNextCursor(actor.workspaceId, itemRows, visibleItems, limit);
+  const truncated = nextCursor !== null;
   const workflowAvailable = await attachEventWorkflow(database, actor, visibleItems);
 
   const inbox: WorkspaceInbox = {
@@ -539,6 +595,7 @@ export async function readWorkspaceInbox(database: D1Database, actor: WorkspaceA
     items: visibleItems,
     limit,
     truncated,
+    nextCursor,
     filesTruncated,
     coverageTruncated,
     assignmentsAvailable: workflowAvailable,

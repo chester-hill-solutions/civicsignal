@@ -3,8 +3,10 @@ import { Await, data, isRouteErrorResponse, Link, redirect, useLocation, UNSAFE_
 import { RequestInputError } from '../../../../src/http';
 import { briefCheckTime } from '../../../../src/web/policy-brief';
 import { markVisited, readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
-import { readWorkspaceInbox, type WorkspaceInbox, type WorkspaceInboxFile, type WorkspaceInboxItem,
-  type WorkspaceInboxLane } from '../../../../src/web/workspace-inbox.server';
+import { parseWorkspaceInboxCursor, readWorkspaceInbox } from '../../../../src/web/workspace-inbox.server';
+import type { WorkspaceInbox, WorkspaceInboxFile, WorkspaceInboxItem,
+  WorkspaceInboxLane } from '../../../../src/web/workspace-inbox.server';
+import { encodeWorkspaceInboxCursor, type WorkspaceInboxCursor } from '../../../../src/web/workspace-inbox-cursor';
 import { listAssignableMembers } from '../../../../src/web/policy-file-workflow.server';
 import { appEnv } from '../env.server';
 import { SectionHeader } from '../../components/ui/section-header';
@@ -30,7 +32,7 @@ import { loadCalendarLive } from '../calendar-live.server';
 import { readWorkspaceForm, workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/workspace-home';
 
-const copy = {
+export const copy = {
   en: {
     title: 'Inbox', description: 'Unread changes and coverage gaps across the policy files you can read.',
     pageUnavailableTitle: 'Inbox unavailable',
@@ -64,10 +66,17 @@ const copy = {
     unreadSummary: (total: number, files: number) => total + ' unread ' + (total === 1 ? 'change' : 'changes') + ' across ' + files + ' ' + (files === 1 ? 'file' : 'files'),
     unreadEmpty: 'No unread changes in stored observations. This does not mean nothing changed at a source: changes appear only after configured checks record them, and coverage may be incomplete. Review coverage below.',
     unreadForYou: 'Unread for you',
-    previewBound: (shown: number, limit: number, total: number) => 'Showing the latest ' + shown + ' of ' + total + ' unread changes; this preview is capped at ' + limit + ' items until durable inbox paging lands (M05).',
+    pageSummary: (shown: number, total: number) => 'Showing ' + shown + ' of ' + total + ' unread ' + (total === 1 ? 'change' : 'changes') + '.',
+    pageSummaryLater: (shown: number, total: number) => 'Showing ' + shown + ' unread ' + (shown === 1 ? 'change' : 'changes') + ' on this page · ' + total + ' unread ' + (total === 1 ? 'change' : 'changes') + ' in total.',
+    paginationLabel: 'Unread inbox pages',
+    nextPage: 'Next page',
+    newestUnread: 'Newest unread',
+    cursorEmpty: 'This page has no remaining unread changes. Some unread changes may be on earlier pages.',
+    invalidCursor: 'This inbox page link is not valid. Showing the newest unread changes.',
+    pageLoaded: (count: number) => 'Page loaded: ' + count + ' unread ' + (count === 1 ? 'change' : 'changes') + '.',
+    filesNotOnPage: (count: number) => count === 1 ? '1 unread file is not shown on this page.' : count + ' unread files are not shown on this page.',
     fileUnread: (count: number) => count + ' unread ' + (count === 1 ? 'change' : 'changes'),
-    fileOutsidePreview: 'More unread changes in this file are outside the bounded preview. Open the file to read its durable history.',
-    fileCountUnavailable: 'This file has unread changes in the preview; its total is outside the bounded file list.',
+    fileCountUnavailable: 'This file has unread changes; its total is outside the bounded file list.',
     filesPreviewBound: (shown: number, total: number) => 'Showing ' + shown + ' of ' + total + ' readable files. Unread totals above cover all readable files; this file list is bounded.',
     assignmentsBound: 'Shared assignment, backup, due date and resolution are temporarily unavailable. This inbox’s unread state is personal to you; no shared owner, backup or resolution is shown.',
     assignmentsShared: 'Shared assignment, backup, due date and resolution are available on each item below. They are shared with other readers and separate from your personal unread state.',
@@ -131,10 +140,17 @@ const copy = {
     unreadSummary: (total: number, files: number) => total + ' ' + (total === 1 ? 'changement non lu' : 'changements non lus') + ' dans ' + files + ' ' + (files === 1 ? 'dossier' : 'dossiers'),
     unreadEmpty: 'Aucun changement non lu dans les observations enregistrées. Cela ne signifie pas que rien n’a changé à la source : les changements n’apparaissent qu’après leur consignation par les vérifications configurées, et la couverture peut être incomplète. Consultez la couverture ci-dessous.',
     unreadForYou: 'Non lu pour vous',
-    previewBound: (shown: number, limit: number, total: number) => 'Affichage des ' + shown + ' changements non lus les plus récents sur ' + total + '; cet aperçu est limité à ' + limit + ' éléments jusqu’à la pagination durable de la boîte de réception (M05).',
+    pageSummary: (shown: number, total: number) => 'Affichage de ' + shown + ' sur ' + total + ' ' + (total === 1 ? 'changement non lu' : 'changements non lus') + '.',
+    pageSummaryLater: (shown: number, total: number) => 'Affichage de ' + shown + ' ' + (shown === 1 ? 'changement non lu' : 'changements non lus') + ' sur cette page · ' + total + ' ' + (total === 1 ? 'changement non lu' : 'changements non lus') + ' au total.',
+    paginationLabel: 'Pages des changements non lus',
+    nextPage: 'Page suivante',
+    newestUnread: 'Non lus les plus récents',
+    cursorEmpty: 'Cette page ne contient plus de changements non lus. Des changements non lus peuvent se trouver sur des pages précédentes.',
+    invalidCursor: 'Ce lien de page de la boîte de réception n’est pas valide. Affichage des changements non lus les plus récents.',
+    pageLoaded: (count: number) => 'Page chargée : ' + count + ' ' + (count === 1 ? 'changement non lu' : 'changements non lus') + '.',
+    filesNotOnPage: (count: number) => count === 1 ? '1 dossier comportant des changements non lus n’est pas affiché sur cette page.' : count + ' dossiers comportant des changements non lus ne sont pas affichés sur cette page.',
     fileUnread: (count: number) => count + ' ' + (count === 1 ? 'changement non lu' : 'changements non lus'),
-    fileOutsidePreview: 'D’autres changements non lus dans ce dossier se trouvent hors de l’aperçu limité. Ouvrez le dossier pour consulter son historique durable.',
-    fileCountUnavailable: 'Ce dossier contient des changements non lus dans l’aperçu; son total se trouve hors de la liste de dossiers limitée.',
+    fileCountUnavailable: 'Ce dossier contient des changements non lus; son total se trouve hors de la liste de dossiers limitée.',
     filesPreviewBound: (shown: number, total: number) => 'Affichage de ' + shown + ' des ' + total + ' dossiers consultables. Les comptes non lus ci-dessus couvrent tous les dossiers consultables; cette liste de dossiers est limitée.',
     assignmentsBound: 'L’attribution partagée d’un responsable et d’un suppléant, l’échéance et la résolution sont temporairement indisponibles. L’état non lu de cette boîte de réception est personnel; aucun responsable, suppléant ni résultat partagé n’est affiché.',
     assignmentsShared: 'L’attribution partagée d’un responsable et d’un suppléant, l’échéance et la résolution sont disponibles pour chaque élément ci-dessous. Elles sont partagées avec les autres lecteurs et distinctes de votre état non lu personnel.',
@@ -193,9 +209,21 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
     const assignableMembers = overview.workspace.canWritePolicy
       ? await listAssignableMembers(database, actor, resolved).catch(() => [])
       : [];
+    const afterToken = url.searchParams.get('after');
+    let cursor: WorkspaceInboxCursor | null = null;
+    let inboxAfter: string | null = null;
+    let inboxCursorInvalid = false;
+    if (afterToken !== null) {
+      try {
+        cursor = parseWorkspaceInboxCursor(afterToken, actor.workspaceId);
+        inboxAfter = afterToken;
+      } catch {
+        inboxCursorInvalid = true;
+      }
+    }
     // The detailed inbox streams beside the overview batch so a slow secondary
     // read cannot block first paint; the rejection is surfaced by <Await>.
-    const inbox = readWorkspaceInbox(database, actor);
+    const inbox = cursor ? readWorkspaceInbox(database, actor, { cursor }) : readWorkspaceInbox(database, actor);
     inbox.catch(() => undefined);
     // The "Live now" entry is a positive affordance only: it streams beside the
     // overview batch, and a denied gate, preview off, unavailable feed or stale
@@ -206,7 +234,7 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
     return data({
       workspace: overview.workspace, gazetteAvailable: overview.gazetteAvailable,
       visitBaseline: overview.visitBaseline, deferred: { ...overview.deferred, live },
-      inbox, assignableMembers,
+      inbox, assignableMembers, inboxAfter, inboxCursorInvalid,
     }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
@@ -517,6 +545,15 @@ function groupItemsByFile(items: WorkspaceInboxItem[]) {
   return groups;
 }
 
+/** Set or clear the opaque inbox page cursor while preserving every other query parameter. */
+export function inboxPageHref(location: { pathname: string; search: string }, after?: string | null) {
+  const params = new URLSearchParams(location.search);
+  if (after) params.set('after', after);
+  else params.delete('after');
+  const query = params.toString();
+  return location.pathname + (query ? '?' + query : '');
+}
+
 function InboxItem({ item, workspaceId, language, workflowAvailable, canWrite, assignableMembers, destination }: {
   item: WorkspaceInboxItem; workspaceId: string; language: Language; workflowAvailable: boolean;
   canWrite: boolean; assignableMembers: Awaited<ReturnType<typeof listAssignableMembers>>;
@@ -557,15 +594,9 @@ function InboxFileGroup({ file, items, workspaceId, language, workflowAvailable,
 }) {
   const t = copy[language];
   const firstItem = items[0];
-  let fileId: string;
-  let fileTitle: string;
-  if (file) {
-    fileId = file.id;
-    fileTitle = file.title;
-  } else if (firstItem) {
-    fileId = firstItem.fileId;
-    fileTitle = firstItem.fileTitle;
-  } else return null;
+  if (!firstItem) return null;
+  const fileId = file?.id ?? firstItem.fileId;
+  const fileTitle = file?.title ?? firstItem.fileTitle;
   const headingId = useId();
   return <li className="workspace-editorial-row">
     <div>
@@ -573,40 +604,120 @@ function InboxFileGroup({ file, items, workspaceId, language, workflowAvailable,
         <Link to={localeHref(policyFileHref(workspaceId, fileId), language)}>{fileTitle}</Link>
       </h3>
       <p className="workspace-editorial-meta workspace-inbox-file-count">{file ? t.fileUnread(file.unreadCount) : t.fileCountUnavailable}</p>
-      {items.length ? <ul className="workspace-editorial-list" role="list" aria-labelledby={headingId}>
+      <ul className="workspace-editorial-list" role="list" aria-labelledby={headingId}>
         {items.map(item => <InboxItem key={item.eventId} item={item} workspaceId={workspaceId} language={language}
           workflowAvailable={workflowAvailable} canWrite={canWrite} assignableMembers={assignableMembers}
           destination={destination} />)}
-      </ul> : <p className="workspace-editorial-meta">{t.fileOutsidePreview}</p>}
+      </ul>
     </div>
   </li>;
 }
 
-function UnreadInbox({ inbox, workspaceId, language, canWrite, assignableMembers }: {
+function InboxPageSummary({ inbox, onCursorPage, language }: {
+  inbox: WorkspaceInbox; onCursorPage: boolean; language: Language;
+}) {
+  const t = copy[language];
+  if (inbox.items.length === 0) return null;
+  return <p className="workspace-editorial-meta workspace-home-inbox-page-summary">
+    {onCursorPage ? t.pageSummaryLater(inbox.items.length, inbox.unreadTotal) : t.pageSummary(inbox.items.length, inbox.unreadTotal)}
+  </p>;
+}
+
+function InboxCursorAlert({ inboxCursorInvalid, newestHref, language }: {
+  inboxCursorInvalid: boolean; newestHref: string; language: Language;
+}) {
+  const t = copy[language];
+  if (!inboxCursorInvalid) return null;
+  return <div className="workspace-home-inbox-alert" role="alert">
+    <p>{t.invalidCursor}</p>
+    <Link to={newestHref}>{t.newestUnread}</Link>
+  </div>;
+}
+
+function UnreadInboxEntries({ inbox, groups, filesById, workspaceId, language, canWrite, assignableMembers,
+  destination, onCursorPage, newestHref }: {
+  inbox: WorkspaceInbox; groups: Map<string, WorkspaceInboxItem[]>; filesById: Map<string, WorkspaceInboxFile>;
+  workspaceId: string; language: Language; canWrite: boolean;
+  assignableMembers: Awaited<ReturnType<typeof listAssignableMembers>>; destination: string;
+  onCursorPage: boolean; newestHref: string;
+}) {
+  const t = copy[language];
+  if (inbox.items.length > 0) return <ul className="workspace-editorial-list" role="list" aria-label={t.unreadListLabel}>
+    {[...groups.entries()].map(([fileId, items]) => <InboxFileGroup key={fileId} file={filesById.get(fileId)} items={items}
+      workspaceId={workspaceId} language={language} workflowAvailable={inbox.workflowAvailable}
+      canWrite={canWrite} assignableMembers={assignableMembers} destination={destination} />)}
+  </ul>;
+  return onCursorPage
+    ? <WorkspaceEmpty title={t.cursorEmpty} action={<Link to={newestHref}>{t.newestUnread}</Link>} />
+    : <WorkspaceEmpty title={t.unreadEmpty} />;
+}
+
+function InboxPager({ onCursorPage, newestHref, nextHref, language }: {
+  onCursorPage: boolean; newestHref: string; nextHref: string | null; language: Language;
+}) {
+  const t = copy[language];
+  if (!nextHref && !onCursorPage) return null;
+  return <nav className="workspace-home-inbox-pager" aria-label={t.paginationLabel}>
+    {onCursorPage && <Link to={newestHref}>{t.newestUnread}</Link>}
+    {nextHref && <Link to={nextHref} rel="next">{t.nextPage}</Link>}
+  </nav>;
+}
+
+export function UnreadInbox({ inbox, workspaceId, language, canWrite, assignableMembers, inboxAfter, inboxCursorInvalid }: {
   inbox: WorkspaceInbox; workspaceId: string; language: Language; canWrite: boolean;
   assignableMembers: Awaited<ReturnType<typeof listAssignableMembers>>;
+  inboxAfter: string | null; inboxCursorInvalid: boolean;
 }) {
   const t = copy[language];
   const location = useLocation();
-  const destination = location.pathname + location.search;
+  const destination = inboxCursorInvalid ? inboxPageHref(location, null) : location.pathname + location.search;
+  // Static/declarative router renders have no data-router navigation context;
+  // treat them as idle instead of throwing from useNavigation().
+  const navigation = useContext(UNSAFE_DataRouterNavigationContext)?.navigation;
+  const currentAfter = new URLSearchParams(location.search).get('after');
+  const inboxPageLoading = navigation?.state !== undefined && navigation.state !== 'idle'
+    && navigation.location?.pathname === location.pathname
+    && new URLSearchParams(navigation.location.search).get('after') !== currentAfter;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const previousAfter = useRef(inboxAfter);
+  const [pageAnnouncement, setPageAnnouncement] = useState<{ count: number; page: string | null } | null>(null);
+  useEffect(() => {
+    // Focus and announce only after a page transition, never on the initial paint.
+    if (previousAfter.current === inboxAfter) return;
+    previousAfter.current = inboxAfter;
+    setPageAnnouncement({ count: inbox.items.length, page: inboxAfter });
+    // The app shell focuses the page h1 on search changes; follow it on the next
+    // frame so the Inbox heading keeps focus and reading position for the new page.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => headingRef.current?.focus());
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [inboxAfter, inbox.items.length]);
   const groups = groupItemsByFile(inbox.items);
-  const files = inbox.files.filter(file => file.unreadCount > 0);
-  const visibleFileIds = new Set(inbox.files.map(file => file.id));
-  const previewOnlyFileIds = [...groups.keys()].filter(fileId => !visibleFileIds.has(fileId));
-  return <section className="workspace-surface-section workspace-home-watch" aria-labelledby="home-unread">
-    <LinkedSectionHeader id="home-unread" title={t.unread}
-      link={{ label: t.showAll, target: localeHref(workspaceFilesHref(workspaceId), language) }} />
+  const filesById = new Map(inbox.files.map(file => [file.id, file]));
+  const unreadFilesNotOnPage = Math.max(0, inbox.unreadFileCount - groups.size);
+  const onCursorPage = inboxAfter !== null;
+  const newestHref = inboxPageHref(location, null);
+  const nextHref = inbox.nextCursor ? inboxPageHref(location, encodeWorkspaceInboxCursor(inbox.nextCursor)) : null;
+  return <section className="workspace-surface-section workspace-home-watch" aria-labelledby="home-unread"
+    aria-busy={inboxPageLoading || undefined}>
+    <header className="workspace-home-inbox-section-head">
+      <h2 id="home-unread" className="workspace-home-inbox-heading" ref={headingRef} tabIndex={-1}>{t.unread}</h2>
+      <Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{t.showAll}</Link>
+    </header>
+    {pageAnnouncement && <p key={pageAnnouncement.page ?? 'newest'} className="sr-only" role="status">{t.pageLoaded(pageAnnouncement.count)}</p>}
+    <InboxCursorAlert inboxCursorInvalid={inboxCursorInvalid} newestHref={newestHref} language={language} />
     <p className="workspace-watch-summary workspace-home-summary">{t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)}</p>
-    {files.length || previewOnlyFileIds.length ? <ul className="workspace-editorial-list" role="list" aria-label={t.unreadListLabel}>
-      {files.map(file => <InboxFileGroup key={file.id} file={file} items={groups.get(file.id) ?? []}
-        workspaceId={workspaceId} language={language} workflowAvailable={inbox.workflowAvailable}
-        canWrite={canWrite} assignableMembers={assignableMembers} destination={destination} />)}
-      {previewOnlyFileIds.map(fileId => <InboxFileGroup key={fileId} file={undefined} items={groups.get(fileId) ?? []}
-        workspaceId={workspaceId} language={language} workflowAvailable={inbox.workflowAvailable}
-        canWrite={canWrite} assignableMembers={assignableMembers} destination={destination} />)}
-    </ul> : <WorkspaceEmpty title={t.unreadEmpty} />}
+    <InboxPageSummary inbox={inbox} onCursorPage={onCursorPage} language={language} />
+    <UnreadInboxEntries inbox={inbox} groups={groups} filesById={filesById} workspaceId={workspaceId} language={language}
+      canWrite={canWrite} assignableMembers={assignableMembers} destination={destination}
+      onCursorPage={onCursorPage} newestHref={newestHref} />
+    {unreadFilesNotOnPage > 0 && <p className="workspace-editorial-meta workspace-home-bound-note">
+      {t.filesNotOnPage(unreadFilesNotOnPage)}
+      {onCursorPage && <> <Link to={newestHref}>{t.newestUnread}</Link></>}
+    </p>}
+    <InboxPager onCursorPage={onCursorPage} newestHref={newestHref} nextHref={nextHref} language={language} />
     {inbox.filesTruncated && <p className="workspace-editorial-meta workspace-home-bound-note">{t.filesPreviewBound(inbox.files.length, inbox.fileCount)}</p>}
-    {inbox.items.length > 0 && <p className="workspace-editorial-meta workspace-home-bound-note">{t.previewBound(inbox.items.length, inbox.limit, inbox.unreadTotal)}</p>}
     <p className={inbox.workflowAvailable ? 'workspace-editorial-meta' : 'workspace-editorial-meta workspace-home-bound-note'}>{inbox.workflowAvailable ? t.assignmentsShared : t.assignmentsBound}</p>
   </section>;
 }
@@ -718,7 +829,8 @@ export default function WorkspaceHome({ loaderData }: Route.ComponentProps) {
             {onboarding !== 'ready' && <WorkspaceOnboardingNotice kind={onboarding} language={language}
               workspaceId={workspaceId} canWrite={overview.workspace.canWritePolicy} firstFileId={overview.inbox.files[0]?.id} />}
             <UnreadInbox inbox={overview.inbox} workspaceId={workspaceId} language={language}
-              canWrite={overview.workspace.canWritePolicy} assignableMembers={overview.assignableMembers} />
+              canWrite={overview.workspace.canWritePolicy} assignableMembers={overview.assignableMembers}
+              inboxAfter={loaderData.inboxAfter} inboxCursorInvalid={loaderData.inboxCursorInvalid} />
             <CoverageGaps inbox={overview.inbox} workspaceId={workspaceId} language={language}
               canWrite={overview.workspace.canWritePolicy} />
             <section className="workspace-home-secondary" aria-labelledby="home-secondary-title">

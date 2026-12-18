@@ -14,7 +14,15 @@ import {
   reopenPolicyEvent,
   resolvePolicyEvent,
 } from '../src/web/policy-file-workflow.server';
-import { readWorkspaceInbox, type WorkspaceInbox, type WorkspaceInboxFile } from '../src/web/workspace-inbox.server';
+import { RequestInputError } from '../src/http';
+import {
+  encodeWorkspaceInboxCursor,
+  parseWorkspaceInboxCursor,
+  readWorkspaceInbox,
+  type WorkspaceInbox,
+  type WorkspaceInboxCursor,
+  type WorkspaceInboxFile,
+} from '../src/web/workspace-inbox.server';
 import { applyHomeAuthMigrations } from './helpers/home-migrations';
 
 const workspaceId = 'inbox-workspace';
@@ -307,17 +315,22 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace inbox i
     expect(member.limit).toBe(2);
     expect(member.items.map(item => item.position)).toEqual([4, 3]);
     expect(member.truncated).toBe(true);
+    expect(member.nextCursor).toMatchObject({
+      workspaceId, fileId: alphaFile, position: 3, eventId: member.items[1]?.eventId,
+    });
     expect(member.unreadTotal).toBe(4);
     expect(file(member, alphaFile).unreadCount).toBe(4);
     expect(member.unreadFileCount).toBe(1);
 
     const owner = await readWorkspaceInbox(database, { workspaceId, userId: ownerId }, { limit: 50 });
     expect(owner.truncated).toBe(false);
+    expect(owner.nextCursor).toBeNull();
     expect(owner.items.map(item => item.position)).toEqual([4, 3]);
 
     const fallback = await readWorkspaceInbox(database, { workspaceId, userId: ownerId }, { limit: 0 });
     expect(fallback.limit).toBe(20);
     expect(fallback.truncated).toBe(false);
+    expect(fallback.nextCursor).toBeNull();
   });
 
   it('previews only initially live unread evidence, with canonical grouping and an exact history cursor', async () => {
@@ -584,5 +597,608 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace inbox i
     expect(fallback.unreadFileCount).toBe(normal.unreadFileCount);
     expect(fallback.items.map(item => ({ eventId: item.eventId, position: item.position, readState: item.readState })))
       .toEqual(normal.items.map(item => ({ eventId: item.eventId, position: item.position, readState: item.readState })));
+  });
+
+  describe('durable paginated inbox read', () => {
+    const pageOwnerId = 'inbox-paging-owner';
+    const pageMemberId = 'inbox-paging-member';
+    const pageOutsiderId = 'inbox-paging-outsider';
+    const pageOtherUserId = 'inbox-paging-other-owner';
+    const invalidCursorMessage = 'Invalid inbox cursor.';
+
+    type SeededEvent = {
+      fileId: string;
+      position: number;
+      eventId: string;
+      firstObservedAt: string;
+      nativeId?: string;
+    };
+
+    function compareText(left: string, right: string) {
+      return left < right ? -1 : left > right ? 1 : 0;
+    }
+
+    function expectedOrder(events: readonly SeededEvent[]) {
+      return [...events].sort((left, right) =>
+        compareText(right.firstObservedAt, left.firstObservedAt)
+        || right.position - left.position
+        || compareText(left.fileId, right.fileId)
+        || compareText(left.eventId, right.eventId));
+    }
+
+    function expectInvalidCursor(run: () => unknown, raw?: string) {
+      let caught: unknown;
+      try {
+        run();
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught).toBeInstanceOf(RequestInputError);
+      const error = caught as RequestInputError;
+      expect(error.status).toBe(400);
+      expect(error.message).toBe(invalidCursorMessage);
+      if (raw) expect(error.message).not.toContain(raw);
+    }
+
+    function encodeRawCursor(payload: unknown) {
+      return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+    }
+
+    function decodeRawCursor(token: string) {
+      return JSON.parse(Buffer.from(token, 'base64url').toString('utf8')) as Record<string, unknown>;
+    }
+
+    function trackingDatabase(records: Array<{ sql: string; bindCount: number; placeholderMax: number }>) {
+      const actualFor = new WeakMap<object, D1PreparedStatement>();
+      const wrap = (sql: string, statement: D1PreparedStatement): D1PreparedStatement => {
+        const proxy = new Proxy(statement, {
+          get(target, property) {
+            if (property === 'bind') {
+              return (...values: unknown[]) => {
+                const placeholders = [...sql.matchAll(/\?(\d+)/gu)].map(match => Number(match[1]));
+                records.push({
+                  sql,
+                  bindCount: values.length,
+                  placeholderMax: placeholders.length ? Math.max(...placeholders) : 0,
+                });
+                const bound = target.bind(...values);
+                const boundProxy = wrap(sql, bound);
+                actualFor.set(boundProxy, bound);
+                return boundProxy;
+              };
+            }
+            const value = Reflect.get(target, property, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+        actualFor.set(proxy, statement);
+        return proxy;
+      };
+      return new Proxy(database, {
+        get(target, property, receiver) {
+          if (property === 'prepare') return (sql: string) => wrap(sql, target.prepare(sql));
+          if (property === 'batch') return (statements: D1PreparedStatement[]) =>
+            target.batch(statements.map(statement => actualFor.get(statement) ?? statement));
+          const value = Reflect.get(target, property, receiver);
+          return typeof value === 'function' ? value.bind(target) : value;
+        },
+      }) as D1Database;
+    }
+
+    async function createWorkspace(id: string, files: string[]) {
+      await database.batch([
+        database.prepare('INSERT INTO workspace(id, name) VALUES (?1, ?2)').bind(id, `Paging ${id}`),
+        database.prepare(`INSERT INTO workspace_member(id, workspace_id, user_id, role_id) VALUES
+          (?1, ?3, ?4, 'owner'), (?2, ?3, ?5, 'member')`)
+          .bind(`${id}-owner`, `${id}-member`, id, pageOwnerId, pageMemberId),
+        ...files.map(fileId => database.prepare(
+          'INSERT INTO policy_file(workspace_id, id, title, created_by) VALUES (?1, ?2, ?3, ?4)')
+          .bind(id, fileId, `Paging file ${fileId}`, pageOwnerId)),
+      ]);
+    }
+
+    async function seedEvents(workspaceId: string, events: readonly SeededEvent[]) {
+      if (events.length === 0) return;
+      await database.batch(events.map(event => database.prepare(`INSERT INTO policy_file_event (
+          event_id, workspace_id, file_id, position, source, native_id, language,
+          revision_fingerprint, event_kind, first_observed_at, payload_json, provenance_json
+        ) VALUES (?1, ?2, ?3, ?4, 'gazette', ?5, 'en', ?6, 'added', ?7, '{"fixture":true}', '{"adapter":"paging-test"}')`)
+        .bind(event.eventId, workspaceId, event.fileId, event.position,
+          event.nativeId ?? event.eventId, `fingerprint-${event.eventId}`, event.firstObservedAt)));
+    }
+
+    async function pageThrough(workspaceId: string, userId: string, limit: number) {
+      const pages: WorkspaceInbox[] = [];
+      let cursor: WorkspaceInboxCursor | null = null;
+      for (let guard = 0; guard < 50; guard++) {
+        const page = await readWorkspaceInbox(database, { workspaceId, userId }, cursor
+          ? { limit, cursor: parseWorkspaceInboxCursor(encodeWorkspaceInboxCursor(cursor), workspaceId) }
+          : { limit });
+        pages.push(page);
+        expect(page.items.length).toBeLessThanOrEqual(limit);
+        if (!page.nextCursor) {
+          expect(page.truncated).toBe(false);
+          break;
+        }
+        expect(page.truncated).toBe(true);
+        cursor = page.nextCursor;
+      }
+      expect(pages.length).toBeLessThan(50);
+      return pages;
+    }
+
+    beforeAll(async () => {
+      await database.prepare(`INSERT INTO user(id, name, email, email_verified) VALUES
+        (?1, 'Paging owner', 'paging-owner@example.test', 1),
+        (?2, 'Paging member', 'paging-member@example.test', 1),
+        (?3, 'Paging outsider', 'paging-outsider@example.test', 1),
+        (?4, 'Paging other owner', 'paging-other-owner@example.test', 1)`)
+        .bind(pageOwnerId, pageMemberId, pageOutsiderId, pageOtherUserId).run();
+    });
+
+    it('pages deterministically across files with tied timestamps through opaque cursors', async () => {
+      const workspace = 'paging-multi-workspace';
+      await createWorkspace(workspace, ['paging-alpha', 'paging-beta']);
+      const events: SeededEvent[] = [
+        { fileId: 'paging-alpha', position: 6, eventId: 'multi-e11', firstObservedAt: '2026-12-15T12:00:00.000Z' },
+        { fileId: 'paging-beta', position: 5, eventId: 'multi-e10', firstObservedAt: '2026-12-15T12:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 5, eventId: 'multi-e09', firstObservedAt: '2026-12-14T12:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 4, eventId: 'multi-e08', firstObservedAt: '2026-12-14T12:00:00.000Z' },
+        { fileId: 'paging-beta', position: 4, eventId: 'multi-e07', firstObservedAt: '2026-12-14T12:00:00.000Z' },
+        { fileId: 'paging-beta', position: 3, eventId: 'multi-e06', firstObservedAt: '2026-12-14T12:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 3, eventId: 'multi-e05', firstObservedAt: '2026-12-13T12:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 2, eventId: 'multi-e04', firstObservedAt: '2026-12-13T12:00:00.000Z' },
+        { fileId: 'paging-beta', position: 2, eventId: 'multi-e03', firstObservedAt: '2026-12-13T12:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 1, eventId: 'multi-e02', firstObservedAt: '2026-12-13T12:00:00.000Z' },
+        { fileId: 'paging-beta', position: 1, eventId: 'multi-e01', firstObservedAt: '2026-12-13T12:00:00.000Z' },
+      ];
+      await seedEvents(workspace, events);
+
+      const pages = await pageThrough(workspace, pageOwnerId, 3);
+      expect(pages.map(page => page.items.length)).toEqual([3, 3, 3, 2]);
+      expect(pages.map(page => page.truncated)).toEqual([true, true, true, false]);
+      expect(pages.map(page => page.nextCursor === null)).toEqual([false, false, false, true]);
+      const items = pages.flatMap(page => page.items);
+      expect(new Set(items.map(item => item.eventId)).size).toBe(events.length);
+      const expected = expectedOrder(events);
+      expect(items.map(item => ({
+        eventId: item.eventId, fileId: item.fileId, position: item.position, firstObservedAt: item.firstObservedAt,
+      }))).toEqual(expected.map(event => ({
+        eventId: event.eventId, fileId: event.fileId, position: event.position,
+        firstObservedAt: event.firstObservedAt,
+      })));
+      for (const page of pages) {
+        expect(page.fileCount).toBe(2);
+        expect(page.unreadTotal).toBe(11);
+        expect(page.unreadFileCount).toBe(2);
+        expect(page.limit).toBe(3);
+        expect(page.files.map(row => row.id).sort()).toEqual(['paging-alpha', 'paging-beta']);
+        expect(file(page, 'paging-alpha').unreadCount).toBe(6);
+        expect(file(page, 'paging-beta').unreadCount).toBe(5);
+      }
+      const firstCursor = pages[0]?.nextCursor;
+      expect(firstCursor).not.toBeNull();
+      if (!firstCursor) throw new Error('Expected a first-page continuation cursor.');
+      const token = encodeWorkspaceInboxCursor(firstCursor);
+      expect(token).toMatch(/^[A-Za-z0-9_-]+$/u);
+      expect(encodeWorkspaceInboxCursor(firstCursor)).toBe(token);
+      expect(parseWorkspaceInboxCursor(token, workspace)).toEqual(firstCursor);
+      expect(firstCursor).toMatchObject({
+        workspaceId: workspace,
+        firstObservedAt: '2026-12-14T12:00:00.000Z',
+        fileId: 'paging-alpha',
+        position: 5,
+        eventId: 'multi-e09',
+      });
+    });
+
+    it('keeps keyset pages stable under concurrent newer and older arrivals', async () => {
+      const workspace = 'paging-concurrent-workspace';
+      await createWorkspace(workspace, ['paging-alpha', 'paging-beta']);
+      const initial: SeededEvent[] = [
+        { fileId: 'paging-alpha', position: 4, eventId: 'conc-e1', firstObservedAt: '2026-12-16T10:00:00.000Z' },
+        { fileId: 'paging-beta', position: 3, eventId: 'conc-e2', firstObservedAt: '2026-12-15T10:00:00.000Z' },
+        { fileId: 'paging-beta', position: 2, eventId: 'conc-e3', firstObservedAt: '2026-12-14T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 3, eventId: 'conc-e4', firstObservedAt: '2026-12-12T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 2, eventId: 'conc-e5', firstObservedAt: '2026-12-11T10:00:00.000Z' },
+        { fileId: 'paging-beta', position: 1, eventId: 'conc-e6', firstObservedAt: '2026-12-10T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 1, eventId: 'conc-e7', firstObservedAt: '2026-12-09T10:00:00.000Z' },
+      ];
+      await seedEvents(workspace, initial);
+      const actor = { workspaceId: workspace, userId: pageOwnerId };
+      const first = await readWorkspaceInbox(database, actor, { limit: 3 });
+      expect(first.items.map(item => item.eventId)).toEqual(['conc-e1', 'conc-e2', 'conc-e3']);
+      expect(first.truncated).toBe(true);
+      const cursor = first.nextCursor;
+      if (!cursor) throw new Error('Expected a continuation cursor after page one.');
+      expect(cursor).toMatchObject({
+        workspaceId: workspace,
+        firstObservedAt: '2026-12-14T10:00:00.000Z',
+        fileId: 'paging-beta',
+        position: 2,
+        eventId: 'conc-e3',
+      });
+      const token = encodeWorkspaceInboxCursor(cursor);
+
+      const arrivals: SeededEvent[] = [
+        // Newer than the cursor and than the first page: shifts only fresh pages.
+        { fileId: 'paging-beta', position: 4, eventId: 'conc-newer', firstObservedAt: '2026-12-18T10:00:00.000Z' },
+        // Tied at the cursor's firstObservedAt, but position 5 sorts before the cursor (position 2).
+        { fileId: 'paging-alpha', position: 5, eventId: 'conc-before-tie', firstObservedAt: '2026-12-14T10:00:00.000Z' },
+        // Strictly after the cursor tuple and interleaved into later pages.
+        { fileId: 'paging-alpha', position: 6, eventId: 'conc-after-1', firstObservedAt: '2026-12-13T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 7, eventId: 'conc-after-2', firstObservedAt: '2026-12-08T10:00:00.000Z' },
+      ];
+      await seedEvents(workspace, arrivals);
+
+      const continuationItems = [];
+      let next: WorkspaceInboxCursor | null = parseWorkspaceInboxCursor(token, workspace);
+      let pageCount = 0;
+      while (next) {
+        const page = await readWorkspaceInbox(database, actor, { limit: 3, cursor: next });
+        pageCount += 1;
+        expect(page.items.length).toBeLessThanOrEqual(3);
+        expect(page.fileCount).toBe(2);
+        expect(page.unreadTotal).toBe(11);
+        expect(page.unreadFileCount).toBe(2);
+        continuationItems.push(...page.items);
+        if (!page.nextCursor) {
+          expect(page.truncated).toBe(false);
+          next = null;
+        } else {
+          expect(page.truncated).toBe(true);
+          next = parseWorkspaceInboxCursor(encodeWorkspaceInboxCursor(page.nextCursor), workspace);
+        }
+      }
+      expect(pageCount).toBe(2);
+      expect(new Set(continuationItems.map(item => item.eventId)).size).toBe(continuationItems.length);
+      expect(continuationItems.map(item => item.eventId)).toEqual([
+        'conc-after-1', 'conc-e4', 'conc-e5',
+        'conc-e6', 'conc-e7', 'conc-after-2',
+      ]);
+      expect(continuationItems.some(item => item.eventId === 'conc-newer')).toBe(false);
+      expect(continuationItems.some(item => item.eventId === 'conc-before-tie')).toBe(false);
+
+      // A fresh first page sees the newer arrival; the full fresh walk matches the new order.
+      const freshFirst = await readWorkspaceInbox(database, actor, { limit: 3 });
+      expect(freshFirst.items.map(item => item.eventId)).toEqual(['conc-newer', 'conc-e1', 'conc-e2']);
+      expect(freshFirst.unreadTotal).toBe(11);
+      const freshPages = await pageThrough(workspace, pageOwnerId, 3);
+      expect(freshPages.flatMap(page => page.items).map(item => item.eventId))
+        .toEqual(expectedOrder([...initial, ...arrivals]).map(event => event.eventId));
+    });
+
+    it('validates cursors strictly and keeps every page scoped to authorized files', async () => {
+      const workspace = 'paging-tenant-workspace';
+      const otherWorkspace = 'paging-tenant-other';
+      await createWorkspace(workspace, ['paging-alpha', 'paging-beta']);
+      const ownEvents: SeededEvent[] = [
+        { fileId: 'paging-alpha', position: 3, eventId: 'tenant-own-1', firstObservedAt: '2026-12-16T10:00:00.000Z' },
+        { fileId: 'paging-beta', position: 2, eventId: 'tenant-own-2', firstObservedAt: '2026-12-15T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 2, eventId: 'tenant-own-3', firstObservedAt: '2026-12-14T10:00:00.000Z' },
+        { fileId: 'paging-beta', position: 1, eventId: 'tenant-own-4', firstObservedAt: '2026-12-13T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 1, eventId: 'tenant-own-5', firstObservedAt: '2026-12-12T10:00:00.000Z' },
+      ];
+      await seedEvents(workspace, ownEvents);
+      await database.batch([
+        database.prepare('INSERT INTO workspace(id, name) VALUES (?1, ?2)').bind(otherWorkspace, 'Other paging tenant'),
+        database.prepare(`INSERT INTO workspace_member(id, workspace_id, user_id, role_id)
+          VALUES ('paging-tenant-other-owner', ?1, ?2, 'owner')`).bind(otherWorkspace, pageOtherUserId),
+        database.prepare('INSERT INTO policy_file(workspace_id, id, title, created_by) VALUES (?1, ?2, ?3, ?4)')
+          .bind(otherWorkspace, 'paging-alpha', 'Other tenant same file id', pageOtherUserId),
+      ]);
+      const otherEvents: SeededEvent[] = [
+        { fileId: 'paging-alpha', position: 2, eventId: 'tenant-other-1', firstObservedAt: '2026-12-20T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 1, eventId: 'tenant-other-2', firstObservedAt: '2026-12-19T10:00:00.000Z' },
+      ];
+      await seedEvents(otherWorkspace, otherEvents);
+
+      const member = { workspaceId: workspace, userId: pageMemberId };
+      const first = await readWorkspaceInbox(database, member, { limit: 2 });
+      const cursor = first.nextCursor;
+      if (!cursor) throw new Error('Expected a tenant fixture continuation cursor.');
+      const token = encodeWorkspaceInboxCursor(cursor);
+
+      expect(() => parseWorkspaceInboxCursor(token, otherWorkspace)).toThrow(RequestInputError);
+      expectInvalidCursor(() => parseWorkspaceInboxCursor(token, otherWorkspace), token);
+      expectInvalidCursor(() => parseWorkspaceInboxCursor(token, 'another-workspace'), token);
+      expect(parseWorkspaceInboxCursor(token, workspace)).toEqual(cursor);
+
+      const payload = decodeRawCursor(token);
+      expect(payload).toMatchObject({ v: 1, w: workspace });
+      const tamperedPayloads: unknown[] = [
+        { ...payload, v: 2 },
+        { ...payload, w: otherWorkspace },
+        { ...payload, p: 0 },
+        { ...payload, p: -1 },
+        { ...payload, p: 1.5 },
+        { ...payload, p: '2' },
+        { ...payload, p: 9007199254740992 },
+        { ...payload, t: '' },
+        { ...payload, t: 'x'.repeat(65) },
+        { ...payload, t: '2026-12-14T10:00:00.000Z\u0000' },
+        { ...payload, f: '' },
+        { ...payload, f: 'paging-alpha\u001f' },
+        { ...payload, e: '' },
+        { ...payload, e: 'e'.repeat(257) },
+        { ...payload, extra: true },
+        { v: 1, w: workspace, t: payload.t, p: payload.p, f: payload.f },
+      ];
+      for (const tampered of tamperedPayloads) {
+        const tamperedToken = encodeRawCursor(tampered);
+        expectInvalidCursor(() => parseWorkspaceInboxCursor(tamperedToken, workspace), tamperedToken);
+      }
+      const reordered = encodeRawCursor({ e: payload.e, f: payload.f, p: payload.p, t: payload.t, w: payload.w, v: 1 });
+      if (reordered !== token) expectInvalidCursor(() => parseWorkspaceInboxCursor(reordered, workspace), reordered);
+      const malformedTokens = [
+        '',
+        'not-base64!',
+        token + '=',
+        'a'.repeat(2049),
+        encodeRawCursor([]),
+        encodeRawCursor({ v: 1 }),
+        encodeRawCursor(null),
+        Buffer.from('{not json', 'utf8').toString('base64url'),
+      ];
+      for (const malformed of malformedTokens) {
+        expectInvalidCursor(() => parseWorkspaceInboxCursor(malformed, workspace), malformed);
+      }
+      const flippedToken = token.slice(0, -1) + (token.endsWith('A') ? 'B' : 'A');
+      expectInvalidCursor(() => parseWorkspaceInboxCursor(flippedToken, workspace), flippedToken);
+      expectInvalidCursor(() => parseWorkspaceInboxCursor(42 as unknown as string, workspace));
+
+      // A structurally valid cursor bound to another workspace cannot be passed via options either.
+      const otherFirst = await readWorkspaceInbox(database, { workspaceId: otherWorkspace, userId: pageOtherUserId }, { limit: 1 });
+      if (!otherFirst.nextCursor) throw new Error('Expected other tenant continuation cursor.');
+      await expect(readWorkspaceInbox(database, member, { limit: 2, cursor: otherFirst.nextCursor }))
+        .rejects.toMatchObject({ name: 'RequestInputError', status: 400, message: invalidCursorMessage });
+
+      const pages = await pageThrough(workspace, pageMemberId, 2);
+      const allItems = pages.flatMap(page => page.items);
+      expect(allItems.map(item => item.eventId).sort()).toEqual(ownEvents.map(event => event.eventId).sort());
+      expect(allItems.some(item => item.eventId.startsWith('tenant-other-'))).toBe(false);
+      expect(allItems.every(item => item.fileId === 'paging-alpha' || item.fileId === 'paging-beta')).toBe(true);
+      for (const page of pages) {
+        expect(page.fileCount).toBe(2);
+        expect(page.unreadTotal).toBe(5);
+        expect(page.unreadFileCount).toBe(2);
+        expect(page.files.map(row => row.id).sort()).toEqual(['paging-alpha', 'paging-beta']);
+      }
+
+      await expect(readWorkspaceInbox(database, { workspaceId: workspace, userId: pageOutsiderId }, { cursor }))
+        .rejects.toMatchObject({ code: 'not-found' });
+      await expect(readWorkspaceInbox(database, { workspaceId: otherWorkspace, userId: pageOwnerId }, { cursor }))
+        .rejects.toMatchObject({ code: 'not-found' });
+
+      const membershipId = `${workspace}-member`;
+      try {
+        await database.prepare('DELETE FROM workspace_member WHERE id = ?1').bind(membershipId).run();
+        await expect(readWorkspaceInbox(database, member, { cursor }))
+          .rejects.toMatchObject({ code: 'not-found' });
+      } finally {
+        await database.prepare(`INSERT OR IGNORE INTO workspace_member(id, workspace_id, user_id, role_id)
+          VALUES (?1, ?2, ?3, 'member')`).bind(membershipId, workspace, pageMemberId).run();
+      }
+      // Revoking the read capability alone also invalidates continuation.
+      const overrideId = `${workspace}-member-read-denied`;
+      try {
+        await database.prepare(`INSERT INTO workspace_feature_permission
+          (id, workspace_id, role_id, feature_id, allowed)
+          VALUES (?1, ?2, 'member', 'workspace.read', 0)`).bind(overrideId, workspace).run();
+        await expect(readWorkspaceInbox(database, member, { cursor }))
+          .rejects.toMatchObject({ code: 'not-found' });
+      } finally {
+        await database.prepare('DELETE FROM workspace_feature_permission WHERE id = ?1').bind(overrideId).run();
+      }
+      const restored = await readWorkspaceInbox(database, member, { cursor });
+      expect(restored.items.map(item => item.eventId))
+        .toEqual(['tenant-own-3', 'tenant-own-4', 'tenant-own-5']);
+    });
+
+    it('attaches workflow state on later pages and preserves missing-table fallback', async () => {
+      const workspace = 'paging-workflow-workspace';
+      await createWorkspace(workspace, ['paging-alpha', 'paging-beta']);
+      const events: SeededEvent[] = [
+        { fileId: 'paging-alpha', position: 3, eventId: 'workflow-e1', firstObservedAt: '2026-12-16T10:00:00.000Z' },
+        { fileId: 'paging-beta', position: 2, eventId: 'workflow-e2', firstObservedAt: '2026-12-15T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 2, eventId: 'workflow-e3', firstObservedAt: '2026-12-14T10:00:00.000Z' },
+        { fileId: 'paging-beta', position: 1, eventId: 'workflow-e4', firstObservedAt: '2026-12-13T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 1, eventId: 'workflow-e5', firstObservedAt: '2026-12-12T10:00:00.000Z' },
+      ];
+      await seedEvents(workspace, events);
+      const actor = { workspaceId: workspace, userId: pageOwnerId };
+      const page1Before = await readWorkspaceInbox(database, actor, { limit: 2 });
+      expect(page1Before.items.map(item => item.eventId)).toEqual(['workflow-e1', 'workflow-e2']);
+      const page1Cursor = page1Before.nextCursor;
+      if (!page1Cursor) throw new Error('Expected workflow fixture continuation cursor.');
+      const cursor = parseWorkspaceInboxCursor(encodeWorkspaceInboxCursor(page1Cursor), workspace);
+      const page2Before = await readWorkspaceInbox(database, actor, { limit: 2, cursor });
+      const target = page2Before.items[0];
+      if (!target) throw new Error('Expected a target event on page two.');
+      expect(target.eventId).toBe('workflow-e3');
+      expect(target.workflow).toMatchObject({ status: 'open', assignee: null, dueDate: null, history: [] });
+
+      await assignPolicyEvent(database, { ...actor, fileId: target.fileId }, {
+        eventId: target.eventId, position: target.position, assigneeUserId: pageMemberId, dueDate: '2026-12-31',
+      });
+      const page1Assigned = await readWorkspaceInbox(database, actor, { limit: 2 });
+      expect(page1Assigned.items).toEqual(page1Before.items);
+      const page2Assigned = await readWorkspaceInbox(database, actor, { limit: 2, cursor });
+      expect(page2Assigned.items.find(item => item.eventId === target.eventId)?.workflow).toMatchObject({
+        eventId: target.eventId,
+        position: target.position,
+        status: 'open',
+        assignee: { userId: pageMemberId, name: 'Paging member', eligible: true },
+        dueDate: '2026-12-31',
+        resolved: null,
+      });
+
+      await resolvePolicyEvent(database, { ...actor, fileId: target.fileId }, {
+        eventId: target.eventId, position: target.position, outcome: 'Reviewed on page two',
+      });
+      const page1Resolved = await readWorkspaceInbox(database, actor, { limit: 2 });
+      expect(page1Resolved.items).toEqual(page1Before.items);
+      const page2Resolved = await readWorkspaceInbox(database, actor, { limit: 2, cursor });
+      expect(page2Resolved.items.find(item => item.eventId === target.eventId)?.workflow).toMatchObject({
+        status: 'resolved',
+        assignee: { userId: pageMemberId, name: 'Paging member', eligible: true },
+        resolved: { outcome: 'Reviewed on page two', actor: { userId: pageOwnerId } },
+      });
+      expect(page2Resolved.items.find(item => item.eventId !== target.eventId)?.workflow).toMatchObject({
+        status: 'open', assignee: null, history: [],
+      });
+
+      const missing = new Proxy(database, {
+        get(target, property, receiver) {
+          if (property === 'prepare') return (sql: string) => {
+            if (sql.includes('FROM policy_file_event_workflow')) {
+              throw new Error('D1_ERROR: no such table: policy_file_event_workflow: SQLITE_ERROR');
+            }
+            return target.prepare(sql);
+          };
+          const value: unknown = Reflect.get(target, property, receiver);
+          return typeof value === 'function' ? value.bind(target) : value;
+        },
+      }) as D1Database;
+      const fallback = await readWorkspaceInbox(missing, actor, { limit: 2, cursor });
+      expect(fallback.assignmentsAvailable).toBe(false);
+      expect(fallback.workflowAvailable).toBe(false);
+      expect(fallback.items.every(item => item.workflow === null)).toBe(true);
+      expect(fallback.unreadTotal).toBe(5);
+      expect(fallback.unreadFileCount).toBe(2);
+      expect(fallback.nextCursor).toEqual(page2Resolved.nextCursor);
+      expect(fallback.items.map(item => ({ eventId: item.eventId, position: item.position, readState: item.readState })))
+        .toEqual(page2Resolved.items.map(item => ({ eventId: item.eventId, position: item.position, readState: item.readState })));
+    });
+
+    it('pages read-only and keeps personal unread totals truthful after marking read', async () => {
+      const workspace = 'paging-read-workspace';
+      await createWorkspace(workspace, ['paging-alpha', 'paging-beta']);
+      const events: SeededEvent[] = [
+        { fileId: 'paging-alpha', position: 4, eventId: 'read-a4', firstObservedAt: '2026-12-16T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 3, eventId: 'read-a3', firstObservedAt: '2026-12-15T10:00:00.000Z' },
+        { fileId: 'paging-beta', position: 2, eventId: 'read-b2', firstObservedAt: '2026-12-14T10:00:00.000Z' },
+        { fileId: 'paging-beta', position: 1, eventId: 'read-b1', firstObservedAt: '2026-12-11T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 2, eventId: 'read-a2', firstObservedAt: '2026-12-10T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 1, eventId: 'read-a1', firstObservedAt: '2026-12-09T10:00:00.000Z' },
+      ];
+      await seedEvents(workspace, events);
+      const owner = { workspaceId: workspace, userId: pageOwnerId };
+      const member = { workspaceId: workspace, userId: pageMemberId };
+      const tableRows = async () => {
+        const receipts = await database.prepare(`SELECT * FROM policy_file_event_read_receipt
+          WHERE workspace_id = ?1 ORDER BY user_id, file_id, position`).bind(workspace).all();
+        const workflow = await database.prepare(`SELECT * FROM policy_file_event_workflow
+          WHERE workspace_id = ?1 ORDER BY sequence`).bind(workspace).all();
+        return { receipts: receipts.results, workflow: workflow.results };
+      };
+      const before = await tableRows();
+      const pages = await pageThrough(workspace, pageOwnerId, 2);
+      expect(pages.flatMap(page => page.items).map(item => item.eventId))
+        .toEqual(['read-a4', 'read-a3', 'read-b2', 'read-b1', 'read-a2', 'read-a1']);
+      expect(await tableRows()).toEqual(before);
+
+      const page1Cursor = pages[0]?.nextCursor;
+      if (!page1Cursor) throw new Error('Expected read fixture first-page cursor.');
+      const snapshot = await store.listPage({ workspaceId: workspace, fileId: 'paging-alpha', userId: pageOwnerId, limit: 50 });
+      const marked = await store.markRead({ userId: pageOwnerId, snapshot: snapshot.snapshot, positions: [4, 3] });
+      expect(marked.insertedCount).toBe(2);
+      const afterMark = await tableRows();
+      expect(afterMark.workflow).toEqual(before.workflow);
+      expect(afterMark.receipts).toHaveLength(2);
+
+      const ownerFirst = await readWorkspaceInbox(database, owner, { limit: 2 });
+      // Marking position 4 moves the member's high-water for alpha to 4, so alpha's lower positions are read too.
+      expect(ownerFirst.unreadTotal).toBe(2);
+      expect(ownerFirst.unreadFileCount).toBe(1);
+      expect(file(ownerFirst, 'paging-alpha').unreadCount).toBe(0);
+      expect(file(ownerFirst, 'paging-beta').unreadCount).toBe(2);
+      expect(ownerFirst.items.map(item => item.eventId)).toEqual(['read-b2', 'read-b1']);
+      expect(ownerFirst.truncated).toBe(false);
+      expect(ownerFirst.nextCursor).toBeNull();
+
+      // Continuing from the old page-one cursor after marking its rows read skips nothing after the cursor.
+      const continuationItems = [];
+      let cursor: WorkspaceInboxCursor | null = parseWorkspaceInboxCursor(
+        encodeWorkspaceInboxCursor(page1Cursor), workspace);
+      while (cursor) {
+        const page = await readWorkspaceInbox(database, owner, { limit: 2, cursor });
+        continuationItems.push(...page.items.map(item => item.eventId));
+        cursor = page.nextCursor
+          ? parseWorkspaceInboxCursor(encodeWorkspaceInboxCursor(page.nextCursor), workspace)
+          : null;
+      }
+      expect(continuationItems).toEqual(['read-b2', 'read-b1']);
+
+      const memberPages = await pageThrough(workspace, pageMemberId, 2);
+      const memberItems = memberPages.flatMap(page => page.items);
+      expect(memberItems.map(item => item.eventId))
+        .toEqual(['read-a4', 'read-a3', 'read-b2', 'read-b1', 'read-a2', 'read-a1']);
+      for (const page of memberPages) {
+        expect(page.unreadTotal).toBe(6);
+        expect(page.unreadFileCount).toBe(2);
+        expect(file(page, 'paging-alpha').unreadCount).toBe(4);
+        expect(file(page, 'paging-beta').unreadCount).toBe(2);
+      }
+      expect(await tableRows()).toEqual(afterMark);
+    });
+
+    it('keeps digest preview identical with and without a cursor on the home fixtures', async () => {
+      const actor = { workspaceId, userId: ownerId };
+      const receiptRows = () => database.prepare(`SELECT * FROM policy_file_event_read_receipt
+        ORDER BY workspace_id, file_id, user_id, position`).all();
+      const receiptsBefore = await receiptRows();
+      const first = await readWorkspaceInbox(database, actor, { includeDigestPreview: true, limit: 2 });
+      expect(first.truncated).toBe(true);
+      if (!first.nextCursor) throw new Error('Expected main fixture cursor for digest preview comparison.');
+      const cursor = parseWorkspaceInboxCursor(encodeWorkspaceInboxCursor(first.nextCursor), workspaceId);
+      const withCursor = await readWorkspaceInbox(database, actor, {
+        includeDigestPreview: true, limit: 2, cursor,
+      });
+      expect(withCursor.digestPreview).toEqual(first.digestPreview);
+      expect(withCursor.digestPreview).toMatchObject({ state: 'ready', limit: 2 });
+      expect(withCursor.items.map(item => item.eventId))
+        .not.toEqual(first.items.map(item => item.eventId));
+      expect(withCursor.unreadTotal).toBe(first.unreadTotal);
+      expect(withCursor.unreadFileCount).toBe(first.unreadFileCount);
+      expect(withCursor.files).toEqual(first.files);
+      expect((await receiptRows()).results).toEqual(receiptsBefore.results);
+    });
+
+    it('bounds D1 bind parameters and clamps page size on cursor pages', async () => {
+      const workspace = 'paging-bind-workspace';
+      await createWorkspace(workspace, ['paging-alpha', 'paging-beta']);
+      const events: SeededEvent[] = [
+        { fileId: 'paging-alpha', position: 2, eventId: 'bind-e4', firstObservedAt: '2026-12-16T10:00:00.000Z' },
+        { fileId: 'paging-beta', position: 2, eventId: 'bind-e3', firstObservedAt: '2026-12-15T10:00:00.000Z' },
+        { fileId: 'paging-alpha', position: 1, eventId: 'bind-e2', firstObservedAt: '2026-12-14T10:00:00.000Z' },
+        { fileId: 'paging-beta', position: 1, eventId: 'bind-e1', firstObservedAt: '2026-12-13T10:00:00.000Z' },
+      ];
+      await seedEvents(workspace, events);
+      const actor = { workspaceId: workspace, userId: pageOwnerId };
+      const first = await readWorkspaceInbox(database, actor, { limit: 2 });
+      if (!first.nextCursor) throw new Error('Expected bind fixture continuation cursor.');
+      const cursor = parseWorkspaceInboxCursor(encodeWorkspaceInboxCursor(first.nextCursor), workspace);
+
+      const records: Array<{ sql: string; bindCount: number; placeholderMax: number }> = [];
+      const counted = trackingDatabase(records);
+      const clamped = await readWorkspaceInbox(counted, actor, { limit: 100, cursor });
+      expect(clamped.limit).toBe(50);
+      expect(clamped.items.length).toBeLessThanOrEqual(50);
+      const itemQueries = records.filter(record => record.sql.includes('ORDER BY firstObservedAt DESC'));
+      expect(itemQueries).toHaveLength(1);
+      expect(itemQueries[0]).toMatchObject({ bindCount: 7, placeholderMax: 7 });
+      expect(itemQueries[0]?.sql).toContain('event.first_observed_at < ?4');
+      expect(records.every(record => record.bindCount <= 16 && record.placeholderMax <= 16)).toBe(true);
+
+      records.length = 0;
+      const fresh = await readWorkspaceInbox(counted, actor, { limit: 100 });
+      expect(fresh.limit).toBe(50);
+      const freshItemQueries = records.filter(record => record.sql.includes('ORDER BY firstObservedAt DESC'));
+      expect(freshItemQueries).toHaveLength(1);
+      expect(freshItemQueries[0]).toMatchObject({ bindCount: 3, placeholderMax: 3 });
+      expect(freshItemQueries[0]?.sql).not.toContain('event.first_observed_at < ?4');
+      expect(records.every(record => record.bindCount <= 16 && record.placeholderMax <= 16)).toBe(true);
+    }, 30_000);
   });
 });

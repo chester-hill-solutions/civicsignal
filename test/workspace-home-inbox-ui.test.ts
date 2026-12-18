@@ -21,18 +21,21 @@ function copyKeys(block: string) {
 }
 
 describe('M17 workspace inbox home UI contract', () => {
-  it('puts unread items first and keeps complete unread totals visible beside bounded rows', () => {
+  it('puts unread items first and keeps complete unread totals visible beside paged rows', () => {
     expect(homeSource.indexOf('<UnreadInbox')).toBeLessThan(homeSource.indexOf('<CoverageGaps'));
     expect(homeSource.indexOf('<CoverageGaps')).toBeLessThan(homeSource.indexOf('<div className="workspace-home-layout">'));
     expect(homeSource).toContain('t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)');
-    expect(homeSource).toContain('t.previewBound(inbox.items.length, inbox.limit, inbox.unreadTotal)');
+    expect(homeSource).toContain('t.pageSummary(inbox.items.length, inbox.unreadTotal)');
+    expect(homeSource).toContain('t.pageSummaryLater(inbox.items.length, inbox.unreadTotal)');
     expect(homeSource).toContain('inbox.filesTruncated &&');
-    expect(homeSource).toContain('previewOnlyFileIds.map');
+    expect(homeSource).toContain('[...groups.entries()].map');
+    expect(homeSource).toContain('t.filesNotOnPage(unreadFilesNotOnPage)');
     expect(homeSource).toContain('t.fileCountUnavailable');
-    expect(homeSource).toContain('t.fileOutsidePreview');
+    expect(homeSource).not.toContain('t.fileOutsidePreview');
+    expect(homeSource).not.toContain('t.previewBound');
   });
 
-  it('keeps EN and FR inbox, coverage, empty, and bounded-preview copy in parity', () => {
+  it('keeps EN and FR inbox, coverage, empty, and paging copy in parity', () => {
     expect(workspaceDestinationLabels.en.overview).toBe('Inbox');
     expect(workspaceDestinationLabels.fr.overview).toBe('Boîte de réception');
     expect(homeSource).toContain("title: 'Inbox'");
@@ -46,6 +49,10 @@ describe('M17 workspace inbox home UI contract', () => {
     expect(homeSource).toContain('filesPreviewBound:');
     expect(homeSource).toContain('coveragePreviewBound:');
     expect(homeSource).toContain('inbox.coverageTruncated');
+    for (const key of ['pageSummary', 'pageSummaryLater', 'paginationLabel', 'nextPage', 'newestUnread',
+      'cursorEmpty', 'invalidCursor', 'pageLoaded', 'filesNotOnPage']) {
+      expect(homeSource.match(new RegExp('\\b' + key + ':', 'g'))?.length, key).toBeGreaterThanOrEqual(2);
+    }
     expect(homeSource).toContain('useAppLanguage()');
     expect(homeSource).toContain('copy[language]');
     const en = homeSource.match(/  en: \{([\s\S]*?)\n  \},\n  fr: \{/u)?.[1];
@@ -155,13 +162,14 @@ describe('M17 workspace inbox home UI contract', () => {
     expect(homeSource).toContain('aria-labelledby="home-policy-files"');
     expect(homeSource).toContain('aria-labelledby="home-briefings"');
     expect(homeSource).toContain('aria-labelledby="home-updated"');
-    expect(homeSource).toContain("link={{ label: t.showAll, target: localeHref(workspaceFilesHref(workspaceId), language) }}");
+    expect(homeSource).toContain("<Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{t.showAll}</Link>");
     expect(homeSource).toContain('t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)');
     expect(homeSource).toContain('t.coverageSummary(gapCount, notCheckedCount, notMonitoredCount, unknownCount)');
     expect(homeSource).toContain('t.watchSummary(watchCount, flagCount, gazetteAvailable)');
     expect(homeSource).toContain('inbox.filesTruncated');
     expect(homeSource).toContain('inbox.coverageTruncated');
-    expect(homeSource).toContain('t.previewBound');
+    expect(homeSource).toContain('t.pageSummary');
+    expect(homeSource).toContain('t.pageSummaryLater');
     expect(homeSource).toContain('t.coveragePreviewBound');
   });
 

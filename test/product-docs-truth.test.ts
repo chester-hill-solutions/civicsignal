@@ -149,6 +149,44 @@ function expectProcurementAndClipFacts(language: 'en' | 'fr', text: string) {
   expect(text).toMatch(language === 'en' ? /no rights or excerpt expansion/i : /sans étendre les droits ni les extraits/i);
 }
 
+function expectM05InboxFacts(language: 'en' | 'fr', text: string) {
+  expect(text).toMatch(language === 'en' ? /M05 Stage 1/i : /M05 phase 1/i);
+  expect(text).toMatch(language === 'en'
+    ? /durable, cursor-paged cross-file Inbox/i
+    : /boîte de réception inter-dossiers durable et paginée par curseur/i);
+  expect(text).toContain('policy_file_event');
+  expect(text).toContain('policy_file_event_read_receipt');
+  expect(text).toMatch(language === 'en'
+    ? /no migration, backfill or persisted snapshot/i
+    : /sans migration, rattrapage ni instantané persisté/i);
+  expect(text).toMatch(language === 'en' ? /default page size 20 \(max 50\)/i : /par défaut 20 \(max 50\)/i);
+  expect(text).toMatch(language === 'en'
+    ? /newest-first keyset cursor bound to the workspace/i
+    : /curseur keyset du plus récent au plus ancien lié à l’espace de travail/i);
+  expect(text).toMatch(language === 'en' ? /URL-backed page state/i : /état de page porté par l’URL/i);
+  expect(text).toMatch(language === 'en'
+    ? /exact unread totals and per-file counts across pages/i
+    : /totaux exacts des éléments non lus et par dossier sur toutes les pages/i);
+  expect(text).toMatch(language === 'en'
+    ? /Paging writes no read receipts and marks nothing read/i
+    : /n’écrit aucun accusé de lecture et ne marque rien comme lu/i);
+  expect(text).toMatch(language === 'en'
+    ? /personal unread remains separate from shared assignment, backup, due and resolve workflow \(migration 0028\)/i
+    : /l’état non lu personnel reste distinct du flux de travail partagé d’attribution, de suppléant, d’échéance et de résolution \(migration 0028\)/i);
+  expect(text).toMatch(language === 'en' ? /no shared Reviewed baseline/i : /aucune référence partagée « Examiné »/i);
+  expect(text).toMatch(language === 'en' ? /M05 remains partial/i : /M05 reste partielle/i);
+  expect(text).toMatch(language === 'en'
+    ? /durable source cursors and complete monitoring\/replay guarantees for the cross-file Feed are not built \(the Feed stays a bounded live preview\)/i
+    : /curseurs sources durables et les garanties complètes de surveillance et de rejeu du flux inter-dossiers ne sont pas construits \(le flux inter-dossiers reste un aperçu en direct borné\)/i);
+  expect(text).toMatch(language === 'en'
+    ? /review snapshot-position semantics beyond the personal visit baseline and explicit filtered\/selected-set truth are not built/i
+    : /position d’instantané de révision au-delà de la référence personnelle de visite et la vérité explicite sur les ensembles filtrés\/sélectionnés ne sont pas construites/i);
+  expect(text).toMatch(language === 'en' ? /257 revisions, interrupt page 3, replay twice, older insert and correction/i : /257 révisions, interruption page 3, rejeu deux fois, insertion plus ancienne et correction/i);
+  expect(text).toMatch(language === 'en'
+    ? /unified evidence list and full revision comparison remain outstanding/i
+    : /liste de preuves unifiée et la comparaison complète des révisions restent à faire/i);
+}
+
 function expectWorkflowAndBoundaryFacts(language: 'en' | 'fr', text: string) {
   expect(text).toContain('0028_policy_file_event_workflow.sql');
   expect(text).toContain('0029_policy_file_consultation_evidence.sql');
@@ -201,6 +239,7 @@ describe('product docs truth', () => {
     expectS9CoverageFacts(language, text);
     expectProcurementAndClipFacts(language, text);
     expectWorkflowAndBoundaryFacts(language, text);
+    expectM05InboxFacts(language, text);
     expectDeferredCoverageBoundaries(language, text);
   });
 
@@ -268,8 +307,13 @@ describe('product docs truth', () => {
     expect(journeys).toMatch(/autosaves drafts with explicit Save and review\/Confirm/i);
     expect(journeys).toMatch(/explains matches, supports proof-gated actions and in-place reader/i);
     expect(journeys).toMatch(/Personal unread\/review remains independent/i);
-    expect(journeys).toMatch(/personal unread preview and coverage gaps/i);
-    expect(journeys).toMatch(/bounded[^.\n]*M05 durable paging not built/i);
+    expect(journeys).toMatch(/durable cursor-paged cross-file personal unread Inbox/i);
+    expect(journeys).toMatch(/M05 Stage 1/i);
+    expect(journeys).toMatch(/paging writes no read receipts and marks nothing read/i);
+    expect(journeys).toMatch(/M05 remains partial/i);
+    expect(journeys).toMatch(/Feed durable source cursors|durable source cursors/i);
+    expect(journeys).toMatch(/review snapshot position beyond the personal visit baseline/i);
+    expect(journeys).toMatch(/filtered\/selected-set truth/i);
     expect(journeys).toMatch(/12 policy files, 60 rows and 20 rows per file/i);
     expect(journeys).toMatch(/proof-backed rows offer Save to file \/ Add to brief/i);
     expect(journeys).toMatch(/non-proof rows remain read-only/i);
@@ -378,6 +422,48 @@ describe('product docs truth', () => {
     expect(experience).not.toMatch(/assignment and resolution do not/i);
     expect(experience).not.toMatch(/The current create\/edit paths, source-to-evidence capture, brief sharing, workspace home, and role editor do not yet provide/i);
     expect(experience).not.toMatch(/All inbox-wide, unified evidence, paged history, comparison, assignment, brief snapshot, customizable RBAC, digest, and notification behavior is a \*\*target\*\*, not implemented behavior/i);
+    expect(experience).toMatch(/durable, cursor-paged cross-file personal unread Inbox/i);
+    expect(experience).toMatch(/M05 is \*\*partial \/ Stage 1 only\*\*/i);
+    expect(experience).toMatch(/the Feed stays a bounded live preview/i);
+    expect(experience).toMatch(/review snapshot-position semantics/i);
+    expect(experience).toMatch(/full M05 replay acceptance scenario/i);
+    expect(experience).not.toMatch(/Still \*\*target, not implemented\*\*: durable inbox paging/i);
     expect(experience).toMatch(/procurement V5\.3\/FIN-15\/FIN-16 rules are unchanged/i);
+  });
+
+  it('keeps M05 Stage 1 Inbox paging truthful and retires stale preview-paging wording', () => {
+    for (const language of ['en', 'fr'] as const) {
+      expectM05InboxFacts(language, surfaceText(productSurface[language]));
+    }
+    const docsCorpus = [journeys, friction, experience, contentSource, docsSource].join('\n');
+    // Retired "bounded Inbox unread preview / paging not built" wording must not return.
+    expect(docsCorpus).not.toMatch(/until durable inbox paging lands \(M05\)/i);
+    expect(docsCorpus).not.toMatch(/M05 durable paging not built/i);
+    expect(docsCorpus).not.toMatch(/durable inbox paging \(M05\) is built/i);
+    expect(docsCorpus).not.toMatch(/boîte de réception[^.\n]*reste limité tant que la pagination durable \(M05\)/i);
+    expect(docsCorpus).not.toMatch(/preview remains bounded/i);
+    // Never claim M05 is complete; remaining gaps stay explicit.
+    expect(docsCorpus).not.toMatch(/\bM05(?:\s+(?:is|now|has))?\s+(?:fully\s+)?complete(?:d)?\b/i);
+    expect(docsCorpus).not.toMatch(/\bM05 complete\b/i);
+    for (const text of [journeys, friction, experience, contentSource]) {
+      expect(text).toMatch(/M05/);
+      expect(text).toMatch(/durable[^.\n]*(?:cursor-paged|paginée par curseur)[^.\n]*(?:Inbox|boîte de réception)/i);
+      expect(text).toMatch(/M05 (?:Stage 1|phase 1)|M05 (?:remains partial|reste partielle)|M05 is \*\*partial/i);
+      expect(text).toMatch(/Feed[^.\n]*(?:bounded live preview|aperçu en direct borné)|(?:bounded live preview|aperçu en direct borné)[^.\n]*Feed/i);
+    }
+    for (const text of [journeys, friction, experience]) {
+      expect(text).toMatch(/M05 remains partial|M05 is \*\*partial \/ Stage 1 only\*\*|M05 reste partielle/i);
+      expect(text).toMatch(/review snapshot[- ]position/i);
+      expect(text).toMatch(/filtered\/selected-set|ensembles filtrés\/sélectionnés/i);
+      expect(text).toMatch(/unified evidence list|liste de preuves unifiée/i);
+      expect(text).toMatch(/full revision comparison|comparaison complète des révisions|full revision comparison\/timeline/i);
+    }
+    // /docs and shared docs content must not imply the Inbox preview is still bounded.
+    expect(docsSource).not.toMatch(/preview remains bounded/i);
+    expect(contentSource).not.toMatch(/preview remains bounded/i);
+    expect(surfaceText(productSurface.en)).not.toMatch(/preview remains bounded/i);
+    expect(surfaceText(productSurface.fr)).not.toMatch(/aperçu[^.\n]*reste limité/i);
+    // No hosted deployment claim attached to this Stage 1 slice.
+    expect(docsCorpus).not.toMatch(/M05[^.\n]*deployed/i);
   });
 });

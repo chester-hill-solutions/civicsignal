@@ -289,6 +289,35 @@
   letter-spacing: -.01em;
 }
 
+/* Unread inbox heading stays focusable so a page change moves reading position. */
+.workspace-home-inbox-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .15rem .75rem;
+  min-block-size: 2.75rem;
+}
+
+.workspace-home-inbox-section-head h2 { margin: 0; }
+
+.workspace-home-inbox-section-head > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.workspace-home-inbox-heading:focus,
+.workspace-home-inbox-heading:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
 .workspace-home-review { margin: 0; }
 
 .workspace-home-review button {
@@ -317,11 +346,64 @@
 }
 
 .workspace-home-inbox a:focus-visible,
+.workspace-home-inbox-pager a:focus-visible,
+.workspace-home-inbox-alert a:focus-visible,
 .workspace-home-review button:focus-visible,
 .workspace-home-panel-error a:focus-visible,
 .workspace-home-brief-drafts a:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+.workspace-home-inbox-alert {
+  display: grid;
+  gap: .2rem;
+  justify-items: start;
+  padding: .55rem .7rem;
+  border: 1px solid color-mix(in oklab, var(--ui-destructive-text) 35%, var(--border));
+  border-radius: .4rem;
+  background: color-mix(in oklab, var(--ui-destructive-text) 5%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.workspace-home-inbox-alert p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.workspace-home-inbox-alert a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  color: var(--primary);
+}
+
+.workspace-home-inbox-page-summary {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.workspace-home-inbox-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .75rem;
+  min-inline-size: 0;
+}
+
+.workspace-home-inbox-pager a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  max-inline-size: 100%;
+  padding-inline: .5rem;
+  overflow-wrap: anywhere;
+  font-weight: 600;
 }
 
 .workspace-home-inbox-new,
@@ -513,6 +595,9 @@
 @media (width <= 22rem) {
   .workspace-home-inbox { padding-inline: .75rem; }
   .workspace-home-inbox-head { align-items: start; }
+  .workspace-home-inbox-pager { align-items: stretch; }
+  .workspace-home-inbox-pager a { flex: 1 1 100%; }
+  .workspace-home-inbox-alert a { inline-size: 100%; }
   .workspace-home-review,
   .workspace-home-review button { inline-size: 100%; }
   .workspace-home-inbox .policy-workflow,
