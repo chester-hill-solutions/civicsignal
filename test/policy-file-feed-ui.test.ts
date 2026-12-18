@@ -576,16 +576,19 @@ describe('Policy file feed visual hierarchy contracts', () => {
     expect(filters).toContain('min-block-size: 44px');
   });
 
-  it('renders coverage inside the Filters panel instead of its own disclosure', () => {
+  it('shows the coverage matrix in a visible coverage area instead of hiding it in the Filters disclosure', () => {
     const panelStart = feedSource.indexOf('className="feed-filters-panel"');
     expect(panelStart).toBeGreaterThan(-1);
     const panel = feedSource.slice(panelStart, feedSource.indexOf('</details>', panelStart));
-    expect(panel).toContain('className="feed-coverage"');
-    expect(panel).toContain('className="feed-coverage-summary"');
-    expect(panel).toContain('<ul aria-label={t.coverageList}>');
+    expect(panel).not.toContain('className="feed-coverage"');
+    expect(feedSource).toContain('className="feed-coverage"');
+    expect(feedSource).toContain('className="feed-coverage-summary"');
+    expect(feedSource).toContain('<CoverageMatrix coverage={feed.coverage} language={language} />');
     expect(feedSource).not.toContain('<details className="feed-coverage"');
+    expect(feedSource).not.toContain('item.note');
     expect(css).not.toContain('.feed-coverage > summary');
-    expect(cssRule(css, '.feed-coverage ul')).toContain('minmax(min(12rem, 100%), 1fr)');
+    expect(cssRule(css, '.coverage-matrix-wrap')).toContain('overflow-x: auto');
+    expect(css).toMatch(/\.coverage-matrix\s*\{[^}]*table-layout: fixed/u);
   });
 
   it('hides the skip link by clipping and fully restores it on focus', () => {

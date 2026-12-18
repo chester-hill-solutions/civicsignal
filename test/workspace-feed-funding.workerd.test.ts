@@ -94,7 +94,12 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace funding
     expect(body.coverage.find(item => item.source === 'funding')).toMatchObject({
       state: 'partial',
       note: expect.stringContaining('NSERC: retained catalogue observed 2026-12-17'),
+      languages: {
+        en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-12-17' },
+        fr: { state: 'not-configured', reason: 'missing-language-terms' },
+      },
     });
+    expect(body.coverage.every(item => item.languages?.en !== undefined && item.languages?.fr !== undefined)).toBe(true);
     expect(body.coverage.find(item => item.source === 'funding')?.note)
       .toContain('ESDC: retained catalogue observed 2026-12-16');
   });

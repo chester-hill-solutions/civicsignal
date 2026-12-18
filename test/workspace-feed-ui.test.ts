@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { CONSULTATION_ATTRIBUTIONS, CONSULTATION_DATASET_URL } from '../src/corpora/consultations';
 import type { WorkspaceFeedFile, WorkspaceFeedResult, WorkspaceFeedRow } from '../src/web/workspace-feed';
 import { workspaceDestinationLabels, workspaceFeedHref } from '../services/home/app/workspace-copy';
-import { workspaceFeedCopy, workspaceFeedDeadline, workspaceFeedFileStateKey, workspaceFeedSourceCoverageState, workspaceFeedWhyReasons, workspaceFeedWhyText } from '../services/home/app/workspace-feed-copy';
+import { workspaceFeedCopy, workspaceFeedDeadline, workspaceFeedFileStateKey, workspaceFeedWhyReasons, workspaceFeedWhyText } from '../services/home/app/workspace-feed-copy';
 // @ts-expect-error Vitest transforms TSX; tooling's tsconfig leaves JSX disabled.
 import { WorkspaceFeedView } from '../services/home/app/workspace-feed-page';
 
@@ -97,6 +97,7 @@ describe('workspace feed UI rendering', () => {
   it.each([
     { language: 'en', title: 'Feed', texts: ['Bounded live preview', 'Coverage and availability', 'Partial check — no all-clear',
       'Not covered', 'Unavailable', 'French not monitored', 'Monitored languages: English',
+      'Source and language coverage: Clean electricity', 'Source and language coverage',
       'This file’s feed could not be loaded', 'Source language: ', 'French', 'Source-reported date',
       'Deadline', 'Official source', 'No official source link provided', 'Tracked', 'Clear filters',
       'Showing 2 of 3 readable policy files', 'Showing the newest 2 of 3 records', 'this is not an all-clear',
@@ -104,6 +105,7 @@ describe('workspace feed UI rendering', () => {
       'All flags', 'Saved / tracked', 'From date', 'To date'] },
     { language: 'fr', title: 'Fil', texts: ['Aperçu en direct limité', 'Couverture et disponibilité', 'Vérification partielle',
       'Non connecté', 'Indisponible', 'Le français n’est pas surveillé', 'Langues surveillées : Anglais',
+      'Couverture par source et langue : Clean electricity',
       'Le fil de ce dossier n’a pas pu être chargé', 'Langue de la source', 'Français', 'Date déclarée par la source',
       'Échéance', 'Source officielle', 'Aucun lien vers la source officielle fourni', 'Suivi', 'Effacer les filtres',
       'Affichage de 2 des 3 dossiers consultables', 'Affichage des 2 documents les plus récents sur 3',
@@ -189,18 +191,41 @@ describe('workspace feed UI rendering', () => {
 
   it('offers only connected source families as selectable filters while keeping coverage visible', () => {
     const english = render(createElement(WorkspaceFeedView, { workspaceId, data, language: 'en' }));
-    expect(english).toContain('<optgroup label="Not connected sources">');
+    expect(english).toContain('<optgroup label="Not connected or mixed sources">');
     expect(english).toMatch(/<option[^>]*value="gazette"[^>]*>Gazette<\/option>/u);
     expect(english).toMatch(/<option[^>]*value="note"[^>]*>Notes<\/option>/u);
     expect(english).toMatch(/<option[^>]*value="publication"[^>]*disabled=""[^>]*>Publications · Not covered<\/option>/u);
     expect(english).toMatch(/<option[^>]*value="written-question"[^>]*disabled=""[^>]*>Written questions · Not covered<\/option>/u);
     expect(english).toContain('Coverage and availability');
-    expect(english).toContain('Saved Gazette references only.');
+    expect(english).not.toContain('Saved Gazette references only.');
     expect(english).toContain('Not covered');
+    expect(english).toContain('<table class="coverage-matrix">');
+    expect(english).toContain('Producer did not report this language');
     const french = render(createElement(WorkspaceFeedView, { workspaceId, data, language: 'fr' }));
-    expect(french).toContain('<optgroup label="Sources non connectées">');
+    expect(french).toContain('<optgroup label="Sources non connectées ou mixtes">');
     expect(french).toMatch(/<option[^>]*value="publication"[^>]*disabled=""[^>]*>Publications · Non connecté<\/option>/u);
     expect(french).toContain('Couverture et disponibilité');
+    expect(french).toContain('<caption>Couverture par source et langue : Clean electricity</caption>');
+  });
+
+  it('renders unavailable file matrices as explicit unavailable cells and includes them in summary totals', () => {
+    const english = render(createElement(WorkspaceFeedView, { workspaceId, data, language: 'en' }));
+    expect(english).toContain('2 files in this preview · 0 of 44 source-language cells checked · 0 partial · 44 other, unavailable or not checked · 1 file unavailable');
+    const betaStart = english.indexOf('<caption>Source and language coverage: Housing</caption>');
+    expect(betaStart).toBeGreaterThan(-1);
+    const betaTable = english.slice(betaStart, english.indexOf('</table>', betaStart));
+    expect(betaTable.match(/data-state="unavailable" data-tone="blocked"/gu)).toHaveLength(22);
+    expect(betaTable.match(/Storage unavailable/gu)).toHaveLength(22);
+    expect(betaTable).not.toContain('Producer did not report this language');
+    expect(betaTable).not.toContain('Not connected');
+
+    const french = render(createElement(WorkspaceFeedView, { workspaceId, data, language: 'fr' }));
+    expect(french).toContain('2 dossiers dans cet aperçu · 0 sur 44 cellules source-langue vérifiées · 0 partielles · 44 autres, indisponibles ou non vérifiées · 1 dossier indisponible');
+    const frStart = french.indexOf('<caption>Couverture par source et langue : Housing</caption>');
+    expect(frStart).toBeGreaterThan(-1);
+    const frTable = french.slice(frStart, french.indexOf('</table>', frStart));
+    expect(frTable.match(/data-state="unavailable" data-tone="blocked"/gu)).toHaveLength(22);
+    expect(frTable.match(/Stockage indisponible/gu)).toHaveLength(22);
   });
 
   it('keeps EN and FR copy in parity and exposes small pure helpers', () => {
@@ -209,8 +234,10 @@ describe('workspace feed UI rendering', () => {
     expect(workspaceFeedCopy.fr.filterFlag).toBe('Drapeau');
     expect(workspaceFeedCopy.en.flags.priority).toBe('Priority');
     expect(workspaceFeedCopy.fr.flags.priority).toBe('Priorité');
-    expect(workspaceFeedCopy.en.unconnectedSources).toBe('Not connected sources');
-    expect(workspaceFeedCopy.fr.unconnectedSources).toBe('Sources non connectées');
+    expect(workspaceFeedCopy.en.unconnectedSources).toBe('Not connected or mixed sources');
+    expect(workspaceFeedCopy.fr.unconnectedSources).toBe('Sources non connectées ou mixtes');
+    expect(workspaceFeedCopy.en.sourceStates.mixed).toBe('Mixed');
+    expect(workspaceFeedCopy.fr.sourceStates.mixed).toBe('Mixte');
     expect(workspaceDestinationLabels.en.feed).toBe('Feed');
     expect(workspaceDestinationLabels.fr.feed).toBe('Fil');
     const firstRow = rows[0];
@@ -221,10 +248,10 @@ describe('workspace feed UI rendering', () => {
     expect(workspaceFeedDeadline({ type: 'Notice', deadlineState: 'not-stated' }, 'en')).toBe('Deadline: not stated in this record');
     expect(workspaceFeedDeadline({ type: 'Notice' }, 'en')).toBeNull();
     expect(workspaceFeedFileStateKey(alpha)).toBe('partial');
+    expect(workspaceFeedFileStateKey({ ...alpha, observation: { ...observation, outcome: 'success' } })).toBe('success');
     expect(workspaceFeedFileStateKey(beta)).toBe('unavailable');
-    expect(workspaceFeedSourceCoverageState(alpha, 'gazette')).toBe('partial');
-    expect(workspaceFeedSourceCoverageState(alpha, 'committee')).toBe('not-covered');
-    expect(workspaceFeedSourceCoverageState(beta, 'gazette')).toBe('unavailable');
+    expect(workspaceFeedCopy.en.coverageMatrix.caption).toBe('Source and language coverage');
+    expect(workspaceFeedCopy.fr.coverageMatrix.caption).toBe('Couverture par source et langue');
     expect(workspaceFeedHref('ws / 1')).toBe('/workspaces/ws%20%2F%201/feed');
   });
 

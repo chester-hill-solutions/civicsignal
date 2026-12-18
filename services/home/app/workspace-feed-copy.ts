@@ -1,6 +1,6 @@
-import type { FeedCoverage, FeedFlag, FeedMatchReason, FeedSource } from '../../../src/web/policy-file-feed';
-import type { WorkspaceFeedMeta } from '../../../src/web/workspace-feed';
-import { formatDate } from './policy-file-feed-copy';
+import type { FeedFlag, FeedMatchReason, FeedSource } from '../../../src/web/policy-file-feed';
+import type { WorkspaceFeedMeta, WorkspaceFeedSourceSummaryState } from '../../../src/web/workspace-feed';
+import { coverageMatrixCopy, formatDate } from './policy-file-feed-copy';
 
 type Language = 'en' | 'fr';
 
@@ -22,9 +22,9 @@ const flagLabelsFr: Record<FeedFlag, string> = {
   priority: 'Priorité', review: 'À revoir', 'follow-up': 'Relance', irrelevant: 'Non pertinent',
 };
 
-const coverageLabels: Record<Language, Record<FeedCoverage['state'], string>> = {
-  en: { covered: 'Covered', partial: 'Partial', 'not-covered': 'Not covered', unavailable: 'Unavailable' },
-  fr: { covered: 'Couvert', partial: 'Partiel', 'not-covered': 'Non connecté', unavailable: 'Indisponible' },
+const coverageLabels: Record<Language, Record<WorkspaceFeedSourceSummaryState, string>> = {
+  en: { covered: 'Covered', partial: 'Partial', 'not-covered': 'Not covered', unavailable: 'Unavailable', mixed: 'Mixed' },
+  fr: { covered: 'Couvert', partial: 'Partiel', 'not-covered': 'Non connecté', unavailable: 'Indisponible', mixed: 'Mixte' },
 };
 
 const fileStateLabels = {
@@ -40,7 +40,7 @@ const fileStateLabels = {
 };
 
 export type WorkspaceFeedFileState = keyof typeof fileStateLabels.en;
-export type WorkspaceFeedSourceState = FeedCoverage['state'];
+export type WorkspaceFeedSourceState = WorkspaceFeedSourceSummaryState;
 
 const en = {
   title: 'Feed',
@@ -58,7 +58,7 @@ const en = {
   filterFlag: 'Flag', filterSaved: 'Saved / tracked', fromDate: 'From date', toDate: 'To date',
   allFiles: 'All policy files', allSources: 'All source families', allLanguages: 'All source languages',
   allFlags: 'All flags', allSaved: 'All records', savedOption: 'Saved', trackedOption: 'Tracked',
-  unconnectedSources: 'Not connected sources',
+  unconnectedSources: 'Not connected or mixed sources',
   clearFilters: 'Clear filters', filtersApplied: (count: number) => `${count} ${count === 1 ? 'filter' : 'filters'} applied`,
   hiddenExclusions: (count: number) => `${count} ${count === 1 ? 'record' : 'records'} hidden by file exclusions`,
   dismissedRecords: (count: number) => `${count} dismissed ${count === 1 ? 'record' : 'records'} hidden`,
@@ -67,11 +67,15 @@ const en = {
   languages: { en: 'English', fr: 'French', unknown: 'Language not stated' },
   coverageTitle: 'Coverage and availability',
   coverageBoundary: 'Coverage reflects stored source observations and configured file criteria. Partial, unavailable or not connected sources are never an all-clear.',
-  coverageSummary: (files: number, partial: number, notCovered: number, unavailable: number, unavailableFiles: number) =>
-    `${files} ${files === 1 ? 'file' : 'files'} in this preview · ${partial} partial ${partial === 1 ? 'source' : 'sources'} · ${notCovered} not covered · ${unavailable} unavailable · ${unavailableFiles} ${unavailableFiles === 1 ? 'file' : 'files'} unavailable`,
-  coverageNoGaps: 'No partial, not covered or unavailable source is recorded for this file.',
+  coverageSummary: (files: number, checkedCells: number, totalCells: number, partialCells: number, unavailableFiles: number) => {
+    const otherCells = totalCells - checkedCells - partialCells;
+    return `${files} ${files === 1 ? 'file' : 'files'} in this preview · ${checkedCells} of ${totalCells} source-language cells checked · ${partialCells} partial · ${otherCells} other, unavailable or not checked · ${unavailableFiles} ${unavailableFiles === 1 ? 'file' : 'files'} unavailable`;
+  },
+  coverageNoGaps: 'Every source-language cell is checked for this file.',
+  coverageIncomplete: 'Not every source-language cell is checked for this file; this is not an all-clear.',
   coverageUnknown: 'Coverage is unknown for this file.',
   coverageEmpty: 'No stored coverage observations are available for this file.',
+  coverageMatrix: coverageMatrixCopy.en,
   sourceStates: coverageLabels.en,
   fileStates: fileStateLabels.en,
   fileNoCriteria: 'No watch criteria are configured yet, so there is no live match.',
@@ -143,7 +147,7 @@ export type WorkspaceFeedCopy = {
 } & {
   flags: Record<FeedFlag, string>;
   sourceLabels: Record<FeedSource, string>;
-  sourceStates: Record<FeedCoverage['state'], string>;
+  sourceStates: Record<WorkspaceFeedSourceSummaryState, string>;
   fileStates: Record<WorkspaceFeedFileState, string>;
   languages: Record<'en' | 'fr' | 'unknown', string>;
   chamber: Record<'house' | 'senate', string>;
@@ -165,7 +169,7 @@ const fr: WorkspaceFeedCopy = {
   filterFlag: 'Drapeau', filterSaved: 'Enregistré / suivi', fromDate: 'Date de début', toDate: 'Date de fin',
   allFiles: 'Tous les dossiers', allSources: 'Toutes les familles de sources', allLanguages: 'Toutes les langues de source',
   allFlags: 'Tous les drapeaux', allSaved: 'Tous les documents', savedOption: 'Enregistré', trackedOption: 'Suivi',
-  unconnectedSources: 'Sources non connectées',
+  unconnectedSources: 'Sources non connectées ou mixtes',
   clearFilters: 'Effacer les filtres', filtersApplied: count => `${count} ${count === 1 ? 'filtre appliqué' : 'filtres appliqués'}`,
   hiddenExclusions: count => `${count} ${count === 1 ? 'document masqué' : 'documents masqués'} par les exclusions du dossier`,
   dismissedRecords: count => `${count} ${count === 1 ? 'document écarté masqué' : 'documents écartés masqués'}`,
@@ -174,11 +178,15 @@ const fr: WorkspaceFeedCopy = {
   languages: { en: 'Anglais', fr: 'Français', unknown: 'Langue non indiquée' },
   coverageTitle: 'Couverture et disponibilité',
   coverageBoundary: 'La couverture repose sur les observations enregistrées des sources et les critères configurés des dossiers. Une source partielle, indisponible ou non connectée ne confirme jamais l’absence de changements.',
-  coverageSummary: (files, partial, notCovered, unavailable, unavailableFiles) =>
-    `${files} ${files === 1 ? 'dossier' : 'dossiers'} dans cet aperçu · ${partial} ${partial === 1 ? 'source partielle' : 'sources partielles'} · ${notCovered} non connectée${notCovered === 1 ? '' : 's'} · ${unavailable} indisponible${unavailable === 1 ? '' : 's'} · ${unavailableFiles} ${unavailableFiles === 1 ? 'dossier indisponible' : 'dossiers indisponibles'}`,
-  coverageNoGaps: 'Aucune source partielle, non connectée ou indisponible n’est consignée pour ce dossier.',
+  coverageSummary: (files, checkedCells, totalCells, partialCells, unavailableFiles) => {
+    const otherCells = totalCells - checkedCells - partialCells;
+    return `${files} ${files === 1 ? 'dossier' : 'dossiers'} dans cet aperçu · ${checkedCells} sur ${totalCells} cellules source-langue vérifiées · ${partialCells} partielles · ${otherCells} autres, indisponibles ou non vérifiées · ${unavailableFiles} ${unavailableFiles === 1 ? 'dossier indisponible' : 'dossiers indisponibles'}`;
+  },
+  coverageNoGaps: 'Toutes les cellules source-langue sont vérifiées pour ce dossier.',
+  coverageIncomplete: 'Toutes les cellules source-langue ne sont pas vérifiées pour ce dossier; ce n’est pas une confirmation d’absence de nouveautés.',
   coverageUnknown: 'La couverture est inconnue pour ce dossier.',
   coverageEmpty: 'Aucune observation de couverture enregistrée n’est disponible pour ce dossier.',
+  coverageMatrix: coverageMatrixCopy.fr,
   sourceStates: coverageLabels.fr,
   fileStates: fileStateLabels.fr,
   fileNoCriteria: 'Aucun critère de veille n’est configuré; aucune correspondance en direct n’est possible.',
@@ -292,12 +300,4 @@ export function workspaceFeedWhyReasons(matchReasons: readonly FeedMatchReason[]
 
 export function workspaceFeedWhyText(matchReasons: readonly FeedMatchReason[], language: Language): string {
   return workspaceFeedWhyReasons(matchReasons, language).join(' · ');
-}
-
-export function workspaceFeedSourceCoverageState(file: {
-  state: 'available' | 'unavailable';
-  coverage: readonly { source: FeedSource; state: FeedCoverage['state'] }[];
-} | undefined, source: FeedSource): WorkspaceFeedSourceState {
-  if (!file || file.state === 'unavailable') return 'unavailable';
-  return file.coverage.find(item => item.source === source)?.state ?? 'unavailable';
 }

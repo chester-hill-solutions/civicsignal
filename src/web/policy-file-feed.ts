@@ -17,7 +17,94 @@ export type FeedSource = typeof feedSourceKeys[number];
 
 export const feedCoverageStates = ['covered', 'partial', 'not-covered', 'unavailable'] as const;
 export type FeedCoverageState = typeof feedCoverageStates[number];
-export type FeedCoverage = { source: FeedSource; state: FeedCoverageState; note?: string };
+
+/**
+ * Additive S9 source × language coverage matrix contract.
+ *
+ * Matrix states and reasons are closed vocabularies so a cell never carries
+ * raw SQL/operator prose. Legacy aggregate `state`/`note` remain on
+ * FeedCoverage for older clients but must not be used to fabricate cells.
+ */
+export const feedCoverageMatrixStates = ['checked', 'partial', 'failed', 'unavailable', 'not-checked', 'not-configured', 'not-connected', 'not-retained', 'unknown'] as const;
+export type FeedCoverageMatrixState = typeof feedCoverageMatrixStates[number];
+export const feedCoverageReasonCodes = ['configured-checked', 'partial-source-window', 'failed-attempt', 'metadata-only-gaps', 'missing-language-terms', 'no-observation', 'producer-language-not-reported', 'staged-not-connected', 'preview-disabled', 'no-retained-inventory', 'storage-unavailable', 'truncated-read', 'unknown'] as const;
+export type FeedCoverageReasonCode = typeof feedCoverageReasonCodes[number];
+export type FeedCoverageLanguage = 'en' | 'fr';
+export type FeedCoverageCell = {
+  state: FeedCoverageMatrixState;
+  reason?: FeedCoverageReasonCode;
+  coverageThrough?: string | null;
+  runComplete?: boolean;
+  knownGapCount?: number;
+};
+export type FeedCoverageLanguages = Partial<Record<FeedCoverageLanguage, FeedCoverageCell>>;
+export type FeedCoverage = { source: FeedSource; state: FeedCoverageState; note?: string; languages?: FeedCoverageLanguages };
+
+export const feedCoverageCellSchema = z.strictObject({
+  state: z.enum(feedCoverageMatrixStates),
+  reason: z.enum(feedCoverageReasonCodes).optional(),
+  coverageThrough: z.iso.date().nullable().optional(),
+  runComplete: z.boolean().optional(),
+  knownGapCount: z.number().int().nonnegative().optional(),
+});
+
+export const feedCoverageLanguagesSchema = z.object({
+  en: feedCoverageCellSchema.optional(),
+  fr: feedCoverageCellSchema.optional(),
+});
+
+export const feedCoverageItemSchema = z.object({
+  source: z.enum(feedSourceKeys),
+  state: z.enum(feedCoverageStates),
+  note: z.string().optional(),
+  languages: feedCoverageLanguagesSchema.optional(),
+});
+
+/**
+ * Normalized language cell for a coverage item. Missing cells become
+ * unknown/producer-language-not-reported; aggregate state is never inferred
+ * into a language cell.
+ */
+export function feedCoverageCell(item: Pick<FeedCoverage, 'languages'> | undefined,
+  language: FeedCoverageLanguage): FeedCoverageCell {
+  return item?.languages?.[language] ?? { state: 'unknown', reason: 'producer-language-not-reported' };
+}
+
+/** Both en and fr cells for every coverage item, normalized through feedCoverageCell. */
+export function feedCoverageMatrixCells(coverage: readonly FeedCoverage[]): Array<{
+  source: FeedSource; language: FeedCoverageLanguage; cell: FeedCoverageCell;
+}> {
+  const languages: readonly FeedCoverageLanguage[] = ['en', 'fr'];
+  return coverage.flatMap(item => languages.map(language => ({
+    source: item.source, language, cell: feedCoverageCell(item, language),
+  })));
+}
+
+/**
+ * True only when the matrix is non-empty and every cell is explicitly
+ * checked. Any other state (including unknown from missing cells) blocks
+ * all-clear. Accepts plain cells or { cell } entries.
+ */
+export function feedCoverageMatrixAllClear(
+  cells: readonly FeedCoverageCell[] | readonly { cell: FeedCoverageCell }[],
+): boolean {
+  if (!cells.length) return false;
+  return (cells as readonly (FeedCoverageCell | { cell: FeedCoverageCell })[]).every(entry => {
+    const cell = 'cell' in entry ? entry.cell : entry;
+    return cell.state === 'checked';
+  });
+}
+
+/** Build both language cells for a producer; unconfigured languages are always not-configured. */
+export function feedCoverageLanguagesFor(
+  configured: readonly FeedCoverageLanguage[],
+  cellFor: (language: FeedCoverageLanguage) => FeedCoverageCell,
+): FeedCoverageLanguages {
+  const configuredSet = new Set(configured);
+  const resolve = (language: FeedCoverageLanguage): FeedCoverageCell => configuredSet.has(language)
+    ? cellFor(language) : { state: 'not-configured', reason: 'missing-language-terms' };
+  return { en: resolve('en'), fr: resolve('fr') };
+}
 
 export const feedObservationSchema = z.object({
   outcome: z.enum(['unknown', 'failed', 'partial', 'success']),
@@ -239,7 +326,7 @@ const apiFeedRecordSchema = feedRecordObject.omit({ evidenceProof: true, sourceK
 
 export const feedResponseSchema = z.object({
   records: z.array(apiFeedRecordSchema).max(50),
-  coverage: z.array(z.object({ source: z.enum(feedSourceKeys), state: z.enum(feedCoverageStates), note: z.string().optional() })),
+  coverage: z.array(feedCoverageItemSchema),
   hiddenExclusionCount: z.number().int().nonnegative(),
   checkedAt: z.iso.datetime().nullable(),
 });
@@ -516,7 +603,7 @@ export const feedWeekChangeSchema = z.object({
   undatedCount: z.number().int().nonnegative(),
   dismissedCount: z.number().int().nonnegative(),
   unavailableSources: z.array(z.enum(feedSourceKeys)),
-  coverage: z.array(z.object({ source: z.enum(feedSourceKeys), state: z.enum(feedCoverageStates), note: z.string().optional() })),
+  coverage: z.array(feedCoverageItemSchema),
   records: z.array(feedWeekChangeRecordSchema),
 });
 export type FeedWeekChange = z.infer<typeof feedWeekChangeSchema>;

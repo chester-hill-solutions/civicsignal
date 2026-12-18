@@ -8,7 +8,7 @@ import { createPolicyGazette } from './policy-gazette.server';
 import { createPolicySetups } from './policy-setup.server';
 import { detectLanguage } from '../language';
 import type { ResolvedWorkspace } from './workspace-access.server';
-import { buildFeedWeekChange, defaultFeedCoverage, latestFeedDateISO, normalizeFeedRecordDates, relevanceFor, upcomingRecordKeys, feedResponseSchema, feedObservationSchema, type FeedObservation, type FeedCoverage, type FeedMatchReason, type FeedMeta, type FeedRecord, type FeedWeekChange } from './policy-file-feed';
+import { buildFeedWeekChange, defaultFeedCoverage, feedCoverageMatrixAllClear, feedCoverageMatrixCells, latestFeedDateISO, normalizeFeedRecordDates, relevanceFor, upcomingRecordKeys, feedResponseSchema, feedObservationSchema, type FeedObservation, type FeedCoverage, type FeedMatchReason, type FeedMeta, type FeedRecord, type FeedWeekChange } from './policy-file-feed';
 import type { GazetteReference } from './policy-gazette';
 import type { SavedGazetteReference } from './policy-gazette.server';
 import type { WatchedProvision } from './policy-watch';
@@ -238,7 +238,9 @@ async function readPreviewFeed(
     if (!parsed.success) return { records: [], hidden: 0,
       checkedAt: null, attemptedAt: startedAt, outcome: 'failed', lastSuccessAt: null };
     const available = parsed.data.coverage.some(item => item.state === 'covered' || item.state === 'partial');
-    const complete = parsed.data.coverage.length > 0 && parsed.data.coverage.every(item => item.state === 'covered');
+    // Success requires an explicit, complete per-language matrix all-clear.
+    // Legacy aggregate-only or permissive coverage without checked cells is partial.
+    const complete = feedCoverageMatrixAllClear(feedCoverageMatrixCells(parsed.data.coverage));
     const outcome = !available ? 'unknown' : complete ? 'success' : 'partial';
     const completedAt = available ? new Date().toISOString() : null;
     return {

@@ -1,10 +1,10 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Form, useFetcher, useLocation, useSearchParams } from 'react-router';
-import { feedAttributionFor, readFeedFilters, relevanceFor, type FeedCoverage, type FeedObservation, type FeedRecord, type FeedSource, type FeedFlag, type FeedWeekChange } from '../../../src/web/policy-file-feed';
+import { feedAttributionFor, feedCoverageCell, readFeedFilters, relevanceFor, type FeedCoverage, type FeedCoverageMatrixState, type FeedObservation, type FeedRecord, type FeedSource, type FeedFlag, type FeedWeekChange } from '../../../src/web/policy-file-feed';
 import { Button } from '../components/ui/button';
 import { SectionHeader } from '../components/ui/section-header';
 import { WorkspaceEmpty } from '../components/ui/workspace-empty';
-import { copy, formatDate, deadlineLineFor, readerDeadlineFor, observationLine, languageCoveragePrompt, weekChangeCopyFor, weekChangeStatusSegment, weekChangeVisible, type WeekChangeStripView } from './policy-file-feed-copy';
+import { copy, coverageMatrixAllClear, coverageMatrixCells, coverageMatrixRows, formatDate, deadlineLineFor, readerDeadlineFor, observationLine, languageCoveragePrompt, weekChangeCopyFor, weekChangeStatusSegment, weekChangeVisible, type WeekChangeStripView } from './policy-file-feed-copy';
 import { normalizeForSearch } from '../../../src/text';
 import { safeHttpsSourceUrl, type ReaderRecord } from '../../../src/web/policy-reader';
 import { PolicyFileEvidenceActions, PolicyReaderSheet, type EditableFeedEvidenceActions } from './policy-reader-sheet';
@@ -49,22 +49,6 @@ const sourceLabels: Record<Language, Record<FeedSource, string>> = {
     evidence: 'Preuves', note: 'Notes', bill: 'Projets de loi', consultation: 'Consultations', publication: 'Publications',
     funding: 'Financement', 'written-question': 'Questions écrites',
   },
-};
-const shortSourceLabels: Record<Language, Record<FeedSource, string>> = {
-  en: {
-    committee: 'Committees', 'committee-report': 'Reports', hansard: 'Hansard', gazette: 'Gazette',
-    evidence: 'Evidence', note: 'Notes', bill: 'Bills', consultation: 'Consultations', publication: 'Publications',
-    funding: 'Funding', 'written-question': 'Written questions',
-  },
-  fr: {
-    committee: 'Comités', 'committee-report': 'Rapports', hansard: 'Hansard', gazette: 'Gazette',
-    evidence: 'Preuves', note: 'Notes', bill: 'Projets de loi', consultation: 'Consultations', publication: 'Publications',
-    funding: 'Financement', 'written-question': 'Questions écrites',
-  },
-};
-const coverageLabels: Record<Language, Record<FeedCoverage['state'], string>> = {
-  en: { covered: 'Covered', partial: 'Partial', 'not-covered': 'Not connected', unavailable: 'Unavailable' },
-  fr: { covered: 'Couvert', partial: 'Partiel', 'not-covered': 'Non connecté', unavailable: 'Indisponible' },
 };
 const rowFlagKeys: FeedFlag[] = ['priority', 'review', 'follow-up'];
 const flagLabels: Record<Language, Record<FeedFlag, string>> = {
@@ -166,23 +150,54 @@ function rowState(record: FeedRecord, language: Language) {
   return [record.saved ? t.savedMark : '', record.tracked ? t.trackedMark : ''].filter(Boolean).join(' · ');
 }
 
-function gazetteSavedOnly(coverage: FeedCoverage[]) {
-  const gazette = coverage.find(item => item.source === 'gazette');
-  return Boolean(gazette && /Saved Gazette references only|références.*enregistrées seulement/iu.test(gazette.note ?? '')
-    && !/checked \d{4}-\d{2}-\d{2}/iu.test(gazette.note ?? ''));
+function coverageMatrixTone(state: FeedCoverageMatrixState): 'success' | 'warning' | 'blocked' | 'neutral' {
+  if (state === 'checked') return 'success';
+  if (state === 'partial') return 'warning';
+  if (state === 'failed' || state === 'unavailable' || state === 'not-connected' || state === 'not-retained') return 'blocked';
+  return 'neutral';
+}
+
+export function CoverageMatrix({ coverage, language, caption }: {
+  coverage: readonly FeedCoverage[]; language: Language; caption?: string;
+}) {
+  const matrix = copy[language].coverageMatrix;
+  const rows = coverageMatrixRows(coverage);
+  return <div className="coverage-matrix-wrap">
+    <table className="coverage-matrix">
+      <caption>{caption ?? matrix.caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{matrix.source}</th>
+          <th scope="col">{matrix.english}</th>
+          <th scope="col">{matrix.french}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(row => <tr key={row.source}>
+          <th scope="row">{sourceLabels[language][row.source]}</th>
+          {(['en', 'fr'] as const).map(lang => {
+            const cell = row.languages[lang];
+            return <td key={lang} data-state={cell.state} data-tone={coverageMatrixTone(cell.state)}>
+              <span className="coverage-matrix-state">{matrix.states[cell.state]}</span>
+              {cell.reason && <span className="coverage-matrix-reason">{matrix.reasons[cell.reason]}</span>}
+              {cell.coverageThrough && <span className="coverage-matrix-through">
+                {matrix.coverageThrough(formatDate(cell.coverageThrough, language))}
+              </span>}
+            </td>;
+          })}
+        </tr>)}
+      </tbody>
+    </table>
+  </div>;
 }
 
 function coverageLine(coverage: FeedCoverage[], language: Language) {
   const t = copy[language];
-  const savedOnly = gazetteSavedOnly(coverage);
-  const partial = coverage.filter(item => item.state === 'partial' && !(savedOnly && item.source === 'gazette'))
-    .map(item => shortSourceLabels[language][item.source]);
-  const disconnected = coverage.filter(item => item.state === 'not-covered' || item.state === 'unavailable').length;
-  const gazettePhrase = savedOnly
-    ? (language === 'fr' ? 'Gazette : références enregistrées seulement — fil en direct non connecté' : 'Gazette: saved references only — live feed not connected')
-    : '';
-  return [gazettePhrase, partial.length ? `${partial.join(', ')} ${t.partialLower}` : '', disconnected ? t.notConnected(disconnected) : '']
-    .filter(Boolean).join(' · ');
+  const cells = coverageMatrixCells(coverage);
+  if (coverageMatrixAllClear(coverage)) return t.coverageAllClear(cells.length);
+  const checked = cells.filter(cell => cell.state === 'checked').length;
+  const partial = cells.filter(cell => cell.state === 'partial').length;
+  return t.coverageCellSummary(checked, cells.length, partial, cells.length - checked - partial);
 }
 
 
@@ -208,6 +223,15 @@ function shownRows(rows: FeedRecord[], filters: ReturnType<typeof readFeedFilter
   return rows.filter(record => matchesScope(record, filters) && inDateRange(record, filters));
 }
 
+function gazetteCoverageSummary(coverage: FeedCoverage[] | undefined, language: Language) {
+  if (!coverage) return undefined;
+  const item = coverage.find(entry => entry.source === 'gazette');
+  const matrix = copy[language].coverageMatrix;
+  const cellText = (label: string, cell: ReturnType<typeof feedCoverageCell>) =>
+    `${label}: ${matrix.states[cell.state]}${cell.reason ? ` (${matrix.reasons[cell.reason]})` : ''}`;
+  return `${cellText(matrix.english, feedCoverageCell(item, 'en'))} · ${cellText(matrix.french, feedCoverageCell(item, 'fr'))}`;
+}
+
 function gazetteReaderMetadata(record: FeedRecord, language: Language,
   coverageNote?: string, checkedAt?: string | null) {
   const fr = language === 'fr';
@@ -227,10 +251,10 @@ function gazetteReaderMetadata(record: FeedRecord, language: Language,
   };
   const labels = fr ? {
     change: 'Type de modification', language: 'Langue', match: 'Raison de la correspondance',
-    checked: 'Vérifié le', coverage: 'Couverture vérifiée', registration: 'Numéro d’enregistrement', none: 'Aucune',
+    checked: 'Vérifié le', coverage: 'Couverture de la Gazette', registration: 'Numéro d’enregistrement', none: 'Aucune',
   } : {
     change: 'Change kind', language: 'Language', match: 'Match reason',
-    checked: 'Checked', coverage: 'Checked coverage', registration: 'Registration number', none: 'None',
+    checked: 'Checked', coverage: 'Gazette coverage', registration: 'Registration number', none: 'None',
   };
   const languageName = { en: fr ? 'Anglais' : 'English', fr: fr ? 'Français' : 'French' };
   const rows: ReaderRecord['metadata'] = [];
@@ -303,7 +327,7 @@ export function buildReader(record: FeedRecord, language: Language,
   const isGazette = record.source === 'gazette';
   const citeOnly = record.source === 'hansard' || record.source === 'committee' || record.source === 'committee-report'
     || record.source === 'consultation';
-  const gazetteCoverageNote = coverage?.find(item => item.source === 'gazette')?.note;
+  const gazetteCoverageNote = gazetteCoverageSummary(coverage, language);
   const gazetteMetadata = isGazette ? gazetteReaderMetadata(record, language, gazetteCoverageNote, checkedAt) : [];
   const statedDeadline = record.meta.deadlineState === 'stated' ? readerDeadlineFor(record, language)?.value : undefined;
   const attribution = feedAttributionFor(record.source, record.meta);
@@ -601,9 +625,10 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const likely = showAllLikely ? likelyAll : likelyAll.slice(0, 8);
   const passing = classified.filter(item => !item.dismissal && item.relevance === 'passing');
   const dismissed = classified.filter((item): item is typeof item & { dismissal: Dismissal } => Boolean(item.dismissal));
-  const covered = feed.coverage.some(item => item.state === 'covered' || item.state === 'partial');
-  const checkedSources = feed.coverage.filter(item => item.state === 'covered' || item.state === 'partial').length;
-  const unavailableNote = feed.coverage.find(item => item.state === 'not-covered' || item.state === 'unavailable')?.note;
+  const matrixAllClear = coverageMatrixAllClear(feed.coverage);
+  const covered = matrixAllClear;
+  const checkedSources = coverageMatrixRows(feed.coverage)
+    .filter(row => row.languages.en.state === 'checked' && row.languages.fr.state === 'checked').length;
   const onAdjustTerms = () => { window.location.assign(settingsHref); };
 
   const setFilter = (key: keyof typeof filters, value: string | boolean) => {
@@ -673,23 +698,18 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
             onChange={event => setFilter('to', event.currentTarget.value)} /></label>
           <label className="feed-inline-check"><input type="checkbox" checked={filters.includeExcluded} onChange={event => setFilter('includeExcluded', event.currentTarget.checked)} />{t.include}</label>
           {feed.hiddenExclusionCount > 0 && <span className="muted">{t.hidden(feed.hiddenExclusionCount)}</span>}
-          {coverageSummary && <div className="feed-coverage">
-            <p className="feed-coverage-summary">{coverageSummary}</p>
-            <ul aria-label={t.coverageList}>
-              {feed.coverage.map(item => <li key={item.source} data-state={item.state}>
-                <span>{sourceLabels[language][item.source]}</span><span>{coverageLabels[language][item.state]}</span>
-                {item.note && <span className="muted">{item.note}</span>}
-              </li>)}
-            </ul>
-          </div>}
         </div>
       </details>
     </div>
+    {coverageSummary && <div className="feed-coverage">
+      <p className="feed-coverage-summary">{coverageSummary}</p>
+      <CoverageMatrix coverage={feed.coverage} language={language} />
+    </div>}
     {weekChangeStripVisible(feed) && <WeekChangeStrip change={feed.weekChange} language={language} />}
     {visible.length === 0 ? <div className="feed-relevance-empty">
         <WorkspaceEmpty title={filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all'
           ? t.filtersOnly : covered ? (feed.checkedAt ? t.nothingNew(checkedSources, formatDate(feed.checkedAt, language)) : t.noMatches(range)) : t.notChecked} />
-        {!covered && unavailableNote && <p className="muted">{unavailableNote}</p>}
+        {!covered && <p className="muted">{t.coverageBoundary}</p>}
         <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
         <div className="feed-empty-actions"><button type="button" className="feed-show-all" onClick={onAdjustTerms}>{t.adjustTerms}</button></div>
       </div>

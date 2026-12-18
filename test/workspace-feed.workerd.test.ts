@@ -9,6 +9,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, RouterContextProvider } from 'react-router';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readWorkspaceFeed } from '../src/web/workspace-feed.server';
+import { readPolicyFileFeed } from '../src/web/policy-file-feed.server';
+import { defaultFeedCoverage, feedCoverageCell, type FeedCoverage } from '../src/web/policy-file-feed';
 import { appEnv, type AppEnv } from '../services/home/app/env.server';
 import { workspaceAuthMiddleware, workspaceScopeMiddleware } from '../services/home/app/middleware.server';
 import type { WorkspaceFeedResult } from '../src/web/workspace-feed';
@@ -30,7 +32,8 @@ const criteria = (termEn: string, termFr: string) => JSON.stringify({
   question: 'What changed?', termEn, termFr, exclusionsEn: [], exclusionsFr: [],
 });
 
-function feedResponse(records: unknown[], coverage: Array<{ source: string; state: string; note?: string }>, checkedAt: string | null = '2026-12-16T12:00:00Z') {
+function feedResponse(records: unknown[], coverage: Array<{ source: string; state: string; note?: string;
+  languages?: Partial<Record<'en' | 'fr', { state: string; reason?: string }>> }>, checkedAt: string | null = '2026-12-16T12:00:00Z') {
   return Response.json({ records, coverage, hiddenExclusionCount: 0, checkedAt });
 }
 
@@ -275,7 +278,11 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
         return feedResponse([alphaLive], [{ source: 'gazette', state: 'partial', note: 'Fixture partial Gazette.' }]);
       }
       if (term.includes('housing')) {
-        return feedResponse([betaLive], [{ source: 'committee', state: 'covered' }]);
+        return feedResponse([betaLive], [{ source: 'committee', state: 'covered',
+          languages: {
+            en: { state: 'checked', reason: 'configured-checked' },
+            fr: { state: 'checked', reason: 'configured-checked' },
+          } }]);
       }
       if (term.includes('hidden')) return feedResponse([hiddenLive], [{ source: 'gazette', state: 'covered' }]);
       return feedResponse([], []);
@@ -417,6 +424,59 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
     expect(await count('policy_file_event')).toBe(before.events);
     expect(await count('policy_file_event_read_receipt')).toBe(before.receipts);
     expect(await count('policy_file_review_state')).toBe(before.reviews);
+  }, 30_000);
+
+  it('preserves per-language cells and requires an explicit all-checked matrix for observation success', async () => {
+    const actor = { workspaceId, userId: ownerId, fileId: alphaFile };
+    const criteria = (termEn: string) => ({
+      question: 'Coverage matrix scope', termEn, termFr: '', exclusionsEn: [], exclusionsFr: [],
+    });
+    const call = (termEn: string, request: (path: string, query: Record<string, string | number>) => Promise<Response>) =>
+      readPolicyFileFeed(database, actor, { language: 'en', criteria: criteria(termEn), committeeRequest: request });
+
+    const checked: FeedCoverage[] = [{ source: 'bill', state: 'covered', note: 'Explicit checked report.',
+      languages: {
+        en: { state: 'checked', reason: 'configured-checked', runComplete: true },
+        fr: { state: 'checked', reason: 'configured-checked', runComplete: true },
+      } }];
+    const success = await call('matrix success', async () => Response.json({ records: [], coverage: checked,
+      hiddenExclusionCount: 0, checkedAt: null }));
+    expect(success.observation.outcome).toBe('success');
+    expect(success.observation.lastSuccessAt).toEqual(expect.any(String));
+    expect(success.coverage).toEqual(checked);
+    expect(success.coverage[0]?.languages).toEqual(checked[0]?.languages);
+
+    const legacyCoverage: FeedCoverage[] = [{ source: 'bill', state: 'covered' }];
+    const legacy = await call('matrix legacy', async () => Response.json({ records: [], coverage: legacyCoverage,
+      hiddenExclusionCount: 0, checkedAt: null }));
+    expect(legacy.observation.outcome).toBe('partial');
+    expect(legacy.coverage[0]?.languages).toBeUndefined();
+    expect(feedCoverageCell(legacy.coverage[0], 'en'))
+      .toEqual({ state: 'unknown', reason: 'producer-language-not-reported' });
+
+    const mixedCoverage: FeedCoverage[] = [{ source: 'bill', state: 'covered',
+      languages: {
+        en: { state: 'checked', reason: 'configured-checked' },
+        fr: { state: 'partial', reason: 'partial-source-window' },
+      } }];
+    const mixed = await call('matrix mixed', async () => Response.json({ records: [], coverage: mixedCoverage,
+      hiddenExclusionCount: 0, checkedAt: null }));
+    expect(mixed.observation.outcome).toBe('partial');
+    expect(mixed.coverage).toEqual(mixedCoverage);
+
+    const failed = await call('matrix failed', async () => new Response('unavailable', { status: 503 }));
+    expect(failed.observation).toMatchObject({ outcome: 'failed', lastSuccessAt: null });
+    expect(failed.coverage).toEqual(defaultFeedCoverage());
+    expect(failed.coverage.every(item => item.languages === undefined)).toBe(true);
+    expect(feedCoverageCell(failed.coverage[0], 'fr'))
+      .toEqual({ state: 'unknown', reason: 'producer-language-not-reported' });
+
+    const invalidCell = await call('matrix invalid', async () => Response.json({ records: [],
+      coverage: [{ source: 'bill', state: 'covered', languages: { en: { state: 'definitely-covered' } } }],
+      hiddenExclusionCount: 0, checkedAt: null }));
+    expect(invalidCell.observation.outcome).toBe('failed');
+    expect(invalidCell.coverage).toEqual(defaultFeedCoverage());
+    expect(invalidCell.coverage.every(item => item.languages === undefined)).toBe(true);
   }, 30_000);
 });
 

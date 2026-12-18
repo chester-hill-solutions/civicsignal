@@ -12,8 +12,9 @@ import { isGazetteCitationForIssue, isGazetteRecordIdForIssue } from '../corpora
 import { gazetteExtraRecordBelongsToIssue } from '../corpora/gazette-extra';
 import { GazetteSupplementRecordSchema, isVerifiedGazetteSupplementRecord,
   type GazetteSupplementRecord } from '../corpora/gazette-supplement';
-import { billFeedOfficialUrl, billFeedRecordKey, defaultFeedCoverage, feedDeadlineMeta, feedRecordSchema,
-  normalizeFeedRecordDates, type FeedCoverage, type FeedRecord } from '../web/policy-file-feed';
+import { billFeedOfficialUrl, billFeedRecordKey, defaultFeedCoverage, feedCoverageLanguagesFor, feedDeadlineMeta,
+  feedRecordSchema, isoDateOnly, normalizeFeedRecordDates,
+  type FeedCoverage, type FeedCoverageCell, type FeedCoverageLanguage, type FeedCoverageLanguages, type FeedRecord } from '../web/policy-file-feed';
 import { detectLanguage } from '../language';
 import { listParliamentCatalogue, parliamentCatalogueDatabase } from './parliament-catalogue';
 import { keyPattern } from '../corpora/parliament-catalogue';
@@ -559,6 +560,25 @@ interface GazetteCoverageInput {
   supplementEditions?: number; supplementLatest?: string; supplementPersisted?: number;
   languages?: string[];
   failed?: boolean; extrasFailed?: boolean; supplementsFailed?: boolean; matches?: number;
+  configuredLanguages?: readonly FeedCoverageLanguage[];
+  languageFailed?: Partial<Record<FeedCoverageLanguage, boolean>>;
+  preview?: boolean; storage?: boolean;
+}
+
+function gazetteLanguageCells(input: GazetteCoverageInput): FeedCoverageLanguages {
+  return feedCoverageLanguagesFor(input.configuredLanguages ?? [], (language): FeedCoverageCell => {
+    if (!input.enabled) {
+      if (input.preview === false) return { state: 'not-connected', reason: 'preview-disabled' };
+      if (input.storage === false) return { state: 'unavailable', reason: 'storage-unavailable' };
+      return { state: 'not-connected', reason: 'staged-not-connected' };
+    }
+    // No bounded range means nothing was observed for any configured language.
+    if (!input.range) return { state: 'not-checked', reason: 'no-observation' };
+    // Any failed component for a language fails that language honestly; partial
+    // bounded successes are reported as partial-source-window below.
+    if (input.languageFailed?.[language]) return { state: 'failed', reason: 'failed-attempt' };
+    return { state: 'partial', reason: 'partial-source-window', coverageThrough: input.range.until };
+  });
 }
 
 function gazetteRegularSegment(input: GazetteCoverageInput, since: string, until: string): string {
@@ -586,17 +606,18 @@ function gazetteSupplementsSegment(input: GazetteCoverageInput, since: string, u
 }
 
 function gazetteCoverage(input: GazetteCoverageInput): FeedCoverage {
+  const languages = gazetteLanguageCells(input);
   if (!input.enabled) return { source: 'gazette', state: 'partial',
-    note: 'Live Gazette is not connected on this deployment. Saved Gazette references only; nothing is checked live. ' + gazettePartThreeNote };
+    note: 'Live Gazette is not connected on this deployment. Saved Gazette references only; nothing is checked live. ' + gazettePartThreeNote, languages };
   if (!input.range) return { source: 'gazette', state: 'partial',
-    note: 'Live Gazette regular Parts I–II not checked: no bounded date range supplied. Saved Gazette references only. ' + gazettePartThreeNote };
+    note: 'Live Gazette regular Parts I–II not checked: no bounded date range supplied. Saved Gazette references only. ' + gazettePartThreeNote, languages };
   const { since, until } = input.range;
-  const languages = input.languages?.length ? input.languages.join('/') : '';
+  const languageLabel = input.languages?.length ? input.languages.join('/') : '';
   const checkedAny = editionTotal(input.editions) + editionTotal(input.extraEditions) + (input.supplementEditions ?? 0) > 0;
   const anyFailed = Boolean(input.failed || input.extrasFailed || input.supplementsFailed);
   const lead = checkedAny || anyFailed
-    ? 'Live Gazette checked ' + since + ' to ' + until + ' (' + languages + ', exact term).'
-    : 'Live Gazette check for ' + since + ' to ' + until + ' (' + languages + ', exact term) found no editions to check.';
+    ? 'Live Gazette checked ' + since + ' to ' + until + ' (' + languageLabel + ', exact term).'
+    : 'Live Gazette check for ' + since + ' to ' + until + ' (' + languageLabel + ', exact term) found no editions to check.';
   const segments = [
     gazetteRegularSegment(input, since, until),
     gazetteExtrasSegment(input, since, until),
@@ -605,7 +626,7 @@ function gazetteCoverage(input: GazetteCoverageInput): FeedCoverage {
   const matchesNote = input.matches === 0 ? ' No exact-term matches in this range.' : '';
   return { source: 'gazette', state: checkedAny ? 'partial' : 'unavailable',
     note: lead + ' ' + segments.join(' ') + matchesNote
-      + ' Saved Gazette references are shown separately. ' + gazettePartThreeNote };
+      + ' Saved Gazette references are shown separately. ' + gazettePartThreeNote, languages };
 }
 
 function boundedFeed(input: {
@@ -680,34 +701,46 @@ async function searchBills(db: D1Database, { language, term, exclusions }: Searc
 async function collectBills(env: Env, terms: SearchScope[], query: ReturnType<typeof parseQuery>) {
   const records: FeedRecord[] = [];
   const db = parliamentCatalogueDatabase(env);
+  const configured = [...new Set(terms.map(scope => scope.language))];
   const notes: string[] = [];
   let hidden = 0;
   let state: FeedCoverage['state'] = 'not-covered';
+  let languages: FeedCoverageLanguages = feedCoverageLanguagesFor(configured, () => ({ state: 'not-connected', reason: 'preview-disabled' }));
   if (env.PARLIAMENT_CATALOGUE_PREVIEW !== 'on') notes.push('The retained LEGISinfo catalogue preview is disabled.');
   else if (!db) {
     state = 'unavailable';
     notes.push('Retained LEGISinfo catalogue storage is unavailable.');
+    languages = feedCoverageLanguagesFor(configured, () => ({ state: 'unavailable', reason: 'storage-unavailable' }));
   } else if (!terms.length) notes.push('The retained LEGISinfo catalogue was not searched: no watch term supplied.');
   else {
     const scopes = [...terms].sort((a, b) => Number(b.language === query.language) - Number(a.language === query.language));
     const results = await Promise.allSettled(scopes.map(scope => searchBills(db, scope, query.session, query.limit)));
+    const languageCells = new Map<FeedCoverageLanguage, FeedCoverageCell>();
     let searched = false;
     for (const [index, result] of results.entries()) {
+      const scopeLanguage = scopes[index]?.language ?? query.language;
       const language = scopes[index]?.language.toUpperCase() ?? '';
       if (result.status === 'fulfilled') {
         const { hidden: excluded, invalid, observedAt } = result.value;
         hidden += excluded;
         state = 'partial';
         searched = true;
+        const coverageThrough = isoDateOnly(observedAt);
+        languageCells.set(scopeLanguage, { state: 'partial', reason: 'metadata-only-gaps',
+          ...(coverageThrough ? { coverageThrough } : {}) });
         notes.push(`${language}: retained snapshot observed ${observedAt.slice(0, 10)}.`
           + (invalid ? ' Some candidate editions lacked valid bill metadata.' : ''));
       } else if (result.reason instanceof AccessError && result.reason.code === 'UNSUPPORTED_COVERAGE') {
+        languageCells.set(scopeLanguage, { state: 'not-retained', reason: 'no-retained-inventory' });
         notes.push(`${language}: no retained inventory.`);
       } else {
         if (state !== 'partial') state = 'unavailable';
+        languageCells.set(scopeLanguage, { state: 'failed', reason: 'failed-attempt' });
         notes.push(`${language}: retained snapshot could not be read.`);
       }
     }
+    languages = feedCoverageLanguagesFor(configured,
+      language => languageCells.get(language) ?? { state: 'unknown', reason: 'unknown' });
     // Interleave matched editions so one language cannot consume the bill budget.
     for (let index = 0; index < query.limit; index += 1) {
       for (const result of results) {
@@ -722,7 +755,7 @@ async function collectBills(env: Env, terms: SearchScope[], query: ReturnType<ty
       notes.push('No retained LEGISinfo snapshot was searched for this request.');
     }
   }
-  const coverage: FeedCoverage = { source: 'bill', state, note: notes.join(' ') };
+  const coverage: FeedCoverage = { source: 'bill', state, note: notes.join(' '), languages };
   return { records, hidden, coverage };
 }
 
@@ -890,7 +923,9 @@ async function collectGazette(db: D1Database, terms: SearchScope[], range: { sin
   let supplementEditions = 0;
   let supplementLatest: string | undefined;
   let supplementPersisted = 0;
+  const languageFailed: Partial<Record<FeedCoverageLanguage, boolean>> = {};
   for (const scope of terms) {
+    if (languageFailed[scope.language] === undefined) languageFailed[scope.language] = false;
     try {
       const result = await searchGazette(db, scope, range, limit, seen);
       records.push(...result.records);
@@ -898,6 +933,7 @@ async function collectGazette(db: D1Database, terms: SearchScope[], range: { sin
       mergeEditionCounts(editions, result.editions);
     } catch {
       failed = true;
+      languageFailed[scope.language] = true;
     }
     try {
       const result = await searchGazetteExtras(db, scope, range, limit, seen);
@@ -906,6 +942,7 @@ async function collectGazette(db: D1Database, terms: SearchScope[], range: { sin
       mergeEditionCounts(extraEditions, result.editions);
     } catch {
       extrasFailed = true;
+      languageFailed[scope.language] = true;
     }
     try {
       const result = await searchGazetteSupplements(db, scope, range, limit, seen);
@@ -918,10 +955,11 @@ async function collectGazette(db: D1Database, terms: SearchScope[], range: { sin
       }
     } catch {
       supplementsFailed = true;
+      languageFailed[scope.language] = true;
     }
   }
   return { records, editions, hidden, failed, extraEditions, extrasFailed,
-    supplementEditions, supplementLatest, supplementPersisted, supplementsFailed };
+    supplementEditions, supplementLatest, supplementPersisted, supplementsFailed, languageFailed };
 }
 
 function mergeEditionCounts(target: Map<string, { count: number; latest: string }>,
@@ -956,7 +994,8 @@ function withGazetteCheckedCoverage(coverage: FeedCoverage[], input: {
   if (!input.terms.length) return coverage.map(item => item.source === 'gazette'
     ? { source: 'gazette' as const, state: 'partial' as const,
         note: 'Live Gazette regular Parts I–II and extras not checked for ' + input.range.since + ' to ' + input.range.until
-          + ': no watch term supplied. Saved Gazette references only. ' + gazettePartThreeNote }
+          + ': no watch term supplied. Saved Gazette references only. ' + gazettePartThreeNote,
+        languages: feedCoverageLanguagesFor([], () => ({ state: 'not-checked', reason: 'no-observation' })) }
     : item);
   const languages = [...new Set(input.terms.map(scope => scope.language))];
   return coverage.map(item => item.source === 'gazette'
@@ -965,7 +1004,9 @@ function withGazetteCheckedCoverage(coverage: FeedCoverage[], input: {
         supplementEditions: input.result?.supplementEditions,
         supplementLatest: input.result?.supplementLatest,
         supplementPersisted: input.result?.supplementPersisted,
-        languages, failed: input.result?.failed ?? false,
+        languages, configuredLanguages: languages, preview: true, storage: true,
+        languageFailed: input.result?.languageFailed ?? { en: true, fr: true },
+        failed: input.result?.failed ?? false,
         extrasFailed: input.result?.extrasFailed ?? false,
         supplementsFailed: input.result?.supplementsFailed ?? false,
         matches: input.result?.records.length ?? 0 })
@@ -997,17 +1038,51 @@ function applyPreviewCoverage(coverage: FeedCoverage[], updates: FeedCoverage[])
 }
 
 function initialFeedCoverage(input: {
-  hansard: HansardRange | null; gazetteEnabled: boolean;
+  hansard: HansardRange | null;
+  hansardPreview: boolean; hansardStorage: boolean;
+  committeePreview: boolean; committeeStorage: boolean;
+  gazettePreview: boolean; gazetteStorage: boolean;
+  gazetteEnabled: boolean;
   gazetteRange?: { since: string; until: string };
+  languages: readonly FeedCoverageLanguage[];
 }) {
-  let coverage = defaultFeedCoverage().map(item => item.source === 'committee' || item.source === 'committee-report'
-    ? { ...item, state: 'not-covered' as const, note: 'Committee preview is not enabled for this request.' } : item);
+  const committeeLanguages = () => feedCoverageLanguagesFor(input.languages, (): FeedCoverageCell => {
+    if (!input.committeePreview) return { state: 'not-connected', reason: 'preview-disabled' };
+    if (!input.committeeStorage) return { state: 'unavailable', reason: 'storage-unavailable' };
+    // Committee and committee-report producers cannot report truthful per-language coverage.
+    return { state: 'not-retained', reason: 'producer-language-not-reported' };
+  });
+  let coverage = defaultFeedCoverage().map(item => {
+    if (item.source === 'committee' || item.source === 'committee-report') {
+      return { ...item, state: 'not-covered' as const, note: 'Committee preview is not enabled for this request.',
+        languages: committeeLanguages() };
+    }
+    if (item.source === 'evidence' || item.source === 'note') {
+      // Local saved items are not an external coverage lane; configured languages stay not-retained.
+      return { ...item, languages: feedCoverageLanguagesFor(input.languages,
+        () => ({ state: 'not-retained', reason: 'producer-language-not-reported' })) };
+    }
+    if (item.source === 'publication' || item.source === 'written-question') {
+      return { ...item, languages: feedCoverageLanguagesFor(input.languages,
+        () => ({ state: 'not-connected', reason: 'staged-not-connected' })) };
+    }
+    return item;
+  });
   coverage = coverage.map(item => item.source === 'gazette'
-    ? gazetteCoverage({ enabled: input.gazetteEnabled, range: input.gazetteRange }) : item);
+    ? gazetteCoverage({ enabled: input.gazetteEnabled, range: input.gazetteRange,
+        configuredLanguages: input.languages, preview: input.gazettePreview, storage: input.gazetteStorage }) : item);
   const hansard = input.hansard;
-  if (hansard) coverage = coverage.map(item => item.source === 'hansard'
-    ? { ...item, state: 'partial' as const,
-        note: '45-1 preview: ' + hansard.count + ' speeches, ' + hansard.min + ' to ' + hansard.max + '.' }
+  const hansardLanguages = feedCoverageLanguagesFor(input.languages, (): FeedCoverageCell => {
+    if (!input.hansardPreview) return { state: 'not-connected', reason: 'preview-disabled' };
+    if (!input.hansardStorage) return { state: 'unavailable', reason: 'storage-unavailable' };
+    if (!hansard) return { state: 'not-retained', reason: 'no-retained-inventory' };
+    return { state: 'not-retained', reason: 'producer-language-not-reported' };
+  });
+  coverage = coverage.map(item => item.source === 'hansard'
+    ? (hansard ? { ...item, state: 'partial' as const,
+        note: '45-1 preview: ' + hansard.count + ' speeches, ' + hansard.min + ' to ' + hansard.max + '.',
+        languages: hansardLanguages }
+      : { ...item, languages: hansardLanguages })
     : item);
   return coverage;
 }
@@ -1027,9 +1102,21 @@ export function prepareWorkspaceFeed(url: URL): ((env: Env, workspaceId?: string
     const { committeeDb, hansardDb, gazetteDb } = previewDatabases(env);
     const gazetteRange = query.gazetteSince && query.gazetteUntil
       ? { since: query.gazetteSince, until: query.gazetteUntil } : undefined;
-    const hansard = hansardDb ? await hansardRange(hansardDb) : null;
-    let coverage = initialFeedCoverage({ hansard, gazetteEnabled: Boolean(gazetteDb), gazetteRange });
     const terms = feedTerms(query);
+    const configuredLanguages = [...new Set(terms.map(scope => scope.language))];
+    const hansard = hansardDb ? await hansardRange(hansardDb) : null;
+    let coverage = initialFeedCoverage({
+      hansard,
+      hansardPreview: env.HANSARD_PREVIEW === 'on',
+      hansardStorage: Boolean(hansardDb),
+      committeePreview: env.COMMITTEE_CORPUS_PREVIEW === 'on',
+      committeeStorage: Boolean(env.COMMITTEE_DB),
+      gazettePreview: env.GAZETTE_PREVIEW === 'on',
+      gazetteStorage: Boolean(env.GAZETTE_DB),
+      gazetteEnabled: Boolean(gazetteDb),
+      gazetteRange,
+      languages: configuredLanguages,
+    });
     const bills = await collectBills(env, terms, query);
     const funding = await collectFunding(env, terms);
     const consultations = await collectConsultations(env, terms);

@@ -13,6 +13,7 @@ import {
   workspaceFeedFilterParams,
   workspaceFeedFilterSearchParams,
   workspaceFeedFilterUpdates,
+  workspaceFeedSourceCell,
   workspaceFeedSourceStates,
   type WorkspaceFeedFile,
   type WorkspaceFeedFilters,
@@ -203,6 +204,30 @@ describe('workspace feed sorting and filtering', () => {
     expect(workspaceFeedConnectedSources(files)).toEqual(['gazette', 'note']);
     expect(workspaceFeedConnectedSources(files, [{ source: 'committee' }, { source: 'gazette' }]))
       .toEqual(['committee', 'gazette', 'note']);
+
+    // Disagreeing files roll up to mixed, never the strongest state.
+    const conflicting = [
+      file([{ source: 'gazette', state: 'partial' }, { source: 'note', state: 'covered' }]),
+      file([{ source: 'gazette', state: 'covered' }, { source: 'note', state: 'unavailable' }]),
+    ];
+    const mixed = workspaceFeedSourceStates(conflicting);
+    expect(mixed.get('gazette')).toBe('mixed');
+    expect(mixed.get('note')).toBe('mixed');
+    expect(mixed.get('committee')).toBe('unavailable');
+    expect(workspaceFeedConnectedSources(conflicting)).toEqual([]);
+    expect(workspaceFeedConnectedSources(conflicting, [{ source: 'gazette' }])).toEqual(['gazette']);
+
+    const agreeing = [file([{ source: 'gazette', state: 'partial' }]), file([{ source: 'gazette', state: 'partial' }])];
+    expect(workspaceFeedSourceStates(agreeing).get('gazette')).toBe('partial');
+
+    const cellFile = file([{ source: 'bill', state: 'partial', note: 'Raw operator prose.',
+      languages: { en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-11-27' } } }]);
+    expect(workspaceFeedSourceCell(cellFile, 'bill', 'en'))
+      .toEqual({ state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-11-27' });
+    expect(workspaceFeedSourceCell(cellFile, 'bill', 'fr'))
+      .toEqual({ state: 'unknown', reason: 'producer-language-not-reported' });
+    expect(workspaceFeedSourceCell(undefined, 'bill', 'en'))
+      .toEqual({ state: 'unknown', reason: 'producer-language-not-reported' });
   });
 });
 
@@ -251,6 +276,28 @@ describe('readWorkspaceFeed aggregation', () => {
     // Only a file with a usable watch term can scope a dismissal.
     expect(result.rows.find(item => item.recordKey === 'alpha:new')?.dismissible).toBe(true);
     expect(result.rows.find(item => item.recordKey === 'beta:note')?.dismissible).toBe(false);
+  });
+
+  it('preserves per-file coverage languages without fabricating cells', async () => {
+    createFiles.mockReturnValue({ list: vi.fn(async () => files({ id: 'rich', title: 'Rich file' })) } as never);
+    const richCoverage: FeedCoverage[] = [
+      { source: 'bill', state: 'partial', note: 'Raw operator prose, never a cell.',
+        languages: {
+          en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-11-27' },
+          fr: { state: 'failed', reason: 'failed-attempt' },
+        } },
+      { source: 'gazette', state: 'covered' },
+    ];
+    readFeed.mockResolvedValue(feedResult([record()], { coverage: richCoverage }));
+    const result = await readWorkspaceFeed(noDirectDatabase, actor);
+    const file = result.files[0];
+    expect(file?.coverage).toEqual(richCoverage);
+    expect(file?.coverage[0]?.languages).toEqual(richCoverage[0]?.languages);
+    expect(file?.coverage[1]?.languages).toBeUndefined();
+    expect(workspaceFeedSourceCell(file, 'bill', 'en'))
+      .toEqual({ state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-11-27' });
+    expect(workspaceFeedSourceCell(file, 'gazette', 'fr'))
+      .toEqual({ state: 'unknown', reason: 'producer-language-not-reported' });
   });
 
   it('marks rows dismissible only when current criteria carry a watch term', async () => {

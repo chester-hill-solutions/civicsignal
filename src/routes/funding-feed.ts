@@ -2,7 +2,8 @@ import { AccessError } from '../access';
 import type { FundingSource } from '../corpora/funding';
 import { normalizeForSearch } from '../text';
 import type { Env } from '../types';
-import type { FeedCoverage, FeedRecord } from '../web/policy-file-feed';
+import { feedCoverageLanguagesFor, isoDateOnly,
+  type FeedCoverage, type FeedCoverageCell, type FeedCoverageLanguage, type FeedRecord } from '../web/policy-file-feed';
 import { listFundingPrograms, readFundingCoverage } from './funding';
 
 export type FundingScope = { language: 'en' | 'fr'; term: string; exclusions: string[] };
@@ -36,6 +37,8 @@ const statusLabels = {
 type FundingSearchState = {
   coverages: Map<FundingSource, FundingCoverage>;
   failures: Map<FundingSource, Set<string>>;
+  languageSearched: Partial<Record<FeedCoverageLanguage, boolean>>;
+  languageFailures: Partial<Record<FeedCoverageLanguage, Set<string>>>;
   invalid: Map<FundingSource, number>;
   editions: Map<string, FundingHit[]>;
   seen: Set<string>;
@@ -102,6 +105,12 @@ function markFailure(state: FundingSearchState, source: FundingSource, error: un
   state.failures.set(source, messages);
 }
 
+function markLanguageFailure(state: FundingSearchState, language: FeedCoverageLanguage, error: unknown) {
+  const messages = state.languageFailures[language] ?? new Set<string>();
+  messages.add(failureMessage(error));
+  state.languageFailures[language] = messages;
+}
+
 function validFundingItem(item: FundingHit, source: FundingSource, language: 'en' | 'fr') {
   return item.language === language && item.id.startsWith(source + '-')
     && Boolean(item.title.trim()) && officialFundingUrl(item.url);
@@ -136,19 +145,26 @@ async function searchFundingScope(db: D1Database, scope: FundingScope, state: Fu
   const records: FeedRecord[] = [];
   let hidden = 0;
   let searched = false;
+  state.languageSearched[scope.language] = state.languageSearched[scope.language] ?? false;
   for (const source of FUNDING_SOURCES) {
     if (!state.coverages.has(source)) {
       try { state.coverages.set(source, await readFundingCoverage(db, source)); }
-      catch (error) { markFailure(state, source, error); continue; }
+      catch (error) {
+        markFailure(state, source, error);
+        markLanguageFailure(state, scope.language, error);
+        continue;
+      }
     }
     try {
       const editions = await loadFundingEditions(db, source, scope.language, state.editions);
-      searched = true;
       const matched = await matchFundingEditions({ editions, source, language: scope.language, phrase, excluded, state });
+      searched = true;
+      state.languageSearched[scope.language] = true;
       records.push(...matched.records);
       hidden += matched.hidden;
     } catch (error) {
       markFailure(state, source, error);
+      markLanguageFailure(state, scope.language, error);
     }
   }
   return { records, hidden, searched };
@@ -192,17 +208,20 @@ function fundingNotes(state: FundingSearchState, recordCount: number, searched: 
 export async function collectFunding(env: Env, terms: FundingScope[]) {
   const records: FeedRecord[] = [];
   const db = env.FUNDING_DB ?? env.CIVIC_DB;
+  const configured = [...new Set(terms.map(scope => scope.language))];
   let hidden = 0;
   let state: FeedCoverage['state'] = 'not-covered';
   let note = '';
+  let languages = feedCoverageLanguagesFor(configured, () => ({ state: 'not-connected', reason: 'preview-disabled' }));
   if (env.FUNDING_PREVIEW !== 'on') note = 'The retained funding programme preview is disabled.';
   else if (!db) {
     state = 'unavailable';
     note = 'Retained funding catalogue storage is unavailable.';
+    languages = feedCoverageLanguagesFor(configured, () => ({ state: 'unavailable', reason: 'storage-unavailable' }));
   } else if (!terms.length) note = 'The retained NSERC and ESDC funding catalogues were not searched: no watch term supplied.';
   else {
-    const search: FundingSearchState = { coverages: new Map(), failures: new Map(), invalid: new Map(),
-      editions: new Map(), seen: new Set() };
+    const search: FundingSearchState = { coverages: new Map(), failures: new Map(),
+      languageSearched: {}, languageFailures: {}, invalid: new Map(), editions: new Map(), seen: new Set() };
     let searched = false;
     for (const scope of terms) {
       const result = await searchFundingScope(db, scope, search);
@@ -213,7 +232,20 @@ export async function collectFunding(env: Env, terms: FundingScope[]) {
     if (searched) state = 'partial';
     else if ([...search.failures.values()].some(messages => messages.has('retained snapshot could not be read'))) state = 'unavailable';
     note = fundingNotes(search, records.length, searched).join(' ');
+    const coverageThrough = [...search.coverages.values()]
+      .map(coverage => isoDateOnly(coverage.observedAt))
+      .filter((value): value is string => Boolean(value))
+      .sort().at(-1);
+    languages = feedCoverageLanguagesFor(configured, (language): FeedCoverageCell => {
+      if (search.languageSearched[language]) {
+        return { state: 'partial', reason: 'metadata-only-gaps',
+          ...(coverageThrough ? { coverageThrough } : {}) };
+      }
+      const messages = search.languageFailures[language];
+      if (messages?.has('retained snapshot could not be read')) return { state: 'failed', reason: 'failed-attempt' };
+      return { state: 'not-retained', reason: 'no-retained-inventory' };
+    });
   }
-  const coverage: FeedCoverage = { source: 'funding', state, note };
+  const coverage: FeedCoverage = { source: 'funding', state, note, languages };
   return { records, hidden, coverage };
 }

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState, type Rea
 import { setSearchParamsWithUpdates } from '@chester-hill-solutions/search-params';
 import { ExternalLink } from 'lucide-react';
 import { Link, useFetcher, useLocation, useSearchParams, type FetcherWithComponents } from 'react-router';
-import { feedFlagKeys, feedSourceKeys, type FeedFlag, type FeedRecord } from '../../../src/web/policy-file-feed';
+import { feedFlagKeys, feedSourceKeys, type FeedCoverage, type FeedFlag, type FeedRecord } from '../../../src/web/policy-file-feed';
 import { readerCitation, readerRecordKey, safeHttpsSourceUrl, type ReaderRecord } from '../../../src/web/policy-reader';
 import {
   activeWorkspaceFeedFilterCount,
@@ -12,6 +12,7 @@ import {
   workspaceFeedConnectedSources,
   workspaceFeedFilterFlags,
   workspaceFeedFilterUpdates,
+  workspaceFeedSourceCell,
   workspaceFeedSourceStates,
   type WorkspaceFeedFile,
   type WorkspaceFeedFilters,
@@ -24,8 +25,8 @@ import { inputVariants } from '../components/ui/input';
 import { NativeSelect } from '../components/ui/native-select';
 import { FeedAttributionNotice } from './feed-attribution';
 import { localeHref, type AppLanguage } from './language-path';
-import { formatDate } from './policy-file-feed-copy';
-import { buildReader, editableFeedEvidenceActions } from './policy-file-feed';
+import { coverageMatrixAllClear, coverageMatrixCells, formatDate } from './policy-file-feed-copy';
+import { buildReader, CoverageMatrix, editableFeedEvidenceActions } from './policy-file-feed';
 import {
   PolicyFileEvidenceActions,
   PolicyReaderSheet,
@@ -37,7 +38,6 @@ import {
   workspaceFeedDeadline,
   workspaceFeedFileStateKey,
   workspaceFeedMetaDetails,
-  workspaceFeedSourceCoverageState,
   workspaceFeedWhyText,
   type WorkspaceFeedCopy,
 } from './workspace-feed-copy';
@@ -232,6 +232,22 @@ function FeedFlagDismissBoundary({ actionPath, language, children }: {
   </FeedFlagControlsContext.Provider>;
 }
 
+function unavailableFileCoverage(): FeedCoverage[] {
+  return feedSourceKeys.map(source => ({
+    source, state: 'unavailable' as const,
+    languages: {
+      en: { state: 'unavailable' as const, reason: 'storage-unavailable' as const },
+      fr: { state: 'unavailable' as const, reason: 'storage-unavailable' as const },
+    },
+  }));
+}
+
+function fileCoverageStatus(file: WorkspaceFeedFile, t: WorkspaceFeedCopy): string | null {
+  if (file.state !== 'available') return null;
+  if (file.coverage.length === 0) return t.coverageEmpty;
+  return coverageMatrixAllClear(file.coverage) ? t.coverageNoGaps : t.coverageIncomplete;
+}
+
 function FileCoverage({ file, workspaceId, language, t }: {
   file: WorkspaceFeedFile; workspaceId: string; language: AppLanguage; t: WorkspaceFeedCopy;
 }) {
@@ -240,6 +256,8 @@ function FileCoverage({ file, workspaceId, language, t }: {
   const missingLanguages = file.state === 'available' && file.hasCriteria
     ? (['en', 'fr'] as const).filter(item => !monitored.includes(item))
     : [];
+  const matrixCoverage = file.state === 'unavailable' ? unavailableFileCoverage() : file.coverage;
+  const coverageStatus = fileCoverageStatus(file, t);
   return <li className="workspace-editorial-row">
     <div className="min-w-0">
       <h3 className="workspace-editorial-title">
@@ -251,18 +269,7 @@ function FileCoverage({ file, workspaceId, language, t }: {
         {file.state === 'available' && !file.hasCriteria && <> · {t.fileNoCriteria}</>}
       </p>
       {file.state === 'available' && <>
-        {file.coverage.length === 0
-          ? <p className="workspace-editorial-meta">{t.coverageEmpty}</p>
-          : file.coverage.every(item => item.state === 'covered')
-            ? <p className="workspace-editorial-meta">{t.coverageNoGaps}</p>
-            : <ul className="workspace-feed-coverage-sources" role="list">
-              {file.coverage.filter(item => item.state !== 'covered').map(item =>
-                <li key={item.source} className="workspace-editorial-meta">
-                  <span>{t.sourceLabels[item.source]}</span>{' · '}
-                  <span className="workspace-feed-state" data-state={item.state}>{t.sourceStates[item.state]}</span>
-                  {item.note && <span> — {item.note}</span>}
-                </li>)}
-            </ul>}
+        {coverageStatus && <p className="workspace-editorial-meta">{coverageStatus}</p>}
         {missingLanguages.length > 0 && <p className="workspace-editorial-meta">
           {missingLanguages.map(item => t.missingLanguage(item)).join(' · ')}
         </p>}
@@ -277,6 +284,8 @@ function FileCoverage({ file, workspaceId, language, t }: {
           ].filter(Boolean).join(' · ')}
         </p>}
       </>}
+      <CoverageMatrix coverage={matrixCoverage} language={language}
+        caption={`${t.coverageMatrix.caption}${language === 'fr' ? ' : ' : ': '}${file.title}`} />
     </div>
   </li>;
 }
@@ -310,9 +319,11 @@ function FeedRowItem({ row, file, workspaceId, language, t, actionPath, canWrite
   const controls = useContext(FeedFlagControlsContext);
   const [dismissReason, setDismissReason] = useState<DismissReason>('off-topic');
   const colon = language === 'fr' ? ' : ' : ': ';
-  const sourceState = workspaceFeedSourceCoverageState(file, row.source);
   const languageKey = sourceLanguage(row);
-  const sourceStateLabel = sourceState === 'covered' ? null : t.sourceStates[sourceState];
+  const matrixCell = languageKey && file?.state === 'available'
+    ? workspaceFeedSourceCell(file, row.source, languageKey)
+    : { state: 'unknown' as const };
+  const sourceStateLabel = matrixCell.state === 'checked' ? null : t.coverageMatrix.states[matrixCell.state];
   const record = feedRecordForRow(row);
   const whyText = workspaceFeedWhyText(row.matchReasons, language);
   const rowActions = withFileId(editableFeedEvidenceActions(record, canWrite, actionPath, canBrief), row.fileId);
@@ -336,7 +347,7 @@ function FeedRowItem({ row, file, workspaceId, language, t, actionPath, canWrite
         <span>{t.sourceFamily}{colon}{t.sourceLabels[row.source]}</span>
         {' · '}{t.languageLabel}{colon}
         <span lang={languageKey ?? undefined}>{languageKey ? t.languages[languageKey] : t.languages.unknown}</span>
-        {sourceStateLabel && <> · <span className="workspace-feed-state" data-state={sourceState}>{sourceStateLabel}</span></>}
+        {sourceStateLabel && <> · <span className="workspace-feed-state" data-state={matrixCell.state}>{sourceStateLabel}</span></>}
       </p>
       <FeedRowMetadata row={row} language={language} t={t} />
       {row.flags.length > 0 && <p className="workspace-editorial-meta workspace-feed-row-flags">
@@ -426,14 +437,12 @@ export function WorkspaceFeedView({ workspaceId, data, language, loading = false
   const limitedFiles = data.files.filter(file => file.state === 'unavailable' || (
     file.state === 'available' && (
       file.observation?.outcome === 'partial' || file.observation?.outcome === 'failed'
-      || file.coverage.some(item => item.state !== 'covered')
+      || !coverageMatrixAllClear(file.coverage)
     )));
   const allUnavailable = data.files.length > 0 && unavailableFiles.length === data.files.length;
-  const countSourceStates = (state: 'partial' | 'not-covered' | 'unavailable') =>
-    data.files.reduce((total, file) => total + file.coverage.filter(item => item.state === state).length, 0);
-  const partialSources = countSourceStates('partial');
-  const notCoveredSources = countSourceStates('not-covered');
-  const unavailableSources = countSourceStates('unavailable');
+  const matrixCells = data.files.flatMap(file => coverageMatrixCells(file.state === 'unavailable' ? unavailableFileCoverage() : file.coverage));
+  const checkedCells = matrixCells.filter(cell => cell.state === 'checked').length;
+  const partialCells = matrixCells.filter(cell => cell.state === 'partial').length;
   const fileIdsWithRows = new Set(filtered.map(row => row.fileId));
   const orderedFiles = data.files.filter(file => fileIdsWithRows.has(file.id));
   const applyFilters = (next: WorkspaceFeedFilters) => {
@@ -500,7 +509,7 @@ export function WorkspaceFeedView({ workspaceId, data, language, loading = false
           <section className="workspace-surface-section" aria-labelledby="workspace-feed-coverage-title">
             <h2 id="workspace-feed-coverage-title">{t.coverageTitle}</h2>
             <p className="workspace-watch-summary">
-              {t.coverageSummary(data.files.length, partialSources, notCoveredSources, unavailableSources, unavailableFiles.length)}
+              {t.coverageSummary(data.files.length, checkedCells, matrixCells.length, partialCells, unavailableFiles.length)}
             </p>
             <p className="workspace-editorial-meta">{t.coverageBoundary}</p>
             {limitedFiles.length > 0 && <div className="workspace-notice" role="status">

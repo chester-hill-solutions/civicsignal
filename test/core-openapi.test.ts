@@ -164,6 +164,18 @@ describe('core OpenAPI document', () => {
     }
   });
 
+  it('documents the additive closed per-language coverage matrix on the workspace feed', () => {
+    const feed = operationsOf().find(({ path, method }) => path === '/api/workspace/feed' && method === 'get')?.operation;
+    const schema = JSON.stringify(responseSchema(feed ?? {}, '200'));
+    expect(schema).toContain('"languages"');
+    expect(schema).toContain('"en"');
+    expect(schema).toContain('"fr"');
+    expect(schema).toContain('"not-configured"');
+    expect(schema).toContain('"producer-language-not-reported"');
+    expect(schema).toContain('"coverageThrough"');
+    expect(schema).toContain('"knownGapCount"');
+  });
+
   it('documents the optional match language filter with the statute-search enum', () => {
     const match = operationsOf().find(({ path, method }) => path === '/api/match' && method === 'post')?.operation;
     const schema = match?.requestBody?.content?.['application/json']?.schema;
@@ -232,6 +244,8 @@ describe('core OpenAPI against real responses', () => {
     const body = await response.json();
     const parsed = coreWorkspaceFeedResponseSchema.parse(body);
     expect(parsed.records.map(({ source }) => source)).toContain('hansard');
+    expect(parsed.coverage.length).toBe(11);
+    expect(parsed.coverage.every(item => item.languages?.en !== undefined && item.languages?.fr !== undefined)).toBe(true);
     // The preview branch does not append the retrieval array (src/index.ts:99-103).
     expect(body).not.toHaveProperty('retrieval');
   });

@@ -168,13 +168,13 @@ export const coreMatchResponseSchema = z.object({
 });
 
 /**
- * GET /api/workspace/feed success. feedResponseSchema is the runtime schema
- * (src/web/policy-file-feed.ts:88-93); prepareWorkspaceFeed returns exactly that
- * shape at src/routes/workspace-feed.ts:907 and :936.
+ * GET /api/workspace/feed success. feedResponseSchema is the runtime schema in
+ * src/web/policy-file-feed.ts; prepareWorkspaceFeed returns that shape (with
+ * additive per-language coverage cells on each coverage item).
  *
- * The preview branch returns jsonResponse(body) directly (src/index.ts:99-103),
- * so the workspace previews carry no top-level retrieval array, unlike the
- * five operations below that reach src/index.ts:133.
+ * The preview branch returns jsonResponse(body) directly (src/index.ts), so the
+ * workspace previews carry no top-level retrieval array, unlike the five
+ * operations below.
  */
 export const coreWorkspaceFeedResponseSchema = feedResponseSchema;
 
@@ -455,7 +455,7 @@ export function coreOpenApi(origin: string) {
       '/api/workspace/feed': { get: {
         operationId: 'getWorkspaceFeed', tags: ['Workspace'],
         summary: 'Read one normalized workspace feed',
-        description: 'Deterministic matches across connected sources with coverage, hidden-exclusion counts and reader content state. Preview sources are switched on per deployment; unconnected sources are reported as not covered, never as empty results.',
+        description: 'Deterministic matches across connected sources with coverage, hidden-exclusion counts and reader content state. Each coverage item carries optional additive per-language (en/fr) cells using closed states and reason codes; missing cells normalize to unknown and never imply coverage. Preview sources are switched on per deployment; unconnected sources are reported as not covered, never as empty results.',
         parameters: workspaceFeedParameters,
         responses: { 200: response('Feed records and coverage.', coreWorkspaceFeedResponseSchema), ...errors(sharedErrors) },
       } },

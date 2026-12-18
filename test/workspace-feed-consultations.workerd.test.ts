@@ -111,6 +111,11 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace consult
       .not.toMatch(/"(?:description|rationale|audience|participationNotices|submissions|noticeText)":/u);
     const coverage = body.coverage.find(item => item.source === 'consultation');
     expect(coverage?.state).toBe('partial');
+    expect(coverage?.languages).toEqual({
+      en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-12-17' },
+      fr: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-12-17' },
+    });
+    expect(body.coverage.every(item => item.languages?.en !== undefined && item.languages?.fr !== undefined)).toBe(true);
     expect(coverage?.note).toContain('observed 2026-12-17T15:15:00.000Z');
     expect(coverage?.note).toContain(`revision ${'f'.repeat(64)}`);
     expect(coverage?.note).toContain('9 current records at observation');

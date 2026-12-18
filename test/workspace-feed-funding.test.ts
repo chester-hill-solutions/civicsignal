@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { prepareWorkspaceFeed, WORKSPACE_FEED_PATH } from '../src/routes/workspace-feed';
-import { feedRecordSchema } from '../src/web/policy-file-feed';
+import { feedRecordSchema, feedResponseSchema } from '../src/web/policy-file-feed';
 import { materializeFunding } from '../scripts/materialize-funding';
 import { localD1 } from '../scripts/lib/local-d1';
 import type { Env } from '../src/types';
@@ -90,7 +90,8 @@ async function feed(env: Env, query: string) {
       meta: Record<string, unknown> & { type: string; subtype?: string; body?: string; language?: string; officialUrl?: string };
       matchReasons: string[]; reader: { contentState: string };
     }>;
-    coverage: Array<{ source: string; state: string; note?: string }>;
+    coverage: Array<{ source: string; state: string; note?: string;
+      languages?: Partial<Record<'en' | 'fr', { state: string; reason?: string; coverageThrough?: string | null }>> }>;
     hiddenExclusionCount: number;
     checkedAt: string | null;
   };
@@ -98,6 +99,38 @@ async function feed(env: Env, query: string) {
 
 function envFor(fixture: ReturnType<typeof testD1>, enabled = true): Env {
   return { FUNDING_PREVIEW: enabled ? 'on' : 'off', FUNDING_DB: localD1(fixture.sqlite, { existingReadTransaction: true }) } as Env;
+}
+
+function failingFundingLanguageDb(db: D1Database, failing: 'en' | 'fr'): D1Database {
+  class Wrapped {
+    constructor(readonly query: string, readonly values: readonly unknown[]) {}
+    bind(...values: unknown[]) { return new Wrapped(this.query, values); }
+    fails() { return this.query.includes('FROM funding_editions AS f') && this.values.includes(failing); }
+    all() {
+      if (this.fails()) return Promise.reject(new Error('simulated funding language failure'));
+      return db.prepare(this.query).bind(...(this.values as (string | number)[])).all();
+    }
+    first(column?: string) {
+      if (this.fails()) return Promise.reject(new Error('simulated funding language failure'));
+      const statement = db.prepare(this.query).bind(...(this.values as (string | number)[]));
+      return column === undefined ? statement.first() : statement.first(column);
+    }
+    run() {
+      if (this.fails()) return Promise.reject(new Error('simulated funding language failure'));
+      return db.prepare(this.query).bind(...(this.values as (string | number)[])).run();
+    }
+  }
+  return {
+    prepare: (query: string) => new Wrapped(query, []),
+    batch: async (statements: unknown[]) => {
+      const wrapped = statements as Wrapped[];
+      if (wrapped.some(statement => statement instanceof Wrapped && statement.fails())) {
+        throw new Error('simulated funding language failure');
+      }
+      return db.batch(wrapped.map(statement =>
+        db.prepare(statement.query).bind(...(statement.values as (string | number)[]))));
+    },
+  } as unknown as D1Database;
 }
 
 describe('workspace feed retained funding catalogue', () => {
@@ -141,6 +174,10 @@ describe('workspace feed retained funding catalogue', () => {
       }
       expect(JSON.stringify(result.records)).not.toMatch(/SECRET_TERMS_MARKER|March 1, 2027|sections_json|Admissibilité|Eligibility/u);
       expect(JSON.stringify(result.records)).not.toMatch(/"(?:consultation|evidenceProof|sourceKey)":/u);
+      expect(result.coverage.find(item => item.source === 'funding')?.languages).toEqual({
+        en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-12-17' },
+        fr: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-12-17' },
+      });
     } finally { fixture.close(); }
   });
 
@@ -160,6 +197,11 @@ describe('workspace feed retained funding catalogue', () => {
       expect(coverage?.note).toContain('ESDC: retained catalogue observed 2026-12-16; EN 3 editions (1 published, 2 metadata-only, 1 recorded gaps); FR 3 editions (1 published, 2 metadata-only, 0 recorded gaps).');
       expect(coverage?.note).toContain('program terms, excerpts, award or recipient data and structured deadlines are not included');
       expect(result.checkedAt).toEqual(expect.any(String));
+      expect(coverage?.languages).toEqual({
+        en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-12-17' },
+        fr: { state: 'not-configured', reason: 'missing-language-terms' },
+      });
+      expect(feedResponseSchema.safeParse(result).success).toBe(true);
     } finally { fixture.close(); }
   });
 
@@ -178,12 +220,20 @@ describe('workspace feed retained funding catalogue', () => {
       const french = await feed(envFor(fixture), 'termFr=recherche&language=en');
       expect(french.records.map(record => record.meta.language)).toEqual(['fr']);
       expect(french.records[0]?.meta.officialUrl).toContain('/fr/');
+      expect(french.coverage.find(item => item.source === 'funding')?.languages).toEqual({
+        en: { state: 'not-configured', reason: 'missing-language-terms' },
+        fr: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-12-17' },
+      });
 
       const noTerm = await feed(envFor(fixture), 'language=en');
       expect(noTerm.records).toEqual([]);
       expect(noTerm.checkedAt).toBeNull();
       expect(noTerm.coverage.find(item => item.source === 'funding')).toMatchObject({
         state: 'not-covered', note: expect.stringContaining('no watch term supplied'),
+        languages: {
+          en: { state: 'not-configured', reason: 'missing-language-terms' },
+          fr: { state: 'not-configured', reason: 'missing-language-terms' },
+        },
       });
     } finally { fixture.close(); }
   });
@@ -199,6 +249,19 @@ describe('workspace feed retained funding catalogue', () => {
       expect(disabled.checkedAt).toBeNull();
       expect(disabled.coverage.find(item => item.source === 'funding')).toMatchObject({
         state: 'not-covered', note: expect.stringContaining('disabled'),
+        languages: {
+          en: { state: 'not-connected', reason: 'preview-disabled' },
+          fr: { state: 'not-configured', reason: 'missing-language-terms' },
+        },
+      });
+
+      const noStorage = await feed({ FUNDING_PREVIEW: 'on' } as Env, 'termEn=applied&termFr=recherche');
+      expect(noStorage.coverage.find(item => item.source === 'funding')).toMatchObject({
+        state: 'unavailable',
+        languages: {
+          en: { state: 'unavailable', reason: 'storage-unavailable' },
+          fr: { state: 'unavailable', reason: 'storage-unavailable' },
+        },
       });
 
       const unavailable = await feed(envFor(missing), 'termEn=applied');
@@ -209,6 +272,10 @@ describe('workspace feed retained funding catalogue', () => {
       expect(unavailableCoverage?.note).toContain('NSERC: retained snapshot could not be read.');
       expect(unavailableCoverage?.note).toContain('ESDC: retained snapshot could not be read.');
       expect(unavailableCoverage?.note).toContain('No retained funding catalogue snapshot was searched for this request.');
+      expect(unavailableCoverage?.languages).toEqual({
+        en: { state: 'failed', reason: 'failed-attempt' },
+        fr: { state: 'not-configured', reason: 'missing-language-terms' },
+      });
 
       const noInventory = await feed(envFor(empty), 'termEn=applied');
       expect(noInventory.records).toEqual([]);
@@ -217,6 +284,10 @@ describe('workspace feed retained funding catalogue', () => {
       expect(emptyCoverage?.state).toBe('not-covered');
       expect(emptyCoverage?.note).toContain('NSERC: no retained inventory.');
       expect(emptyCoverage?.note).toContain('ESDC: no retained inventory.');
+      expect(emptyCoverage?.languages).toEqual({
+        en: { state: 'not-retained', reason: 'no-retained-inventory' },
+        fr: { state: 'not-configured', reason: 'missing-language-terms' },
+      });
 
       const nsercOnly = await feed(envFor(partial), 'termEn=applied&language=en');
       expect(nsercOnly.records.map(record => record.recordKey)).toEqual(['funding:nserc-applied-research:en']);
@@ -225,9 +296,33 @@ describe('workspace feed retained funding catalogue', () => {
       expect(partialCoverage?.note).toContain('NSERC: retained catalogue observed 2026-12-17');
       expect(partialCoverage?.note).toContain('ESDC: no retained inventory.');
       expect(partialCoverage?.note).not.toContain('ESDC: retained catalogue observed');
+      expect(partialCoverage?.languages).toEqual({
+        en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-12-17' },
+        fr: { state: 'not-configured', reason: 'missing-language-terms' },
+      });
     } finally {
       fixture.close(); empty.close(); missing.close(); partial.close();
     }
+  });
+
+  it('isolates a failing language cell from the other language', async () => {
+    const fixture = fundingFixture();
+    try {
+      const db = failingFundingLanguageDb(
+        localD1(fixture.sqlite, { existingReadTransaction: true }), 'fr');
+      const result = await feed({ FUNDING_PREVIEW: 'on', FUNDING_DB: db } as Env,
+        'termEn=applied&termFr=recherche&language=en');
+      expect(result.records.map(record => record.recordKey)).toContain('funding:nserc-applied-research:en');
+      expect(result.records.every(record => record.meta.language === 'en')).toBe(true);
+      const coverage = result.coverage.find(item => item.source === 'funding');
+      expect(coverage).toMatchObject({ state: 'partial' });
+      expect(coverage?.note).toContain('retained snapshot could not be read');
+      expect(coverage?.languages).toEqual({
+        en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-12-17' },
+        fr: { state: 'failed', reason: 'failed-attempt' },
+      });
+      expect(feedResponseSchema.safeParse(result).success).toBe(true);
+    } finally { fixture.close(); }
   });
 
   it('keeps long funding identifiers within the feed record-key limit', async () => {

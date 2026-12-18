@@ -68,6 +68,72 @@ function expectFeedFacts(language: 'en' | 'fr', text: string) {
   expect(text).toMatch(language === 'en' ? /not an all-clear/i : /pas une confirmation d’absence de changements/i);
 }
 
+function expectS9CoverageFacts(language: 'en' | 'fr', text: string) {
+  expect(text).toContain('languages.en');
+  expect(text).toContain('languages.fr');
+  for (const state of ['checked', 'partial', 'failed', 'unavailable', 'not-checked', 'not-configured', 'not-connected', 'not-retained', 'unknown']) {
+    expect(text, state).toContain(state);
+  }
+  expect(text).toMatch(language === 'en' ? /closed structured reason codes/i : /codes de motif structurés fermés/i);
+  expect(text).toMatch(language === 'en' ? /no raw operator prose/i : /sans texte libre d’opérateur/i);
+  expect(text).toMatch(language === 'en'
+    ? /only when the API producer explicitly reports that source and language as covered or checked/i
+    : /que lorsque le producteur d’API déclare explicitement que cette source et cette langue sont couvertes ou vérifiées/i);
+  expect(text).toMatch(language === 'en'
+    ? /every other state stops an all-clear/i
+    : /tout autre état empêche une confirmation d’absence de changements/i);
+  expect(text).toMatch(language === 'en'
+    ? /aggregate source state is never copied into language cells/i
+    : /l’état agrégé d’une source n’est jamais recopié dans les cellules par langue/i);
+  expect(text).toMatch(/producer-language-not-reported/);
+  expect(text).toMatch(language === 'en'
+    ? /cannot distinguish languages[^.]*committees, Hansard/i
+    : /incapables de distinguer les langues[^.]*comités, Hansard/i);
+  expect(text).toMatch(language === 'en'
+    ? /bounded or metadata-only producers[^.]*bills, funding, consultations, Gazette/i
+    : /producteurs bornés ou limités aux métadonnées[^.]*projets de loi, financement, consultations, Gazette/i);
+  expect(text).toMatch(language === 'en'
+    ? /local evidence and note cells and unconnected publication or written-question cells/i
+    : /cellules de preuve locale et de note ainsi que les cellules non connectées des publications ou questions écrites/i);
+  expect(text).toMatch(language === 'en'
+    ? /per-file live-preview and observation layer from the feed coverage response/i
+    : /couche d’aperçu en direct et d’observation par dossier issue de la réponse de couverture du fil/i);
+  expect(text).toMatch(language === 'en'
+    ? /durable Gazette lane checks remain in the existing Inbox and Watchlist surfaces and are not merged/i
+    : /vérifications durables des voies de la Gazette restent dans les surfaces existantes de la boîte de réception et de la liste de suivi et ne sont pas fusionnées/i);
+  expect(text).toMatch(language === 'en'
+    ? /No durable per-language snapshot, migration or backfill exists/i
+    : /Aucun instantané durable par langue, aucune migration et aucun rattrapage n’existent/i);
+  expect(text).toMatch(language === 'en'
+    ? /workspace cross-file rollup uses conservative mixed truth rather than strongest-state-only/i
+    : /cumul inter-dossiers de l’espace de travail utilise une vérité conservatrice mitigée plutôt que le seul état le plus fort/i);
+  expect(text).toMatch(language === 'en'
+    ? /localizes state labels and reason codes in English and French and renders accessible source × language tables in the file Feed and cross-file Feed coverage sections/i
+    : /localise les libellés d’état et les codes de motif en anglais et en français et affiche des tableaux accessibles source × langue dans les sections de couverture du fil du dossier et du fil inter-dossiers/i);
+  for (const bound of ['12', '60', '20']) expect(text, bound).toContain(bound);
+  expect(text).toMatch(language === 'en'
+    ? /S9 Stage 1 is additive live-preview API and UI only/i
+    : /phase 1 S9 est uniquement un ajout d’aperçu en direct d’API et d’interface/i);
+  expect(text).toMatch(language === 'en'
+    ? /S9 Stage 2 persistence[^.]*is not built and remains deferred/i
+    : /phase 2 S9[^.]*n’est pas construite et reste reportée/i);
+  expect(text).toMatch(language === 'en'
+    ? /No source-rights expansion is claimed/i
+    : /Aucune extension des droits sur les sources n’est revendiquée/i);
+}
+
+function expectDeferredCoverageBoundaries(language: 'en' | 'fr', text: string) {
+  expect(text).toMatch(language === 'en' ? /S4 proof expansion/i : /preuves S4/i);
+  expect(text).toMatch(language === 'en' ? /S9 source×language coverage matrix/i : /matrice de couverture source × langue/i);
+  expect(text).toContain('S9');
+  expect(text).toMatch(language === 'en'
+    ? /S4 proof expansion[^.]*is not built and remains deferred/i
+    : /preuves S4[^.]*n’est pas construite et reste reportée/i);
+  expect(text).toMatch(language === 'en'
+    ? /S9 Stage 2[^.]*is not built and remains deferred/i
+    : /phase 2 S9[^.]*n’est pas construite et reste reportée/i);
+}
+
 function expectProcurementAndClipFacts(language: 'en' | 'fr', text: string) {
   expect(text).toMatch(language === 'en' ? /Find a chain/i : /Trouver une chaîne/i);
   expect(text).toContain('from');
@@ -103,9 +169,6 @@ function expectWorkflowAndBoundaryFacts(language: 'en' | 'fr', text: string) {
   expect(text).toMatch(language === 'en' ? /Digest preview is preview-only/i : /uniquement un aperçu/i);
   expect(text).toMatch(language === 'en' ? /scheduled digest delivery and email sending are not implemented/i : /l’envoi planifié du résumé et l’envoi de courriels ne sont pas implémentés/i);
   expect(text).toMatch(language === 'en' ? /Urgent alerts and notification delivery are not implemented and remain blocked/i : /alertes urgentes et la livraison de notifications ne sont pas implémentées et restent bloquées/i);
-  expect(text).toMatch(language === 'en' ? /S4 proof expansion/i : /S4/);
-  expect(text).toMatch(language === 'en' ? /S9 source×language coverage matrix/i : /S9/);
-  expect(text).toMatch(language === 'en' ? /not built and remain deferred/i : /ne sont pas construits et restent reportés/i);
   expect(text).toContain('M05');
   for (const code of ['V5.3', 'FIN-15', 'FIN-16']) expect(text, code).toContain(code);
   expect(text).toMatch(language === 'en' ? /No new data or legal-effect claims/i : /Aucune nouvelle affirmation sur les données ou les effets juridiques/i);
@@ -135,8 +198,10 @@ describe('product docs truth', () => {
     const text = surfaceText(productSurface[language]);
     expectRouteSetupFacts(language, text);
     expectFeedFacts(language, text);
+    expectS9CoverageFacts(language, text);
     expectProcurementAndClipFacts(language, text);
     expectWorkflowAndBoundaryFacts(language, text);
+    expectDeferredCoverageBoundaries(language, text);
   });
 
   it('honours the no all-clear, no hosted-deployment-claim and no rights-expansion constraints', () => {
@@ -228,6 +293,20 @@ describe('product docs truth', () => {
     expect(journeys).toMatch(/urgent alerts and notification delivery not implemented and blocked/i);
     expect(journeys).toMatch(/S4 proof expansion/i);
     expect(journeys).toMatch(/S9 source×language coverage matrix/i);
+    expect(journeys).toMatch(/S9[^.]{0,140}Stage 1[^.]{0,140}delivered in this source tree/i);
+    expect(journeys).toMatch(/S9 Stage 2[^.]*deferred/i);
+    expect(journeys).toMatch(/languages\.en\/fr/);
+    expect(journeys).toMatch(/closed state vocabulary/i);
+    expect(journeys).toMatch(/closed structured reason codes/i);
+    expect(journeys).toMatch(/a cell is `checked` only when the API producer explicitly reports that source\+language as covered\/checked/i);
+    expect(journeys).toMatch(/any other state stops all-clear/i);
+    expect(journeys).toMatch(/aggregate source state is never copied into language cells/i);
+    expect(journeys).toMatch(/producer-language-not-reported/i);
+    expect(journeys).toMatch(/conservative mixed cross-file rollup|conservative mixed truth/i);
+    expect(journeys).toMatch(/durable Gazette lane checks remain in (?:existing )?Inbox\/Watchlist and are not merged|not merged with durable Gazette lane checks in Inbox\/Watchlist/i);
+    expect(journeys).toMatch(/accessible EN\/FR-localized[^.]*source × language table/i);
+    expect(journeys).toMatch(/no migration, backfill or persisted coverage snapshot/i);
+    expect(journeys).toMatch(/no new source-rights expansion/i);
     expect(journeys).toMatch(/Gazette manual checks remain a dark feature/i);
     expect(journeys).toMatch(/external brief email delivery/i);
     expect(journeys).toMatch(/not an all-clear/i);
@@ -248,6 +327,19 @@ describe('product docs truth', () => {
     expect(friction).toMatch(/bounded preview/i);
     expect(friction).toMatch(/S4 proof expansion/i);
     expect(friction).toMatch(/S9 source×language coverage matrix/i);
+    expect(friction).toMatch(/S9[^.]{0,140}Stage 1[^.]{0,140}delivered in this source tree/i);
+    expect(friction).toMatch(/S9 Stage 2[^.]*deferred/i);
+    expect(friction).toMatch(/languages\.en\/fr/);
+    expect(friction).toMatch(/accessible EN\/FR-localized source × language coverage tables/i);
+    expect(friction).toMatch(/closed states and structured reason codes/i);
+    expect(friction).toMatch(/a cell is `checked` only when the API producer explicitly reports source\+language covered\/checked/i);
+    expect(friction).toMatch(/any other state stops all-clear/i);
+    expect(friction).toMatch(/aggregate source state is never copied into language cells/i);
+    expect(friction).toMatch(/producer-language-not-reported/i);
+    expect(friction).toMatch(/conservative mixed truth rather than strongest-state-only/i);
+    expect(friction).toMatch(/durable Gazette lane checks remain in Inbox\/Watchlist and are not merged/i);
+    expect(friction).toMatch(/no migration, backfill or persisted coverage snapshot/i);
+    expect(friction).toMatch(/no new source-rights expansion is claimed/i);
     expect(friction).toMatch(/urgent alerts\/notifications delivery is not implemented and remains blocked/i);
     expect(friction).toMatch(/digest is preview-only/i);
     expect(friction).toMatch(/manual invite copy|must be copied manually/i);
@@ -273,7 +365,16 @@ describe('product docs truth', () => {
     expect(experience).toMatch(/0028_policy_file_event_workflow\.sql/);
     expect(experience).toMatch(/hosted use requires an operator to apply migration 0028/i);
     expect(experience).toMatch(/Digest preview is preview-only/i);
-    expect(experience).toMatch(/S4 proof expansion and the S9 source×language coverage matrix are not built and remain deferred/i);
+    expect(experience).toMatch(/S4 proof expansion remains deferred/i);
+    expect(experience).toMatch(/S9 source×language coverage matrix Stage 1 is delivered in this source tree/i);
+    expect(experience).toMatch(/closed states and structured reason codes/i);
+    expect(experience).toMatch(/strict all-clear/i);
+    expect(experience).toMatch(/conservative mixed cross-file rollup/i);
+    expect(experience).toMatch(/live-preview cells kept separate from durable Gazette lanes/i);
+    expect(experience).toMatch(/no migration, backfill or persisted coverage snapshot/i);
+    expect(experience).toMatch(/S9 Stage 2 persistence remains deferred/i);
+    expect(experience).toMatch(/no hosted deployment claim/i);
+    expect(experience).not.toMatch(/S9 source×language coverage matrix are not built/i);
     expect(experience).not.toMatch(/assignment and resolution do not/i);
     expect(experience).not.toMatch(/The current create\/edit paths, source-to-evidence capture, brief sharing, workspace home, and role editor do not yet provide/i);
     expect(experience).not.toMatch(/All inbox-wide, unified evidence, paged history, comparison, assignment, brief snapshot, customizable RBAC, digest, and notification behavior is a \*\*target\*\*, not implemented behavior/i);

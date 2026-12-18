@@ -5,7 +5,8 @@ import {
 } from '../corpora/consultations';
 import { normalizeForSearch } from '../text';
 import type { Env } from '../types';
-import { feedDeadlineMeta, type FeedCoverage, type FeedMeta, type FeedRecord } from '../web/policy-file-feed';
+import { feedCoverageLanguagesFor, feedDeadlineMeta, isoDateOnly,
+  type FeedCoverage, type FeedCoverageCell, type FeedCoverageLanguage, type FeedMeta, type FeedRecord } from '../web/policy-file-feed';
 import { consultationHasBaseItemsTable, readConsultationCatalogueMeta, readConsultationCoverage } from './consultations';
 
 export type ConsultationScope = { language: 'en' | 'fr'; term: string; exclusions: string[] };
@@ -58,6 +59,7 @@ type ConsultationSearchState = {
   coverage?: ConsultationCoverage;
   inventoryFailure?: 'no retained inventory' | 'retained snapshot could not be read';
   searchFailures: Set<string>;
+  languageSearched: Partial<Record<FeedCoverageLanguage, boolean>>;
   invalid: number;
   seen: Set<string>;
 };
@@ -282,6 +284,7 @@ async function collectConsultationScopes(
 ) {
   if (!state.head && !state.inventoryFailure) await loadConsultationInventory(db, state);
   if (!state.head || !state.coverage) return { records: [] as FeedRecord[], hidden: 0, searched: false };
+  for (const scope of scopes) state.languageSearched[scope.language] = state.languageSearched[scope.language] ?? false;
   const prepared: PreparedConsultationScope[] = [];
   for (const scope of scopes) {
     const phrase = normalizeForSearch(scope.term);
@@ -302,6 +305,7 @@ async function collectConsultationScopes(
   const records: FeedRecord[] = [];
   let hidden = 0;
   for (const scope of prepared) {
+    state.languageSearched[scope.language] = true;
     const excluded = scope.exclusions.map(normalizeForSearch).filter(Boolean);
     for (const entry of index[scope.language]) {
       if (!entry.haystack.includes(scope.phrase)) continue;
@@ -369,18 +373,21 @@ function consultationNotes(state: ConsultationSearchState, recordCount: number, 
 export async function collectConsultations(env: Env, terms: ConsultationScope[]) {
   const records: FeedRecord[] = [];
   const db = env.CONSULTATIONS_DB ?? env.CIVIC_DB;
+  const configured = [...new Set(terms.map(scope => scope.language))];
   let hidden = 0;
   let state: FeedCoverage['state'] = 'not-covered';
   let note = '';
+  let languages = feedCoverageLanguagesFor(configured, () => ({ state: 'not-connected', reason: 'preview-disabled' }));
   if (env.CONSULTATIONS_PREVIEW !== 'on') {
     note = 'The retained Open Dialogue consultations catalogue preview is disabled.';
   } else if (!db) {
     state = 'unavailable';
     note = 'Retained consultations catalogue storage is unavailable.';
+    languages = feedCoverageLanguagesFor(configured, () => ({ state: 'unavailable', reason: 'storage-unavailable' }));
   } else if (!terms.length) {
     note = 'The retained Open Dialogue consultations catalogue was not searched: no watch term supplied.';
   } else {
-    const search: ConsultationSearchState = { searchFailures: new Set(), invalid: 0, seen: new Set() };
+    const search: ConsultationSearchState = { searchFailures: new Set(), languageSearched: {}, invalid: 0, seen: new Set() };
     const result = await collectConsultationScopes(db, terms, search);
     records.push(...result.records);
     hidden += result.hidden;
@@ -389,7 +396,18 @@ export async function collectConsultations(env: Env, terms: ConsultationScope[])
     else if (search.inventoryFailure === 'no retained inventory') state = 'not-covered';
     else if (search.inventoryFailure || search.searchFailures.size) state = 'unavailable';
     note = consultationNotes(search, records.length, searched).join(' ');
+    const coverageThrough = isoDateOnly(search.coverage?.observedAt);
+    languages = feedCoverageLanguagesFor(configured, (language): FeedCoverageCell => {
+      if (!search.languageSearched[language]) {
+        if (search.inventoryFailure === 'no retained inventory') return { state: 'not-retained', reason: 'no-retained-inventory' };
+        if (search.inventoryFailure || search.searchFailures.size) return { state: 'failed', reason: 'failed-attempt' };
+        return { state: 'not-retained', reason: 'no-retained-inventory' };
+      }
+      if (search.coverage?.counts.total === 0) return { state: 'not-retained', reason: 'no-retained-inventory' };
+      return { state: 'partial', reason: 'metadata-only-gaps',
+        ...(coverageThrough ? { coverageThrough } : {}) };
+    });
   }
-  const coverage: FeedCoverage = { source: 'consultation', state, note };
+  const coverage: FeedCoverage = { source: 'consultation', state, note, languages };
   return { records, hidden, coverage };
 }

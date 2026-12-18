@@ -39,15 +39,51 @@ function gazetteDb() {
   return db;
 }
 
-async function feed(db: D1Database, query: string) {
+type FeedCoveragePayload = { source: string; state: string; note?: string;
+  languages?: Partial<Record<'en' | 'fr', { state: string; reason?: string; coverageThrough?: string | null }>> };
+
+async function feedWithEnv(env: Env, query: string) {
   const prepare = prepareWorkspaceFeed(new URL('https://example.test' + WORKSPACE_FEED_PATH + '?' + query));
   if (!prepare) throw new Error('feed route did not match');
-  return await prepare({ GAZETTE_PREVIEW: 'on', GAZETTE_DB: db } as Env, 'workspace-a')() as {
+  return await prepare(env, 'workspace-a')() as {
     records: Array<{ recordKey: string; source: string; title: string; excerpt?: string;
       meta: Record<string, unknown> & { officialUrl?: string }; reader: { contentState: string } }>;
-    coverage: Array<{ source: string; state: string; note?: string }>;
+    coverage: FeedCoveragePayload[];
     hiddenExclusionCount: number;
   };
+}
+
+async function feed(db: D1Database, query: string) {
+  return await feedWithEnv({ GAZETTE_PREVIEW: 'on', GAZETTE_DB: db } as Env, query);
+}
+
+function checkedCoverage(): FeedCoverage[] {
+  return defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const,
+    languages: {
+      en: { state: 'checked' as const, reason: 'configured-checked' as const },
+      fr: { state: 'checked' as const, reason: 'configured-checked' as const },
+    } }));
+}
+
+function failingGazetteDb(db: D1Database, shouldFail: (query: string, values: readonly unknown[]) => boolean): D1Database {
+  class Wrapped {
+    constructor(readonly query: string, readonly values: readonly unknown[]) {}
+    bind(...values: unknown[]) { return new Wrapped(this.query, values); }
+    all() {
+      if (shouldFail(this.query, this.values)) return Promise.reject(new Error('simulated gazette component failure'));
+      return db.prepare(this.query).bind(...(this.values as (string | number)[])).all();
+    }
+    first(column?: string) {
+      if (shouldFail(this.query, this.values)) return Promise.reject(new Error('simulated gazette component failure'));
+      const statement = db.prepare(this.query).bind(...(this.values as (string | number)[]));
+      return column === undefined ? statement.first() : statement.first(column);
+    }
+    run() {
+      if (shouldFail(this.query, this.values)) return Promise.reject(new Error('simulated gazette component failure'));
+      return db.prepare(this.query).bind(...(this.values as (string | number)[])).run();
+    }
+  }
+  return { prepare: (query: string) => new Wrapped(query, []) } as unknown as D1Database;
 }
 
 const windowQuery = 'termEn=cosmetic&termFr=cosm%C3%A9tique&language=en&limit=20'
@@ -93,22 +129,87 @@ describe('workspace feed live Gazette adapter', () => {
     expect(gazette?.note).toContain('Extras checked: 1 edition(s), latest 2026-11-19');
     expect(gazette?.note).toContain('Supplements checked: 1 edition(s), latest 2026-11-18');
     expect(gazette?.note).toContain('Part III is not term-checked here');
+    expect(gazette?.languages).toEqual({
+      en: { state: 'partial', reason: 'partial-source-window', coverageThrough: '2026-11-20' },
+      fr: { state: 'partial', reason: 'partial-source-window', coverageThrough: '2026-11-20' },
+    });
   });
 
   it('says no matches honestly and distinguishes an empty range and a missing range', async () => {
     const none = await feed(gazetteDb(), 'termEn=zztopic&gazetteSince=2026-11-16&gazetteUntil=2026-11-20');
     expect(none.records).toEqual([]);
     expect(none.coverage.find(item => item.source === 'gazette')?.note).toContain('No exact-term matches');
+    expect(none.coverage.find(item => item.source === 'gazette')?.languages).toEqual({
+      en: { state: 'partial', reason: 'partial-source-window', coverageThrough: '2026-11-20' },
+      fr: { state: 'not-configured', reason: 'missing-language-terms' },
+    });
     const empty = await feed(gazetteDb(), 'termEn=cosmetic&gazetteSince=2026-01-01&gazetteUntil=2026-01-07');
     const emptyCoverage = empty.coverage.find(item => item.source === 'gazette');
     expect(emptyCoverage?.state).toBe('unavailable');
     expect(emptyCoverage?.note).toContain('No regular Gazette Parts I–II editions were published');
     expect(emptyCoverage?.note).toContain('No extra editions were published between 2026-01-01 and 2026-01-07');
     expect(emptyCoverage?.note).toContain('No supplement editions in persisted coverage between 2026-01-01 and 2026-01-07');
+    expect(emptyCoverage?.languages).toEqual({
+      en: { state: 'partial', reason: 'partial-source-window', coverageThrough: '2026-01-07' },
+      fr: { state: 'not-configured', reason: 'missing-language-terms' },
+    });
     const unbounded = await feed(gazetteDb(), 'termEn=cosmetic');
     expect(unbounded.records).toEqual([]);
     expect(unbounded.coverage.find(item => item.source === 'gazette')?.note)
       .toContain('not checked: no bounded date range supplied');
+    expect(unbounded.coverage.find(item => item.source === 'gazette')?.languages).toEqual({
+      en: { state: 'not-checked', reason: 'no-observation' },
+      fr: { state: 'not-configured', reason: 'missing-language-terms' },
+    });
+  });
+
+  it('reports preview, storage, range, success and failure cells per language', async () => {
+    const disabled = await feedWithEnv({} as Env, windowQuery);
+    expect(disabled.coverage.find(item => item.source === 'gazette')?.languages).toEqual({
+      en: { state: 'not-connected', reason: 'preview-disabled' },
+      fr: { state: 'not-connected', reason: 'preview-disabled' },
+    });
+
+    const missingStorage = await feedWithEnv({ GAZETTE_PREVIEW: 'on' } as Env, windowQuery);
+    expect(missingStorage.coverage.find(item => item.source === 'gazette')?.languages).toEqual({
+      en: { state: 'unavailable', reason: 'storage-unavailable' },
+      fr: { state: 'unavailable', reason: 'storage-unavailable' },
+    });
+
+    const noRange = await feedWithEnv({ GAZETTE_PREVIEW: 'on', GAZETTE_DB: gazetteDb() } as Env,
+      'termEn=cosmetic&termFr=cosm%C3%A9tique&language=en');
+    expect(noRange.coverage.find(item => item.source === 'gazette')?.languages).toEqual({
+      en: { state: 'not-checked', reason: 'no-observation' },
+      fr: { state: 'not-checked', reason: 'no-observation' },
+    });
+
+    const noTerms = await feed(gazetteDb(), 'gazetteSince=2026-11-16&gazetteUntil=2026-11-20');
+    expect(noTerms.coverage.find(item => item.source === 'gazette')?.languages).toEqual({
+      en: { state: 'not-configured', reason: 'missing-language-terms' },
+      fr: { state: 'not-configured', reason: 'missing-language-terms' },
+    });
+
+    // One language failing must not affect the other language's cell.
+    const frenchFailed = await feedWithEnv({
+      GAZETTE_PREVIEW: 'on',
+      GAZETTE_DB: failingGazetteDb(gazetteDb(), (_query, values) => values.includes('fr')),
+    } as Env, windowQuery);
+    expect(frenchFailed.records.length).toBeGreaterThan(0);
+    expect(frenchFailed.coverage.find(item => item.source === 'gazette')?.languages).toEqual({
+      en: { state: 'partial', reason: 'partial-source-window', coverageThrough: '2026-11-20' },
+      fr: { state: 'failed', reason: 'failed-attempt' },
+    });
+
+    // A failed component fails that language honestly even when regular editions succeeded.
+    const componentFailed = await feedWithEnv({
+      GAZETTE_PREVIEW: 'on',
+      GAZETTE_DB: failingGazetteDb(gazetteDb(), (query, values) =>
+        query.includes('gazette_extra_records') && values.includes('en')),
+    } as Env, windowQuery);
+    expect(componentFailed.coverage.find(item => item.source === 'gazette')?.languages).toEqual({
+      en: { state: 'failed', reason: 'failed-attempt' },
+      fr: { state: 'partial', reason: 'partial-source-window', coverageThrough: '2026-11-20' },
+    });
   });
 
   it('applies conflicting language exclusions only to their configured language lane', async () => {
@@ -297,7 +398,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
 
   it('sends both configured language criteria and records one shared success scope', async () => {
     await setFeedQuestion('M01 shared success scope');
-    const covered: FeedCoverage[] = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
+    const covered: FeedCoverage[] = checkedCoverage();
     const successAt = '2026-12-01T12:00:00.000Z';
     const response = (checkedAt: string | null, coverage: FeedCoverage[] = covered) => Response.json({ records: [], coverage,
       hiddenExclusionCount: 0, checkedAt });
@@ -323,12 +424,18 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
 
   it('keeps partial success through later failed retrievals', async () => {
     await setFeedQuestion('M01 partial retention scope');
-    const covered: FeedCoverage[] = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
+    const covered: FeedCoverage[] = checkedCoverage();
     const response = (checkedAt: string | null, coverage: FeedCoverage[] = covered) => Response.json({ records: [], coverage,
       hiddenExclusionCount: 0, checkedAt });
     const call = (request: (path: string, query: Record<string, string | number>) => Promise<Response>) =>
       readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: request });
-    const partialCoverage = covered.map(item => item.source === 'gazette' ? { ...item, state: 'partial' as const } : item);
+    const partialCoverage = covered.map(item => item.source === 'gazette'
+      ? { ...item, state: 'partial' as const,
+        languages: {
+          en: { state: 'partial' as const, reason: 'partial-source-window' as const },
+          fr: { state: 'partial' as const, reason: 'partial-source-window' as const },
+        } }
+      : item);
     const staleCheckedAt = '2001-01-01T00:00:00.000Z';
     const partial = await call(async () => response(staleCheckedAt, partialCoverage));
     expect(partial.observation).toMatchObject({ outcome: 'partial', attemptedAt: expect.any(String),
@@ -351,7 +458,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
   }, 15_000);
 
   it('does not infer success for unavailable sources and isolates changed and question-only scopes', async () => {
-    const covered: FeedCoverage[] = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
+    const covered: FeedCoverage[] = checkedCoverage();
     const response = (checkedAt: string | null, coverage: FeedCoverage[] = covered) => Response.json({ records: [], coverage,
       hiddenExclusionCount: 0, checkedAt });
     const call = (request: (path: string, query: Record<string, string | number>) => Promise<Response>) =>
@@ -434,7 +541,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
 
   it('returns unknown without a request while retaining success across EN and FR views', async () => {
     await setFeedQuestion('M01 no-request observation scope');
-    const covered: FeedCoverage[] = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
+    const covered: FeedCoverage[] = checkedCoverage();
     const response = (checkedAt: string) => Response.json({ records: [], coverage: covered,
       hiddenExclusionCount: 0, checkedAt });
     const success = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en',
@@ -462,7 +569,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     const baseTime = new Date('2038-05-06T07:08:09.000Z');
     vi.useFakeTimers({ now: baseTime });
     try {
-      const fullCoverage: FeedCoverage[] = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
+      const fullCoverage: FeedCoverage[] = checkedCoverage();
       const partialCoverage: FeedCoverage[] = defaultFeedCoverage().map(item => item.source === 'gazette'
         ? { ...item, state: 'partial' as const }
         : { ...item, state: 'unavailable' as const });

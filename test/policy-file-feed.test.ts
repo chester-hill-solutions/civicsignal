@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { coverageFor, defaultFeedCoverage, feedFilterParams, feedObservationSchema, feedResponseSchema, feedState, feedSourceKeys, readFeedFilters,
-  upcomingRecordKeys, relevanceFor, containsTermStem, type FeedRecord } from '../src/web/policy-file-feed';
+import { coverageFor, defaultFeedCoverage, feedCoverageCell, feedCoverageMatrixAllClear, feedCoverageMatrixCells,
+  feedCoverageMatrixStates, feedCoverageReasonCodes, feedFilterParams, feedObservationSchema, feedResponseSchema,
+  feedState, feedSourceKeys, readFeedFilters, upcomingRecordKeys, relevanceFor, containsTermStem,
+  type FeedCoverage, type FeedRecord } from '../src/web/policy-file-feed';
 import { readerRecordKey, readerSearchParams } from '../src/web/policy-reader';
 
 describe('policy file feed contract', () => {
@@ -114,5 +116,95 @@ describe('policy file feed contract', () => {
     expect(readerRecordKey(readerSearchParams('committee:meeting:14'))).toBe('committee:meeting:14');
     expect(readerRecordKey(new URLSearchParams())).toBeNull();
     expect(readerRecordKey(new URLSearchParams('reader=' + 'x'.repeat(301)))).toBeNull();
+  });
+});
+
+describe('feed coverage matrix contract', () => {
+  const responseBody = (coverage: unknown[]) => ({
+    records: [], coverage, hiddenExclusionCount: 0, checkedAt: null,
+  });
+
+  it('locks the closed matrix state and reason vocabularies', () => {
+    expect(feedCoverageMatrixStates).toEqual(['checked', 'partial', 'failed', 'unavailable', 'not-checked',
+      'not-configured', 'not-connected', 'not-retained', 'unknown']);
+    expect(feedCoverageReasonCodes).toEqual(['configured-checked', 'partial-source-window', 'failed-attempt',
+      'metadata-only-gaps', 'missing-language-terms', 'no-observation', 'producer-language-not-reported',
+      'staged-not-connected', 'preview-disabled', 'no-retained-inventory', 'storage-unavailable', 'truncated-read',
+      'unknown']);
+  });
+
+  it('accepts legacy aggregate-only coverage and additive closed language cells', () => {
+    const legacy = feedResponseSchema.safeParse(responseBody([{ source: 'bill', state: 'covered' }]));
+    expect(legacy.success).toBe(true);
+    if (legacy.success) expect(legacy.data.coverage[0]?.languages).toBeUndefined();
+
+    const cell = { state: 'checked', reason: 'configured-checked', coverageThrough: '2026-12-17',
+      runComplete: true, knownGapCount: 0 };
+    const parsed = feedResponseSchema.safeParse(responseBody([{ source: 'bill', state: 'covered', note: 'Legacy note.',
+      languages: { en: cell, fr: { state: 'not-configured', reason: 'missing-language-terms' } } }]));
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.coverage[0]?.languages?.en).toEqual(cell);
+      expect(parsed.data.coverage[0]?.languages?.fr).toEqual({ state: 'not-configured', reason: 'missing-language-terms' });
+    }
+
+    // Only one language cell is valid at the wire level; the missing side normalizes to unknown.
+    const oneSide = feedResponseSchema.safeParse(responseBody([{ source: 'bill', state: 'partial',
+      languages: { en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: null } } }]));
+    expect(oneSide.success).toBe(true);
+  });
+
+  it('rejects unknown states, unknown reasons, extra cell fields and malformed optional fields', () => {
+    const invalidCells = [
+      { state: 'definitely-covered' },
+      { state: 'checked', reason: 'raw-sql-failure' },
+      { state: 'checked', extra: true },
+      { state: 'partial', coverageThrough: '2026-02-30' },
+      { state: 'partial', coverageThrough: 'yesterday' },
+      { state: 'partial', runComplete: 'yes' },
+      { state: 'partial', knownGapCount: -1 },
+      { state: 'partial', knownGapCount: 1.5 },
+    ];
+    for (const cell of invalidCells) {
+      expect(feedResponseSchema.safeParse(responseBody([{ source: 'bill', state: 'partial',
+        languages: { en: cell } }])).success, JSON.stringify(cell)).toBe(false);
+    }
+    expect(feedResponseSchema.safeParse(responseBody([{ source: 'bill', state: 'partial' }])).success).toBe(true);
+  });
+
+  it('normalizes missing cells to unknown without inferring from aggregate state', () => {
+    expect(feedCoverageCell(undefined, 'en')).toEqual({ state: 'unknown', reason: 'producer-language-not-reported' });
+    const legacyItem: FeedCoverage = { source: 'bill', state: 'covered' };
+    expect(feedCoverageCell(legacyItem, 'fr'))
+      .toEqual({ state: 'unknown', reason: 'producer-language-not-reported' });
+    const configured: FeedCoverage = { source: 'bill', state: 'partial',
+      languages: { en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-11-27' } } };
+    expect(feedCoverageCell(configured, 'en'))
+      .toEqual({ state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-11-27' });
+    expect(feedCoverageCell(configured, 'fr')).toEqual({ state: 'unknown', reason: 'producer-language-not-reported' });
+    expect(feedCoverageMatrixCells([configured]).map(({ source, language, cell }) => ({ source, language, state: cell.state })))
+      .toEqual([
+        { source: 'bill', language: 'en', state: 'partial' },
+        { source: 'bill', language: 'fr', state: 'unknown' },
+      ]);
+  });
+
+  it('treats only a non-empty all-checked matrix as an all-clear', () => {
+    const checked = { state: 'checked' as const, reason: 'configured-checked' as const };
+    expect(feedCoverageMatrixAllClear([])).toBe(false);
+    expect(feedCoverageMatrixAllClear([checked, checked])).toBe(true);
+    expect(feedCoverageMatrixAllClear([{ cell: checked }, { cell: checked }])).toBe(true);
+    for (const state of feedCoverageMatrixStates) {
+      if (state === 'checked') continue;
+      expect(feedCoverageMatrixAllClear([checked, { state }]), state).toBe(false);
+      expect(feedCoverageMatrixAllClear([{ cell: checked }, { cell: { state } }]), state).toBe(false);
+    }
+    const legacyCoverage: FeedCoverage[] = [{ source: 'bill', state: 'covered' }];
+    expect(feedCoverageMatrixAllClear(feedCoverageMatrixCells(legacyCoverage))).toBe(false);
+    const halfConfigured: FeedCoverage[] = [{ source: 'bill', state: 'covered', languages: { en: checked } }];
+    expect(feedCoverageMatrixAllClear(feedCoverageMatrixCells(halfConfigured))).toBe(false);
+    const allChecked: FeedCoverage[] = [{ source: 'bill', state: 'covered',
+      languages: { en: checked, fr: checked } }];
+    expect(feedCoverageMatrixAllClear(feedCoverageMatrixCells(allChecked))).toBe(true);
   });
 });

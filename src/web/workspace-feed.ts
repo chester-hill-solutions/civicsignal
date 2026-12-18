@@ -1,8 +1,8 @@
 import { createSearchParams, getOptionalStringParam, updateSearchParams } from '@chester-hill-solutions/search-params';
 import {
-  feedSourceKeys, isoDateOnly,
-  type FeedCoverage, type FeedFlag, type FeedMatchReason, type FeedMeta, type FeedObservation, type FeedRecord,
-  type FeedSource, type ReaderContentState,
+  feedCoverageCell, feedSourceKeys, isoDateOnly,
+  type FeedCoverage, type FeedCoverageCell, type FeedCoverageLanguage, type FeedCoverageState, type FeedFlag,
+  type FeedMatchReason, type FeedMeta, type FeedObservation, type FeedRecord, type FeedSource, type ReaderContentState,
 } from './policy-file-feed';
 
 export type WorkspaceFeedLanguage = 'en' | 'fr';
@@ -157,19 +157,36 @@ export function workspaceFeedFilterSearchParams(current: URLSearchParams, filter
   return updateSearchParams(current, workspaceFeedFilterUpdates(filters));
 }
 
-/** Source states across the authorized preview, preferring the strongest recorded state. */
-export function workspaceFeedSourceStates(files: readonly WorkspaceFeedFile[]) {
-  const rank: Record<FeedCoverage['state'], number> = { covered: 4, partial: 3, 'not-covered': 2, unavailable: 1 };
-  const states = new Map<FeedSource, FeedCoverage['state']>();
+/** Conservative cross-file rollup state; disagreeing files are reported as mixed, never masked. */
+export type WorkspaceFeedSourceSummaryState = FeedCoverageState | 'mixed';
+
+/**
+ * Source states across the authorized preview. Reads every file's coverage
+ * for the source: none -> unavailable, all equal -> that state, otherwise
+ * mixed. No strongest-state masking.
+ */
+export function workspaceFeedSourceStates(files: readonly WorkspaceFeedFile[]): Map<FeedSource, WorkspaceFeedSourceSummaryState> {
+  const states = new Map<FeedSource, WorkspaceFeedSourceSummaryState>();
   for (const source of feedSourceKeys) {
-    let best: FeedCoverage['state'] | null = null;
+    let seen: FeedCoverageState | null = null;
+    let mixed = false;
     for (const file of files) for (const item of file.coverage) {
       if (item.source !== source) continue;
-      if (!best || rank[item.state] > rank[best]) best = item.state;
+      if (seen === null) seen = item.state;
+      else if (seen !== item.state) mixed = true;
     }
-    states.set(source, best ?? 'unavailable');
+    states.set(source, mixed ? 'mixed' : seen ?? 'unavailable');
   }
   return states;
+}
+
+/** Per-file normalized language cell for one source, via the shared matrix contract. */
+export function workspaceFeedSourceCell(
+  file: Pick<WorkspaceFeedFile, 'coverage'> | undefined,
+  source: FeedSource,
+  language: FeedCoverageLanguage,
+): FeedCoverageCell {
+  return feedCoverageCell(file?.coverage.find(item => item.source === source), language);
 }
 
 /** Sources that can honestly be offered as connected filters: covered/partial or carrying rows. */

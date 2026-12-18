@@ -100,6 +100,10 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('retained workspac
     expect(billCoverage).toMatchObject({ state: 'partial', note: expect.stringContaining('No live status check or exhaustive monitoring.') });
     expect(billCoverage?.note).toContain('FR: retained snapshot observed 2026-11-27.');
     expect(billCoverage?.note).toContain('EN: retained snapshot observed 2026-11-27.');
+    expect(billCoverage?.languages).toEqual({
+      en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-11-27' },
+      fr: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-11-27' },
+    });
   });
 
   it('honors bounded results, configured languages, exclusions, session and exact terms', async () => {
@@ -127,11 +131,16 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('retained workspac
     expect(disabled.records).toEqual([]);
     expect(disabled.coverage.find(item => item.source === 'bill')).toMatchObject({
       state: 'not-covered', note: expect.stringContaining('disabled'),
+      languages: {
+        en: { state: 'not-connected', reason: 'preview-disabled' },
+        fr: { state: 'not-configured', reason: 'missing-language-terms' },
+      },
     });
     const unsearched = await feed('');
     expect(unsearched.records).toEqual([]);
     expect(unsearched.checkedAt).toBeNull();
     expect(unsearched.coverage.find(item => item.source === 'bill')?.note).toContain('no watch term');
+    expect(unsearched.coverage.every(item => item.languages?.en !== undefined && item.languages?.fr !== undefined)).toBe(true);
   });
 
   it('uses workspace authentication, workspace header checks and the retrieval fuse', async () => {

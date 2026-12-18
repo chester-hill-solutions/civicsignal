@@ -32,12 +32,8 @@
   font-size: 1.05rem;
 }
 
-.workspace-feed-coverage-sources {
-  display: grid;
-  gap: .2rem;
-  margin: .2rem 0 0;
-  padding: 0;
-  list-style: none;
+.workspace-feed .coverage-matrix-wrap {
+  margin-block-start: .45rem;
 }
 
 .workspace-feed-filters {
@@ -141,30 +137,48 @@
 }
 
 .workspace-feed-state[data-state='covered'],
+.workspace-feed-state[data-state='checked'],
 .workspace-feed-state[data-state='success'],
 .workspace-feed-state[data-state='available'] {
   color: var(--ui-success-text);
 }
 .workspace-feed-state[data-state='success']::before,
+.workspace-feed-state[data-state='checked']::before,
 .workspace-feed-state[data-state='covered']::before,
 .workspace-feed-state[data-state='available']::before {
   background: var(--ui-success-text);
 }
-.workspace-feed-state[data-state='partial'] {
+.workspace-feed-state[data-state='partial'],
+.workspace-feed-state[data-state='mixed'] {
   color: var(--ui-warning-text);
 }
-.workspace-feed-state[data-state='partial']::before {
+.workspace-feed-state[data-state='partial']::before,
+.workspace-feed-state[data-state='mixed']::before {
   background: var(--ui-warning-text);
 }
 .workspace-feed-state[data-state='failed'],
 .workspace-feed-state[data-state='unavailable'],
-.workspace-feed-state[data-state='not-covered'] {
+.workspace-feed-state[data-state='not-covered'],
+.workspace-feed-state[data-state='not-connected'],
+.workspace-feed-state[data-state='not-retained'] {
   color: var(--ui-destructive-text);
 }
 .workspace-feed-state[data-state='failed']::before,
 .workspace-feed-state[data-state='unavailable']::before,
-.workspace-feed-state[data-state='not-covered']::before {
+.workspace-feed-state[data-state='not-covered']::before,
+.workspace-feed-state[data-state='not-connected']::before,
+.workspace-feed-state[data-state='not-retained']::before {
   background: var(--ui-destructive-text);
+}
+.workspace-feed-state[data-state='not-checked'],
+.workspace-feed-state[data-state='not-configured'],
+.workspace-feed-state[data-state='unknown'] {
+  color: var(--muted-foreground);
+}
+.workspace-feed-state[data-state='not-checked']::before,
+.workspace-feed-state[data-state='not-configured']::before,
+.workspace-feed-state[data-state='unknown']::before {
+  background: var(--muted-foreground);
 }
 
 .workspace-feed-row-flags {

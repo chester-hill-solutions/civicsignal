@@ -1,4 +1,8 @@
-import type { FeedObservation, FeedRecord, FeedWeekChange } from '../../../src/web/policy-file-feed';
+import {
+  feedCoverageCell, feedCoverageMatrixAllClear, feedSourceKeys,
+  type FeedCoverage, type FeedCoverageCell, type FeedCoverageLanguage, type FeedCoverageMatrixState,
+  type FeedCoverageReasonCode, type FeedObservation, type FeedRecord, type FeedSource, type FeedWeekChange,
+} from '../../../src/web/policy-file-feed';
 import type { PolicyFileEventKind, PolicyFileEventMatchReasonCode } from '../../../src/web/policy-file-events.server';
 
 export type FeedLanguage = 'en' | 'fr';
@@ -111,6 +115,107 @@ export function languageCoveragePrompt(monitoredLanguages: FeedObservation['moni
   return { status, action };
 }
 
+type CoverageMatrixCopy = {
+  caption: string;
+  source: string;
+  english: string;
+  french: string;
+  states: Record<FeedCoverageMatrixState, string>;
+  reasons: Record<FeedCoverageReasonCode, string>;
+  coverageThrough: (date: string) => string;
+};
+
+export const coverageMatrixCopy: Record<FeedLanguage, CoverageMatrixCopy> = {
+  en: {
+    caption: 'Source and language coverage',
+    source: 'Source',
+    english: 'English',
+    french: 'French',
+    states: {
+      checked: 'Checked',
+      partial: 'Partial',
+      failed: 'Failed',
+      unavailable: 'Unavailable',
+      'not-checked': 'Not checked',
+      'not-configured': 'Not configured',
+      'not-connected': 'Not connected',
+      'not-retained': 'Not retained',
+      unknown: 'Unknown',
+    },
+    reasons: {
+      'configured-checked': 'Configured and checked',
+      'partial-source-window': 'Partial source window',
+      'failed-attempt': 'Check attempt failed',
+      'metadata-only-gaps': 'Metadata only — known gaps',
+      'missing-language-terms': 'Missing terms for this language',
+      'no-observation': 'No stored observation',
+      'producer-language-not-reported': 'Producer did not report this language',
+      'staged-not-connected': 'Staged — not connected',
+      'preview-disabled': 'Preview disabled',
+      'no-retained-inventory': 'No retained inventory',
+      'storage-unavailable': 'Storage unavailable',
+      'truncated-read': 'Truncated read',
+      unknown: 'Reason unknown',
+    },
+    coverageThrough: (date: string) => `Coverage through ${date}`,
+  },
+  fr: {
+    caption: 'Couverture par source et langue',
+    source: 'Source',
+    english: 'Anglais',
+    french: 'Français',
+    states: {
+      checked: 'Vérifié',
+      partial: 'Partiel',
+      failed: 'Échec',
+      unavailable: 'Indisponible',
+      'not-checked': 'Non vérifié',
+      'not-configured': 'Non configuré',
+      'not-connected': 'Non connecté',
+      'not-retained': 'Non conservé',
+      unknown: 'Inconnu',
+    },
+    reasons: {
+      'configured-checked': 'Configuré et vérifié',
+      'partial-source-window': 'Fenêtre source partielle',
+      'failed-attempt': 'Tentative de vérification échouée',
+      'metadata-only-gaps': 'Métadonnées seulement — lacunes connues',
+      'missing-language-terms': 'Termes manquants pour cette langue',
+      'no-observation': 'Aucune observation enregistrée',
+      'producer-language-not-reported': 'Langue non déclarée par le producteur',
+      'staged-not-connected': 'En attente — non connecté',
+      'preview-disabled': 'Aperçu désactivé',
+      'no-retained-inventory': 'Aucun inventaire conservé',
+      'storage-unavailable': 'Stockage indisponible',
+      'truncated-read': 'Lecture tronquée',
+      unknown: 'Raison inconnue',
+    },
+    coverageThrough: (date: string) => `Couverture jusqu’au ${date}`,
+  },
+};
+
+export type CoverageMatrixRow = {
+  source: FeedSource;
+  languages: Record<FeedCoverageLanguage, FeedCoverageCell>;
+};
+
+/** Full source × language matrix: every source row, both languages, missing items are unknown. */
+export function coverageMatrixRows(coverage: readonly FeedCoverage[]): CoverageMatrixRow[] {
+  return feedSourceKeys.map(source => {
+    const item = coverage.find(entry => entry.source === source);
+    return { source, languages: { en: feedCoverageCell(item, 'en'), fr: feedCoverageCell(item, 'fr') } };
+  });
+}
+
+export function coverageMatrixCells(coverage: readonly FeedCoverage[]): FeedCoverageCell[] {
+  return coverageMatrixRows(coverage).flatMap(row => [row.languages.en, row.languages.fr]);
+}
+
+/** Strict all-clear: every source row and both language cells must be checked. */
+export function coverageMatrixAllClear(coverage: readonly FeedCoverage[]): boolean {
+  return feedCoverageMatrixAllClear(coverageMatrixCells(coverage));
+}
+
 export const copy = {
   en: {
     heading: 'What’s new',
@@ -123,9 +228,13 @@ export const copy = {
     empty: 'No matches in the covered sources.', filtersOnly: 'No matches for these filters.',
     hidden: (count: number) => `${count} excluded ${count === 1 ? 'record' : 'records'}`,
     filters: 'Filters', include: 'Include excluded', allTypes: 'All types', allFlags: 'All flags', allLanguages: 'All languages',
-    coverageSummary: 'Coverage summary', coverageList: 'Coverage',
+    coverageSummary: 'Coverage summary', coverageList: 'Coverage by source and language',
+    coverageBoundary: 'Coverage shows stored observations per source and language. Partial, failed, unavailable, not checked, not configured, not connected, not retained or unknown cells are never an all-clear.',
+    coverageAllClear: (count: number) => `All ${count} source-language cells checked.`,
+    coverageCellSummary: (checked: number, total: number, partial: number, other: number) => `${checked} of ${total} source-language cells checked · ${partial} partial · ${other} other or not checked — not an all-clear.`,
+    coverageMatrix: coverageMatrixCopy.en,
     nothingNew: (count: number, date: string) => `Nothing new matched yet. We checked ${count} ${count === 1 ? 'source' : 'sources'} on ${date}.`,
-    notChecked: 'Not checked — no covered source returned these terms.',
+    notChecked: 'Not all sources and languages are checked — no all-clear.',
     noMatches: (range: string) => `No records mention these terms${range}.`,
     from: 'From', to: 'To',
     saved: 'Saved / tracked', flagged: 'Flagged', comingUp: 'Coming up', allMatches: 'All matches',
@@ -140,8 +249,6 @@ export const copy = {
     reviewPassing: 'Review passing mentions', adjustTerms: 'Adjust terms',
     dismiss: 'Irrelevant', dismissReason: 'Reason', dismissOffTopic: 'Off topic', dismissTermAmbiguity: 'Term ambiguity',
     dismissWrongSubject: 'Wrong subject', dismissedBy: (name: string) => `Dismissed by ${name}`,
-    partialLower: 'partial', notConnected: (count: number) => `${count} ${count === 1 ? 'source' : 'sources'} not connected`,
-    partialCount: (count: number) => `${count} partial`, shortNotConnected: (count: number) => `${count} not connected`,
     matchedTerm: (term: string) => `Matched “${term}”`, matchedQuestion: 'Matched the policy question',
     linkedToStudy: 'Linked to study', linkedToFile: 'Linked to this file', savedToFile: 'Saved to this file', due: 'Due',
     dueNotStated: 'Due: not stated',
@@ -181,9 +288,13 @@ export const copy = {
     empty: 'Aucun résultat dans les sources couvertes.', filtersOnly: 'Aucun résultat pour ces filtres.',
     hidden: (count: number) => `${count} ${count === 1 ? 'document exclu' : 'documents exclus'}`,
     filters: 'Filtres', include: 'Inclure les exclus', allTypes: 'Tous les types', allFlags: 'Tous les drapeaux', allLanguages: 'Toutes les langues',
-    coverageSummary: 'Résumé de la couverture', coverageList: 'Couverture',
+    coverageSummary: 'Résumé de la couverture', coverageList: 'Couverture par source et langue',
+    coverageBoundary: 'La couverture repose sur les observations enregistrées par source et par langue. Les cellules partielles, échouées, indisponibles, non vérifiées, non configurées, non connectées, non conservées ou inconnues ne confirment jamais l’absence de changements.',
+    coverageAllClear: (count: number) => `Toutes les ${count} cellules source-langue sont vérifiées.`,
+    coverageCellSummary: (checked: number, total: number, partial: number, other: number) => `${checked} sur ${total} cellules source-langue vérifiées · ${partial} partielles · ${other} autres ou non vérifiées — aucune confirmation d’absence de nouveautés.`,
+    coverageMatrix: coverageMatrixCopy.fr,
     nothingNew: (count: number, date: string) => `Rien de nouveau pour le moment. Nous avons vérifié ${count} source${count === 1 ? '' : 's'} le ${date}.`,
-    notChecked: 'Non vérifié — aucune source couverte ne fournit ces termes.',
+    notChecked: 'Toutes les sources et langues ne sont pas vérifiées — aucune confirmation d’absence de nouveautés.',
     noMatches: (range: string) => `Aucun document ne mentionne ces termes${range}.`,
     from: 'Du', to: 'Au',
     saved: 'Enregistré / suivi', flagged: 'Drapeaux', comingUp: 'À venir', allMatches: 'Tous les résultats',
@@ -198,8 +309,6 @@ export const copy = {
     reviewPassing: 'Examiner les mentions', adjustTerms: 'Ajuster les termes',
     dismiss: 'Non pertinent', dismissReason: 'Raison', dismissOffTopic: 'Hors sujet', dismissTermAmbiguity: 'Terme ambigu',
     dismissWrongSubject: 'Mauvais sujet', dismissedBy: (name: string) => `Écarté par ${name}`,
-    partialLower: 'partiels', notConnected: (count: number) => `${count} source${count === 1 ? '' : 's'} non connectée${count === 1 ? '' : 's'}`,
-    partialCount: (count: number) => `${count} partiel${count === 1 ? '' : 's'}`, shortNotConnected: (count: number) => `${count} non connectée${count === 1 ? '' : 's'}`,
     matchedTerm: (term: string) => `Correspond à « ${term} »`, matchedQuestion: 'Correspond à la question du dossier',
     linkedToStudy: 'Lié à une étude', linkedToFile: 'Lié à ce dossier', savedToFile: 'Enregistré dans ce dossier', due: 'Échéance',
     dueNotStated: 'Échéance : non indiquée',

@@ -7,7 +7,7 @@ import { clearConsultationFeedCache } from '../src/routes/consultations-feed';
 import { prepareWorkspaceFeed, WORKSPACE_FEED_PATH } from '../src/routes/workspace-feed';
 import { materializeFunding } from '../scripts/materialize-funding';
 import { localD1 } from '../scripts/lib/local-d1';
-import { feedRecordSchema } from '../src/web/policy-file-feed';
+import { feedRecordSchema, feedResponseSchema } from '../src/web/policy-file-feed';
 import type { Env } from '../src/types';
 import { testD1 } from './helpers/d1';
 
@@ -75,7 +75,8 @@ async function feed(env: Env, query: string) {
       evidenceProof?: string; sourceKey?: string;
       matchReasons: string[]; reader: { contentState: string };
     }>;
-    coverage: Array<{ source: string; state: string; note?: string }>;
+    coverage: Array<{ source: string; state: string; note?: string;
+      languages?: Partial<Record<'en' | 'fr', { state: string; reason?: string; coverageThrough?: string | null }>> }>;
     hiddenExclusionCount: number;
     checkedAt: string | null;
   };
@@ -256,6 +257,16 @@ describe.each(['preview', 'staging-view'] as const)('workspace feed consultation
       expect(result.checkedAt).toEqual(expect.any(String));
       const coverage = result.coverage.find(item => item.source === 'consultation');
       expect(coverage?.state).toBe('partial');
+      expect(coverage?.languages).toEqual({
+        en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-11-24' },
+        fr: { state: 'not-configured', reason: 'missing-language-terms' },
+      });
+      expect(feedResponseSchema.safeParse(result).success).toBe(true);
+      const both = await feed(target.env, 'termEn=phase%202&termFr=phase%202&language=fr');
+      expect(both.coverage.find(item => item.source === 'consultation')?.languages).toEqual({
+        en: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-11-24' },
+        fr: { state: 'partial', reason: 'metadata-only-gaps', coverageThrough: '2026-11-24' },
+      });
       expect(coverage?.note).toContain('Retained Open Dialogue federal consultations catalogue, bounded exact-term search of metadata only; no completeness claim.');
       expect(coverage?.note).toContain('observed 2026-11-24T12:00:00.000Z');
       expect(coverage?.note).toContain(`revision ${target.revision}`);
@@ -334,12 +345,20 @@ describe('workspace feed consultations states and allocation', () => {
       expect(disabled.checkedAt).toBeNull();
       expect(disabled.coverage.find(item => item.source === 'consultation')).toMatchObject({
         state: 'not-covered', note: expect.stringContaining('disabled'),
+        languages: {
+          en: { state: 'not-connected', reason: 'preview-disabled' },
+          fr: { state: 'not-configured', reason: 'missing-language-terms' },
+        },
       });
 
       const noStorage = await feed({ CONSULTATIONS_PREVIEW: 'on' } as Env, 'termEn=accessibility');
       expect(noStorage.records).toEqual([]);
       expect(noStorage.coverage.find(item => item.source === 'consultation')).toMatchObject({
         state: 'unavailable', note: expect.stringContaining('storage is unavailable'),
+        languages: {
+          en: { state: 'unavailable', reason: 'storage-unavailable' },
+          fr: { state: 'not-configured', reason: 'missing-language-terms' },
+        },
       });
 
       const noTerm = await feed(target.env, 'language=en');
@@ -347,6 +366,10 @@ describe('workspace feed consultations states and allocation', () => {
       expect(noTerm.checkedAt).toBeNull();
       expect(noTerm.coverage.find(item => item.source === 'consultation')).toMatchObject({
         state: 'not-covered', note: expect.stringContaining('no watch term supplied'),
+        languages: {
+          en: { state: 'not-configured', reason: 'missing-language-terms' },
+          fr: { state: 'not-configured', reason: 'missing-language-terms' },
+        },
       });
 
       const missingTables = await feed({
@@ -356,6 +379,10 @@ describe('workspace feed consultations states and allocation', () => {
       expect(missingTables.checkedAt).toBeNull();
       expect(missingTables.coverage.find(item => item.source === 'consultation')).toMatchObject({
         state: 'unavailable', note: expect.stringContaining('retained snapshot could not be read'),
+        languages: {
+          en: { state: 'failed', reason: 'failed-attempt' },
+          fr: { state: 'not-configured', reason: 'missing-language-terms' },
+        },
       });
 
       const noInventory = await feed({
@@ -365,6 +392,10 @@ describe('workspace feed consultations states and allocation', () => {
       expect(noInventory.checkedAt).toBeNull();
       expect(noInventory.coverage.find(item => item.source === 'consultation')).toMatchObject({
         state: 'not-covered', note: expect.stringContaining('no retained catalogue inventory'),
+        languages: {
+          en: { state: 'not-retained', reason: 'no-retained-inventory' },
+          fr: { state: 'not-configured', reason: 'missing-language-terms' },
+        },
       });
 
       zeroRecords.sqlite.prepare(`INSERT INTO consultations_catalogues
@@ -378,6 +409,10 @@ describe('workspace feed consultations states and allocation', () => {
       expect(emptyCoverage?.state).toBe('not-covered');
       expect(emptyCoverage?.note).toContain('0 current records at observation');
       expect(emptyCoverage?.note).toContain('The retained catalogue contains no current consultation records.');
+      expect(emptyCoverage?.languages).toEqual({
+        en: { state: 'not-retained', reason: 'no-retained-inventory' },
+        fr: { state: 'not-configured', reason: 'missing-language-terms' },
+      });
     } finally { target.close(); missing.close(); emptySchema.close(); zeroRecords.close(); }
   });
 
