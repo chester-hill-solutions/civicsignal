@@ -20,7 +20,10 @@ const ROOT = new URL('..', import.meta.url);
 const MIGRATIONS = new URL('migrations/', ROOT);
 const OUT = new URL('docs/evidence/2026-12-04/procurement-restore-audit.json', ROOT);
 const SHARED_D1 = '8056b1a0-f858-4f89-a332-91f7f350eb7b';
-const PROCUREMENT_MIGRATIONS = new Set(['0011_procurement.sql', '0012_procurement_workspace.sql']);
+const PROCUREMENT_MIGRATIONS = new Set([
+  '0011_procurement.sql', '0012_procurement_workspace.sql', '0013_procurement_events.sql',
+  '0016_procurement_generations.sql',
+]);
 
 type PathResult = { path: string; control: string; result: 'pass' | 'fail'; detail: string };
 
@@ -73,9 +76,10 @@ async function main() {
     }
   }
   await record('migrations/', 'no migration drops a procurement table', () => {
-    const bad = destructive.filter(item => item.table.startsWith('procurement_'));
+    const bad = destructive.filter(item => item.table.startsWith('procurement_') &&
+      (item.operation === 'DROP' || item.operation === 'TRUNCATE'));
     if (bad.length) throw new Error('Destructive procurement targets: ' + JSON.stringify(bad));
-  }, destructive.length + ' destructive table statement(s), none in the procurement namespace.');
+  }, destructive.length + ' alter/drop/truncate table statement(s); no procurement table is dropped or truncated.');
 
   // 3. The corpus load path is insert-only.
   const loadCorpus = await readFile(new URL('scripts/load-corpus.ts', ROOT), 'utf8');

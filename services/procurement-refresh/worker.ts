@@ -8,7 +8,10 @@
  */
 import { buildProcurementChains, type ChainInput, type SourceReceipt } from '../../src/procurement/chain';
 import {
-  migrateProcurementStore, readProcurementMaterialization, writeChain, writeProcurementMaterialization,
+  beginProcurementGeneration, clearProcurementMaterialization, collectProcurementGarbage,
+  discardStagedProcurementGeneration, migrateProcurementStore, renewProcurementGeneration,
+  readProcurementMaterialization, writeChain, writeProcurementMaterialization,
+  preserveProcurementChainIds, readProcurementChainIdentities,
   type ProcurementDatabase, type ProcurementMaterializationPointer, type ProcurementStatement,
 } from '../../src/procurement/store';
 import {
@@ -29,13 +32,13 @@ export interface RefreshDeps {
   receipts: R2Bucket;
   fetchFn: typeof fetch;
   now: Date;
+  /** Deterministic failure seam for proving that an unpublished generation is invisible. */
+  afterChainWritten?: (count: number) => void | Promise<void>;
+  /** Deterministic seam for interleaving tests after a generation's counts are verified. */
+  afterCountsVerified?: (generationId: string) => void | Promise<void>;
+  /** Clock for generation leases, retention grace and garbage collection. */
+  clock?: () => Date;
 }
-
-const RESET_ORDER = [
-  'procurement_chain_roles', 'procurement_chain_editions', 'procurement_chain_changes',
-  'procurement_chain_awards', 'procurement_chain_proactive', 'procurement_chains',
-  'procurement_sources', 'procurement_materialization',
-] as const;
 
 const MAX_BYTES = 1024 * 1024 * 1024;
 
@@ -190,13 +193,34 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
   const attachedProactive = chains.reduce((sum, chain) => sum + chain.contractHistory.proactive.length, 0);
 
   const store = adapter(deps.db);
+  const clock = deps.clock ?? (() => new Date());
   await migrateProcurementStore(store);
+  await collectProcurementGarbage(store, { now: clock() });
   const previous = await readProcurementMaterialization(store);
-  for (const table of RESET_ORDER) await deps.db.prepare('DELETE FROM ' + table).run();
-  for (const chain of chains) await writeChain(store, chain);
+  const identities = previous ? await readProcurementChainIdentities(store, previous.generationId) : [];
+  const materializedChains = preserveProcurementChainIds(chains, identities);
+  const generationId = crypto.randomUUID();
+  await beginProcurementGeneration(store, generationId, clock());
+  let written = 0;
+  try {
+    for (const chain of materializedChains) {
+      await renewProcurementGeneration(store, generationId, clock());
+      await writeChain(store, chain, generationId);
+      written += 1;
+      await deps.afterChainWritten?.(written);
+    }
+  } catch (error) {
+    try { await discardStagedProcurementGeneration(store, generationId); }
+    catch (cleanupError) {
+      console.error(JSON.stringify({ event: 'procurement-staged-generation-cleanup-failed', generationId,
+        error: cleanupError instanceof Error ? cleanupError.message : String(cleanupError) }));
+    }
+    throw error;
+  }
 
   const countOf = async (table: string): Promise<number> => {
-    const row = await deps.db.prepare('SELECT COUNT(*) AS n FROM ' + table).first<{ n: number }>();
+    const row = await deps.db.prepare('SELECT COUNT(*) AS n FROM ' + table + ' WHERE generation_id=?')
+      .bind(generationId).first<{ n: number }>();
     return row?.n ?? 0;
   };
   const counts = {
@@ -205,14 +229,25 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
     awards: await countOf('procurement_chain_awards'),
     proactive: await countOf('procurement_chain_proactive'),
   };
-  if (counts.chains !== chains.length || counts.editions !== tenderRows.length || counts.awards !== awardRows.length || counts.proactive !== attachedProactive) {
-    throw new Error('Materialization counts mismatch: ' + JSON.stringify({ counts, expectedChains: chains.length, tenders: tenderRows.length, awards: awardRows.length, attachedProactive }));
+  try {
+    if (counts.chains !== chains.length || counts.editions !== tenderRows.length || counts.awards !== awardRows.length || counts.proactive !== attachedProactive) {
+      throw new Error('Materialization counts mismatch: ' + JSON.stringify({ counts, expectedChains: chains.length, tenders: tenderRows.length, awards: awardRows.length, attachedProactive }));
+    }
+    await deps.afterCountsVerified?.(generationId);
+  } catch (error) {
+    try { await discardStagedProcurementGeneration(store, generationId); }
+    catch (cleanupError) {
+      console.error(JSON.stringify({ event: 'procurement-staged-generation-cleanup-failed', generationId,
+        error: cleanupError instanceof Error ? cleanupError.message : String(cleanupError) }));
+    }
+    throw error;
   }
 
   const combined = new Sha256();
   combined.update(new TextEncoder().encode(receipts.map(r => r.sha256).join('')));
   const pointer: ProcurementMaterializationPointer = {
     generation: (previous?.generation ?? 0) + 1,
+    generationId,
     asOf: observedAt,
     archiveSha256: combined.digestHex(),
     archiveObservedAt: observedAt,
@@ -222,7 +257,29 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
     proactiveCount: counts.proactive,
     completedAt: new Date().toISOString(),
   };
-  await writeProcurementMaterialization(store, pointer);
+  const publishedAt = clock();
+  try {
+    await renewProcurementGeneration(store, generationId, publishedAt);
+    await writeProcurementMaterialization(store, pointer, previous?.generationId ?? null, {
+      publishedAt: publishedAt.toISOString(),
+      requireStagedLeaseAt: publishedAt,
+    });
+  } catch (error) {
+    try {
+      const current = await readProcurementMaterialization(store);
+      if (current?.generationId === generationId) {
+        if (previous) await writeProcurementMaterialization(store, previous, generationId, {
+          publishedAt: clock().toISOString(),
+        });
+        else await clearProcurementMaterialization(store, generationId);
+      }
+      await discardStagedProcurementGeneration(store, generationId);
+    } catch (cleanupError) {
+      console.error(JSON.stringify({ event: 'procurement-staged-generation-cleanup-failed', generationId,
+        error: cleanupError instanceof Error ? cleanupError.message : String(cleanupError) }));
+    }
+    throw error;
+  }
 
   const et = etStamp(runStart);
   const receipt = {
@@ -236,10 +293,24 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
     counts,
     expected: { chains: chains.length, tenders: tenderRows.length, awards: awardRows.length, proactiveKept: proactiveRows.length, proactiveAttached: attachedProactive },
     generation: pointer.generation,
+    generationId: pointer.generationId,
     gate: 'V5.3 freshness gate satisfied (hosted lane)',
   };
   const receiptKey = 'procurement/freshness/' + et.date + '.json';
-  await deps.receipts.put(receiptKey, JSON.stringify(receipt, null, 2) + '\n', { httpMetadata: { contentType: 'application/json' } });
+  try {
+    await deps.receipts.put(receiptKey, JSON.stringify(receipt, null, 2) + '\n', { httpMetadata: { contentType: 'application/json' } });
+  } catch (error) {
+    try {
+      if (previous) await writeProcurementMaterialization(store, previous, pointer.generationId, {
+        publishedAt: clock().toISOString(),
+      });
+      else await clearProcurementMaterialization(store, pointer.generationId);
+    } catch (rollbackError) {
+      console.error(JSON.stringify({ event: 'procurement-refresh-pointer-rollback-failed', generationId,
+        error: rollbackError instanceof Error ? rollbackError.message : String(rollbackError) }));
+    }
+    throw error;
+  }
   return { ...receipt, receiptKey };
 }
 

@@ -1,7 +1,10 @@
 import { readFile } from 'node:fs/promises';
-import { describe, expect, it } from 'vitest';
+import { createElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
 import { buildProcurementChains, publicCoverageFor, toChainPage, type ChainInput, type OrganizationIdentity, type OrganizationResolver, type ProcurementChain } from '../src/procurement/chain';
-import { recordCopy, toProcurementRecordView } from '../src/procurement/record-view';
+import { projectPublicChainPage } from '../src/procurement/public';
+import { recordCopy, toProcurementRecordView, type ProcurementRecordView, type RecordEvidenceView } from '../src/procurement/record-view';
 import { PROCUREMENT_STALE_AFTER_HOURS } from '../src/procurement/stale';
 import { toAwardHistory, toCoverageView, toPublicPageComponents, toWhoBlock, type ContractHistoryRow } from '../src/procurement/view';
 import { normalizeForSearch } from '../src/text';
@@ -24,6 +27,20 @@ function resolverFrom(crosswalk: Crosswalk): OrganizationResolver {
   }
   return (name) => index.get(key(name.en)) ?? index.get(key(name.fr)) ?? null;
 }
+
+type ChainUiModule = {
+  ProcurementRecordPage: (props: { view: ProcurementRecordView }) => ReactNode;
+  EvidencePanel: (props: {
+    evidence: RecordEvidenceView; copy: ProcurementRecordView['copy']; lang: ProcurementRecordView['lang'];
+    onClose?: () => void;
+  }) => ReactNode;
+  EvidenceDrawer: (props: {
+    open: boolean; evidence: RecordEvidenceView | null; copy: ProcurementRecordView['copy'];
+    lang: ProcurementRecordView['lang']; onClose: () => void; returnFocus?: null;
+  }) => ReactNode;
+};
+// The component is a .tsx module while this test is .ts; import it at runtime through Vite.
+const chainUi = await vi.importActual('../services/home/app/procurement-chain.tsx') as ChainUiModule;
 
 const resolver = resolverFrom(fixture.organizations);
 const chains = buildProcurementChains(fixture, { asOf: AS_OF, resolver });
@@ -253,5 +270,129 @@ describe('procurement serve-time stale threshold (shared 24h, recomputed at serv
     });
     expect(view.coverage.stateKey).toBe('stale');
     expect(view.copy.staleReason).toContain('24 hours');
+  });
+});
+
+describe('procurement evidence drawer', () => {
+  function publicRecordView(chainId: string, lang: 'en' | 'fr' = 'en') {
+    const chain = byId(chainId);
+    const page = toChainPage(chain);
+    const projection = projectPublicChainPage(page);
+    const data = { ...projection, ...toPublicPageComponents(chain), access: page.access, lang };
+    return { data, view: toProcurementRecordView(data) };
+  }
+
+  it('derives evidence drawer views with matching IDs, receipts, edition context and gaps', () => {
+    const { data, view } = publicRecordView('pchain:w8486-270966-a');
+    const traceability = data.traceability;
+    if (!traceability) throw new Error('Missing traceability projection');
+    expect(view.evidence).toHaveLength(view.citations.length);
+    for (const item of view.evidence) {
+      const source = traceability.evidence.find(candidate => candidate.evidenceId === item.evidenceId);
+      expect(source).toBeDefined();
+      expect(item.recordId).toBe(source?.sourceRecordId);
+      expect(item.receiptUrl).toBe(source?.receipt.sourceUrl);
+      expect(item.receiptHash).toBe(source?.receipt.sha256);
+      expect(item.retrievedIso).toBe(source?.receipt.observedAt);
+      expect(item.fieldPath).toBeNull();
+      expect(item.locator).toBeNull();
+      expect(item.gaps.map(gap => gap.code)).toContain('source-field-and-row-locator-not-retained');
+      expect(item.gaps[0]?.note).toContain('row locator');
+      expect(item.supportedFacts.length).toBeGreaterThan(0);
+      for (const fact of item.supportedFacts) expect(source?.factIds).toContain(fact.factId);
+      expect(view.citations[item.citationIndex - 1]?.evidenceId).toBe(item.evidenceId);
+    }
+    const withEdition = view.evidence.find(item => item.edition);
+    expect(withEdition?.edition?.referenceNumber).toBeTruthy();
+    expect(withEdition?.edition?.amendmentNumber).toBeTruthy();
+    expect(withEdition?.edition?.publishedLabel).toBeTruthy();
+    expect(view.evidence.some(item => item.attribution?.includes('CanadaBuys')
+      && item.licence?.includes('Open Government Licence'))).toBe(true);
+  });
+
+  it('renders accessible Evidence controls and keeps inline citation anchors resolvable signed-out', () => {
+    const { view } = publicRecordView('pchain:w8486-270966-a');
+    const html = renderToStaticMarkup(createElement(chainUi.ProcurementRecordPage, { view }));
+    const anchors = [...html.matchAll(/href="#citation-(\d+)"/g)].map(match => match[1]);
+    expect(anchors.length).toBeGreaterThan(0);
+    for (const n of new Set(anchors)) expect(html).toContain(`id="citation-${n}"`);
+    expect(html).toContain('class="proc-cite"');
+    expect(html).toContain('class="proc-evidence-open"');
+    for (const item of view.evidence) expect(html).toContain(`data-evidence-id="${item.evidenceId}"`);
+    expect(html).toMatch(/aria-haspopup="dialog"/);
+    expect(html).toContain(`aria-label="Evidence 1: ${view.citations[0]?.source}"`);
+    expect(html).not.toMatch(/token=|session=/i);
+    expect(html).toContain('class="proc-evidence-sheet"');
+    expect(html).toContain('aria-labelledby="proc-evidence-title"');
+    expect(html).toContain('data-proc-evidence-drawer');
+  });
+
+  it('renders the evidence panel with provenance, edition, licence, gaps and copyable citation in EN and FR', () => {
+    const { view } = publicRecordView('pchain:w8486-270966-a');
+    const evidence = view.evidence.find(item => item.edition) ?? view.evidence[0]!;
+    const en = renderToStaticMarkup(createElement(chainUi.EvidencePanel, {
+      evidence, copy: view.copy, lang: 'en',
+    }));
+    for (const text of [
+      view.copy.evidenceKicker, view.copy.evidenceSource, view.copy.evidenceRecordId, view.copy.evidenceEdition,
+      view.copy.evidenceSupportedFacts, view.copy.evidenceLanguage, view.copy.evidenceRetrieved,
+      view.copy.evidenceReceiptFile, view.copy.evidenceReceiptHash, view.copy.evidenceOfficialUrl,
+      view.copy.openOfficialSource, view.copy.viewAllSources, view.copy.copyEvidenceCitation,
+      view.copy.evidenceGaps, view.copy.fieldLocatorUnavailable,
+      evidence.recordId, evidence.receiptHash, evidence.officialUrl, evidence.receiptUrl,
+      evidence.supportedFacts[0]!.label,
+    ]) expect(en).toContain(text);
+    expect(en).toContain('href="#proc-citations"');
+
+    const { view: frView } = publicRecordView('pchain:w8486-270966-a', 'fr');
+    const frEvidence = frView.evidence.find(item => item.evidenceId === evidence.evidenceId) ?? frView.evidence[0]!;
+    const fr = renderToStaticMarkup(createElement(chainUi.EvidencePanel, {
+      evidence: frEvidence, copy: frView.copy, lang: 'fr',
+    }));
+    for (const text of [
+      'Preuves', 'Fermer', 'Ouvrir la source officielle', 'Voir toutes les sources',
+      'Copier la citation avec l’ancre', 'Lacunes',
+      'Le champ source et le repère de ligne ne sont pas conservés dans cet instantané.',
+    ]) expect(fr).toContain(text);
+  });
+
+  it('surfaces non-contract fact gaps honestly with no invented locators, FIN-16 or contact fields', () => {
+    const { view } = publicRecordView('pchain:w8486-270966-a');
+    const html = renderToStaticMarkup(createElement(chainUi.ProcurementRecordPage, { view }));
+    expect(html).toContain('Known evidence gaps');
+    expect(html).toContain('The source field and row locator are not retained in this snapshot.');
+    expect(html).toContain('The derivation rule version is not retained in this snapshot.');
+    expect(html).toContain('Applies to:');
+    expect(view.evidenceGaps.some(gap => gap.code === 'derivation-rule-version-not-retained')).toBe(true);
+    expect(view.evidence.every(item => item.fieldPath === null && item.locator === null)).toBe(true);
+    const serialized = JSON.stringify(view.evidence);
+    expect(serialized).not.toMatch(/proactive-disclosure|federal-proactive-contracts|d8f85d91|contact|email|phone/i);
+    expect(html).not.toMatch(/proactive-disclosure|federal-proactive-contracts|d8f85d91/i);
+    const panel = renderToStaticMarkup(createElement(chainUi.EvidencePanel, {
+      evidence: view.evidence[0]!, copy: view.copy, lang: 'en',
+    }));
+    expect(panel).not.toMatch(/org:dnd|org:pspc|GEDS|contact|email|phone|proactive/i);
+  });
+
+  it('wires Escape, backdrop close, modal focus and return focus, with a phone sheet and desktop side panel', async () => {
+    const source = await readFile(new URL('../services/home/app/procurement-chain.tsx', import.meta.url), 'utf8');
+    expect(source).toContain('dialog.showModal()');
+    expect(source).toContain('closeRef.current?.focus()');
+    expect(source).toContain('onCancel={event => { event.preventDefault(); close(); }}');
+    expect(source).toContain('event.target === dialogRef.current');
+    expect(source).toContain('returnFocus?.focus({ preventScroll: true })');
+    const css = await readFile(new URL('../services/home/app/procurement.css', import.meta.url), 'utf8');
+    expect(css).toContain('.proc-evidence-sheet');
+    expect(css).toContain('block-size: 100dvh');
+    expect(css).toContain('@media (max-width: 767px)');
+    expect(css).toContain('.proc-evidence-sheet { inline-size: 100%;');
+    expect(css).toContain('inline-size: min(400px, 100%)');
+    const { view } = publicRecordView('pchain:w8486-270966-a');
+    const drawer = renderToStaticMarkup(createElement(chainUi.EvidenceDrawer, {
+      open: false, evidence: null, copy: view.copy, lang: 'en', onClose: () => {}, returnFocus: null,
+    }));
+    expect(drawer).toContain('class="proc-evidence-sheet"');
+    expect(drawer).toContain('aria-labelledby="proc-evidence-title"');
+    expect(drawer).toContain('data-proc-evidence-drawer');
   });
 });

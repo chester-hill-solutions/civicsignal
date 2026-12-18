@@ -50,11 +50,22 @@ describe('shared-D1 restore boundary', () => {
 
   it('keeps every corpus migration out of the procurement namespace', async () => {
     const files = await migrationFiles();
-    const procurement = new Set(['0011_procurement.sql', '0012_procurement_workspace.sql', '0013_procurement_events.sql']);
+    const procurement = new Set([
+      '0011_procurement.sql', '0012_procurement_workspace.sql', '0013_procurement_events.sql',
+      '0016_procurement_generations.sql',
+    ]);
     for (const file of files.filter(name => !procurement.has(name))) {
       const sql = await readFile(new URL(file, MIGRATIONS), 'utf8');
       expect(() => assertCorpusMigrationBoundary(sql), file).not.toThrow();
     }
+  });
+
+  it('keeps generation migration 0016 additive and data-preserving', async () => {
+    const sql = await readFile(new URL('../migrations/0016_procurement_generations.sql', import.meta.url), 'utf8');
+    expect(sql).toContain('ALTER TABLE procurement_chains ADD COLUMN generation_id TEXT');
+    expect(sql).toContain('canonical_chain_id = chain_id');
+    expect(sql).not.toMatch(/\b(?:DROP|TRUNCATE)\s+TABLE\s+procurement_/iu);
+    expect(sql).not.toMatch(/\bDELETE\s+FROM\s+procurement_/iu);
   });
 
   it('cannot target the shared civicsignal D1 from the only restore path', () => {

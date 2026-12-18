@@ -605,6 +605,31 @@ type Group = { solicitationNumber: string | null; referenceNumber: string | null
 function groupRows(input: ChainInput): Group[] {
   const groups = new Map<string, Group>();
   const keyFor = (solicitation: string | null, reference: string | null) => chainIdFor(solicitation, reference);
+  const uniqueSourceRows = <T extends { referenceNumber: string; amendmentNumber: string; solicitationNumber: string | null }>(
+    source: 'tender' | 'award', rows: T[],
+  ): T[] => {
+    const seen = new Map<string, { chainId: string; row: T }>();
+    const unique: T[] = [];
+    for (const row of rows) {
+      if (!normalizeSolicitation(row.solicitationNumber) && !normalizeReference(row.referenceNumber)) continue;
+      const sourceRecordId = row.referenceNumber + '~' + row.amendmentNumber;
+      const chainId = keyFor(row.solicitationNumber, row.referenceNumber);
+      const previous = seen.get(sourceRecordId);
+      if (!previous) {
+        seen.set(sourceRecordId, { chainId, row });
+        unique.push(row);
+        continue;
+      }
+      if (previous.chainId !== chainId) {
+        throw new Error(`Unresolved procurement chain identity collision for ${source}:${sourceRecordId}.`);
+      }
+      if (JSON.stringify(previous.row) !== JSON.stringify(row)) {
+        throw new Error(`Conflicting duplicate procurement source record for ${source}:${sourceRecordId}.`);
+      }
+      // Repeated identical rows in one acquisition must not mint duplicate editions/awards.
+    }
+    return unique;
+  };
   const group = (solicitation: string | null, reference: string | null): Group => {
     const key = keyFor(solicitation, reference);
     const existing = groups.get(key);
@@ -613,12 +638,10 @@ function groupRows(input: ChainInput): Group[] {
     groups.set(key, created);
     return created;
   };
-  for (const row of input.tenderNotices) {
-    if (!normalizeSolicitation(row.solicitationNumber) && !normalizeReference(row.referenceNumber)) continue;
+  for (const row of uniqueSourceRows('tender', input.tenderNotices)) {
     group(row.solicitationNumber, row.referenceNumber).tenders.push(row);
   }
-  for (const row of input.awardNotices) {
-    if (!normalizeSolicitation(row.solicitationNumber) && !normalizeReference(row.referenceNumber)) continue;
+  for (const row of uniqueSourceRows('award', input.awardNotices)) {
     const key = keyFor(row.solicitationNumber, row.referenceNumber);
     const existing = groups.get(key);
     if (existing) existing.awards.push(row);
