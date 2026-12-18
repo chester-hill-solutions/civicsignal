@@ -1,6 +1,6 @@
 # CivicSignal monitoring experience
 
-**Status:** target experience, not a statement of shipped capability · 16 December 2026
+**Status:** target experience with a 18 December 2026 current-state boundary note, not a statement of hosted capability
 **Scope:** morning inbox, file timeline, review and ownership, coverage/freshness, digest preview, and brief handoff.
 **Product basis:** `docs/MONITORING-STRATEGY.md` §§1–6, 10–11; current file-feed and policy-file surfaces; `docs/product/monitoring/FRICTION.md`.
 
@@ -10,7 +10,7 @@
 
 The target is one morning desk across the files a member is authorized to read—not a cross-tenant search or export. Every item retains its file boundary, source, original language, event date, first-seen time, match reason, and official link. A combined personal inbox does not grant combined sharing rights. Client-ready output always names its audience and requires an explicit content review.
 
-Today’s policy-file feed is a **single-file live preview capped at 20 rows**. Saved/tracked records are separate from that live preview; a quiet preview is not a complete history. Existing rows can be filtered, opened in a reader, saved, flagged, and a per-file review baseline can be moved. The current review action is not durable per-item unread state, assignment, or resolution. M01 source-observation semantics are being repaired; do not infer a verified all-clear from current UI wording. The current create/edit paths, source-to-evidence capture, brief sharing, workspace home, and role editor do not yet provide the target flows below. There is no scheduled digest or notification service enabled locally. All inbox-wide, unified evidence, paged history, comparison, assignment, brief snapshot, customizable RBAC, digest, and notification behavior is a **target**, not implemented behavior.
+Current tree (18 December 2026, not a hosted deployment claim): the workspace Inbox is inbox-first with a **bounded personal unread preview** and coverage gaps; setup autosaves drafts that can be resumed or discarded in Policy files; existing files edit criteria in place with an audited revision; the cross-file Feed explains match reasons, supports flags, dismiss with undo, proof-gated Save to file / Add to brief only where server proof exists, and opens the shared reader in place; live clips have one-action `cite-clip-to-brief` alongside Cite this clip; saved briefs have immutable snapshots with RBAC-gated internal/external share links, revocation, correction status, revision and replacement links; custom workspace roles have guarded capability editing and append-only audit; and procurement has catalogue links, signed-in watch confirmation, server-paged brief search/pinning and observation-dated public briefs. Personal unread/review remains independent of shared workflow. S8 assignment, backup, due date, resolve and reopen are delivered in this source tree through additive migration `services/home/auth-migrations/0028_policy_file_event_workflow.sql`; hosted use requires an operator to apply migration 0028. M01 source-observation semantics still require conservative wording; do not infer a verified all-clear from current UI wording. Digest preview is preview-only; there is no scheduled digest or notification delivery. S4 proof expansion and the S9 source×language coverage matrix are not built and remain deferred. Still **target, not implemented**: durable inbox paging (M05), a unified evidence list, full revision comparison/timeline, urgent alert/notification delivery, and external brief email delivery. No new data or legal-effect claims are made; procurement V5.3/FIN-15/FIN-16 rules are unchanged.
 
 Use the existing paper/panel/aqua/deep-teal language and status grammar in the procurement UI spec: status is a dot plus a readable word, never color alone; counts are text, not badges. Keep the primary action and evidence visible before secondary controls. Use the existing UI-kit controls and native disclosure semantics when implemented. Do not copy procurement-specific visual tokens into a new palette.
 
@@ -246,7 +246,7 @@ Per-user preferences remain user-owned: timezone, urgent-alert opt-in by file/pe
 
 ## 11. Acceptance scenarios by persona
 
-These are product acceptance targets; they do not imply the relevant collection, delivery, assignment, or history capability is currently implemented.
+These are product acceptance targets; they do not imply every collection, delivery, assignment, or history capability is available in a hosted environment. See the current-state boundary note above.
 
 | Persona / scenario | Pass condition |
 |---|---|

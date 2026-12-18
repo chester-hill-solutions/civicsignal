@@ -387,9 +387,21 @@
   min-block-size: 2.75rem;
 }
 
+/* Shared event workflow inside inbox rows: keep the summary and controls inside 320px. */
+.workspace-home-inbox .policy-workflow {
+  margin-block-start: .5rem;
+  padding-block-start: .5rem;
+}
+
+.workspace-home-inbox .policy-workflow-summary > div {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 @media (width <= 22rem) {
   .workspace-home-inbox { padding-inline: .75rem; }
   .workspace-home-inbox-head { align-items: start; }
   .workspace-home-review,
   .workspace-home-review button { inline-size: 100%; }
+  .workspace-home-inbox .policy-workflow,
+  .workspace-home-inbox .policy-workflow-form { min-inline-size: 0; }
 }

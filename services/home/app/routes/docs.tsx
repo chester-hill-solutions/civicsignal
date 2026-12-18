@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import {
   agentGuidePath, allEndpoints, apiOrigin, authGuidePath, capabilitiesPath, changesExample,
   discoveryEndpoints, discoveryExample, errors, frenchStatuteExample, mcpEndpoint, mcpExample,
-  publicationEndpoints, statuteEndpoints, statuteExample, type DocsEndpoint, type DocsLanguage,
+  productSurface, publicationEndpoints, statuteEndpoints, statuteExample, type DocsEndpoint, type DocsLanguage,
 } from '../api-docs-content';
 import { CivicSignalShell, useAppLanguage, useLocationHash } from '../root';
 import '../api-docs.css';
@@ -18,7 +18,7 @@ const strings = {
     pageTitle: 'API documentation', lead: 'Retrieve cited Canadian federal information over HTTP or connect an agent with MCP.',
     navigation: 'API documentation sections', search: 'Find an endpoint', placeholder: 'Method, path, or keyword', clear: 'Clear search',
     results: 'Endpoint search results', matches: 'matching endpoints', noResults: 'No endpoints match. Try a route, method, or source name.',
-    authentication: 'Authentication and quickstart', discovery: 'Discovery', statutes: 'Statutes and regulations',
+    authentication: 'Authentication and quickstart', product: 'Product surfaces and limits', discovery: 'Discovery', statutes: 'Statutes and regulations',
     publications: 'Publication APIs', mcp: 'MCP', errors: 'Errors and usage',
     apiOrigin: 'API base URL', liveCapabilities: 'Live capabilities', authGuide: 'Authentication guide', agentGuide: 'Agent guide',
     auth: 'Configure a workspace API key with the retrieval capability in your server’s secret store. Send the key in the Bearer header. Public browser keys are rejected. Workspace owners and admins can mint, rotate and revoke keys in their workspace when self-serve keys are enabled.',
@@ -40,7 +40,7 @@ const strings = {
     pageTitle: 'Documentation de l’API', lead: 'Accédez à de l’information fédérale canadienne citée par HTTP ou connectez un agent avec MCP.',
     navigation: 'Sections de la documentation de l’API', search: 'Rechercher une route', placeholder: 'Méthode, chemin ou mot-clé', clear: 'Effacer la recherche',
     results: 'Résultats de recherche de routes', matches: 'routes correspondantes', noResults: 'Aucune route trouvée. Essayez un chemin, une méthode ou le nom d’une source.',
-    authentication: 'Authentification et démarrage', discovery: 'Découverte', statutes: 'Lois et règlements',
+    authentication: 'Authentification et démarrage', product: 'Surfaces produit et limites', discovery: 'Découverte', statutes: 'Lois et règlements',
     publications: 'API de publications', mcp: 'MCP', errors: 'Erreurs et utilisation',
     apiOrigin: 'URL de base de l’API', liveCapabilities: 'Capacités du service', authGuide: 'Guide d’authentification', agentGuide: 'Guide pour agents',
     auth: 'Configurez une clé API d’espace de travail dotée de la capacité de recherche dans le coffre de secrets de votre serveur. Transmettez cette clé dans l’en-tête Bearer. Les clés publiques de navigateur sont refusées. Les propriétaires et administrateurs de l’espace peuvent créer, renouveler et révoquer des clés lorsque la gestion autonome est activée.',
@@ -60,7 +60,7 @@ const strings = {
   },
 };
 
-const sections = ['authentication', 'discovery', 'statutes', 'publications', 'mcp', 'errors'] as const;
+const sections = ['authentication', 'product', 'discovery', 'statutes', 'publications', 'mcp', 'errors'] as const;
 const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 export const meta: MetaFunction = ({ location }) => {
@@ -148,6 +148,7 @@ export default function ApiDocs() {
   const language = useAppLanguage();
   const hash = useLocationHash();
   const t = strings[language];
+  const surface = productSurface[language];
   const [query, setQuery] = useState('');
   const searchInput = useRef<HTMLInputElement>(null);
   const terms = normalize(query.trim()).split(/\s+/u).filter(Boolean);
@@ -197,6 +198,19 @@ export default function ApiDocs() {
             <p>{t.authExample} {t.citation}</p>
             <CodeSample language={language} label={t.citationExample} value={language === 'fr' ? frenchStatuteExample : statuteExample} />
             <a data-docs-part="guide" href={docsUrl(authGuidePath)}>{t.authGuide}<ArrowUpRight aria-hidden="true" /></a>
+          </section>
+          <section data-docs-part="section" id="product" aria-labelledby="docs-product-title">
+            <h2 id="docs-product-title">{surface.heading}</h2>
+            <p>{surface.intro}</p>
+            {surface.topics.map((topic, index) => <section key={topic.heading} data-docs-part="surface-topic"
+              aria-labelledby={`docs-product-topic-${index}`}>
+              <h3 id={`docs-product-topic-${index}`}>{topic.heading}</h3>
+              <p>{topic.body}</p>
+            </section>)}
+            <div data-docs-part="surface-boundaries" aria-labelledby="docs-product-boundaries">
+              <h3 id="docs-product-boundaries">{surface.boundariesHeading}</h3>
+              <ul>{surface.boundaries.map(boundary => <li key={boundary}>{boundary}</li>)}</ul>
+            </div>
           </section>
           <section data-docs-part="section" id="discovery" aria-labelledby="docs-discovery-title">
             <h2 id="docs-discovery-title">{t.discovery}</h2><p>{t.discoveryText}</p>

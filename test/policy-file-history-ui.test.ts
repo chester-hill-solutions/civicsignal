@@ -4,7 +4,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { formatDate, formatDateTime, historyCopy, historyEventKindLabel, historyMatchReasonLabel, historyPrecisionLabel, observationLine } from '../services/home/app/policy-file-feed-copy';
+// @ts-expect-error Vitest transforms TSX; tooling's tsconfig leaves JSX disabled.
+import { workflowCopy } from '../services/home/app/policy-file-workflow';
 import type { PolicyFileEvent, PolicyFileEventPage } from '../src/web/policy-file-events.server';
+import type { PolicyEventWorkflowState, PolicyWorkflowMember, PolicyWorkflowReadResult } from '../src/web/policy-file-workflow.server';
 // @ts-expect-error Vitest transforms TSX; tooling's tsconfig leaves JSX disabled.
 import { PolicyFileHistory, policyFileEventPositionFromHash } from '../services/home/app/policy-file-history';
 
@@ -122,12 +125,13 @@ function historyPage(events: PolicyFileEvent[], extra: Partial<PolicyFileEventPa
   return { snapshot, events, matchObservations: [], matchObservationsTruncatedPositions: [], nextCursor: null, ...extra };
 }
 
-async function renderHistory(page: PolicyFileEventPage, language: 'en' | 'fr' = 'en', focusEventPosition: number | null = null) {
+async function renderHistory(page: PolicyFileEventPage, language: 'en' | 'fr' = 'en', focusEventPosition: number | null = null,
+  extra: Partial<{ eventWorkflow: PolicyWorkflowReadResult; canWrite: boolean; assignableMembers: readonly PolicyWorkflowMember[] }> = {}) {
   const path = `/workspaces/${workspaceId}/files/${fileId}`;
   const handler = createStaticHandler([{
     path,
     Component: () => createElement(PolicyFileHistory, {
-      page, cursor: null, state: 'ready', language, focusEventPosition,
+      page, cursor: null, state: 'ready', language, focusEventPosition, ...extra,
     }),
   }]);
   const context = await handler.query(new Request(`https://civicsignal.test${path}`));
@@ -273,5 +277,127 @@ describe('file-event history comparison and deep-link rendering', () => {
     expect(historyPrecisionLabel('instant', 'fr')).toContain('heure déclarée par la source');
     expect(historyCopy.fr.comparisonUnavailable).toContain('Comparaison indisponible');
     expect(formatDate('2026-12-10', 'en')).toBe(formatDate('2026-12-10', 'en'));
+  });
+});
+describe('S8 durable history shared workflow rendering', () => {
+  const routeSource = readFileSync(new URL('../services/home/app/routes/policy-file.tsx', import.meta.url), 'utf8');
+  const historySource = readFileSync(new URL('../services/home/app/policy-file-history.tsx', import.meta.url), 'utf8');
+  const workflowKey = `${fileId}:11`;
+  const assignableMembers: PolicyWorkflowMember[] = [
+    { userId: 'u-amara', name: 'Amara Owner' },
+    { userId: 'u-bao', name: 'Bao Backup' },
+  ];
+  const openState: PolicyEventWorkflowState = {
+    eventId: 'evt-11', position: 11, status: 'open',
+    assignee: { userId: 'u-amara', name: 'Amara Owner', eligible: true },
+    backup: { userId: 'u-former', name: 'Former Backup', eligible: false },
+    dueDate: '2026-12-24', resolved: null,
+    history: [{
+      sequence: 1, action: 'assign', actor: { userId: 'u-bao', name: 'Bao Backup' },
+      createdAt: '2026-12-17T15:00:00.000Z',
+      assignee: { userId: 'u-amara', name: 'Amara Owner', eligible: true },
+      backup: { userId: 'u-former', name: 'Former Backup', eligible: false },
+      dueDate: '2026-12-24', outcome: null,
+    }],
+    historyTruncated: false,
+  };
+  const resolvedState: PolicyEventWorkflowState = {
+    ...openState, status: 'resolved',
+    resolved: { outcome: 'Committee follow-up completed.', actor: { userId: 'u-bao', name: 'Bao Backup' }, createdAt: '2026-12-18T15:00:00.000Z' },
+    history: [...openState.history, {
+      sequence: 2, action: 'resolve', actor: { userId: 'u-bao', name: 'Bao Backup' },
+      createdAt: '2026-12-18T15:00:00.000Z', assignee: null, backup: null, dueDate: null,
+      outcome: 'Committee follow-up completed.',
+    }],
+  };
+
+  it('renders the shared reader summary, former-member eligibility and resolution history in EN and FR', async () => {
+    const html = await renderHistory(historyPage([historyEvent()]), 'en', null,
+      { eventWorkflow: { available: true, states: { [workflowKey]: openState } }, canWrite: false });
+    expect(html).toContain('Shared assignment and resolution');
+    expect(html).toContain('Amara Owner');
+    expect(html).toContain('Former Backup · Former member — no longer has access');
+    expect(html).toContain(`>${formatDate('2026-12-24', 'en')}</time>`);
+    expect(html).toContain('Open');
+    expect(html).not.toContain('value="assign-event"');
+    expect(html).not.toContain('value="resolve-event"');
+    expect(html).not.toContain('value="reopen-event"');
+    expect(html).not.toContain('<select');
+    expect(html).not.toContain('<textarea');
+    expect(html).not.toContain('name="outcome"');
+    expect(html).not.toContain('name="assigneeUserId"');
+    expect(html).not.toContain('role="status"');
+    expect(html).not.toContain('role="alert"');
+
+    const resolved = await renderHistory(historyPage([historyEvent()]), 'en', null,
+      { eventWorkflow: { available: true, states: { [workflowKey]: resolvedState } }, canWrite: false });
+    expect(resolved).toContain('Resolved');
+    expect(resolved).toContain('Committee follow-up completed.');
+    expect(resolved).toContain('Bao Backup');
+    expect(resolved).toContain(`>${formatDateTime('2026-12-18T15:00:00.000Z', 'en')}</time>`);
+    expect(resolved).toContain('Shared workflow history');
+    expect(resolved).toContain('Assigned');
+    expect(resolved).toContain('Resolved');
+
+    const fr = await renderHistory(historyPage([historyEvent()]), 'fr', null,
+      { eventWorkflow: { available: true, states: { [workflowKey]: resolvedState } }, canWrite: false });
+    expect(fr).toContain('Attribution et résolution partagées');
+    expect(fr).toContain('Résolu');
+    expect(fr).toContain('Ancien membre — n’a plus accès');
+    expect(fr).toContain('Résultat de la résolution');
+  });
+
+  it('renders editor assign/resolve/reopen forms with bounded structural fields and destinations', async () => {
+    const open = await renderHistory(historyPage([historyEvent()]), 'en', null,
+      { eventWorkflow: { available: true, states: { [workflowKey]: openState } }, canWrite: true, assignableMembers });
+    expect(open).toContain('value="assign-event"');
+    expect(open).toContain('value="resolve-event"');
+    expect(open).toContain('name="fileId" value="' + fileId + '"');
+    expect(open).toContain('name="eventId" value="evt-11"');
+    expect(open).toContain('name="position" value="11"');
+    expect(open).toContain('name="assigneeUserId" required=""');
+    expect(open).toContain('name="outcome" required="" maxLength="1000"');
+    expect(open).toContain('type="date"');
+    expect(open).toContain('action="/workspaces/' + workspaceId + '/files/' + fileId + '"');
+    expect(open.match(/<form/g)).toHaveLength(3);
+    expect(open).not.toContain('readState');
+    expect(open).not.toContain('name="body"');
+
+    const resolved = await renderHistory(historyPage([historyEvent()]), 'en', null,
+      { eventWorkflow: { available: true, states: { [workflowKey]: resolvedState } }, canWrite: true, assignableMembers });
+    expect(resolved).toContain('value="reopen-event"');
+    expect(resolved).not.toContain('value="assign-event"');
+    expect(resolved).not.toContain('value="resolve-event"');
+    expect(resolved.match(/<form/g)).toHaveLength(2);
+  });
+
+  it('falls back honestly when the shared workflow is unavailable and shows null state as unassigned/open', async () => {
+    const unavailable = await renderHistory(historyPage([historyEvent()]), 'en', null,
+      { eventWorkflow: { available: false, states: {} }, canWrite: true, assignableMembers });
+    expect(unavailable).toContain('Shared assignment is temporarily unavailable.');
+    expect(unavailable).not.toContain('value="assign-event"');
+    expect(unavailable).not.toContain('value="resolve-event"');
+    expect(unavailable).not.toContain('value="reopen-event"');
+    expect(unavailable).not.toContain('<select');
+    expect(unavailable).not.toContain('<textarea');
+    const fr = await renderHistory(historyPage([historyEvent()]), 'fr', null,
+      { eventWorkflow: { available: false, states: {} }, canWrite: true, assignableMembers });
+    expect(fr).toContain('L’attribution partagée est temporairement indisponible.');
+
+    const nullState = await renderHistory(historyPage([historyEvent()]), 'en', null,
+      { eventWorkflow: { available: true, states: {} }, canWrite: false });
+    expect(nullState).toContain('Unassigned');
+    expect(nullState).toContain('Open');
+    expect(nullState).toContain('No due date');
+  });
+
+  it('loads and passes workflow state through the file route and keeps copy parity', () => {
+    expect(routeSource).toContain('readPolicyEventWorkflow(database, actor, refs)');
+    expect(routeSource).toContain('eventWorkflow, assignableMembers,');
+    expect(routeSource).toContain('eventWorkflow={eventWorkflow} canWrite={workspace.canWritePolicy} assignableMembers={assignableMembers}');
+    expect(historySource).toContain('policyEventWorkflowKey(event.fileId, event.position)');
+    expect(historySource).toContain('<PolicyFileWorkflow language={language} available={workflowAvailable} state={workflow}');
+    expect(historySource).toContain('destination={location.pathname + location.search}');
+    expect(copyShape(workflowCopy.fr)).toEqual(copyShape(workflowCopy.en));
   });
 });

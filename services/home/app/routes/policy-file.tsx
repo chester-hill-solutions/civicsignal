@@ -9,6 +9,8 @@ import { gazetteLiveSaveForm } from '../../../../src/web/policy-gazette';
 import { createSavedPolicyBriefs } from '../../../../src/web/policy-saved-briefs.server';
 import { createPolicyFileDismissals, createPolicyFileFlags, createPolicyFileReviewState, feedDismissalInput, feedFlagInput, type FeedDismissalReason, type FeedFlag } from '../../../../src/web/policy-file-flags.server';
 import { readPolicyFileFeed } from '../../../../src/web/policy-file-feed.server';
+import { listAssignableMembers, readPolicyEventWorkflow } from '../../../../src/web/policy-file-workflow.server';
+import type { PolicyWorkflowReadResult } from '../../../../src/web/policy-file-workflow.server';
 import { feedRecordSchema, feedResponseSchema, type FeedRecord } from '../../../../src/web/policy-file-feed';
 import { PolicyFileEventsError } from '../../../../src/web/policy-file-events.server';
 import { createPolicyFileCriteria } from '../../../../src/web/policy-criteria.server';
@@ -16,7 +18,7 @@ import { policyCriteriaEditSchema, policyCriteriaPreviewSchema, policyCriteriaSc
 import { workspaceRelatedResponseSchema } from '../../../../src/routes/workspace-related';
 import { createPolicySetups } from '../../../../src/web/policy-setup.server';
 import { watchFollowForm, watchUnfollowForm } from '../../../../src/web/policy-watch';
-import { WorkspaceAccessError } from '../../../../src/web/workspace-access.server';
+import { WorkspaceAccessError, type ResolvedWorkspace } from '../../../../src/web/workspace-access.server';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
@@ -27,6 +29,7 @@ import { PolicyFileFeed } from '../policy-file-feed';
 import { PolicyFileClips, type ClipListState } from '../policy-file-clips';
 import { PolicyFileCriteriaEditor, PolicyFileCriteriaSummary, type CriteriaActionResult } from '../policy-file-criteria';
 import { PolicyFileHistory, policyFileEventPositionFromHash } from '../policy-file-history';
+import { isPolicyWorkflowIntent, runPolicyFileWorkflowIntent } from '../policy-file-workflow-actions.server';
 import { listPolicyFileHistoryPage, markPolicyFileHistoryPageRead, type PolicyFileHistoryReadResult } from '../policy-file-history.server';
 import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
 import { PolicySetupSummary } from '../policy-setup-summary';
@@ -226,6 +229,10 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
         ? clipReader.countClips({ userId, workspaceId: params.workspaceId }, { fileId: params.fileId }, resolved).catch(() => 0)
         : 0,
     ]);
+    const [eventWorkflow, assignableMembers] = await readFileWorkflow(database,
+      { workspaceId: params.workspaceId, userId }, {
+        fileId: params.fileId, canWrite: record.workspace.canWritePolicy, resolved, historyPage: history.page,
+      });
     const canBrief = featureState(context, 'workspace.brief').allowed;
     const briefReady = record.workspace.canWritePolicy && canBrief;
     const canCiteToBrief = record.workspace.canWritePolicy && canBrief
@@ -243,6 +250,7 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
       lookupAvailable, briefReady, canBrief, canCiteToBrief, checksAvailable, feed, clips,
       fileCriteria, criteriaEditMode, criteriaOperationId: crypto.randomUUID(),
       historyPage: history.page, historyCursor: history.cursor, historyState: history.state,
+      eventWorkflow, assignableMembers,
       feedEnabled,
       readerEnabled: featureState(context, 'workspace.reader').allowed,
       flagsEnabled: featureState(context, 'workspace.flags').allowed,
@@ -252,6 +260,23 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
     if (error instanceof PolicyFileEventsError) throw new Response(null, { status: error.status, headers });
     return workspaceReadError(error, headers);
   }
+}
+
+async function readFileWorkflow(database: D1Database, actor: { workspaceId: string; userId: string }, options: {
+  fileId: string; canWrite: boolean; resolved: ResolvedWorkspace;
+  historyPage: { events: readonly { eventId: string; position: number }[] } | null;
+}) {
+  const refs = (options.historyPage?.events ?? []).map(event => ({
+    fileId: options.fileId, eventId: event.eventId, position: event.position,
+  }));
+  const [eventWorkflow, assignableMembers] = await Promise.all([
+    readPolicyEventWorkflow(database, actor, refs)
+      .catch((): PolicyWorkflowReadResult => ({ available: false, states: {} })),
+    options.canWrite
+      ? listAssignableMembers(database, { ...actor, fileId: options.fileId }, options.resolved).catch(() => [])
+      : Promise.resolve([]),
+  ]);
+  return [eventWorkflow, assignableMembers] as const;
 }
 
 async function runLookup(env: AppEnv, files: ReturnType<typeof createPolicyFiles>, actor: Actor, form: FormData, headers: Headers) {
@@ -620,7 +645,14 @@ async function submitFeedIntent(options: {
   database: D1Database;
   headers: Headers;
   url: URL;
+  resolved: ResolvedWorkspace;
 }) {
+  if (isPolicyWorkflowIntent(options.intent)) {
+    return runPolicyFileWorkflowIntent({
+      intent: options.intent, form: options.form, actor: options.actor, database: options.database,
+      headers: options.headers, resolved: options.resolved, routeFileId: options.actor.fileId,
+    });
+  }
   if (options.intent === 'mark-history-page-read') return submitHistoryPageRead(options);
   if (options.intent === 'flag' || options.intent === 'unflag') {
     return submitFlag({ ...options, intent: options.intent });
@@ -678,7 +710,8 @@ export async function action({ context, request, url, params }: Route.ActionArgs
     }
     if (intent === 'save-source-evidence') return saveSourceEvidence(context, files, actor, form, headers);
     if (intent === 'add-source-to-brief') return addSourceToBrief(context, files, actor, form, database, url, headers);
-    const feedIntent = await submitFeedIntent({ context, env, actor, files, form, intent, database, headers, url });
+    const feedIntent = await submitFeedIntent({ context, env, actor, files, form, intent, database, headers, url,
+      resolved: resolvedWorkspace(gate) });
     if (feedIntent) return feedIntent;
   }
   if (typeof intent === 'string') {
@@ -787,7 +820,8 @@ function PolicyNotes({ language, notes, canWrite, open, onOpen, draft, bodyRef, 
 
 function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCriteria, criteriaEditMode, criteriaOperationId,
   lanes, lookupAvailable, briefReady, canBrief, canCiteToBrief, checksAvailable,
-  feed, historyPage, historyCursor, historyState, feedEnabled, readerEnabled, flagsEnabled, operationId, clips }: PolicyFileData) {
+  feed, historyPage, historyCursor, historyState, feedEnabled, readerEnabled, flagsEnabled, operationId, clips,
+  eventWorkflow, assignableMembers }: PolicyFileData) {
   const language = useAppLanguage();
   const { pathname, search } = useLocation();
   const focusEventPosition = policyFileEventPositionFromHash(useLocationHash());
@@ -837,7 +871,8 @@ function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCr
       settingsHref={settingsHref} canWrite={workspace.canWritePolicy} canBrief={canBrief} briefReady={briefReady}
       criteria={{ question: feedCriteria?.question ?? '', termEn: feedCriteria?.termEn ?? '', termFr: feedCriteria?.termFr ?? '' }} />}
     <PolicyFileHistory key={`${historyState}:${historyPage?.snapshot.highWater ?? 'unavailable'}:${historyCursor?.afterPosition ?? 'start'}`}
-      page={historyPage} cursor={historyCursor} state={historyState} language={language} focusEventPosition={focusEventPosition} />
+      page={historyPage} cursor={historyCursor} state={historyState} language={language} focusEventPosition={focusEventPosition}
+      eventWorkflow={eventWorkflow} canWrite={workspace.canWritePolicy} assignableMembers={assignableMembers} />
     {!criteriaEditMode && <>
       <div className="policy-file-grid policy-file-band">
         <PolicyFileEvidence language={language} evidence={typedSources} canFind={lookupAvailable} destination={destination}

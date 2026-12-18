@@ -172,3 +172,53 @@ describe('M17 workspace inbox navigation copy shape', () => {
     expect(copyShape(workspaceDestinationLabels.fr)).toEqual(copyShape(workspaceDestinationLabels.en));
   });
 });
+
+describe('S8 workspace inbox shared workflow UI contract', () => {
+  const workflowSource = readFileSync(new URL('../services/home/app/policy-file-workflow.tsx', import.meta.url), 'utf8');
+  const actionsSource = readFileSync(new URL('../services/home/app/policy-file-workflow-actions.server.ts', import.meta.url), 'utf8');
+
+  it('loads assignable members only for writers and streams inbox items with their workflow state', () => {
+    expect(homeSource).toContain('const resolved = resolvedWorkspace(gate);');
+    expect(homeSource).toContain('overview.workspace.canWritePolicy');
+    expect(homeSource).toContain('listAssignableMembers(database, actor, resolved).catch(() => [])');
+    expect(homeSource).toContain(': [];');
+    expect(homeSource).toContain('inbox, assignableMembers,');
+    expect(homeSource).toContain("import { listAssignableMembers } from '../../../../src/web/policy-file-workflow.server';");
+  });
+
+  it('delegates workflow intents to the shared helper before review and never moves the visit baseline for them', () => {
+    const actionSource = homeSource.slice(homeSource.indexOf('export async function action'), homeSource.indexOf('export function headers'));
+    expect(actionSource).toContain('isPolicyWorkflowIntent(intent)');
+    expect(actionSource).toContain('runPolicyFileWorkflowIntent({');
+    expect(actionSource).toContain('actor: { workspaceId: gate.workspaceId, userId: gate.userId }');
+    expect(actionSource).toContain('resolved: resolvedWorkspace(gate)');
+    expect(actionSource.indexOf('isPolicyWorkflowIntent(intent)')).toBeLessThan(actionSource.indexOf('markVisited('));
+    expect(actionSource.indexOf('return runPolicyFileWorkflowIntent')).toBeLessThan(actionSource.indexOf("if (intent !== 'review')"));
+    expect(actionSource.match(/markVisited\(/g)).toHaveLength(1);
+    expect(actionSource).toContain('redirect(url.pathname + url.search, { headers })');
+    expect(actionsSource).toContain('assignPolicyEvent(database, actor');
+    expect(actionsSource).toContain('resolvePolicyEvent(database, actor');
+    expect(actionsSource).toContain('reopenPolicyEvent(database, actor');
+    expect(actionsSource).toContain("if (error.code === 'not-found') throw new Response(null, { status: 404, headers });");
+    expect(actionsSource).toContain("{ state: 'forbidden' }, { status: 403, headers }");
+    expect(actionsSource).toContain("{ state: 'unavailable' }, { status: 503, headers }");
+  });
+
+  it('renders the shared reader/editor workflow in every item and keeps unread copy separate', () => {
+    expect(homeSource).toContain("import { PolicyFileWorkflow } from '../policy-file-workflow';");
+    expect(homeSource).toContain('<PolicyFileWorkflow language={language} available={workflowAvailable} state={item.workflow ?? null}');
+    expect(homeSource).toContain('canWrite={canWrite} assignableMembers={assignableMembers} destination={destination}');
+    expect(homeSource).toContain('canWrite={overview.workspace.canWritePolicy} assignableMembers={overview.assignableMembers}');
+    expect(homeSource.indexOf('{t.unreadForYou}')).toBeLessThan(homeSource.indexOf('<PolicyFileWorkflow'));
+    expect(homeSource).toContain('{inbox.workflowAvailable ? t.assignmentsShared : t.assignmentsBound}');
+    expect(homeSource).toContain("assignmentsShared: 'Shared assignment, backup, due date and resolution are available on each item below.");
+    expect(homeSource).toContain('separate from your personal unread state');
+    expect(homeSource).toContain("assignmentsBound: 'Shared assignment, backup, due date and resolution are temporarily unavailable.");
+    expect(homeSource).toContain('L’attribution partagée');
+    expect(homeSource).toContain('distinctes de votre état non lu personnel');
+    expect(homeSource).not.toContain('no owner or backup is shown.');
+    expect(workflowSource).toContain('Shared assignment is temporarily unavailable.');
+    expect(workflowSource).toContain('Separate from your personal unread state.');
+    expect(workflowSource).toContain('Distinct de votre état non lu personnel.');
+  });
+});

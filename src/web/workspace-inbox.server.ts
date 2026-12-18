@@ -8,7 +8,12 @@ import {
   type PolicyFileEventPageCursor,
 } from './policy-file-events.server';
 import { allowedPolicyFileMember } from './policy-files.server';
-import { createWorkspaceAccess } from './workspace-access.server';
+import {
+  policyEventWorkflowKey,
+  readPolicyEventWorkflow,
+  type PolicyEventWorkflowState,
+} from './policy-file-workflow.server';
+import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
 
 /**
  * Authorized workspace inbox: per-member unread counts and stored coverage
@@ -28,7 +33,9 @@ import { createWorkspaceAccess } from './workspace-access.server';
  *
  * The recent-change list is bounded until durable inbox paging lands (M05); the
  * bound and its truncation flag are returned so the UI can label the preview.
- * Assignment, backup, due dates and resolution are not implemented yet, so the
+ * Shared per-event assignment, backup, due date and resolution come from the
+ * append-only workflow store and never alter unread counts or receipts. When the
+ * workflow migration is not present yet, items carry no workflow state and the
  * result reports `assignmentsAvailable: false` instead of inventing an owner.
  */
 
@@ -80,9 +87,11 @@ export type WorkspaceInboxItem = {
   firstObservedAt: string;
   /** The bounded list only carries events after the member's highest receipt. */
   readState: WorkspaceInboxReadState;
+  /** Shared assignment/resolution state, independent of this member's read state. */
+  workflow: PolicyEventWorkflowState | null;
 };
 
-export type WorkspaceDigestItem = Readonly<Omit<WorkspaceInboxItem, 'fileId' | 'fileTitle' | 'readState' | 'sourceDate'> & {
+export type WorkspaceDigestItem = Readonly<Omit<WorkspaceInboxItem, 'fileId' | 'fileTitle' | 'readState' | 'sourceDate' | 'workflow'> & {
   sourceDate: Readonly<NonNullable<WorkspaceInboxItem['sourceDate']>> | null;
   sourceUrl: string | null;
   nativeId: string;
@@ -119,7 +128,10 @@ export type WorkspaceInbox = {
   truncated: boolean;
   filesTruncated: boolean;
   coverageTruncated: boolean;
-  assignmentsAvailable: false;
+  /** True when the shared event workflow table is available. */
+  assignmentsAvailable: boolean;
+  /** True when the shared event workflow table is available. */
+  workflowAvailable: boolean;
   /** Read-only, latest eligible unread events. Empty groups do not establish an all-clear. */
   digestPreview?: WorkspaceDigestPreview;
 };
@@ -405,6 +417,7 @@ function itemFromRow(row: ItemRow): WorkspaceInboxItem {
     sourceDate: row.publishedAt && precision ? { value: row.publishedAt, precision } : null,
     firstObservedAt: row.firstObservedAt,
     readState: 'unread',
+    workflow: null,
   };
 }
 
@@ -432,7 +445,7 @@ async function readDigestPreview(
       .bind(actor.workspaceId, actor.userId, limit + 1).all<DigestRow>();
     const groups = new Map<string, { fileId: string; fileTitle: string; items: WorkspaceDigestItem[] }>();
     for (const row of results.slice(0, limit)) {
-      const { fileId, fileTitle, readState: _readState, ...item } = itemFromRow(row);
+      const { fileId, fileTitle, readState: _readState, workflow: _workflow, ...item } = itemFromRow(row);
       const group = groups.get(fileId) ?? { fileId, fileTitle, items: [] };
       group.items.push({
         ...item,
@@ -449,6 +462,38 @@ async function readDigestPreview(
     };
   } catch {
     return { state: 'unavailable', groups: [], limit, truncated: false, coverageLimited };
+  }
+}
+
+function coverageByFile(laneRows: readonly LaneRow[], criteriaRows: readonly CriteriaRow[]) {
+  const lanesByFile = new Map<string, WorkspaceInboxLane[]>();
+  for (const row of laneRows.slice(0, LANE_LIMIT)) {
+    const lane = laneFromRow(row);
+    const current = lanesByFile.get(row.fileId);
+    if (current) current.push(lane);
+    else lanesByFile.set(row.fileId, [lane]);
+  }
+  const criteriaByFile = new Map<string, string>();
+  for (const row of criteriaRows.slice(0, FILE_LIMIT)) criteriaByFile.set(row.fileId, row.criteriaJson);
+  return { lanesByFile, criteriaByFile };
+}
+
+async function attachEventWorkflow(database: D1Database, actor: WorkspaceActor,
+  items: WorkspaceInboxItem[]): Promise<boolean> {
+  try {
+    const workflow = await readPolicyEventWorkflow(database, actor, items.map(item => ({
+      fileId: item.fileId, eventId: item.eventId, position: item.position,
+    })));
+    if (!workflow.available) return false;
+    for (const item of items) {
+      item.workflow = workflow.states[policyEventWorkflowKey(item.fileId, item.position)] ?? null;
+    }
+    return true;
+  } catch (error) {
+    // A membership revoked between the inbox batch and the workflow read leaves
+    // the already-authorized preview intact, as with the digest read.
+    if (error instanceof WorkspaceAccessError && error.code === 'not-found') return false;
+    throw error;
   }
 }
 
@@ -475,15 +520,10 @@ export async function readWorkspaceInbox(database: D1Database, actor: WorkspaceA
   const truncated = itemRows.length > limit;
   const coverageTruncated = laneRows.length > LANE_LIMIT || criteriaRows.length > FILE_LIMIT;
 
-  const lanesByFile = new Map<string, WorkspaceInboxLane[]>();
-  for (const row of laneRows.slice(0, LANE_LIMIT)) {
-    const lane = laneFromRow(row);
-    const current = lanesByFile.get(row.fileId);
-    if (current) current.push(lane);
-    else lanesByFile.set(row.fileId, [lane]);
-  }
-  const criteriaByFile = new Map<string, string>();
-  for (const row of criteriaRows.slice(0, FILE_LIMIT)) criteriaByFile.set(row.fileId, row.criteriaJson);
+  const { lanesByFile, criteriaByFile } = coverageByFile(laneRows, criteriaRows);
+
+  const visibleItems = itemRows.slice(0, limit).map(itemFromRow);
+  const workflowAvailable = await attachEventWorkflow(database, actor, visibleItems);
 
   const inbox: WorkspaceInbox = {
     files: visibleFiles.map(file => ({
@@ -496,12 +536,13 @@ export async function readWorkspaceInbox(database: D1Database, actor: WorkspaceA
     fileCount: Number(total.fileCount ?? 0),
     unreadTotal: Number(total.unreadTotal ?? 0),
     unreadFileCount: Number(total.unreadFileCount ?? 0),
-    items: itemRows.slice(0, limit).map(itemFromRow),
+    items: visibleItems,
     limit,
     truncated,
     filesTruncated,
     coverageTruncated,
-    assignmentsAvailable: false,
+    assignmentsAvailable: workflowAvailable,
+    workflowAvailable,
   };
   if (options.includeDigestPreview) inbox.digestPreview = await readDigestPreview(database, actor, inbox);
   return inbox;

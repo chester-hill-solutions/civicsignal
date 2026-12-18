@@ -148,3 +148,112 @@ export const statuteExample = `${curl} \\\n${bearer} \\\n  '${apiOrigin}/api/sta
 export const frenchStatuteExample = `${curl} \\\n${bearer} \\\n  '${apiOrigin}/api/statutes?act=Loi%20canadienne%20sur%20la%20sant%C3%A9&section=8&language=fr'`;
 export const changesExample = `${curl} \\\n${bearer} \\\n  '${apiOrigin}/api/changes?after=0&limit=20'`;
 export const mcpExample = `${curl} \\\n${bearer} \\\n  -H 'Content-Type: application/json' \\\n  -H 'Accept: application/json, text/event-stream' \\\n  --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"example-client","version":"1.0"}}}' \\\n  '${apiOrigin}/mcp'`;
+
+
+export interface DocsProductSurfaceTopic {
+  heading: string;
+  body: string;
+}
+
+export interface DocsProductSurface {
+  heading: string;
+  intro: string;
+  topics: DocsProductSurfaceTopic[];
+  boundariesHeading: string;
+  boundaries: string[];
+}
+
+/**
+ * Product-surface truth for the /docs page. This is deliberately separate from
+ * the HTTP/MCP endpoint catalogue so endpoint search and anchors keep their
+ * existing contract. Keep EN/FR shapes identical and never turn a planned or
+ * migration-gated capability into a hosted-deployment claim.
+ */
+export const productSurface: Record<DocsLanguage, DocsProductSurface> = {
+  en: {
+    heading: 'Product surfaces and current limits',
+    intro: 'This page documents the public HTTP and MCP API. The workspace, policy-file, feed, procurement and live-clip surfaces below describe what the application currently provides in this source tree, not availability in a hosted environment.',
+    topics: [
+      {
+        heading: 'Routes and language',
+        body: 'Workspace routes use `/workspaces/:workspaceId/...` and carry French as `?lang=fr`, not a `/:lang/workspaces/...` prefix. Public localized routes are `/:lang/record/:chainId`, `/:lang/brief/:briefId` and `/:lang/parlvu/:sessionId`. The public catalogue is `/procurement`, sign-in is `/sign-in?continue=...` (safe same-origin `continue` targets only), and this page is `/docs`.',
+      },
+      {
+        heading: 'Post-login landing',
+        body: 'After sign-in, a user with exactly one readable workspace lands directly in that workspace’s Inbox at `/workspaces/:workspaceId` (preserving `?lang=fr`). Users with several or zero readable workspaces stay on `/workspaces`; a denied workspace is never selected. An explicit safe `continue` target, an admin route, a procurement gate or a URL fragment is preserved instead of the default landing.',
+      },
+      {
+        heading: 'Policy file setup',
+        body: 'Setup autosaves a draft while you edit when drafts are available, with an explicit Save and review/Confirm as decisions before a file is created. Saved drafts can be resumed or discarded from Policy files > Drafts. A conflict or unavailable autosave is shown and does not discard what you entered.',
+      },
+      {
+        heading: 'Cross-file Feed',
+        body: 'The cross-file Feed explains why each row matched (for example a watch term, question match, structural link or saved/tracked record), names the file, source, language, dates and any source-stated deadline, and supports row actions: flags, dismiss with undo, and proof-gated Save to file / Add to brief only where the server supplies evidence proof. Rows without server proof are read-only for structured save, with copy citation, an official source link and the reader available. Opening a row opens the reader in place so filters, scroll position, URL and focus are preserved. The preview is bounded to 12 policy files, 60 rows and 20 rows per file; it is not an all-clear and truncation is shown.',
+      },
+      {
+        heading: 'Procurement',
+        body: 'Workspace Procurement has a Find a chain link to the public `/procurement` catalogue with a safe `from` return context. Watch returns to the exact record anchor with a signed-in saved-watch confirmation; cookie-bearing HTML responses are `private, no-store`, while anonymous HTML and JSON stay publicly cached and never include viewer state. The workspace procurement brief builder searches and paginates all published chains on the server, keeps watched and added chains selectable on every page, preserves hidden selections across search and page changes, enforces 3–10 chains, and the resulting public brief remains observation-dated.',
+      },
+      {
+        heading: 'Live clips',
+        body: 'A saved or duplicate clip can be cited and added to a brief in one action (`cite-clip-to-brief`) from both the live panel and the file clip list; the existing Cite this clip action remains. The action submits only the clip reference and language (plus the file id from the live panel); the server derives the citation, excerpt and rights from the stored clip, with no rights or excerpt expansion.',
+      },
+      {
+        heading: 'Team assignment and workflow',
+        body: 'Policy-file event workflow controls — assignment, backup, due date, resolve and reopen — are delivered in this source tree through the additive migration `services/home/auth-migrations/0028_policy_file_event_workflow.sql`. Hosted use requires an operator to apply migration 0028; until it is applied, these controls are not available in a hosted environment. Personal unread/review state remains per-user and independent of shared assignment and resolution. History is append-only. Viewers are read-only; owners, admins and members who can edit the file can assign readable workspace members. Losing workspace membership is shown clearly and preserves history.',
+      },
+    ],
+    boundariesHeading: 'Remaining boundaries',
+    boundaries: [
+      'Digest preview is preview-only; scheduled digest delivery and email sending are not implemented. Urgent alerts and notification delivery are not implemented and remain blocked.',
+      'The workspace Inbox unread preview remains bounded until durable inbox paging (M05) is built.',
+      'S4 proof expansion beyond proof-capable rows and the S9 source×language coverage matrix are not built and remain deferred.',
+      'No new data or legal-effect claims are made; existing procurement V5.3/FIN-15/FIN-16 rules and public scope are unchanged.',
+      'External brief delivery by email is not implemented; share links must be copied manually. Gazette manual checks remain a dark feature that reports unavailability where gated off.',
+      'This documentation describes the source tree and does not assert that these surfaces are available in a hosted environment.',
+    ],
+  },
+  fr: {
+    heading: 'Surfaces produit et limites actuelles',
+    intro: 'Cette page documente l’API HTTP et MCP publique. Les surfaces espace de travail, dossier, flux, approvisionnement et extraits en direct ci-dessous décrivent ce que l’application fournit actuellement dans cet arbre source, et non sa disponibilité dans un environnement hébergé.',
+    topics: [
+      {
+        heading: 'Routes et langue',
+        body: 'Les routes d’espace de travail utilisent `/workspaces/:workspaceId/...` et portent le français avec `?lang=fr`, et non un préfixe `/:lang/workspaces/...`. Les routes publiques localisées sont `/:lang/record/:chainId`, `/:lang/brief/:briefId` et `/:lang/parlvu/:sessionId`. Le catalogue public est `/procurement`, la connexion est `/sign-in?continue=...` (cibles `continue` sécurisées sur la même origine seulement) et cette page est `/docs`.',
+      },
+      {
+        heading: 'Atterrissage après connexion',
+        body: 'Après connexion, une personne ayant exactement un espace de travail lisible arrive directement dans la boîte de réception de cet espace à `/workspaces/:workspaceId` (en conservant `?lang=fr`). Les personnes ayant plusieurs espaces lisibles ou aucun restent sur `/workspaces`; un espace refusé n’est jamais choisi. Une cible `continue` sûre explicite, une route d’administration, une porte d’approvisionnement ou un fragment d’URL sont conservés au lieu de l’atterrissage par défaut.',
+      },
+      {
+        heading: 'Configuration d’un dossier',
+        body: 'La configuration enregistre automatiquement un brouillon pendant la saisie lorsque les brouillons sont disponibles, avec un enregistrement explicite et la vérification puis la confirmation comme décisions avant qu’un dossier soit créé. Les brouillons enregistrés peuvent être repris ou supprimés depuis Dossiers > Brouillons. Un conflit ou une sauvegarde automatique indisponible est signalé et n’efface pas les saisies.',
+      },
+      {
+        heading: 'Flux inter-dossiers',
+        body: 'Le flux inter-dossiers explique pourquoi chaque ligne correspond (par exemple un terme surveillé, une correspondance avec la question, un lien structurel ou un élément enregistré/suivi), indique le dossier, la source, la langue, les dates et tout délai fourni par la source, et propose des actions de ligne : drapeaux, rejet avec annulation, et Enregistrer dans le dossier / Ajouter à la note seulement lorsqu’une preuve serveur existe. Les lignes sans preuve serveur sont en lecture seule pour l’enregistrement structuré, avec copie de citation, lien officiel et lecteur disponibles. L’ouverture d’une ligne affiche le lecteur sur place afin de conserver les filtres, la position de défilement, l’URL et le focus. L’aperçu est limité à 12 dossiers, 60 lignes et 20 lignes par dossier; ce n’est pas une confirmation d’absence de changements et les troncatures sont affichées.',
+      },
+      {
+        heading: 'Approvisionnement',
+        body: 'L’approvisionnement de l’espace de travail propose un lien Trouver une chaîne vers le catalogue public `/procurement` avec un contexte de retour `from` sécurisé. Le suivi ramène à l’ancre exacte du dossier avec une confirmation d’enregistrement pour la personne connectée; les réponses HTML portant un cookie sont `private, no-store`, tandis que le HTML anonyme et le JSON restent en cache public et n’incluent jamais l’état du lecteur. Le constructeur de notes de l’espace de travail recherche et pagine côté serveur toutes les chaînes publiées, garde les chaînes suivies et ajoutées sélectionnables sur chaque page, conserve les sélections masquées entre recherches et pages, impose 3 à 10 chaînes, et la note publique produite reste datée selon l’observation.',
+      },
+      {
+        heading: 'Extraits en direct',
+        body: 'Un extrait enregistré ou en double peut être cité et ajouté à une note en une seule action (`cite-clip-to-brief`) depuis le panneau en direct et la liste d’extraits du dossier; l’action existante Citer cet extrait reste disponible. L’action ne transmet que la référence de l’extrait et la langue (ainsi que l’identifiant du dossier depuis le panneau en direct); le serveur dérive la citation, l’extrait et les droits depuis l’extrait enregistré, sans étendre les droits ni les extraits.',
+      },
+      {
+        heading: 'Attribution et flux de travail d’équipe',
+        body: 'Les contrôles de flux de travail des événements de dossier — attribution, suppléant, échéance, résolution et réouverture — sont livrés dans cet arbre source au moyen de la migration additive `services/home/auth-migrations/0028_policy_file_event_workflow.sql`. L’utilisation hébergée exige qu’un opérateur applique la migration 0028; tant qu’elle n’est pas appliquée, ces contrôles ne sont pas disponibles dans un environnement hébergé. L’état non lu/examiné personnel reste propre à chaque utilisateur et indépendant de l’attribution et de la résolution partagées. L’historique est en ajout seul. Les lecteurs sont en lecture seule; les propriétaires, administrateurs et membres pouvant modifier le dossier peuvent attribuer des membres lisibles de l’espace de travail. La perte d’appartenance est signalée clairement et l’historique est conservé.',
+      },
+    ],
+    boundariesHeading: 'Limites restantes',
+    boundaries: [
+      'L’aperçu du résumé est uniquement un aperçu; l’envoi planifié du résumé et l’envoi de courriels ne sont pas implémentés. Les alertes urgentes et la livraison de notifications ne sont pas implémentées et restent bloquées.',
+      'L’aperçu des éléments non lus de la boîte de réception de l’espace de travail reste limité tant que la pagination durable (M05) n’est pas construite.',
+      'L’extension des preuves S4 au-delà des lignes admissibles et la matrice de couverture source × langue S9 ne sont pas construits et restent reportés.',
+      'Aucune nouvelle affirmation sur les données ou les effets juridiques n’est faite; les règles existantes V5.3/FIN-15/FIN-16 de l’approvisionnement et la portée publique sont inchangées.',
+      'L’envoi externe des notes par courriel n’est pas implémenté; les liens de partage doivent être copiés manuellement. Les vérifications manuelles de la Gazette restent une fonctionnalité masquée qui signale son indisponibilité lorsqu’elle est désactivée.',
+      'Cette documentation décrit l’arbre source et n’affirme pas la disponibilité de ces surfaces dans un environnement hébergé.',
+    ],
+  },
+};

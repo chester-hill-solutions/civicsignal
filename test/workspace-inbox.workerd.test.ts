@@ -9,6 +9,11 @@ import {
   type PolicyFileEventInput,
   type PolicyFileSourceLane,
 } from '../src/web/policy-file-events.server';
+import {
+  assignPolicyEvent,
+  reopenPolicyEvent,
+  resolvePolicyEvent,
+} from '../src/web/policy-file-workflow.server';
 import { readWorkspaceInbox, type WorkspaceInbox, type WorkspaceInboxFile } from '../src/web/workspace-inbox.server';
 import { applyHomeAuthMigrations } from './helpers/home-migrations';
 
@@ -185,7 +190,11 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace inbox i
     await commitSuccess(otherLane, ['other-1'], '2026-12-10');
 
     const owner = await readWorkspaceInbox(database, { workspaceId, userId: ownerId });
-    expect(owner.assignmentsAvailable).toBe(false);
+    expect(owner.assignmentsAvailable).toBe(true);
+    expect(owner.workflowAvailable).toBe(true);
+    expect(owner.items.every(item => item.workflow?.eventId === item.eventId
+      && item.workflow?.position === item.position && item.workflow?.status === 'open'
+      && item.workflow?.history.length === 0)).toBe(true);
     expect(owner.fileCount).toBe(4);
     expect(owner.filesTruncated).toBe(false);
     expect(owner.coverageTruncated).toBe(false);
@@ -488,5 +497,92 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace inbox i
     const { digestPreview, ...inbox } = await readWorkspaceInbox(settingsUnavailable, actor, { includeDigestPreview: true });
     expect(inbox).toEqual(before);
     expect(digestPreview).toEqual({ state: 'unavailable', groups: [], limit: 20, truncated: false, coverageLimited: true });
+  });
+
+  it('attaches shared workflow state without changing personal unread counts or receipts', async () => {
+    const actor = { workspaceId, userId: ownerId };
+    const before = await readWorkspaceInbox(database, actor);
+    const item = before.items.find(candidate => candidate.fileId === alphaFile);
+    expect(item).toBeDefined();
+    if (!item) throw new Error('Expected an unread alpha item for workflow coverage');
+    const receiptRows = () => database.prepare(`SELECT * FROM policy_file_event_read_receipt
+      ORDER BY workspace_id, file_id, user_id, position`).all();
+    const receiptsBefore = await receiptRows();
+    const snapshot = (inbox: WorkspaceInbox) => ({
+      unreadTotal: inbox.unreadTotal,
+      unreadFileCount: inbox.unreadFileCount,
+      files: inbox.files.map(file => ({ id: file.id, unreadCount: file.unreadCount })),
+      items: inbox.items.map(row => ({ fileId: row.fileId, eventId: row.eventId, position: row.position,
+        readState: row.readState })),
+    });
+
+    await assignPolicyEvent(database, { ...actor, fileId: item.fileId }, {
+      eventId: item.eventId, position: item.position, assigneeUserId: memberId, dueDate: '2026-12-31',
+    });
+    const assigned = await readWorkspaceInbox(database, actor);
+    expect(snapshot(assigned)).toEqual(snapshot(before));
+    const assignedItem = assigned.items.find(row => row.fileId === item.fileId && row.position === item.position);
+    expect(assignedItem?.workflow).toMatchObject({
+      eventId: item.eventId, position: item.position, status: 'open',
+      assignee: { userId: memberId, name: 'Inbox member', eligible: true },
+      dueDate: '2026-12-31', resolved: null,
+    });
+
+    await resolvePolicyEvent(database, { ...actor, fileId: item.fileId }, {
+      eventId: item.eventId, position: item.position, outcome: 'Reviewed and closed',
+    });
+    const resolved = await readWorkspaceInbox(database, actor);
+    expect(snapshot(resolved)).toEqual(snapshot(before));
+    expect(resolved.items.find(row => row.fileId === item.fileId && row.position === item.position)?.workflow)
+      .toMatchObject({
+        status: 'resolved',
+        assignee: { userId: memberId, eligible: true },
+        dueDate: '2026-12-31',
+        resolved: { outcome: 'Reviewed and closed', actor: { userId: ownerId, name: 'Inbox owner' } },
+      });
+    // Another member sees the same shared state through the same unread filter,
+    // while their own unread state is untouched.
+    const memberBefore = await readWorkspaceInbox(database, { workspaceId, userId: memberId });
+    const memberItem = memberBefore.items.find(row => row.fileId === item.fileId && row.position === item.position);
+    expect(memberItem?.workflow?.status).toBe('resolved');
+    expect(memberItem?.readState).toBe('unread');
+
+    await reopenPolicyEvent(database, { ...actor, fileId: item.fileId }, {
+      eventId: item.eventId, position: item.position,
+    });
+    const reopened = await readWorkspaceInbox(database, actor);
+    expect(snapshot(reopened)).toEqual(snapshot(before));
+    const reopenedWorkflow = reopened.items.find(row => row.fileId === item.fileId && row.position === item.position)?.workflow;
+    expect(reopenedWorkflow).toMatchObject({
+      status: 'open', resolved: null,
+      assignee: { userId: memberId, eligible: true }, dueDate: '2026-12-31',
+    });
+    expect(reopenedWorkflow?.history.map(entry => entry.action)).toEqual(['reopen', 'resolve', 'assign']);
+    expect((await receiptRows()).results).toEqual(receiptsBefore.results);
+  });
+
+  it('reports missing workflow table as unavailable with null workflow states', async () => {
+    const actor = { workspaceId, userId: ownerId };
+    const normal = await readWorkspaceInbox(database, actor);
+    const missing = new Proxy(database, {
+      get(target, property, receiver) {
+        if (property === 'prepare') return (sql: string) => {
+          if (sql.includes('FROM policy_file_event_workflow')) {
+            throw new Error('D1_ERROR: no such table: policy_file_event_workflow: SQLITE_ERROR');
+          }
+          return target.prepare(sql);
+        };
+        const value: unknown = Reflect.get(target, property, receiver);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    }) as D1Database;
+    const fallback = await readWorkspaceInbox(missing, actor);
+    expect(fallback.assignmentsAvailable).toBe(false);
+    expect(fallback.workflowAvailable).toBe(false);
+    expect(fallback.items.every(item => item.workflow === null)).toBe(true);
+    expect(fallback.unreadTotal).toBe(normal.unreadTotal);
+    expect(fallback.unreadFileCount).toBe(normal.unreadFileCount);
+    expect(fallback.items.map(item => ({ eventId: item.eventId, position: item.position, readState: item.readState })))
+      .toEqual(normal.items.map(item => ({ eventId: item.eventId, position: item.position, readState: item.readState })));
   });
 });

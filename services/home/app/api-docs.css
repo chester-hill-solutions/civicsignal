@@ -74,6 +74,19 @@
 [data-docs-part="section"] > p, [data-docs-part="results"] > p { color: var(--muted-foreground); }
 [data-docs-part="section"] h2, [data-docs-part="results"] h2 { font-size: 1.2rem; }
 
+[data-docs-part="surface-topic"] { margin-block-start: 1rem; }
+[data-docs-part="surface-topic"] h3, [data-docs-part="surface-boundaries"] h3 { font-size: 1rem; }
+[data-docs-part="surface-topic"] p { margin-block-start: .3rem; color: var(--muted-foreground); overflow-wrap: anywhere; }
+[data-docs-part="surface-boundaries"] { margin-block-start: 1.15rem; }
+[data-docs-part="surface-boundaries"] ul {
+  display: grid;
+  gap: .45rem;
+  margin-block-start: .4rem;
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+[data-docs-part="surface-boundaries"] li { color: var(--muted-foreground); line-height: 1.55; overflow-wrap: anywhere; }
+
 [data-docs-part="address"] {
   display: flex;
   flex-wrap: wrap;

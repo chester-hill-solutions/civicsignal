@@ -4,6 +4,9 @@ import { Button, buttonVariants } from '../components/ui/button';
 import { Link, useFetcher, useLocation, useNavigation } from 'react-router';
 import type { PolicyFileEvent, PolicyFileEventJson, PolicyFileEventMatchObservation, PolicyFileEventPage, PolicyFileEventPageCursor } from '../../../src/web/policy-file-events.server';
 import { formatDate, formatDateTime, historyCopy, historyEventKindLabel, historyMatchReasonLabel, historyPrecisionLabel } from './policy-file-feed-copy';
+import { PolicyFileWorkflow } from './policy-file-workflow';
+import { policyEventWorkflowKey } from '../../../src/web/policy-file-workflow.server';
+import type { PolicyEventWorkflowState, PolicyWorkflowMember, PolicyWorkflowReadResult } from '../../../src/web/policy-file-workflow.server';
 
 type Language = 'en' | 'fr';
 
@@ -198,15 +201,22 @@ function HistoryComparison({ event, language, citation }: {
   </section>;
 }
 
-function HistoryEvent({ event, matchObservations, matchObservationsTruncated, language, deepLinkTarget }: {
+function HistoryEvent({ event, matchObservations, matchObservationsTruncated, language, deepLinkTarget,
+  workflow, workflowAvailable, canWrite, assignableMembers, destination }: {
   event: PolicyFileEvent;
   matchObservations: PolicyFileEventMatchObservation[];
   matchObservationsTruncated: boolean;
   language: Language;
   deepLinkTarget: boolean;
+  workflow: PolicyEventWorkflowState | null;
+  workflowAvailable: boolean;
+  canWrite: boolean;
+  assignableMembers: readonly PolicyWorkflowMember[];
+  destination: string;
 }) {
   const t = historyCopy[language];
   const citation = safeCitation(event.sourceUrl);
+  const eventLabel = historyEventKindLabel(event.eventKind, language) + ' · #' + event.position;
   return <li className={`policy-file-history-event${deepLinkTarget ? ' policy-file-history-event-target' : ''}`}
     data-deep-link-target={deepLinkTarget ? 'true' : undefined}>
     <article aria-labelledby={`policy-file-event-${event.position}`}>
@@ -231,6 +241,9 @@ function HistoryEvent({ event, matchObservations, matchObservationsTruncated, la
           <span className="muted"> ({t.observedTimeZone})</span></dd>
         <dt>{t.citation}</dt><dd>{citation ? <a href={citation}>{event.sourceUrl}</a> : event.sourceUrl ?? '—'}</dd>
       </dl>
+      <PolicyFileWorkflow language={language} available={workflowAvailable} state={workflow}
+        fileId={event.fileId} eventId={event.eventId} position={event.position} eventLabel={eventLabel}
+        canWrite={canWrite} assignableMembers={assignableMembers} destination={destination} />
       <details className="policy-file-history-disclosure">
         <summary>{t.matchObservations(matchObservations.length, matchObservationsTruncated)}</summary>
         <p>{t.matchExplanationBoundary}</p>
@@ -267,6 +280,30 @@ function HistoryEvent({ event, matchObservations, matchObservationsTruncated, la
   </li>;
 }
 
+function historyResultIsError(result: HistoryReadResult | undefined) {
+  return result?.state === 'invalid' || result?.state === 'stale' || result?.state === 'unavailable';
+}
+
+function historyStatusText(state: string, result: HistoryReadResult | undefined, t: HistoryText) {
+  if (state !== 'idle') return t.marking;
+  if (result?.state === 'success') {
+    if (result.insertedCount === 0) return t.alreadyRead;
+    if (result.insertedCount < result.positionCount) {
+      return t.markedSome(result.insertedCount, result.positionCount - result.insertedCount);
+    }
+    return t.marked(result.insertedCount);
+  }
+  if (result?.state === 'invalid') return t.invalid;
+  if (result?.state === 'stale') return t.stale;
+  if (result?.state === 'unavailable') return t.unavailable;
+  return '';
+}
+
+function eventWorkflowState(eventWorkflow: PolicyWorkflowReadResult, event: PolicyFileEvent): PolicyEventWorkflowState | null {
+  if (!eventWorkflow.available) return null;
+  return eventWorkflow.states[policyEventWorkflowKey(event.fileId, event.position)] ?? null;
+}
+
 function cursorHref(pathname: string, search: string, cursor: PolicyFileEventPageCursor) {
   const params = new URLSearchParams(search);
   params.set('historyCursor', JSON.stringify(cursor));
@@ -280,12 +317,16 @@ function refreshHref(pathname: string, search: string) {
   return query ? `${pathname}?${query}` : pathname;
 }
 
-export function PolicyFileHistory({ page, cursor, state, language, focusEventPosition = null }: {
+export function PolicyFileHistory({ page, cursor, state, language, focusEventPosition = null,
+  eventWorkflow = { available: false, states: {} }, canWrite = false, assignableMembers = [] }: {
   page: PolicyFileEventPage | null;
   cursor: PolicyFileEventPageCursor | null;
   state: HistoryLoadState;
   language: Language;
   focusEventPosition?: number | null;
+  eventWorkflow?: PolicyWorkflowReadResult;
+  canWrite?: boolean;
+  assignableMembers?: readonly PolicyWorkflowMember[];
 }) {
   const t = historyCopy[language];
   const fetcher = useFetcher<HistoryReadResult>();
@@ -295,16 +336,8 @@ export function PolicyFileHistory({ page, cursor, state, language, focusEventPos
     && navigation.location?.pathname === location.pathname
     && new URLSearchParams(navigation.location.search).has('historyCursor');
   const actionResult = fetcher.data;
-  const resultIsError = actionResult?.state === 'invalid' || actionResult?.state === 'stale' || actionResult?.state === 'unavailable';
-  const statusText = fetcher.state !== 'idle' ? t.marking
-    : actionResult?.state === 'success'
-      ? actionResult.insertedCount === 0 ? t.alreadyRead
-        : actionResult.insertedCount < actionResult.positionCount
-          ? t.markedSome(actionResult.insertedCount, actionResult.positionCount - actionResult.insertedCount)
-          : t.marked(actionResult.insertedCount)
-      : actionResult?.state === 'invalid' ? t.invalid
-        : actionResult?.state === 'stale' ? t.stale
-          : actionResult?.state === 'unavailable' ? t.unavailable : '';
+  const resultIsError = historyResultIsError(actionResult);
+  const statusText = historyStatusText(fetcher.state, actionResult, t);
   const pageAfterPosition = cursor?.afterPosition ?? (page?.snapshot.highWater ?? 0) + 1;
   const matchesByEventPosition = new Map<number, PolicyFileEventMatchObservation[]>();
   for (const match of page?.matchObservations ?? []) {
@@ -358,7 +391,10 @@ export function PolicyFileHistory({ page, cursor, state, language, focusEventPos
           {page.events.map(event => <HistoryEvent key={event.eventId} event={event}
             matchObservations={matchesByEventPosition.get(event.position) ?? []}
             matchObservationsTruncated={truncatedMatchPositions.has(event.position)} language={language}
-            deepLinkTarget={targetPosition === event.position} />)}
+            deepLinkTarget={targetPosition === event.position}
+            workflow={eventWorkflowState(eventWorkflow, event)} workflowAvailable={eventWorkflow.available}
+            canWrite={canWrite} assignableMembers={assignableMembers}
+            destination={location.pathname + location.search} />)}
         </ol>
         <fetcher.Form method="post" action={`${location.pathname}${location.search}`} aria-labelledby="policy-file-history-title">
           <input type="hidden" name="intent" value="mark-history-page-read" />

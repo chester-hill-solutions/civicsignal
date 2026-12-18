@@ -689,3 +689,220 @@
     outline-offset: -2px;
   }
 }
+
+/* Shared event workflow (inbox + durable history): reader summary and editor controls. */
+.policy-workflow {
+  display: grid;
+  gap: .45rem;
+  min-inline-size: 0;
+  margin-block-start: .65rem;
+  padding-block-start: .55rem;
+  border-block-start: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.policy-workflow-heading {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.policy-workflow-boundary,
+.policy-workflow-hint,
+.policy-workflow-history-note,
+.policy-workflow-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.policy-workflow-unavailable-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.policy-workflow-summary {
+  display: grid;
+  gap: .3rem .75rem;
+  margin: 0;
+}
+
+.policy-workflow-summary > div {
+  display: grid;
+  grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr);
+  gap: .25rem .5rem;
+  min-inline-size: 0;
+}
+
+.policy-workflow-summary dt {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.policy-workflow-summary dd {
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13px;
+}
+
+.policy-workflow-resolution,
+.policy-workflow-history {
+  display: grid;
+  gap: .3rem;
+  min-inline-size: 0;
+}
+
+.policy-workflow-resolution p,
+.policy-workflow-history-list p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.policy-workflow-subheading {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.policy-workflow-history-list {
+  display: grid;
+  gap: .35rem;
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+
+.policy-workflow-history-list > li {
+  min-inline-size: 0;
+}
+
+.policy-workflow-history-detail {
+  color: var(--muted-foreground);
+}
+
+.policy-workflow-controls {
+  min-inline-size: 0;
+  padding: .35rem .5rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: color-mix(in oklab, var(--muted) 28%, transparent);
+}
+
+.policy-workflow-controls > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  cursor: pointer;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.policy-workflow-controls > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.policy-workflow-form {
+  display: grid;
+  gap: .5rem;
+  min-inline-size: 0;
+  padding-block-end: .35rem;
+}
+
+.policy-workflow-field {
+  display: grid;
+  gap: .2rem;
+  min-inline-size: 0;
+}
+
+.policy-workflow-field label {
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.policy-workflow-field :is(select, input, textarea) {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  padding: .4rem .5rem;
+  border: 1px solid var(--border);
+  border-radius: .35rem;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+}
+
+.policy-workflow-field textarea {
+  min-block-size: 5.5rem;
+  resize: vertical;
+}
+
+.policy-workflow-field :is(select, input, textarea):focus-visible,
+.policy-workflow-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.policy-workflow-button {
+  justify-self: start;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  padding: .4rem .9rem;
+  border: 1px solid var(--primary);
+  border-radius: .35rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.policy-workflow-button:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--primary) 88%, black);
+}
+
+.policy-workflow-button:disabled {
+  border-color: var(--border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  cursor: progress;
+}
+
+.policy-workflow-status {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.policy-workflow-error {
+  margin: 0;
+  color: var(--ui-destructive-text);
+  font-size: 13px;
+}
+
+@media (width <= 22rem) {
+  .policy-workflow-summary > div { grid-template-columns: minmax(0, 1fr); }
+  .policy-workflow-controls { padding-inline: .4rem; }
+  .policy-workflow-controls > summary { align-items: flex-start; }
+  .policy-workflow-button { inline-size: 100%; }
+}
+
+@media (forced-colors: active) {
+  .policy-workflow-button:focus-visible,
+  .policy-workflow-controls > summary:focus-visible { outline-color: Highlight; }
+}

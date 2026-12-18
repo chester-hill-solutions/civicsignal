@@ -1,0 +1,255 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { productSurface, type DocsProductSurface } from '../services/home/app/api-docs-content';
+
+const source = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const docsSource = source('services/home/app/routes/docs.tsx');
+const contentSource = source('services/home/app/api-docs-content.ts');
+const cssSource = source('services/home/app/api-docs.css');
+const journeys = source('docs/product/monitoring/JOURNEYS.md');
+const friction = source('docs/product/monitoring/FRICTION.md');
+const experience = source('docs/product/monitoring/EXPERIENCE.md');
+
+function surfaceText(surface: DocsProductSurface): string {
+  return [surface.heading, surface.intro, surface.boundariesHeading,
+    ...surface.topics.flatMap(topic => [topic.heading, topic.body]),
+    ...surface.boundaries].join('\n');
+}
+
+function assertParity(en: DocsProductSurface, fr: DocsProductSurface) {
+  expect(Object.keys(fr).sort()).toEqual(Object.keys(en).sort());
+  expect(fr.topics).toHaveLength(en.topics.length);
+  expect(fr.boundaries).toHaveLength(en.boundaries.length);
+  for (const [index, topic] of en.topics.entries()) {
+    const frenchTopic = fr.topics[index];
+    expect(frenchTopic).toBeDefined();
+    if (!frenchTopic) continue;
+    expect(Object.keys(frenchTopic).sort()).toEqual(Object.keys(topic).sort());
+    expect(topic.heading.trim().length).toBeGreaterThan(0);
+    expect(topic.body.trim().length).toBeGreaterThan(0);
+    expect(frenchTopic.heading.trim().length).toBeGreaterThan(0);
+    expect(frenchTopic.body.trim().length).toBeGreaterThan(0);
+    expect(frenchTopic.body).not.toBe(topic.body);
+  }
+  for (const boundary of [...en.boundaries, ...fr.boundaries]) {
+    expect(boundary.trim().length).toBeGreaterThan(0);
+  }
+  expect(fr.heading).not.toBe(en.heading);
+  expect(fr.intro).not.toBe(en.intro);
+  expect(fr.boundariesHeading).not.toBe(en.boundariesHeading);
+  expect(new Set(en.topics.map(topic => topic.heading)).size).toBe(en.topics.length);
+  expect(new Set(fr.topics.map(topic => topic.heading)).size).toBe(fr.topics.length);
+}
+
+function expectRouteSetupFacts(language: 'en' | 'fr', text: string) {
+  for (const route of ['/workspaces/:workspaceId', '?lang=fr', '/:lang/record/:chainId',
+    '/:lang/brief/:briefId', '/:lang/parlvu/:sessionId', '/procurement', '/sign-in?continue=...', '/docs']) {
+    expect(text, route).toContain(route);
+  }
+  expect(text).toMatch(language === 'en'
+    ? /not a `\/:lang\/workspaces\/\.\.\.` prefix/
+    : /et non un préfixe `\/:lang\/workspaces\/\.\.\.`/);
+  expect(text).toMatch(language === 'en' ? /exactly one readable workspace/i : /exactement un espace de travail lisible/i);
+  expect(text).toMatch(language === 'en' ? /several or zero readable workspaces/i : /plusieurs espaces lisibles ou aucun/i);
+  expect(text).toMatch(/continue/);
+  expect(text).toMatch(language === 'en' ? /admin route/i : /route d’administration/i);
+  expect(text).toMatch(language === 'en' ? /fragment/i : /fragment d’URL/i);
+  expect(text).toMatch(language === 'en' ? /autosaves a draft/i : /enregistre automatiquement un brouillon/i);
+  expect(text).toMatch(language === 'en' ? /explicit Save and review\/Confirm/i : /enregistrement explicite et la vérification puis la confirmation/i);
+  expect(text).toMatch(language === 'en' ? /resumed or discarded/i : /repris ou supprimés/i);
+}
+
+function expectFeedFacts(language: 'en' | 'fr', text: string) {
+  expect(text).toMatch(language === 'en' ? /why each row matched/i : /pourquoi chaque ligne correspond/i);
+  expect(text).toMatch(language === 'en' ? /proof-gated Save to file \/ Add to brief/i : /Enregistrer dans le dossier \/ Ajouter à la note seulement lorsqu’une preuve serveur existe/i);
+  expect(text).toMatch(language === 'en' ? /reader in place/i : /lecteur sur place/i);
+  for (const bound of ['12', '60', '20']) expect(text, bound).toContain(bound);
+  expect(text).toMatch(language === 'en' ? /not an all-clear/i : /pas une confirmation d’absence de changements/i);
+}
+
+function expectProcurementAndClipFacts(language: 'en' | 'fr', text: string) {
+  expect(text).toMatch(language === 'en' ? /Find a chain/i : /Trouver une chaîne/i);
+  expect(text).toContain('from');
+  expect(text).toContain('private, no-store');
+  expect(text).toMatch(language === 'en' ? /publicly cached/i : /en cache public/i);
+  expect(text).toMatch(language === 'en' ? /searches and paginates all published chains/i : /recherche et pagine côté serveur toutes les chaînes publiées/i);
+  expect(text).toMatch(language === 'en' ? /watched and added chains/i : /chaînes suivies et ajoutées/i);
+  expect(text).toMatch(language === 'en' ? /hidden selections/i : /sélections masquées/i);
+  expect(text).toMatch(language === 'en' ? /3–10 chains/i : /3 à 10 chaînes/i);
+  expect(text).toMatch(language === 'en' ? /observation-dated/i : /datée selon l’observation/i);
+  expect(text).toContain('cite-clip-to-brief');
+  expect(text).toMatch(language === 'en' ? /Cite this clip/i : /Citer cet extrait/i);
+  expect(text).toMatch(language === 'en' ? /no rights or excerpt expansion/i : /sans étendre les droits ni les extraits/i);
+}
+
+function expectWorkflowAndBoundaryFacts(language: 'en' | 'fr', text: string) {
+  expect(text).toContain('0028_policy_file_event_workflow.sql');
+  expect(text).toMatch(language === 'en' ? /delivered in this source tree/i : /livrés dans cet arbre source/i);
+  expect(text).toMatch(language === 'en' ? /requires an operator to apply migration 0028/i : /exige qu’un opérateur applique la migration 0028/i);
+  expect(text).toMatch(language === 'en' ? /Personal unread\/review state remains per-user/i : /L’état non lu\/examiné personnel reste propre à chaque utilisateur/i);
+  expect(text).toMatch(language === 'en' ? /append-only/i : /ajout seul/i);
+  expect(text).toMatch(language === 'en' ? /Viewers are read-only/i : /Les lecteurs sont en lecture seule/i);
+  expect(text).toMatch(language === 'en' ? /membership is shown clearly and preserves history/i : /perte d’appartenance est signalée clairement et l’historique est conservé/i);
+  expect(text).toMatch(language === 'en' ? /Digest preview is preview-only/i : /uniquement un aperçu/i);
+  expect(text).toMatch(language === 'en' ? /scheduled digest delivery and email sending are not implemented/i : /l’envoi planifié du résumé et l’envoi de courriels ne sont pas implémentés/i);
+  expect(text).toMatch(language === 'en' ? /Urgent alerts and notification delivery are not implemented and remain blocked/i : /alertes urgentes et la livraison de notifications ne sont pas implémentées et restent bloquées/i);
+  expect(text).toMatch(language === 'en' ? /S4 proof expansion/i : /S4/);
+  expect(text).toMatch(language === 'en' ? /S9 source×language coverage matrix/i : /S9/);
+  expect(text).toMatch(language === 'en' ? /not built and remain deferred/i : /ne sont pas construits et restent reportés/i);
+  expect(text).toContain('M05');
+  for (const code of ['V5.3', 'FIN-15', 'FIN-16']) expect(text, code).toContain(code);
+  expect(text).toMatch(language === 'en' ? /No new data or legal-effect claims/i : /Aucune nouvelle affirmation sur les données ou les effets juridiques/i);
+  expect(text).toMatch(language === 'en' ? /External brief delivery by email is not implemented/i : /L’envoi externe des notes par courriel n’est pas implémenté/i);
+}
+
+describe('product docs truth', () => {
+  it('keeps EN/FR product-surface parity and renders the section on /docs', () => {
+    assertParity(productSurface.en, productSurface.fr);
+    expect(docsSource).toContain("import {");
+    expect(docsSource).toContain('productSurface');
+    expect(docsSource).toContain('productSurface[language]');
+    expect(docsSource).toContain('id="product"');
+    expect(docsSource).toContain('surface.topics.map');
+    expect(docsSource).toContain('surface.boundaries.map');
+    expect(docsSource).toContain("product: 'Product surfaces and limits'");
+    expect(docsSource).toContain("product: 'Surfaces produit et limites'");
+    expect(cssSource).toContain('[data-docs-part="surface-topic"]');
+    expect(cssSource).toContain('[data-docs-part="surface-boundaries"]');
+    // Existing API docs search and status-region contracts stay intact.
+    expect(docsSource).toContain('{notice && <p data-docs-part="copy-status" role="status">');
+    expect(docsSource).toContain('{terms.length > 0 && <p className="sr-only" role="status">');
+    expect(contentSource).toContain('export const allEndpoints');
+  });
+
+  it.each(['en', 'fr'] as const)('states the shipped product-surface facts and route shape (%s)', language => {
+    const text = surfaceText(productSurface[language]);
+    expectRouteSetupFacts(language, text);
+    expectFeedFacts(language, text);
+    expectProcurementAndClipFacts(language, text);
+    expectWorkflowAndBoundaryFacts(language, text);
+  });
+
+  it('honours the no all-clear, no hosted-deployment-claim and no rights-expansion constraints', () => {
+    for (const language of ['en', 'fr'] as const) {
+      const text = surfaceText(productSurface[language]);
+      expect(text.toLowerCase()).not.toMatch(/\b(?:is|provides?|shows?|confirms?|means?)\s+(?:a\s+|an\s+)?(?:verified\s+)?all-clear\b/i);
+      expect(text).not.toMatch(/\bconfirme(?:r)?\s+l’absence de changements\b/i);
+      expect(text).not.toMatch(/\b(?:expands?|broadens?|grants?\s+(?:new|additional)\s+rights)\b/i);
+      expect(text).not.toMatch(/\bdeployed\b/i);
+      expect(text).not.toMatch(/\b(?:is|are|now)\s+(?:live\s+)?in\s+production\b/i);
+      expect(text).toMatch(language === 'en'
+        ? /not availability in a hosted environment/i
+        : /et non sa disponibilité dans un environnement hébergé/i);
+      expect(text).toMatch(language === 'en'
+        ? /does not assert that these surfaces are available in a hosted environment/i
+        : /n’affirme pas la disponibilité de ces surfaces dans un environnement hébergé/i);
+    }
+    expect(surfaceText(productSurface.en)).toMatch(/not an all-clear/i);
+    expect(surfaceText(productSurface.fr)).toMatch(/pas une confirmation d’absence de changements/i);
+    expect(surfaceText(productSurface.en)).toMatch(/no rights or excerpt expansion/i);
+    expect(surfaceText(productSurface.fr)).toMatch(/sans étendre les droits ni les extraits/i);
+    expect(docsSource).not.toMatch(/\bdeployed\b/i);
+  });
+
+  it('reconciles JOURNEYS and FRICTION to the current route shape without stale assignment claims', () => {
+    const combined = `${journeys}\n${friction}`;
+    // No stale assignment/resolve "not implemented" claims (historical notes are dated and superseded).
+    expect(combined).not.toMatch(/\bassignment\b[^.\n]{0,140}\b(?:not implemented|not available|unavailable)\b/i);
+    expect(combined).not.toMatch(/\b(?:not implemented|not available|unavailable)\b[^.\n]{0,140}\bassignment\b/i);
+    expect(combined).not.toMatch(/\bresolve\b[^.\n]{0,100}\b(?:not implemented|not available|unavailable)\b/i);
+    expect(combined).not.toMatch(/\b(?:not implemented|not available|unavailable)\b[^.\n]{0,100}\bresolve\b/i);
+    expect(combined).not.toMatch(/assignment and resolution do not/i);
+    expect(combined).not.toMatch(/no assignment permissions or audit trail/i);
+    expect(combined).not.toMatch(/assign\/resolve controls/i);
+    expect(combined).not.toMatch(/assignment\/backup, due dates and resolution are explicitly unavailable/i);
+
+    for (const text of [journeys, friction]) {
+      expect(text).toContain('0028_policy_file_event_workflow.sql');
+      expect(text).toMatch(/delivered in (?:the )?(?:source )?tree|delivered in tree/i);
+      expect(text).toMatch(/requires? (?:an operator to )?apply migration 0028|requires operator migration apply/i);
+      expect(text).toMatch(/requires?[^.]*migration 0028|migration 0028[^.]*apply/i);
+    }
+
+    // Correct route shape, with no stale /:lang/workspaces/:workspaceId anchors.
+    for (const text of [journeys, friction]) {
+      expect(text).not.toContain('/:lang/workspaces/:workspaceId');
+      expect(text).not.toContain('/:lang/workspaces/share');
+      expect(text).not.toMatch(/\/:lang\/workspaces\/:workspaceId/);
+    }
+    expect(journeys).toContain('/workspaces/:workspaceId');
+    expect(journeys).toContain('?lang=fr');
+    expect(journeys).toContain('/workspaces/share/:token');
+    expect(journeys).toContain('/brief-share/:token');
+    for (const route of ['/:lang/record/:chainId', '/:lang/brief/:briefId', '/:lang/parlvu/:sessionId',
+      '/procurement', '/sign-in?continue=...', '/docs']) {
+      expect(journeys, route).toContain(route);
+    }
+    expect(journeys).toMatch(/Historical note \(16 December 2026, superseded\)/);
+    expect(journeys).toMatch(/Historical \(16 Dec 2026\)/);
+  });
+
+  it('keeps shipped journey coverage and remaining boundaries in JOURNEYS', () => {
+    expect(journeys).toMatch(/single-workspace post-login lands in Inbox/i);
+    expect(journeys).toMatch(/autosaves drafts with explicit Save and review\/Confirm/i);
+    expect(journeys).toMatch(/explains matches, supports proof-gated actions and in-place reader/i);
+    expect(journeys).toMatch(/Personal unread\/review remains independent/i);
+    expect(journeys).toMatch(/personal unread preview and coverage gaps/i);
+    expect(journeys).toMatch(/bounded[^.\n]*M05 durable paging not built/i);
+    expect(journeys).toMatch(/12 policy files, 60 rows and 20 rows per file/i);
+    expect(journeys).toMatch(/proof-backed rows offer Save to file \/ Add to brief/i);
+    expect(journeys).toMatch(/non-proof rows remain read-only/i);
+    expect(journeys).toMatch(/reader in place and preserves filters, scroll, URL and focus/i);
+    expect(journeys).toMatch(/Saved brief snapshot share internal\/external/i);
+    expect(journeys).toMatch(/create revision and replacement link/i);
+    expect(journeys).toMatch(/Find a chain link with safe `from`/i);
+    expect(journeys).toMatch(/returns to exact record anchor/i);
+    expect(journeys).toMatch(/private, no-store/i);
+    expect(journeys).toMatch(/server-side search and pagination over all published chains/i);
+    expect(journeys).toMatch(/watched and added chains pinned\/selectable/i);
+    expect(journeys).toMatch(/hidden selections preserved/i);
+    expect(journeys).toMatch(/3–10 enforced/i);
+    expect(journeys).toMatch(/observation-dated and immutable/i);
+    expect(journeys).toMatch(/cite-clip-to-brief/i);
+    expect(journeys).toMatch(/Digest preview is preview-only/i);
+    expect(journeys).toMatch(/urgent alerts and notification delivery not implemented and blocked/i);
+    expect(journeys).toMatch(/S4 proof expansion/i);
+    expect(journeys).toMatch(/S9 source×language coverage matrix/i);
+    expect(journeys).toMatch(/Gazette manual checks remain a dark feature/i);
+    expect(journeys).toMatch(/external brief email delivery/i);
+    expect(journeys).toMatch(/not an all-clear/i);
+  });
+
+  it('keeps resolved statuses and real remaining friction in FRICTION', () => {
+    expect(friction).toMatch(/Resolved in tree\.\*\* Policy files has one primary/i);
+    expect(friction).toMatch(/Partially resolved in tree\.\*\* The file page provides in-place/i);
+    expect(friction).toMatch(/Partially resolved in tree\.\*\* Proof-gated Save to file/i);
+    expect(friction).toMatch(/Resolved in tree\.\*\* Saved brief detail supports Share snapshot/i);
+    expect(friction).toMatch(/Resolved in tree \(core\)\.\*\* Workspace home is Inbox-first/i);
+    expect(friction).toMatch(/Proof-capable Feed row\/reader offers Save to file \/ Add to brief/i);
+    expect(friction).toMatch(/Resolved in tree\.\*\* Workspace watch views include Find a chain/i);
+    expect(friction).toMatch(/Resolved in tree\.\*\* Watch returns to exact record anchor/i);
+    expect(friction).toMatch(/Resolved in tree\.\*\* Server-side bounded search\/pagination over all published chains/i);
+    expect(friction).toMatch(/Resolved in tree\.\*\* Saved\/duplicate clip offers `cite-clip-to-brief`/i);
+    expect(friction).toMatch(/Delivered in tree via additive migration/i);
+    expect(friction).toMatch(/bounded preview/i);
+    expect(friction).toMatch(/S4 proof expansion/i);
+    expect(friction).toMatch(/S9 source×language coverage matrix/i);
+    expect(friction).toMatch(/urgent alerts\/notifications delivery is not implemented and remains blocked/i);
+    expect(friction).toMatch(/digest is preview-only/i);
+    expect(friction).toMatch(/manual invite copy|must be copied manually/i);
+    expect(friction).toMatch(/no external brief email delivery/i);
+  });
+
+  it('updates only the stale current-state boundary in EXPERIENCE', () => {
+    expect(experience).toMatch(/18 December 2026 current-state boundary note/i);
+    expect(experience).toMatch(/S8 assignment, backup, due date, resolve and reopen are delivered in this source tree/i);
+    expect(experience).toMatch(/0028_policy_file_event_workflow\.sql/);
+    expect(experience).toMatch(/hosted use requires an operator to apply migration 0028/i);
+    expect(experience).toMatch(/Digest preview is preview-only/i);
+    expect(experience).toMatch(/S4 proof expansion and the S9 source×language coverage matrix are not built and remain deferred/i);
+    expect(experience).not.toMatch(/assignment and resolution do not/i);
+    expect(experience).not.toMatch(/The current create\/edit paths, source-to-evidence capture, brief sharing, workspace home, and role editor do not yet provide/i);
+    expect(experience).not.toMatch(/All inbox-wide, unified evidence, paged history, comparison, assignment, brief snapshot, customizable RBAC, digest, and notification behavior is a \*\*target\*\*, not implemented behavior/i);
+    expect(experience).toMatch(/procurement V5\.3\/FIN-15\/FIN-16 rules are unchanged/i);
+  });
+});

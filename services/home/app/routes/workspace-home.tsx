@@ -5,6 +5,7 @@ import { briefCheckTime } from '../../../../src/web/policy-brief';
 import { markVisited, readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
 import { readWorkspaceInbox, type WorkspaceInbox, type WorkspaceInboxFile, type WorkspaceInboxItem,
   type WorkspaceInboxLane } from '../../../../src/web/workspace-inbox.server';
+import { listAssignableMembers } from '../../../../src/web/policy-file-workflow.server';
 import { appEnv } from '../env.server';
 import { SectionHeader } from '../../components/ui/section-header';
 import { StatusBadge } from '../../components/ui/status-badge';
@@ -12,6 +13,8 @@ import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
 import { watchStateTone } from '../workspace-state';
 import { featureDenial, featureState, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { historyEventKindLabel } from '../policy-file-feed-copy';
+import { PolicyFileWorkflow } from '../policy-file-workflow';
+import { isPolicyWorkflowIntent, runPolicyFileWorkflowIntent } from '../policy-file-workflow-actions.server';
 import { setupCopy } from '../policy-setup-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
@@ -62,7 +65,8 @@ const copy = {
     fileOutsidePreview: 'More unread changes in this file are outside the bounded preview. Open the file to read its durable history.',
     fileCountUnavailable: 'This file has unread changes in the preview; its total is outside the bounded file list.',
     filesPreviewBound: (shown: number, total: number) => 'Showing ' + shown + ' of ' + total + ' readable files. Unread totals above cover all readable files; this file list is bounded.',
-    assignmentsBound: 'Owner and backup assignment are not available yet. This inbox is personal to you; no owner or backup is shown.',
+    assignmentsBound: 'Shared assignment, backup, due date and resolution are temporarily unavailable. This inbox’s unread state is personal to you; no shared owner, backup or resolution is shown.',
+    assignmentsShared: 'Shared assignment, backup, due date and resolution are available on each item below. They are shared with other readers and separate from your personal unread state.',
     published: 'Source-reported date',
     coverage: 'Coverage gaps', coverageLink: 'Open policy files',
     coverageSummary: (gaps: number, unchecked: number, unmonitored: number, unknown: number) => gaps + ' with failed, partial or incomplete configured coverage · ' + unchecked + ' configured, no successful check yet · ' + unmonitored + ' not monitored · ' + unknown + ' unknown',
@@ -121,7 +125,8 @@ const copy = {
     fileOutsidePreview: 'D’autres changements non lus dans ce dossier se trouvent hors de l’aperçu limité. Ouvrez le dossier pour consulter son historique durable.',
     fileCountUnavailable: 'Ce dossier contient des changements non lus dans l’aperçu; son total se trouve hors de la liste de dossiers limitée.',
     filesPreviewBound: (shown: number, total: number) => 'Affichage de ' + shown + ' des ' + total + ' dossiers consultables. Les comptes non lus ci-dessus couvrent tous les dossiers consultables; cette liste de dossiers est limitée.',
-    assignmentsBound: 'L’attribution d’un responsable et d’un suppléant n’est pas encore disponible. Cette boîte de réception est personnelle; aucun responsable ni suppléant n’est affiché.',
+    assignmentsBound: 'L’attribution partagée d’un responsable et d’un suppléant, l’échéance et la résolution sont temporairement indisponibles. L’état non lu de cette boîte de réception est personnel; aucun responsable, suppléant ni résultat partagé n’est affiché.',
+    assignmentsShared: 'L’attribution partagée d’un responsable et d’un suppléant, l’échéance et la résolution sont disponibles pour chaque élément ci-dessous. Elles sont partagées avec les autres lecteurs et distinctes de votre état non lu personnel.',
     published: 'Date déclarée par la source',
     coverage: 'Lacunes de couverture', coverageLink: 'Ouvrir les dossiers',
     coverageSummary: (gaps: number, unchecked: number, unmonitored: number, unknown: number) => gaps + ' avec couverture configurée échouée, partielle ou incomplète · ' + unchecked + ' configurés, aucune vérification réussie à ce jour · ' + unmonitored + ' non surveillés · ' + unknown + ' inconnus',
@@ -169,7 +174,11 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
     }
     const env = context.get(appEnv);
     const gazetteAvailable = Boolean(await workspaceGazetteRequest(env, gate));
-    const overview = await readWorkspaceOverview(database, actor, { gazetteAvailable }, resolvedWorkspace(gate));
+    const resolved = resolvedWorkspace(gate);
+    const overview = await readWorkspaceOverview(database, actor, { gazetteAvailable }, resolved);
+    const assignableMembers = overview.workspace.canWritePolicy
+      ? await listAssignableMembers(database, actor, resolved).catch(() => [])
+      : [];
     // The detailed inbox streams beside the overview batch so a slow secondary
     // read cannot block first paint; the rejection is surfaced by <Await>.
     const inbox = readWorkspaceInbox(database, actor);
@@ -183,7 +192,7 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
     return data({
       workspace: overview.workspace, gazetteAvailable: overview.gazetteAvailable,
       visitBaseline: overview.visitBaseline, deferred: { ...overview.deferred, live },
-      inbox,
+      inbox, assignableMembers,
     }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
@@ -200,8 +209,16 @@ export async function action({ context, request, url }: Route.ActionArgs) {
     const status = error instanceof RequestInputError ? error.status : 400;
     return data(null, { status, headers });
   }
+  const intent = form.get('intent');
+  if (typeof intent === 'string' && isPolicyWorkflowIntent(intent)) {
+    return runPolicyFileWorkflowIntent({
+      intent, form, database, headers,
+      actor: { workspaceId: gate.workspaceId, userId: gate.userId },
+      resolved: resolvedWorkspace(gate),
+    });
+  }
   // Only the Reviewed action moves the visit baseline; a page load never does.
-  if (form.get('intent') !== 'review') return data(null, { status: 400, headers });
+  if (intent !== 'review') return data(null, { status: 400, headers });
   try {
     // The write keeps its own requireWorkspace; only the extra auth call is gone.
     await markVisited(database, { userId: gate.userId, workspaceId: gate.workspaceId }, new Date().toISOString());
@@ -486,12 +503,15 @@ function groupItemsByFile(items: WorkspaceInboxItem[]) {
   return groups;
 }
 
-function InboxItem({ item, workspaceId, language }: {
-  item: WorkspaceInboxItem; workspaceId: string; language: Language;
+function InboxItem({ item, workspaceId, language, workflowAvailable, canWrite, assignableMembers, destination }: {
+  item: WorkspaceInboxItem; workspaceId: string; language: Language; workflowAvailable: boolean;
+  canWrite: boolean; assignableMembers: Awaited<ReturnType<typeof listAssignableMembers>>;
+  destination: string;
 }) {
   const t = copy[language];
   const id = useId();
   const href = localeHref(policyFileHref(workspaceId, item.fileId), language) + '#policy-file-event-' + item.position;
+  const eventLabel = historyEventKindLabel(item.eventKind, language) + ' · #' + item.position;
   return <li className="workspace-editorial-row">
     <div>
       <h4 className="workspace-editorial-title">
@@ -504,12 +524,17 @@ function InboxItem({ item, workspaceId, language }: {
         {item.sourceDate && <>{' · '}{t.published}{' '}<time dateTime={item.sourceDate.value}>{item.sourceDate.value}</time></>}
       </p>
       <p className="workspace-editorial-meta">{t.unreadForYou}</p>
+      <PolicyFileWorkflow language={language} available={workflowAvailable} state={item.workflow ?? null}
+        fileId={item.fileId} eventId={item.eventId} position={item.position} eventLabel={eventLabel}
+        canWrite={canWrite} assignableMembers={assignableMembers} destination={destination} />
     </div>
   </li>;
 }
 
-function InboxFileGroup({ file, items, workspaceId, language }: {
+function InboxFileGroup({ file, items, workspaceId, language, workflowAvailable, canWrite, assignableMembers, destination }: {
   file: WorkspaceInboxFile | undefined; items: WorkspaceInboxItem[]; workspaceId: string; language: Language;
+  workflowAvailable: boolean; canWrite: boolean;
+  assignableMembers: Awaited<ReturnType<typeof listAssignableMembers>>; destination: string;
 }) {
   const t = copy[language];
   const firstItem = items[0];
@@ -529,16 +554,21 @@ function InboxFileGroup({ file, items, workspaceId, language }: {
       </h3>
       <p className="workspace-editorial-meta">{file ? t.fileUnread(file.unreadCount) : t.fileCountUnavailable}</p>
       {items.length ? <ul className="workspace-editorial-list" role="list">
-        {items.map(item => <InboxItem key={item.eventId} item={item} workspaceId={workspaceId} language={language} />)}
+        {items.map(item => <InboxItem key={item.eventId} item={item} workspaceId={workspaceId} language={language}
+          workflowAvailable={workflowAvailable} canWrite={canWrite} assignableMembers={assignableMembers}
+          destination={destination} />)}
       </ul> : <p className="workspace-editorial-meta">{t.fileOutsidePreview}</p>}
     </div>
   </li>;
 }
 
-function UnreadInbox({ inbox, workspaceId, language }: {
-  inbox: WorkspaceInbox; workspaceId: string; language: Language;
+function UnreadInbox({ inbox, workspaceId, language, canWrite, assignableMembers }: {
+  inbox: WorkspaceInbox; workspaceId: string; language: Language; canWrite: boolean;
+  assignableMembers: Awaited<ReturnType<typeof listAssignableMembers>>;
 }) {
   const t = copy[language];
+  const location = useLocation();
+  const destination = location.pathname + location.search;
   const groups = groupItemsByFile(inbox.items);
   const files = inbox.files.filter(file => file.unreadCount > 0);
   const visibleFileIds = new Set(inbox.files.map(file => file.id));
@@ -549,13 +579,15 @@ function UnreadInbox({ inbox, workspaceId, language }: {
     <p className="workspace-watch-summary">{t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)}</p>
     {files.length || previewOnlyFileIds.length ? <ul className="workspace-editorial-list" role="list">
       {files.map(file => <InboxFileGroup key={file.id} file={file} items={groups.get(file.id) ?? []}
-        workspaceId={workspaceId} language={language} />)}
+        workspaceId={workspaceId} language={language} workflowAvailable={inbox.workflowAvailable}
+        canWrite={canWrite} assignableMembers={assignableMembers} destination={destination} />)}
       {previewOnlyFileIds.map(fileId => <InboxFileGroup key={fileId} file={undefined} items={groups.get(fileId) ?? []}
-        workspaceId={workspaceId} language={language} />)}
+        workspaceId={workspaceId} language={language} workflowAvailable={inbox.workflowAvailable}
+        canWrite={canWrite} assignableMembers={assignableMembers} destination={destination} />)}
     </ul> : <WorkspaceEmpty title={t.unreadEmpty} />}
     {inbox.filesTruncated && <p className="workspace-editorial-meta">{t.filesPreviewBound(inbox.files.length, inbox.fileCount)}</p>}
     {inbox.items.length > 0 && <p className="workspace-editorial-meta">{t.previewBound(inbox.items.length, inbox.limit, inbox.unreadTotal)}</p>}
-    <p className="workspace-editorial-meta">{t.assignmentsBound}</p>
+    <p className="workspace-editorial-meta">{inbox.workflowAvailable ? t.assignmentsShared : t.assignmentsBound}</p>
   </section>;
 }
 
@@ -665,7 +697,8 @@ export default function WorkspaceHome({ loaderData }: Route.ComponentProps) {
           return <>
             {onboarding !== 'ready' && <WorkspaceOnboardingNotice kind={onboarding} language={language}
               workspaceId={workspaceId} canWrite={overview.workspace.canWritePolicy} firstFileId={overview.inbox.files[0]?.id} />}
-            <UnreadInbox inbox={overview.inbox} workspaceId={workspaceId} language={language} />
+            <UnreadInbox inbox={overview.inbox} workspaceId={workspaceId} language={language}
+              canWrite={overview.workspace.canWritePolicy} assignableMembers={overview.assignableMembers} />
             <CoverageGaps inbox={overview.inbox} workspaceId={workspaceId} language={language}
               canWrite={overview.workspace.canWritePolicy} />
             <section className="workspace-home-secondary" aria-labelledby="home-secondary-title">
