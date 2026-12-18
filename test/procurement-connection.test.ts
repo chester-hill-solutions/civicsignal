@@ -1,9 +1,11 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import type { DatabaseSync as SqliteDatabase, StatementSync } from 'node:sqlite';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { assertProcurementMigrationBoundary, procurementStoreStatus, PROCUREMENT_TABLES } from '../src/procurement/connection';
 import type { ProcurementDatabase, ProcurementSqlValue, ProcurementStatement } from '../src/procurement/store';
+import { admitProtectedSourceSchema } from '../scripts/lib/protected-state-schema';
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: typeof SqliteDatabase };
 
@@ -45,12 +47,15 @@ describe('procurement store connection', () => {
     const migration = await readFile(new URL('../migrations/0011_procurement.sql', import.meta.url), 'utf8');
     const workspace = await readFile(new URL('../migrations/0012_procurement_workspace.sql', import.meta.url), 'utf8');
     const events = await readFile(new URL('../migrations/0013_procurement_events.sql', import.meta.url), 'utf8');
+    const generations = await readFile(new URL('../migrations/0016_procurement_generations.sql', import.meta.url), 'utf8');
     expect(() => assertProcurementMigrationBoundary(migration)).not.toThrow();
     expect(() => assertProcurementMigrationBoundary(workspace)).not.toThrow();
     expect(() => assertProcurementMigrationBoundary(events)).not.toThrow();
+    expect(() => assertProcurementMigrationBoundary(generations)).not.toThrow();
     sqlite.exec(migration);
     sqlite.exec(workspace);
     sqlite.exec(events);
+    sqlite.exec(generations);
     const status = await procurementStoreStatus(new SqliteAdapter(sqlite));
     expect(status.ready).toBe(true);
     expect(status.missing).toEqual([]);
@@ -64,5 +69,21 @@ describe('procurement store connection', () => {
     expect(() => assertProcurementMigrationBoundary('CREATE TABLE corpus_copy (id TEXT);')).toThrow(/non-procurement table/);
     expect(() => assertProcurementMigrationBoundary('DELETE FROM hansard_speeches;')).toThrow(/corpus table/);
     expect(() => assertProcurementMigrationBoundary('ALTER TABLE corpus_state ADD COLUMN x TEXT;')).toThrow(/corpus table/);
+  });
+
+  it('pins the full shared schema through the additive procurement generation migration', async () => {
+    const actual = new DatabaseSync(':memory:');
+    const reference = new DatabaseSync(':memory:');
+    try {
+      const migrations = (await readdir(resolve('migrations'))).filter(name => name.endsWith('.sql')).sort();
+      for (const migration of migrations) actual.exec(await readFile(resolve('migrations', migration), 'utf8'));
+      const admitted = admitProtectedSourceSchema(actual, reference, resolve('migrations'));
+      expect(admitted.profile).toBe('migrations-through-0016');
+      expect(admitted.inventory.objects.find(object => object.name === 'procurement_chains')?.columns
+        ?.map(column => column['name'])).toContain('canonical_chain_id');
+    } finally {
+      actual.close();
+      reference.close();
+    }
   });
 });

@@ -12,7 +12,7 @@
  * idempotence pass.
  */
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -22,8 +22,12 @@ import {
 } from '../src/procurement/chain';
 import { PROCUREMENT_STALE_AFTER_HOURS } from '../src/procurement/stale';
 import {
-  migrateProcurementStore, readProcurementMaterialization, writeChain, writeProcurementMaterialization,
-  type ProcurementDatabase, type ProcurementMaterializationPointer, type ProcurementSqlValue, type ProcurementStatement,
+  beginProcurementGeneration, collectProcurementGarbage, migrateProcurementStore,
+  procurementGenerationBeginStatement, procurementGenerationPublishStatements,
+  procurementMaterializationWriteStatement, preserveProcurementChainIds, readProcurementChainIdentities,
+  readProcurementMaterialization, renewProcurementGeneration, writeChain, writeProcurementMaterialization,
+  type ProcurementChainIdentity, type ProcurementDatabase, type ProcurementMaterializationPointer,
+  type ProcurementSqlValue, type ProcurementStatement,
 } from '../src/procurement/store';
 
 const ROOT = new URL('..', import.meta.url);
@@ -40,9 +44,9 @@ const TABLES = [
 const RESET_ORDER = [
   'procurement_chain_roles', 'procurement_chain_editions', 'procurement_chain_changes',
   'procurement_chain_awards', 'procurement_chain_proactive', 'procurement_chains',
-  'procurement_sources', 'procurement_materialization',
+  'procurement_sources', 'procurement_materialization', 'procurement_generations',
 ] as const;
-
+const REMOTE_STAGING_LEASE_MS = 24 * 60 * 60 * 1000;
 type Crosswalk = { id: string; nameEn: string; nameFr: string | null; names: string[] }[];
 type FullInput = ChainInput & { label: string; organizations: Crosswalk };
 type Counts = Record<(typeof TABLES)[number], number>;
@@ -198,14 +202,57 @@ async function cfBatch(databaseId: string, accountId: string, sql: string): Prom
   }
 }
 
-function cfCounts(databaseId: string, accountId: string): Counts {
+function cfCounts(databaseId: string, accountId: string, generationId: string): Counts {
   const counts = {} as Counts;
   for (const table of TABLES) {
-    const parsed = cfRun(['d1', 'query', databaseId, '--sql', `SELECT count(*) AS n FROM ${table}`], accountId);
+    const parsed = cfRun(['d1', 'query', databaseId, '--sql',
+      `SELECT count(*) AS n FROM ${table} WHERE generation_id=${literal(generationId)}`], accountId);
     const rows = parsed[0]?.results ?? [];
     counts[table] = Number((rows[0] as { n?: number } | undefined)?.n ?? 0);
   }
   return counts;
+}
+
+function cfMaterialization(databaseId: string, accountId: string): ProcurementMaterializationPointer | null {
+  const parsed = cfRun(['d1', 'query', databaseId, '--sql', 'SELECT * FROM procurement_materialization WHERE id=1'], accountId);
+  const row = parsed[0]?.results?.[0] as Record<string, unknown> | undefined;
+  if (!row) return null;
+  return {
+    generation: Number(row['generation']), generationId: String(row['generation_id'] ?? ''),
+    asOf: String(row['as_of']), archiveSha256: String(row['archive_sha256']),
+    archiveObservedAt: String(row['archive_observed_at']), chainCount: Number(row['chain_count']),
+    tenderCount: Number(row['tender_count']), awardCount: Number(row['award_count']),
+    proactiveCount: Number(row['proactive_count']), completedAt: String(row['completed_at']),
+  };
+}
+
+function cfChainIdentities(databaseId: string, accountId: string, generationId: string): ProcurementChainIdentity[] {
+  const generation = literal(generationId);
+  const chainRows = cfRun(['d1', 'query', databaseId, '--sql',
+    `SELECT canonical_chain_id, solicitation_number FROM procurement_chains WHERE generation_id=${generation}`], accountId);
+  const identities = new Map<string, ProcurementChainIdentity>();
+  for (const raw of chainRows[0]?.results ?? []) {
+    const row = raw as { canonical_chain_id: string; solicitation_number: string | null };
+    identities.set(row.canonical_chain_id, {
+      chainId: row.canonical_chain_id, solicitationNumber: row.solicitation_number, sourceRecordIds: [], referenceNumbers: [],
+    });
+  }
+  for (const table of ['procurement_chain_editions', 'procurement_chain_awards'] as const) {
+    const result = cfRun(['d1', 'query', databaseId, '--sql',
+      `SELECT canonical_chain_id, reference_number, citation_json FROM ${table} WHERE generation_id=${generation}`], accountId);
+    for (const raw of result[0]?.results ?? []) {
+      const row = raw as { canonical_chain_id: string; reference_number: string; citation_json: string };
+      const identity = identities.get(row.canonical_chain_id);
+      if (!identity) throw new Error(`Procurement identity evidence has no chain: ${row.canonical_chain_id}.`);
+      const citation = JSON.parse(row.citation_json) as { source?: unknown; recordId?: unknown };
+      if (typeof citation.source !== 'string' || typeof citation.recordId !== 'string') {
+        throw new Error(`Procurement identity evidence is incomplete for ${row.canonical_chain_id}.`);
+      }
+      identity.sourceRecordIds.push(citation.source + '\u0000' + citation.recordId);
+      identity.referenceNumbers.push(row.reference_number);
+    }
+  }
+  return [...identities.values()];
 }
 
 class RemoteStatement implements ProcurementStatement {
@@ -244,10 +291,11 @@ class RemoteDatabase implements ProcurementDatabase {
   }
 }
 
-async function localCounts(db: ProcurementDatabase): Promise<Counts> {
+async function localCounts(db: ProcurementDatabase, generationId: string): Promise<Counts> {
   const counts = {} as Counts;
   for (const table of TABLES) {
-    const row = await db.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>();
+    const row = await db.prepare(`SELECT count(*) AS n FROM ${table} WHERE generation_id=?`)
+      .bind(generationId).first<{ n: number }>();
     counts[table] = Number(row?.n ?? 0);
   }
   return counts;
@@ -265,16 +313,20 @@ function assertCounts(counts: Counts, expected: { chains: number; tenders: numbe
   }
 }
 
-async function writeAll(db: ProcurementDatabase, chains: ReturnType<typeof buildProcurementChains>) {
+async function writeAll(db: ProcurementDatabase, chains: ReturnType<typeof buildProcurementChains>, generationId: string,
+  renew?: () => Promise<void>) {
   for (const [index, chain] of chains.entries()) {
     if (index % 500 === 0) console.error(`[materialise] chain ${index}/${chains.length} ${chain.chainId}`);
-    await writeChain(db, chain);
+    if (renew) await renew();
+    await writeChain(db, chain, generationId);
   }
 }
 
-function pointerFor(args: Args, archiveSha: string, observedAt: string, counts: Counts, generation: number): ProcurementMaterializationPointer {
+function pointerFor(args: Args, archiveSha: string, observedAt: string, counts: Counts,
+  generation: number, generationId: string): ProcurementMaterializationPointer {
   return {
     generation,
+    generationId,
     asOf: args.asOf,
     archiveSha256: archiveSha,
     archiveObservedAt: observedAt,
@@ -286,8 +338,18 @@ function pointerFor(args: Args, archiveSha: string, observedAt: string, counts: 
   };
 }
 
+async function runRemoteStatements(remote: RemoteDatabase, statements: ProcurementStatement[]): Promise<void> {
+  for (const statement of statements) {
+    if (!(statement instanceof RemoteStatement)) throw new Error('Unexpected statement type.');
+    await remote.enqueue(statement as unknown as { sql: string; values: ProcurementSqlValue[] });
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.reset && args.remote) {
+    throw new Error('--reset is only supported for the local materializer; staged-generation GC retires superseded remote generations.');
+  }
   const inputBytes = await readFile(args.input);
   const input = JSON.parse(inputBytes.toString('utf8')) as FullInput;
   const archiveBytes = await readFile(args.archive);
@@ -328,20 +390,33 @@ async function main() {
   const runs: RunRecord[] = [];
   if (args.remote) {
     const remote = new RemoteDatabase(args.databaseId, args.accountId, args.chunkBytes);
-    if (args.reset) {
-      for (const table of RESET_ORDER) await remote.enqueue({ sql: `DELETE FROM ${table}`, values: [] });
-      await remote.flush();
-    }
     for (let pass = 1; pass <= (args.twice ? 2 : 1); pass += 1) {
       const started = Date.now();
-      await writeAll(remote, chains);
+      const previous = cfMaterialization(args.databaseId, args.accountId);
+      const generationId = randomUUID();
+      const identities = previous ? cfChainIdentities(args.databaseId, args.accountId, previous.generationId) : [];
+      const materializedChains = preserveProcurementChainIds(chains, identities);
+      const stagedAt = new Date();
+      const begin = procurementGenerationBeginStatement(remote, generationId, stagedAt, REMOTE_STAGING_LEASE_MS) as unknown as {
+        sql: string; values: ProcurementSqlValue[];
+      };
+      await remote.enqueue({ sql: begin.sql, values: begin.values });
+      await writeAll(remote, materializedChains, generationId);
       await remote.flush();
-      const counts = cfCounts(args.databaseId, args.accountId);
+      const counts = cfCounts(args.databaseId, args.accountId, generationId);
       assertCounts(counts, { chains: expected.chains, tenders: expected.tenders, awards: expected.awards, proactive: expected.attachedProactive });
-      const previous = runs.at(-1)?.pointer;
-      const pointer = pointerFor(args, archiveSha, input.observedAt, counts, (previous?.generation ?? 0) + 1);
-      await writeProcurementMaterialization(remote, pointer);
+      const pointer = pointerFor(args, archiveSha, input.observedAt, counts,
+        (previous?.generation ?? 0) + 1, generationId);
+      const statement = procurementMaterializationWriteStatement(remote, pointer, previous?.generationId ?? null,
+        { requireStagedLeaseAt: new Date() }) as unknown as { sql: string; values: ProcurementSqlValue[] };
+      await remote.enqueue({ sql: statement.sql, values: statement.values });
       await remote.flush();
+      const published = cfMaterialization(args.databaseId, args.accountId);
+      if (published?.generationId !== generationId) throw new Error('D1 did not publish the staged procurement generation.');
+      await runRemoteStatements(remote, procurementGenerationPublishStatements(remote, pointer,
+        previous?.generationId ?? null, pointer.completedAt));
+      await remote.flush();
+      counts.procurement_materialization = 1;
       runs.push({ pass, counts, pointer, durationMs: Date.now() - started });
     }
   } else {
@@ -349,24 +424,45 @@ async function main() {
     const sqlite = new Database(args.db, { create: true });
     const db = new LocalDatabase(sqlite);
     try {
-      migrateProcurementStore(db);
-      if (args.reset) {
-        sqlite.exec('BEGIN IMMEDIATE');
+      const existingReadModel = await db.prepare(`SELECT name FROM sqlite_master
+        WHERE type='table' AND name='procurement_chains'`).first<{ name: string }>();
+      if (existingReadModel) {
         try {
-          for (const table of RESET_ORDER) sqlite.exec(`DELETE FROM ${table}`);
-          sqlite.exec('COMMIT');
-        } catch (error) { sqlite.exec('ROLLBACK'); throw error; }
+          await db.prepare('SELECT generation_id FROM procurement_chains LIMIT 0').all();
+        } catch {
+          sqlite.exec(await readFile(new URL('../migrations/0016_procurement_generations.sql', import.meta.url), 'utf8'));
+        }
       }
+      migrateProcurementStore(db);
+      if (!args.reset) await collectProcurementGarbage(db, { now: new Date() });
       for (let pass = 1; pass <= (args.twice ? 2 : 1); pass += 1) {
         const started = Date.now();
+        let previous: ProcurementMaterializationPointer | null = null;
+        let pointer: ProcurementMaterializationPointer;
+        let counts: Counts;
+        const generationId = randomUUID();
         sqlite.exec('BEGIN IMMEDIATE');
-        try { await writeAll(db, chains); sqlite.exec('COMMIT'); }
+        try {
+          if (args.reset && pass === 1) {
+            for (const table of RESET_ORDER) sqlite.exec(`DELETE FROM ${table}`);
+            previous = null;
+          } else {
+            previous = await readProcurementMaterialization(db);
+          }
+          const identities = previous ? await readProcurementChainIdentities(db, previous.generationId) : [];
+          const materializedChains = preserveProcurementChainIds(chains, identities);
+          await beginProcurementGeneration(db, generationId, new Date());
+          await writeAll(db, materializedChains, generationId,
+            () => renewProcurementGeneration(db, generationId, new Date()));
+          counts = await localCounts(db, generationId);
+          assertCounts(counts, { chains: expected.chains, tenders: expected.tenders, awards: expected.awards, proactive: expected.attachedProactive });
+          pointer = pointerFor(args, archiveSha, input.observedAt, counts,
+            (previous?.generation ?? 0) + 1, generationId);
+          await writeProcurementMaterialization(db, pointer, previous?.generationId ?? null);
+          sqlite.exec('COMMIT');
+        }
         catch (error) { sqlite.exec('ROLLBACK'); throw error; }
-        const counts = await localCounts(db);
-        assertCounts(counts, { chains: expected.chains, tenders: expected.tenders, awards: expected.awards, proactive: expected.attachedProactive });
-        const previous = await readProcurementMaterialization(db);
-        const pointer = pointerFor(args, archiveSha, input.observedAt, counts, (previous?.generation ?? 0) + 1);
-        await writeProcurementMaterialization(db, pointer);
+        counts.procurement_materialization = 1;
         runs.push({ pass, counts, pointer, durationMs: Date.now() - started });
       }
     } finally {

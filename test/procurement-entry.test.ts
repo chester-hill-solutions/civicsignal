@@ -2,7 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import type { DatabaseSync as SqliteDatabase, StatementSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProcurementDatabase, ProcurementSqlValue, ProcurementStatement } from '../src/procurement/store';
+import {
+  writeProcurementMaterialization, type ProcurementDatabase, type ProcurementMaterializationPointer,
+  type ProcurementSqlValue, type ProcurementStatement,
+} from '../src/procurement/store';
 
 vi.mock('../services/home/app/workspace.server', () => ({
   workspaceRequest: vi.fn(async () => ({
@@ -36,7 +39,13 @@ describe('procurement signed-out gate entry', () => {
     sqlite.exec(await readFile(new URL('../migrations/0011_procurement.sql', import.meta.url), 'utf8'));
     sqlite.exec(await readFile(new URL('../migrations/0012_procurement_workspace.sql', import.meta.url), 'utf8'));
     sqlite.exec(await readFile(new URL('../migrations/0013_procurement_events.sql', import.meta.url), 'utf8'));
+    sqlite.exec(await readFile(new URL('../migrations/0016_procurement_generations.sql', import.meta.url), 'utf8'));
     db = new SqliteAdapter(sqlite);
+    await writeProcurementMaterialization(db, {
+      generation: 1, generationId: 'entry-empty-generation', asOf: '2026-12-05T00:00:00Z',
+      archiveSha256: 'a'.repeat(64), archiveObservedAt: '2026-12-05T00:00:00Z',
+      chainCount: 0, tenderCount: 0, awardCount: 0, proactiveCount: 0, completedAt: '2026-12-05T00:00:00Z',
+    }, null);
   });
   afterEach(() => sqlite.close());
 
@@ -63,12 +72,19 @@ describe('procurement signed-out gate entry', () => {
 
   it('looks up a record by solicitation number and redirects to it', async () => {
     sqlite.prepare(`INSERT INTO procurement_chains
-      (chain_id, solicitation_number, title_json, stage, edition_count, change_count, diff_state, observation_state,
+      (generation_id, chain_id, canonical_chain_id, solicitation_number, title_json, stage, edition_count, change_count, diff_state, observation_state,
         action_verdict_json, organizations_json, contract_history_json, coverage_json, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
-      'pchain:w0107-275641', 'W0107-275641', '{"en":"Synthetic","fr":null}', 'open', 1, 0, 'complete', 'observed',
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+      'entry-generation', '16:entry-generation:pchain:w0107-275641', 'pchain:w0107-275641', 'W0107-275641',
+      '{"en":"Synthetic","fr":null}', 'open', 1, 0, 'complete', 'observed',
       '{"verdict":"no","label":{"en":"No action","fr":"Aucune action"}}', '[]', '{}', '{"state":"current"}', '2026-12-05T00:00:00Z',
     );
+    const pointer: ProcurementMaterializationPointer = {
+      generation: 2, generationId: 'entry-generation', asOf: '2026-12-05T00:00:00Z',
+      archiveSha256: 'a'.repeat(64), archiveObservedAt: '2026-12-05T00:00:00Z',
+      chainCount: 1, tenderCount: 0, awardCount: 0, proactiveCount: 0, completedAt: '2026-12-05T00:00:00Z',
+    };
+    await writeProcurementMaterialization(db, pointer, 'entry-empty-generation');
     const result = await call('?solicitation=' + encodeURIComponent('w0107 275641')).catch((error: unknown) => error);
     expect(result).toBeInstanceOf(Response);
     expect((result as Response).status).toBe(302);

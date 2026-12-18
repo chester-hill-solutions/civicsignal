@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import {
   buildCitedBrief, buildProcurementChains, canonicalPath, chainPageSchema, citedBriefSchema,
-  buildWatchView, PROCUREMENT_STALE_AFTER_HOURS, procurementChainSchema, selectChains, toAlertLine, toChainPage, toOrganizationWatch, watchActionDisplay,
+  buildWatchView, chainIdFor, PROCUREMENT_STALE_AFTER_HOURS, procurementChainSchema, selectChains, toAlertLine, toChainPage, toOrganizationWatch, watchActionDisplay,
   type ChainInput, type OrganizationIdentity, type OrganizationResolver, type ProcurementChange, type SourceReceipt,
   type TenderNoticeInput,
 } from '../src/procurement/chain';
@@ -199,6 +199,40 @@ describe('procurement chain read model — milestone 1', () => {
     expect(chain.solicitationNumber).toBeNull();
     expect(chain.chainId).toBe('pref:ref-only-1');
     expect(chain.contractHistory.proactive).toHaveLength(0);
+  });
+
+  it('uses one pchain for normalized solicitation variants and deduplicates identical source rows', () => {
+    const first = notice({ ref: 'T-ID-1', sol: 'SOL-ID-1', published: '2026-12-01', closing: '2026-12-20' });
+    const sameRecord = { ...first };
+    const secondEdition = {
+      ...notice({ ref: 'T-ID-2', sol: ' sol id 1 ', published: '2026-12-02', closing: '2026-12-21' }),
+      amendmentNumber: '002',
+    };
+    const built = buildSynthetic([first, sameRecord, secondEdition]);
+    expect(chainIdFor('SOL-ID-1', 'T-ID-1')).toBe('pchain:sol-id-1');
+    expect(built).toHaveLength(1);
+    expect(built[0]?.chainId).toBe('pchain:sol-id-1');
+    expect(built[0]?.editions).toHaveLength(2);
+  });
+
+  it('fails closed instead of creating pchain and pref copies for one source record', () => {
+    const referenceOnly = notice({ ref: 'T-ID-COLLISION', sol: '', published: '2026-12-01', closing: '2026-12-20' });
+    const withSolicitation = { ...referenceOnly, solicitationNumber: 'SOL-COLLISION' };
+    expect(chainIdFor(null, 'T-ID-COLLISION')).toBe('pref:t-id-collision');
+    expect(() => buildSynthetic([referenceOnly, withSolicitation]))
+      .toThrow(/Unresolved procurement chain identity collision for tender:T-ID-COLLISION~001/);
+  });
+
+  it('skips rows without any normalizable chain identity while keeping valid rows', () => {
+    const invalid = {
+      ...notice({ ref: 'N/A', sol: '', published: '2026-12-01', closing: '2026-12-20' }),
+      referenceNumber: 'N/A',
+    };
+    const valid = notice({ ref: 'T-ID-VALID', sol: 'SOL-ID-VALID', published: '2026-12-02', closing: '2026-12-21' });
+    const built = buildSynthetic([invalid, valid]);
+    expect(built).toHaveLength(1);
+    expect(built[0]?.chainId).toBe('pchain:sol-id-valid');
+    expect(built[0]?.editions).toHaveLength(1);
   });
 
   it('keeps a closing-date change bid-critical on an awarded chain', () => {

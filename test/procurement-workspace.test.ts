@@ -2,13 +2,16 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import type { DatabaseSync as SqliteDatabase, StatementSync } from 'node:sqlite';
 import { beforeEach, afterEach, describe, expect, it } from 'vitest';
-import { buildProcurementChains, buildWatchView, type ChainInput, type OrganizationIdentity, type OrganizationResolver } from '../src/procurement/chain';
+import { buildProcurementChains, buildWatchView, type ChainInput, type OrganizationIdentity, type OrganizationResolver, type ProcurementChain } from '../src/procurement/chain';
 import { hiddenBriefChainIds, normalizeBriefChainIds, briefChainCountState } from '../src/procurement/brief-form';
 import {
   createCitedBrief, listWatchedChainIds, markReviewed, procurementStoreMessages, procurementStoreStateFromError,
   readBrief, readProcurementWatchHome, readReviewState, unreadWatchItems, unwatchChain, watchChain, watchEmptyState,
 } from '../src/procurement/workspace';
-import { writeChain, type ProcurementDatabase, type ProcurementSqlValue, type ProcurementStatement } from '../src/procurement/store';
+import {
+  writeChain, writeProcurementMaterialization, type ProcurementDatabase, type ProcurementMaterializationPointer,
+  type ProcurementSqlValue, type ProcurementStatement,
+} from '../src/procurement/store';
 import { loadProcurementBrief } from '../services/home/app/routes/procurement-brief-public.server';
 import { normalizeForSearch } from '../src/text';
 
@@ -46,6 +49,20 @@ const fixture = JSON.parse(await readFile(FIXTURE, 'utf8')) as Fixture;
 const chains = buildProcurementChains(fixture, { asOf: '2026-12-04T23:59:59Z', resolver: resolverFrom(fixture.organizations) });
 const actor = { workspaceId: 'ws-test', userId: 'user-test' };
 const now = '2026-12-05T00:00:00Z';
+const FIXTURE_GENERATION = 'workspace-fixture-generation';
+
+async function seedReadGeneration(db: ProcurementDatabase, chainsToWrite: readonly ProcurementChain[]) {
+  for (const chain of chainsToWrite) await writeChain(db, chain, FIXTURE_GENERATION);
+  const pointer: ProcurementMaterializationPointer = {
+    generation: 1, generationId: FIXTURE_GENERATION, asOf: '2026-12-04T23:59:59Z',
+    archiveSha256: 'a'.repeat(64), archiveObservedAt: '2026-12-04T23:59:59Z', chainCount: chainsToWrite.length,
+    tenderCount: chainsToWrite.reduce((count, chain) => count + chain.editions.length, 0),
+    awardCount: chainsToWrite.reduce((count, chain) => count + chain.awards.length, 0),
+    proactiveCount: chainsToWrite.reduce((count, chain) => count + chain.contractHistory.proactive.length, 0),
+    completedAt: '2026-12-04T23:59:59Z',
+  };
+  await writeProcurementMaterialization(db, pointer, null);
+}
 
 describe('procurement workspace state', () => {
   let sqlite: SqliteDatabase;
@@ -55,8 +72,9 @@ describe('procurement workspace state', () => {
     sqlite.exec(await readFile(new URL('../migrations/0011_procurement.sql', import.meta.url), 'utf8'));
     sqlite.exec(await readFile(new URL('../migrations/0012_procurement_workspace.sql', import.meta.url), 'utf8'));
     sqlite.exec(await readFile(new URL('../migrations/0013_procurement_events.sql', import.meta.url), 'utf8'));
+    sqlite.exec(await readFile(new URL('../migrations/0016_procurement_generations.sql', import.meta.url), 'utf8'));
     db = new SqliteAdapter(sqlite);
-    for (const chain of chains) await writeChain(db, chain);
+    await seedReadGeneration(db, chains);
   });
   afterEach(() => sqlite.close());
 

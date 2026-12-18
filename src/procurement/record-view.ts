@@ -1,6 +1,7 @@
 import type { Citation, ProcurementChange } from './chain';
 import { PROCUREMENT_STALE_AFTER_HOURS } from './stale';
 import type { PublicProcurementChain } from './public';
+import type { PublicTraceability, PublicTraceabilityFact } from './traceability';
 import { procurementGateHref, type ProcurementGateIntent } from './gate';
 import { formatProcurementDate, formatProcurementDateTime, formatProcurementObserved } from './format';
 import { procurementLabels } from './labels';
@@ -71,10 +72,59 @@ export const recordCopy = {
     classifyBody: 'Bid-critical changes are grouped first: closing, challenge, submission, eligibility, security, scope, site visit, evaluation, value and withdrawal.',
     usedFor: 'Used for',
     language: 'Language',
+    sourceFile: 'Receipt file',
+    fieldLocatorUnavailable: 'Source field and row locator are not retained in this snapshot.',
     viewSource: 'View source',
     openOfficial: 'Open official notice',
     openSource: 'Open source',
     copyCitation: 'Copy citation',
+    evidence: 'Evidence',
+    evidenceClose: 'Close',
+    evidenceKicker: 'Evidence record',
+    evidenceSource: 'Source',
+    evidenceRecordId: 'Record ID',
+    evidenceEdition: 'Edition / amendment',
+    evidenceEditionValue: (reference: string, amendment: string) => `Notice ${reference} · amendment ${amendment}`,
+    evidenceEditionNone: 'No edition context retained in this snapshot.',
+    evidenceLanguage: 'Source language',
+    languageEnglish: 'English',
+    languageFrench: 'French',
+    evidencePublished: 'Published',
+    evidenceRetrieved: 'Retrieved',
+    evidenceNotSupplied: 'Not stated in this snapshot',
+    evidenceNotRetained: 'Not retained in this snapshot',
+    evidenceSupportedFacts: 'Supported field / fact',
+    evidenceNoFacts: 'No public fact is linked to this evidence.',
+    evidenceDerivationBasis: 'Derivation basis',
+    evidenceFieldLocator: 'Field and row locator',
+    evidenceGaps: 'Gaps',
+    evidenceAttribution: 'Attribution',
+    evidenceLicence: 'Licence',
+    evidenceReceiptFile: 'Receipt file',
+    evidenceReceiptHash: 'SHA-256',
+    evidenceReceiptBytes: 'Receipt size',
+    evidenceReceiptCadence: 'Source cadence',
+    evidenceOfficialUrl: 'Official source URL',
+    openOfficialSource: 'Open official source',
+    viewAllSources: 'View all sources',
+    copyEvidenceCitation: 'Copy citation with anchor',
+    knownGaps: 'Known evidence gaps',
+    gapAppliesTo: 'Applies to',
+    factKinds: {
+      'chain-title': 'Title',
+      'chain-identity': 'Record identity',
+      solicitation: 'Solicitation number',
+      stage: 'Stage',
+      kicker: 'Record header',
+      edition: 'Notice edition',
+      change: 'Field change',
+      role: 'Organization role',
+      award: 'Award notice',
+      money: 'Award value',
+      action: 'Action verdict',
+      'contract-history-state': 'Contract history connection',
+      'contract-history-row': 'Contract history row',
+    },
     watchThis: 'Watch this pursuit',
     watchShort: 'Watch',
     published: 'Published',
@@ -161,10 +211,59 @@ export const recordCopy = {
     classifyBody: 'Les changements déterminants pour la soumission sont classés en premier : clôture, contestation, soumission, admissibilité, sécurité, portée, visite des lieux, évaluation, valeur et retrait.',
     usedFor: 'Utilisé pour',
     language: 'Langue',
+    sourceFile: 'Fichier du reçu',
+    fieldLocatorUnavailable: 'Le champ source et le repère de ligne ne sont pas conservés dans cet instantané.',
     viewSource: 'Voir la source',
     openOfficial: 'Ouvrir l’avis officiel',
     openSource: 'Voir la source',
     copyCitation: 'Copier la citation',
+    evidence: 'Preuves',
+    evidenceClose: 'Fermer',
+    evidenceKicker: 'Fiche de preuve',
+    evidenceSource: 'Source',
+    evidenceRecordId: 'Identifiant de la fiche',
+    evidenceEdition: 'Édition / modification',
+    evidenceEditionValue: (reference: string, amendment: string) => `Avis ${reference} · modification ${amendment}`,
+    evidenceEditionNone: 'Aucun contexte d’édition n’est conservé dans cet instantané.',
+    evidenceLanguage: 'Langue de la source',
+    languageEnglish: 'Anglais',
+    languageFrench: 'Français',
+    evidencePublished: 'Publié',
+    evidenceRetrieved: 'Consulté',
+    evidenceNotSupplied: 'Non indiqué dans cet instantané',
+    evidenceNotRetained: 'Non conservé dans cet instantané',
+    evidenceSupportedFacts: 'Champ / fait soutenu',
+    evidenceNoFacts: 'Aucun fait public n’est lié à cette preuve.',
+    evidenceDerivationBasis: 'Fondement de la dérivation',
+    evidenceFieldLocator: 'Champ et repère de ligne',
+    evidenceGaps: 'Lacunes',
+    evidenceAttribution: 'Attribution',
+    evidenceLicence: 'Licence',
+    evidenceReceiptFile: 'Fichier du reçu',
+    evidenceReceiptHash: 'SHA-256',
+    evidenceReceiptBytes: 'Taille du reçu',
+    evidenceReceiptCadence: 'Cadence de la source',
+    evidenceOfficialUrl: 'URL de la source officielle',
+    openOfficialSource: 'Ouvrir la source officielle',
+    viewAllSources: 'Voir toutes les sources',
+    copyEvidenceCitation: 'Copier la citation avec l’ancre',
+    knownGaps: 'Lacunes probantes connues',
+    gapAppliesTo: 'S’applique à',
+    factKinds: {
+      'chain-title': 'Titre',
+      'chain-identity': 'Identité de la fiche',
+      solicitation: 'Numéro de sollicitation',
+      stage: 'Étape',
+      kicker: 'En-tête de la fiche',
+      edition: 'Édition de l’avis',
+      change: 'Changement de champ',
+      role: 'Rôle d’organisation',
+      award: 'Avis d’attribution',
+      money: 'Valeur de l’attribution',
+      action: 'Verdict d’action',
+      'contract-history-state': 'Lien avec l’historique du contrat',
+      'contract-history-row': 'Ligne d’historique du contrat',
+    },
     watchThis: 'Suivre cette poursuite',
     watchShort: 'Suivre',
     published: 'Publié',
@@ -201,7 +300,32 @@ export const recordCopy = {
 } as const;
 
 export type RecordCitationView = {
-  index: number; source: string; recordId: string; date: string; language: Lang; url: string; usedFor: string[];
+  index: number; source: string; recordId: string; date: string; language: Lang; url: string;
+  attribution?: string; licence?: string; retrievalDate?: string; receiptUrl?: string; receiptHash?: string;
+  evidenceGap?: string; evidenceId?: string; factIds?: string[]; usedFor: string[];
+};
+export type RecordEvidenceGapView = {
+  code: PublicTraceability['facts'][number]['gaps'][number];
+  note: string;
+};
+export type RecordEvidenceFactView = {
+  factId: string; kind: PublicTraceability['facts'][number]['kind']; label: string;
+  derivationBasis: string | null; gaps: RecordEvidenceGapView[];
+};
+export type RecordEvidenceView = {
+  evidenceId: string; citationIndex: number; source: string; sourceKey: PublicTraceability['evidence'][number]['citation']['source'];
+  recordId: string; language: Lang; officialUrl: string;
+  publishedAt: string | null; retrievedAt: string; retrievedIso: string;
+  receiptUrl: string; receiptHash: string; receiptBytes: number; receiptCadence: string;
+  attribution: string | null; licence: string | null;
+  edition: { referenceNumber: string; amendmentNumber: string; publishedAt: string; publishedLabel: string } | null;
+  fieldPath: null; locator: null;
+  gaps: RecordEvidenceGapView[];
+  supportedFacts: RecordEvidenceFactView[];
+};
+export type RecordFactGapGroupView = {
+  code: PublicTraceability['facts'][number]['gaps'][number];
+  note: string; factKinds: string[];
 };
 export type RecordChangeView = {
   id: string; field: string; fieldLabel: string; summary: string;
@@ -217,6 +341,11 @@ export type RecordAward = {
 };
 export type RecordAwardValue = { currency: string; amount: string; contractCount: number; citation: number | null };
 export type RecordContractRow = { contractNumber: string; title: string; url: string; retrievalDate: string; citation: number | null };
+export type RecordFactGapView = {
+  factId: string;
+  kind: PublicTraceability['facts'][number]['kind'];
+  gaps: { code: PublicTraceability['facts'][number]['gaps'][number]; note: string }[];
+};
 export type RecordCoverage = {
   state: string; stateKey: 'current' | 'stale' | 'partial'; asOf: string; checked: string; age: string; ageHours: number;
   sourceDates: string;
@@ -239,9 +368,31 @@ export type ProcurementRecordView = {
   who: RecordWhoRole[];
   awards: RecordAward[]; awardValues: RecordAwardValue[]; awardNote: string;
   contractState: 'connected' | 'not-connected'; contractRows: RecordContractRow[]; moneyRule: string;
+  factGaps: RecordFactGapView[];
+  evidenceGaps: RecordFactGapGroupView[];
+  evidence: RecordEvidenceView[];
   coverage: RecordCoverage;
   citations: RecordCitationView[];
   gate: Record<ProcurementGateIntent, string>;
+};
+
+const traceabilityGapCopy: Record<'en' | 'fr', Record<PublicTraceability['facts'][number]['gaps'][number], string>> = {
+  en: {
+    'source-field-and-row-locator-not-retained': 'The source field and row locator are not retained in this snapshot.',
+    'derivation-rule-version-not-retained': 'The derivation rule version is not retained in this snapshot.',
+    'referenced-edition-not-found': 'The referenced edition is not present in this public snapshot.',
+    'matching-award-not-found': 'No exact-matching award record is present in this public snapshot.',
+    'contract-history-rows-not-provided': 'No contract-history rows were provided to this public view; this does not establish that none exist.',
+    'citation-not-retained': 'No citation was retained for this fact.',
+  },
+  fr: {
+    'source-field-and-row-locator-not-retained': 'Le champ source et le repère de ligne ne sont pas conservés dans cet instantané.',
+    'derivation-rule-version-not-retained': 'La version de la règle de dérivation n’est pas conservée dans cet instantané.',
+    'referenced-edition-not-found': 'L’édition référencée ne figure pas dans cet instantané public.',
+    'matching-award-not-found': 'Aucun avis d’attribution correspondant exactement ne figure dans cet instantané public.',
+    'contract-history-rows-not-provided': 'Aucune ligne d’historique des contrats n’a été fournie à cette vue publique; cela ne signifie pas qu’il n’en existe aucune.',
+    'citation-not-retained': 'Aucune citation n’a été conservée pour ce fait.',
+  },
 };
 
 function locale(lang: Lang) { return lang === 'fr' ? 'fr-CA' : 'en-CA'; }
@@ -292,6 +443,9 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
   const { page, lang } = data;
   const copy = recordCopy[lang];
   const key = (citation: Citation) => `${citation.source}|${citation.recordId}|${citation.publishedAt ?? ''}|${citation.language}`;
+  const traceabilityEvidence = data.traceability?.evidence ?? [];
+  const evidenceByCitationKey = new Map<string, NonNullable<typeof data.traceability>['evidence'][number]>();
+  for (const item of traceabilityEvidence) evidenceByCitationKey.set(key(item.citation), item);
   const action = page.actionVerdict;
   const latest = page.changePanel.latest;
   const latestEdition = page.chain.editions[0] ?? null;
@@ -321,6 +475,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
   for (const role of data.who.roles) for (const org of role.organizations) register(org.citation);
   for (const award of data.awardHistory.awards) register(award.citation);
   for (const value of data.awardHistory.values) register(value.citation);
+  for (const row of data.awardHistory.contractHistory.matches) register(row.citation);
   for (const citation of page.citations) register(citation);
 
   const citationIndex = (citation: Citation | null | undefined) => {
@@ -329,15 +484,29 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     return index >= 0 ? index + 1 : null;
   };
 
-  const citations: RecordCitationView[] = ordered.map((citation, index) => ({
-    index: index + 1,
-    source: copy.sources[citation.source],
-    recordId: citation.recordId,
-    date: formatProcurementDate(citation.publishedAt ?? citation.receipt.observedAt.slice(0, 10), lang) ?? '',
-    language: citation.language,
-    url: citation.url ?? citation.receipt.sourceUrl,
-    usedFor: [],
-  }));
+  const citations: RecordCitationView[] = ordered.map((citation, index) => {
+    const licensedItem = data.licensedItems?.find(item => item.recordId === citation.recordId
+      && item.citationUrl === (citation.url ?? citation.receipt.sourceUrl)
+      && item.retrievalDate === citation.receipt.observedAt.slice(0, 10));
+    const evidence = evidenceByCitationKey.get(key(citation));
+    return {
+      index: index + 1,
+      source: copy.sources[citation.source],
+      recordId: citation.recordId,
+      date: formatProcurementDate(citation.publishedAt ?? citation.receipt.observedAt.slice(0, 10), lang) ?? '',
+      language: citation.language,
+      url: licensedItem?.citationUrl ?? citation.url ?? citation.receipt.sourceUrl,
+      attribution: licensedItem?.attribution,
+      licence: licensedItem?.licence,
+      retrievalDate: licensedItem?.retrievalDate,
+      receiptUrl: evidence?.receipt.sourceUrl ?? citation.receipt.sourceUrl,
+      receiptHash: evidence?.receipt.sha256 ?? citation.receipt.sha256,
+      evidenceGap: evidence ? copy.fieldLocatorUnavailable : undefined,
+      evidenceId: evidence?.evidenceId,
+      factIds: evidence?.factIds,
+      usedFor: [],
+    };
+  });
 
   const addUsedFor = (citation: Citation | null | undefined, label: string) => {
     const index = citationIndex(citation);
@@ -412,6 +581,71 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
   for (const edition of page.timeline) addUsedFor(edition.citation, copy.amendments);
   for (const role of data.who.roles) for (const org of role.organizations) addUsedFor(org.citation, copy.who);
   for (const award of data.awardHistory.awards) addUsedFor(award.citation, copy.awards);
+  for (const row of data.awardHistory.contractHistory.matches) addUsedFor(row.citation, copy.contractHistory);
+
+  const traceabilityFacts = data.traceability?.facts ?? [];
+  const traceabilityFactsById = new Map(traceabilityFacts.map(fact => [fact.factId, fact]));
+  const gapView = (code: PublicTraceabilityFact['gaps'][number]): RecordEvidenceGapView => ({
+    code, note: traceabilityGapCopy[lang][code],
+  });
+  const factKindLabel = (kind: PublicTraceabilityFact['kind']) => copy.factKinds[kind] ?? kind;
+  const evidence: RecordEvidenceView[] = [];
+  for (const citation of ordered) {
+    const item = evidenceByCitationKey.get(key(citation));
+    const index = citationIndex(citation);
+    if (!item || !index) continue;
+    const citationView = citationsView[index - 1];
+    if (!citationView) continue;
+    const supportedFacts: RecordEvidenceFactView[] = item.factIds
+      .map(factId => traceabilityFactsById.get(factId))
+      .filter((fact): fact is PublicTraceabilityFact => Boolean(fact))
+      .map(fact => ({
+        factId: fact.factId,
+        kind: fact.kind,
+        label: factKindLabel(fact.kind),
+        derivationBasis: fact.derivationBasis,
+        gaps: fact.gaps.map(gapView),
+      }));
+    evidence.push({
+      evidenceId: item.evidenceId,
+      citationIndex: index,
+      source: citationView.source,
+      sourceKey: item.citation.source,
+      recordId: item.sourceRecordId,
+      language: item.citation.language,
+      officialUrl: citationView.url,
+      publishedAt: item.citation.publishedAt ? formatProcurementDate(item.citation.publishedAt, lang) ?? item.citation.publishedAt : null,
+      retrievedAt: formatProcurementObserved(item.receipt.observedAt, lang),
+      retrievedIso: item.receipt.observedAt,
+      receiptUrl: item.receipt.sourceUrl,
+      receiptHash: item.receipt.sha256,
+      receiptBytes: item.receipt.bytes,
+      receiptCadence: copy.cadences[item.receipt.cadence] ?? item.receipt.cadence,
+      attribution: citationView.attribution ?? null,
+      licence: citationView.licence ?? null,
+      edition: item.edition ? {
+        referenceNumber: item.edition.referenceNumber,
+        amendmentNumber: item.edition.amendmentNumber,
+        publishedAt: item.edition.publishedAt,
+        publishedLabel: formatProcurementDate(item.edition.publishedAt, lang) ?? item.edition.publishedAt,
+      } : null,
+      fieldPath: item.fieldPath,
+      locator: item.locator,
+      gaps: [gapView(item.gap)],
+      supportedFacts,
+    });
+  }
+  const gapGroups = new Map<PublicTraceabilityFact['gaps'][number], Set<string>>();
+  for (const fact of traceabilityFacts) {
+    for (const code of fact.gaps) {
+      const kinds = gapGroups.get(code) ?? new Set<string>();
+      kinds.add(factKindLabel(fact.kind));
+      gapGroups.set(code, kinds);
+    }
+  }
+  const evidenceGaps: RecordFactGapGroupView[] = [...gapGroups.entries()].map(([code, kinds]) => ({
+    code, note: traceabilityGapCopy[lang][code], factKinds: [...kinds],
+  }));
 
   const observation = data.coverage.observation.note[lang];
   const observedAt = [...data.coverage.sourceDates].map(source => source.observedAt).sort().at(-1) ?? null;
@@ -490,6 +724,13 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
       citation: citationIndex(row.citation),
     })),
     moneyRule: page.money?.note[lang] ?? copy.moneyRule,
+    factGaps: traceabilityFacts.filter(fact => fact.evidenceIds.length === 0).map(fact => ({
+      factId: fact.factId,
+      kind: fact.kind,
+      gaps: fact.gaps.map(code => ({ code, note: traceabilityGapCopy[lang][code] })),
+    })),
+    evidenceGaps,
+    evidence,
     coverage: {
       state: copy.states[data.coverage.state],
       stateKey: data.coverage.state,

@@ -6,7 +6,11 @@ import {
   validateTime,
 } from '../services/procurement-refresh/consolidate';
 import { runRefresh } from '../services/procurement-refresh/worker';
-import { PROCUREMENT_SCHEMA_SQL } from '../src/procurement/store';
+import {
+  collectProcurementGarbage, listChains, PROCUREMENT_SCHEMA_SQL, readChain, readProcurementMaterialization,
+  readChainPage,
+  writeChain, writeProcurementMaterialization, type ProcurementDatabase, type ProcurementMaterializationPointer,
+} from '../src/procurement/store';
 import { testD1 } from './helpers/d1';
 
 const shaOf = (...parts: string[]) => {
@@ -148,8 +152,19 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('hosted refresh ru
         return new Response(headerOnly);
       }) as typeof fetch;
       const stored = new Map<string, string>();
+      let failReceiptWrite = false;
+      let nextReceiptGate: { entered: () => void; resume: Promise<void> } | null = null;
       const receipts = {
-        put: async (key: string, value: string) => { stored.set(key, value); },
+        put: async (key: string, value: string) => {
+          if (failReceiptWrite) throw new Error('injected freshness receipt write failure');
+          const gate = nextReceiptGate;
+          if (gate) {
+            nextReceiptGate = null;
+            gate.entered();
+            await gate.resume;
+          }
+          stored.set(key, value);
+        },
         get: async (key: string) => stored.get(key) ?? null,
       } as unknown as R2Bucket;
       const summary = await runRefresh({
@@ -161,10 +176,132 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('hosted refresh ru
       expect(summary.counts).toMatchObject({ chains: 4, editions: 4, awards: 1, proactive: 1 });
       const receiptKey = String(summary.receiptKey);
       expect(stored.has(receiptKey)).toBe(true);
+      const store = fixture.db as unknown as ProcurementDatabase;
+      const initialPointer = await readProcurementMaterialization(store);
+      const initialList = await listChains(store, { limit: 100 });
+      if (!initialPointer) throw new Error('Refresh did not publish its initial complete generation.');
+      const initialChains = await Promise.all(initialList.items.map(item => readChain(store, item.chainId)));
+      const rekeyCandidate = initialChains.find(chain => chain?.chainId === 'pchain:sol-1');
+      if (!rekeyCandidate?.editions[0]) throw new Error('Missing deterministic SOL-1 identity fixture.');
+      const legacyChainId = 'pref:r1';
+      const rekeyChange = (change: typeof rekeyCandidate.changes[number]) => ({
+        ...change, changeId: legacyChainId + change.changeId.slice(rekeyCandidate.chainId.length),
+      });
+      const legacyCandidate = {
+        ...rekeyCandidate,
+        chainId: legacyChainId,
+        solicitationNumber: null,
+        changes: rekeyCandidate.changes.map(rekeyChange),
+        latestChange: rekeyCandidate.latestChange ? rekeyChange(rekeyCandidate.latestChange) : null,
+      };
+      const legacyGenerationId = 'legacy-pref-generation';
+      const legacyChains = initialChains.map(chain => chain?.chainId === rekeyCandidate.chainId ? legacyCandidate : chain)
+        .filter((chain): chain is NonNullable<typeof chain> => chain !== null);
+      for (const chain of legacyChains) await writeChain(store, chain, legacyGenerationId);
+      const lastGood: ProcurementMaterializationPointer = {
+        ...initialPointer,
+        generation: initialPointer.generation + 1,
+        generationId: legacyGenerationId,
+        completedAt: '2026-12-06T11:00:01.000Z',
+      };
+      await writeProcurementMaterialization(store, lastGood, initialPointer.generationId);
+      const priorList = await listChains(store, { limit: 100 });
+      const priorChain = await readChain(store, legacyChainId);
+      const priorPage = await readChainPage(store, legacyChainId);
+      expect(priorList.items.map(item => item.chainId)).toContain(legacyChainId);
+      expect(priorChain?.chainId).toBe(legacyChainId);
+      expect(priorPage?.chain.chainId).toBe(legacyChainId);
+      await expect(runRefresh({
+        db: fixture.db as unknown as D1Database, receipts, fetchFn,
+        now: new Date('2026-12-07T11:00:00Z'),
+        afterChainWritten(count) {
+          if (count === 1) throw new Error('injected failure after first staged chain');
+        },
+      })).rejects.toThrow('injected failure after first staged chain');
+      expect(await readProcurementMaterialization(store)).toEqual(lastGood);
+      expect((await listChains(store)).total).toBe(lastGood.chainCount);
+      expect(await readChain(store, legacyChainId)).toEqual(priorChain);
+      expect(await readChainPage(store, legacyChainId)).toEqual(priorPage);
+      for (const table of ['procurement_chains', 'procurement_chain_editions', 'procurement_chain_awards',
+        'procurement_chain_proactive', 'procurement_chain_roles', 'procurement_chain_changes', 'procurement_sources']) {
+        const rows = await store.prepare(`SELECT DISTINCT generation_id FROM ${table} ORDER BY generation_id`).all<{ generation_id: string }>();
+        expect(rows.results.map(row => row.generation_id), table).toEqual([legacyGenerationId]);
+      }
       const again = await runRefresh({
         db: fixture.db as unknown as D1Database, receipts, fetchFn, now: new Date('2026-12-07T11:00:00Z'),
       });
-      expect(again).toMatchObject({ generation: 2 });
+      expect(again).toMatchObject({ generation: 3 });
+      expect((await readProcurementMaterialization(store))?.generationId).toBeTruthy();
+      const republished = await listChains(store, { limit: 100 });
+      expect(republished.items.map(item => item.chainId)).toContain(legacyChainId);
+      expect(republished.items.map(item => item.chainId)).not.toContain('pchain:sol-1');
+      expect((await readChainPage(store, legacyChainId))?.chain.chainId).toBe(legacyChainId);
+
+      let releaseRunAReceipt!: () => void;
+      let signalRunAReceipt!: () => void;
+      const runAReceiptEntered = new Promise<void>(resolve => { signalRunAReceipt = resolve; });
+      const runAReceiptResume = new Promise<void>(resolve => { releaseRunAReceipt = resolve; });
+      nextReceiptGate = { entered: signalRunAReceipt, resume: runAReceiptResume };
+      const runA = runRefresh({
+        db: fixture.db as unknown as D1Database, receipts, fetchFn, now: new Date('2026-12-08T11:00:00Z'),
+      });
+      await runAReceiptEntered;
+      const pointerA = await readProcurementMaterialization(store);
+      if (!pointerA) throw new Error('Concurrent run A did not publish its complete generation.');
+
+      let releaseRunBPublish!: () => void;
+      let signalRunBVerified!: () => void;
+      let stagedGenerationId = '';
+      const runBVerified = new Promise<void>(resolve => { signalRunBVerified = resolve; });
+      const runBPublishResume = new Promise<void>(resolve => { releaseRunBPublish = resolve; });
+      const runB = runRefresh({
+        db: fixture.db as unknown as D1Database, receipts, fetchFn, now: new Date('2026-12-09T11:00:00Z'),
+        async afterCountsVerified(generationId) {
+          stagedGenerationId = generationId;
+          signalRunBVerified();
+          await runBPublishResume;
+        },
+      });
+      await runBVerified;
+      const stagedBeforeAResume = await store.prepare(`SELECT COUNT(*) AS n FROM procurement_chains
+        WHERE generation_id=?`).bind(stagedGenerationId).first<{ n: number }>();
+      expect(Number(stagedBeforeAResume?.n)).toBe(4);
+      releaseRunAReceipt();
+      await expect(runA).resolves.toMatchObject({ generation: 4 });
+      const stagedAfterAResume = await store.prepare(`SELECT COUNT(*) AS n FROM procurement_chains
+        WHERE generation_id=?`).bind(stagedGenerationId).first<{ n: number }>();
+      expect(Number(stagedAfterAResume?.n)).toBe(4);
+      expect(await readProcurementMaterialization(store)).toEqual(pointerA);
+      releaseRunBPublish();
+      await expect(runB).resolves.toMatchObject({ generation: 5 });
+      expect((await readProcurementMaterialization(store))?.generationId).toBe(stagedGenerationId);
+      expect((await listChains(store)).total).toBe(pointerA.chainCount);
+
+      const beforeReceiptFailure = await readProcurementMaterialization(store);
+      if (!beforeReceiptFailure) throw new Error('Missing last-good pointer before receipt failure.');
+      const beforeReceiptFailurePage = await readChainPage(store, legacyChainId);
+      failReceiptWrite = true;
+      await expect(runRefresh({
+        db: fixture.db as unknown as D1Database, receipts, fetchFn, now: new Date('2026-12-10T11:00:00Z'),
+      })).rejects.toThrow('injected freshness receipt write failure');
+      expect(await readProcurementMaterialization(store)).toEqual(beforeReceiptFailure);
+      expect(await readChainPage(store, legacyChainId)).toEqual(beforeReceiptFailurePage);
+
+      failReceiptWrite = false;
+      const future = new Date(Date.now() + 2 * 60 * 60_000);
+      const collectedRun = await runRefresh({
+        db: fixture.db as unknown as D1Database, receipts, fetchFn, now: new Date('2026-12-11T11:00:00Z'),
+        clock: () => future,
+      });
+      expect(collectedRun).toMatchObject({ state: 'fresh' });
+      const collected = await collectProcurementGarbage(store, { now: new Date(future.getTime() + 2 * 60 * 60_000) });
+      expect(collected.deleted).toContain(beforeReceiptFailure.generationId);
+      for (const table of ['procurement_chains', 'procurement_chain_editions', 'procurement_chain_awards',
+        'procurement_chain_proactive', 'procurement_chain_roles', 'procurement_chain_changes', 'procurement_sources']) {
+        const rows = await store.prepare(`SELECT DISTINCT generation_id FROM ${table}`).all<{ generation_id: string }>();
+        expect(rows.results.map(row => row.generation_id), table).toEqual([collectedRun.generationId]);
+      }
+      expect(await readProcurementMaterialization(store)).toMatchObject({ generationId: collectedRun.generationId });
     } finally {
       fixture.close();
     }

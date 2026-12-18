@@ -2,10 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import type { DatabaseSync as SqliteDatabase, StatementSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { buildProcurementChains, type ChainInput, type OrganizationIdentity, type OrganizationResolver } from '../src/procurement/chain';
 import {
-  listChains, migrateProcurementStore, readChain, readChainPage, writeChain,
-  type ProcurementDatabase, type ProcurementSqlValue, type ProcurementStatement,
+  buildProcurementChains, normalizeReference, type ChainInput, type OrganizationIdentity,
+  type OrganizationResolver, type ProcurementChain,
+} from '../src/procurement/chain';
+import {
+  listChains, migrateProcurementStore, preserveProcurementChainIds, readChain, readChainPage,
+  findChainIdBySolicitation, readChainsByIds, readProcurementChainIdentities, readProcurementMaterialization,
+  writeChain, writeProcurementMaterialization,
+  type ProcurementDatabase, type ProcurementMaterializationPointer, type ProcurementSqlValue, type ProcurementStatement,
 } from '../src/procurement/store';
 import { normalizeForSearch } from '../src/text';
 
@@ -44,6 +49,26 @@ function resolverFrom(crosswalk: Crosswalk): OrganizationResolver {
 const fixture = JSON.parse(await readFile(new URL('./fixtures/procurement/dnd-chain-input.json', import.meta.url), 'utf8')) as Fixture;
 const resolver = resolverFrom(fixture.organizations);
 const chains = buildProcurementChains(fixture, { asOf: '2026-12-04T23:59:59Z', resolver });
+const TEST_GENERATION = 'store-test-generation';
+
+async function publishTestPointer(db: ProcurementDatabase, generationId: string, generation: number,
+  chains: readonly ProcurementChain[], expectedGenerationId: string | null) {
+  const pointer: ProcurementMaterializationPointer = {
+    generation, generationId, asOf: '2026-12-04T23:59:59Z', archiveSha256: 'a'.repeat(64),
+    archiveObservedAt: '2026-12-04T23:59:59Z', chainCount: chains.length,
+    tenderCount: chains.reduce((count, chain) => count + chain.editions.length, 0),
+    awardCount: chains.reduce((count, chain) => count + chain.awards.length, 0),
+    proactiveCount: chains.reduce((count, chain) => count + chain.contractHistory.proactive.length, 0),
+    completedAt: '2026-12-04T23:59:59Z',
+  };
+  await writeProcurementMaterialization(db, pointer, expectedGenerationId);
+  return pointer;
+}
+
+async function publishTestChains(db: ProcurementDatabase, chainsToWrite: readonly ProcurementChain[]) {
+  for (const chain of chainsToWrite) await writeChain(db, chain, TEST_GENERATION);
+  return publishTestPointer(db, TEST_GENERATION, 1, chainsToWrite, null);
+}
 
 describe('procurement read-model store', () => {
   let sqlite: SqliteDatabase;
@@ -58,7 +83,8 @@ describe('procurement read-model store', () => {
   it('round-trips a chain, its action verdict and its public page through D1-shaped tables', async () => {
     const original = chains.find(chain => chain.chainId === 'pchain:w0107-275641');
     if (!original) throw new Error('Missing demo chain');
-    await writeChain(db, original);
+    await publishTestChains(db, [original]);
+    expect(await findChainIdBySolicitation(db, original.solicitationNumber!)).toBe(original.chainId);
     const read = await readChain(db, original.chainId);
     expect(read).not.toBeNull();
     expect(read?.chainId).toBe(original.chainId);
@@ -81,17 +107,18 @@ describe('procurement read-model store', () => {
   it('is idempotent: writing the same chain twice does not duplicate its change log', async () => {
     const original = chains.find(chain => chain.chainId === 'pchain:w6570-25007');
     if (!original) throw new Error('Missing cancellation chain');
-    await writeChain(db, original);
-    await writeChain(db, original);
-    const count = await db.prepare('SELECT COUNT(*) AS count FROM procurement_chain_changes WHERE chain_id=?')
-      .bind(original.chainId).first<{ count: number }>();
+    await writeChain(db, original, TEST_GENERATION);
+    await writeChain(db, original, TEST_GENERATION);
+    await publishTestPointer(db, TEST_GENERATION, 1, [original], null);
+    const count = await db.prepare('SELECT COUNT(*) AS count FROM procurement_chain_changes WHERE generation_id=? AND canonical_chain_id=?')
+      .bind(TEST_GENERATION, original.chainId).first<{ count: number }>();
     expect(Number(count?.count)).toBe(original.changes.length);
     const chain = await readChain(db, original.chainId);
     expect(chain?.changes).toHaveLength(original.changes.length);
   });
 
   it('lists the DND queue, preserves the matched role and carries the action verdict', async () => {
-    for (const chain of chains) await writeChain(db, chain);
+    await publishTestChains(db, chains);
     const dnd = await listChains(db, { organizationId: 'org:dnd', limit: 100 });
     expect(dnd.total).toBeGreaterThan(0);
     const pspc = dnd.items.find(item => item.chainId === 'pchain:ws5656592668');
@@ -102,7 +129,7 @@ describe('procurement read-model store', () => {
   });
 
   it('filters closing-soon rows and paginates', async () => {
-    for (const chain of chains) await writeChain(db, chain);
+    await publishTestChains(db, chains);
     const closing = await listChains(db, { stage: 'closing-soon', limit: 100 });
     expect(closing.items.every(item => item.stage === 'closing-soon')).toBe(true);
     const first = await listChains(db, { limit: 2, offset: 0 });
@@ -123,7 +150,7 @@ describe('procurement read-model store', () => {
         sources: original.coverage.sources.map(source => ({ ...source, observedAt: '2026-11-01T00:00:00Z' })),
       },
     };
-    await writeChain(db, stored);
+    await publishTestChains(db, [stored]);
     const listed = await listChains(db, { limit: 100 });
     expect(listed.items.find(item => item.chainId === original.chainId)?.coverageState).toBe('stale');
   });
@@ -143,13 +170,154 @@ describe('procurement read-model store', () => {
         fields: original.coverage.fields.map(field => ({ ...field, covered: field.total })),
       },
     };
-    await writeChain(db, stored);
+    await publishTestChains(db, [stored]);
     const listed = await listChains(db, { limit: 100 });
     expect(listed.items.find(item => item.chainId === original.chainId)?.coverageState).toBe('current');
   });
 
   it('returns null for a chain that is not in the read model', async () => {
+    await publishTestPointer(db, TEST_GENERATION, 1, [], null);
     expect(await readChain(db, 'pchain:not-there')).toBeNull();
     expect(await readChainPage(db, 'pchain:not-there')).toBeNull();
+  });
+
+  it('fails closed without a pointer and continues reading the old generation while a new one is staged', async () => {
+    const original = chains.find(chain => chain.chainId === 'pchain:w0107-275641');
+    const replacement = chains.find(chain => chain.chainId === 'pchain:w6570-25007');
+    if (!original || !replacement) throw new Error('Missing fixture chains');
+    await writeChain(db, original, 'old-generation');
+    await expect(readChain(db, original.chainId)).rejects.toThrow('No complete procurement generation');
+    await expect(listChains(db)).rejects.toThrow('No complete procurement generation');
+    const oldPointer = await publishTestPointer(db, 'old-generation', 1, [original], null);
+    await writeChain(db, replacement, 'staged-generation');
+    expect((await readChain(db, original.chainId))?.chainId).toBe(original.chainId);
+    expect(await readChain(db, replacement.chainId)).toBeNull();
+    expect((await listChains(db)).total).toBe(1);
+    await expect(publishTestPointer(db, 'staged-generation', 2, [replacement], 'stale-pointer'))
+      .rejects.toThrow('pointer changed before publication');
+    expect(await readProcurementMaterialization(db)).toEqual(oldPointer);
+    const next = await publishTestPointer(db, 'staged-generation', 2, [replacement], oldPointer.generationId);
+    expect((await readChain(db, replacement.chainId))?.chainId).toBe(replacement.chainId);
+    expect(await readChain(db, original.chainId)).toBeNull();
+    expect((await listChains(db)).total).toBe(1);
+    expect(next.generationId).toBe('staged-generation');
+  });
+
+  it('pins multi-ID reads to one generation if the pointer switches mid-read', async () => {
+    const sourceA = chains.find(chain => chain.chainId === 'pchain:w0107-275641');
+    const sourceB = chains.find(chain => chain.chainId === 'pchain:w6570-25007');
+    if (!sourceA || !sourceB) throw new Error('Missing fixture chains');
+    const oldA = { ...sourceA, title: { ...sourceA.title, en: 'Old generation A' } };
+    const oldB = { ...sourceB, title: { ...sourceB.title, en: 'Old generation B' } };
+    const newA = { ...sourceA, title: { ...sourceA.title, en: 'New generation A' } };
+    const newB = { ...sourceB, title: { ...sourceB.title, en: 'New generation B' } };
+    const oldChains = [oldA, oldB];
+    const newChains = [newA, newB];
+    for (const chain of oldChains) await writeChain(db, chain, 'multi-read-old');
+    const oldPointer = await publishTestPointer(db, 'multi-read-old', 1, oldChains, null);
+    for (const chain of newChains) await writeChain(db, chain, 'multi-read-new');
+    const newPointer: ProcurementMaterializationPointer = {
+      ...oldPointer, generation: 2, generationId: 'multi-read-new', completedAt: '2026-12-05T00:00:00Z',
+    };
+
+    let pointerReads = 0;
+    let notifySwitch!: () => void;
+    const pointerSwitched = new Promise<void>(resolve => { notifySwitch = resolve; });
+    const switchingDb: ProcurementDatabase = {
+      prepare(sql) {
+        const statement = db.prepare(sql);
+        if (sql !== 'SELECT * FROM procurement_materialization WHERE id=1') return statement;
+        return {
+          bind: (...values) => statement.bind(...values),
+          async first<T = Record<string, unknown>>(): Promise<T | null> {
+            pointerReads += 1;
+            if (pointerReads === 1) {
+              const old = await statement.first<T>();
+              await writeProcurementMaterialization(db, newPointer, oldPointer.generationId);
+              notifySwitch();
+              return old;
+            }
+            await pointerSwitched;
+            return statement.first<T>();
+          },
+          all: <T = Record<string, unknown>>() => statement.all<T>(),
+          run: () => statement.run(),
+        };
+      },
+    };
+
+    const result = await readChainsByIds(switchingDb, [sourceA.chainId, sourceB.chainId]);
+    expect(pointerReads).toBe(1);
+    expect((await readProcurementMaterialization(db))?.generationId).toBe(newPointer.generationId);
+    expect(result.map(chain => chain.title.en)).toEqual(['Old generation A', 'Old generation B']);
+  });
+
+  it('preserves a legacy pref URL by exact source record evidence and rejects ambiguous remaps', async () => {
+    const original = chains.find(chain => chain.chainId === 'pchain:w0107-275641');
+    if (!original?.editions[0]) throw new Error('Missing fixture chain with source records');
+    const legacyId = 'pref:' + normalizeReference(original.editions[0].referenceNumber);
+    const rekeyChange = (change: ProcurementChain['changes'][number]) => ({
+      ...change, changeId: legacyId + change.changeId.slice(original.chainId.length),
+    });
+    const legacyChain = {
+      ...original,
+      chainId: legacyId,
+      solicitationNumber: original.solicitationNumber,
+      changes: original.changes.map(rekeyChange),
+      latestChange: original.latestChange ? rekeyChange(original.latestChange) : null,
+    };
+    await writeChain(db, legacyChain, 'legacy-pref-generation');
+    const oldPointer = await publishTestPointer(db, 'legacy-pref-generation', 7, [legacyChain], null);
+    const oldIdentities = await readProcurementChainIdentities(db, oldPointer.generationId);
+    const preserved = preserveProcurementChainIds([original], oldIdentities);
+    expect(preserved[0]?.chainId).toBe(legacyId);
+    expect(preserved[0]?.changes.every(change => change.changeId.startsWith(legacyId + ':'))).toBe(true);
+    expect(preserved[0]?.latestChange?.changeId.startsWith(legacyId + ':')).toBe(true);
+
+    const ambiguous = [
+      { ...legacyChain, chainId: 'pref:legacy-copy-a' },
+      { ...legacyChain, chainId: 'pref:legacy-copy-b' },
+    ];
+    expect(() => preserveProcurementChainIds([original], ambiguous.map(chain => ({
+      chainId: chain.chainId, solicitationNumber: null,
+      sourceRecordIds: oldIdentities[0]!.sourceRecordIds,
+      referenceNumbers: oldIdentities[0]!.referenceNumbers,
+    })))).toThrow(/identity collision/);
+    expect(await readProcurementMaterialization(db)).toEqual(oldPointer);
+    expect(await findChainIdBySolicitation(db, original.solicitationNumber!)).toBe(legacyId);
+
+    await writeChain(db, preserved[0]!, 'next-generation');
+    expect((await listChains(db)).items.map(item => item.chainId)).toEqual([legacyId]);
+    const nextPointer = await publishTestPointer(db, 'next-generation', 8, preserved, oldPointer.generationId);
+    expect((await readChainPage(db, legacyId))?.chain.chainId).toBe(legacyId);
+    expect(await findChainIdBySolicitation(db, original.solicitationNumber!)).toBe(legacyId);
+    expect(await readChain(db, original.chainId)).toBeNull();
+    expect((await listChains(db)).items.map(item => item.chainId)).toEqual([legacyId]);
+    expect(nextPointer.generationId).toBe('next-generation');
+  });
+
+  it('fails closed when multiple active IDs normalize to the same solicitation', async () => {
+    const original = chains.find(chain => chain.chainId === 'pchain:w0107-275641');
+    if (!original?.solicitationNumber) throw new Error('Missing solicitation fixture');
+    const rekey = (chainId: string, solicitationNumber: string) => ({
+      ...original,
+      chainId,
+      solicitationNumber,
+      changes: original.changes.map(change => ({
+        ...change, changeId: chainId + change.changeId.slice(original.chainId.length),
+      })),
+      latestChange: original.latestChange ? {
+        ...original.latestChange,
+        changeId: chainId + original.latestChange.changeId.slice(original.chainId.length),
+      } : null,
+    });
+    const chainsWithDuplicateSolicitation = [
+      rekey('pref:lookup-a', original.solicitationNumber),
+      rekey('pref:lookup-b', original.solicitationNumber.replaceAll('-', ' ')),
+    ];
+    for (const chain of chainsWithDuplicateSolicitation) await writeChain(db, chain, 'duplicate-lookup-generation');
+    await publishTestPointer(db, 'duplicate-lookup-generation', 1, chainsWithDuplicateSolicitation, null);
+    await expect(findChainIdBySolicitation(db, original.solicitationNumber))
+      .rejects.toThrow(/Multiple active procurement chains normalize to solicitation/);
   });
 });
