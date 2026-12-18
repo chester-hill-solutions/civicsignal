@@ -88,6 +88,12 @@
 .proc-tz-mark { flex: none; display: inline-grid; place-items: center; inline-size: 16px; block-size: 16px; margin-block-start: 1px; border: 1px solid var(--warning); border-radius: 50%; color: var(--warning); font: 700 10px/1 var(--style-font-sans); }
 .proc-caveats { display: grid; gap: 3px; margin-block-start: 8px; max-inline-size: 68ch; color: var(--muted-foreground); font-size: 12px; line-height: 1.45; }
 .proc-compact-who { display: none; }
+.proc-watch-block { scroll-margin-block-start: 24px; }
+.proc-watched { margin-block-start: 14px; padding: 10px 12px; border: 1px solid color-mix(in oklab, var(--success) 40%, var(--border)); border-radius: 4px; background: var(--surface); }
+.proc-watched-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; color: var(--foreground); font-size: 13px; font-weight: 650; line-height: 1.35; }
+.proc-watched-mark { flex: none; color: var(--success); font-weight: 700; }
+.proc-watched .proc-watched-note { margin-block-start: 3px; max-inline-size: 62ch; color: var(--muted-foreground); font-size: 12px; line-height: 1.45; }
+.proc-watched-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-block-start: 8px; }
 .proc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-block-start: 14px; }
 
 /* change */
@@ -298,6 +304,8 @@
 .proc-watch-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; column-gap: 56px; align-items: start; }
 .proc-watch-main { min-inline-size: 0; }
 .proc-watch-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; padding-block-end: 6px; }
+.proc-watch-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.proc-watch-find { flex: none; }
 .proc-watch-title { margin: 0; font-family: var(--style-font-heading); font-size: clamp(1.45rem, 1.1rem + 1vw, 1.8rem); line-height: 1.15; letter-spacing: -.025em; font-weight: 750; }
 .proc-watch-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-block-start: 6px; color: var(--muted-foreground); font-size: 12px; }
 .proc-watch-count { color: var(--foreground); font-weight: 700; }
@@ -326,6 +334,9 @@
 .proc-watch-days.is-none { color: var(--muted-foreground); font-weight: 500; }
 .proc-watch-source { color: var(--link); font-size: 11px; font-weight: 600; text-decoration: none; }
 .proc-watch-source:hover { text-decoration: underline; }
+.proc-watch-rowactions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.proc-watch-brief { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--link); font-size: 11px; font-weight: 600; text-decoration: none; }
+.proc-watch-brief:hover { text-decoration: underline; text-underline-offset: 2px; }
 .proc-watch-unwatch { display: inline-flex; align-items: center; min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--muted-foreground); font-size: 11px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .proc-watch-rail { padding-block-start: 2px; }
 .proc-watch-card { border-block-start: 1px solid var(--border); padding: 14px 0; }
@@ -420,8 +431,11 @@
   .proc-foot { margin-block-start: 26px; font-size: 11.5px; }
   .proc-watch-page { padding: 18px 16px 48px; }
   .proc-watch-head { align-items: flex-start; }
+  .proc-watch-head-actions { flex: 1 1 100%; align-items: stretch; }
   .proc-watch-head form { flex: 1 1 100%; }
+  .proc-watch-head .proc-btn { flex: 1 1 100%; }
   .proc-watch-head .proc-watch-reviewed { width: 100%; }
+  .proc-watched-actions .proc-btn { flex: 1 1 0; min-inline-size: 0; padding-inline: 10px; }
   .proc-watch-sub { font-size: 11.5px; }
   .proc-watch-row { grid-template-columns: 4px minmax(0, 1fr); min-block-size: 88px; padding: 10px 0; }
   .proc-watch-side { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 3px 6px; text-align: start; padding-block-start: 4px; white-space: normal; }

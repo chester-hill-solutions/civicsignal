@@ -892,10 +892,14 @@ export async function readChainPage(db: ProcurementDatabase, chainId: string) {
 export const procurementChainSorts = ['active', 'closing', 'changed'] as const;
 export type ProcurementChainSort = (typeof procurementChainSorts)[number];
 
+export const PROCUREMENT_CHAIN_PAGE_MAX = 100;
+export const PROCUREMENT_CHAIN_QUERY_MAX_LENGTH = 100;
+export const PROCUREMENT_CHAIN_OFFSET_MAX = 10_000_000;
+
 export type StoredChainCriteria = {
   organizationId?: string;
   stage?: string;
-  /** Case-insensitive substring of the stored title or solicitation number. */
+  /** Case-insensitive substring of the title, action label, chain id or solicitation number. */
   query?: string;
   sort?: ProcurementChainSort;
   limit?: number;
@@ -920,24 +924,38 @@ function chainOrderSql(sort: ProcurementChainSort | undefined): string {
   }
 }
 
+const chainQueryColumns = [
+  'c.canonical_chain_id',
+  "COALESCE(c.solicitation_number, '')",
+  "COALESCE(json_extract(c.title_json, '$.en'), '')",
+  "COALESCE(json_extract(c.title_json, '$.fr'), '')",
+  "COALESCE(json_extract(c.action_verdict_json, '$.label.en'), '')",
+  "COALESCE(json_extract(c.action_verdict_json, '$.label.fr'), '')",
+] as const;
+
 function likePattern(value: string): string {
   return '%' + value.replace(/[\\%_]/gu, character => '\\' + character) + '%';
 }
 
 export async function listChains(db: ProcurementDatabase, criteria: StoredChainCriteria = {}): Promise<ChainListResult> {
   const generationId = await currentGenerationId(db);
-  const limit = Math.min(Math.max(criteria.limit ?? 25, 1), 100);
-  const offset = Math.max(criteria.offset ?? 0, 0);
+  const requestedLimit = criteria.limit ?? 25;
+  const limit = Number.isFinite(requestedLimit)
+    ? Math.min(Math.max(Math.trunc(requestedLimit), 1), PROCUREMENT_CHAIN_PAGE_MAX) : 25;
+  const requestedOffset = criteria.offset ?? 0;
+  const offset = Number.isFinite(requestedOffset)
+    ? Math.min(Math.max(Math.trunc(requestedOffset), 0), PROCUREMENT_CHAIN_OFFSET_MAX) : 0;
+  const query = (criteria.query ?? '').trim().slice(0, PROCUREMENT_CHAIN_QUERY_MAX_LENGTH);
   const where = ['c.generation_id=?', '(? IS NULL OR c.stage = ?)'];
   const bind: ProcurementSqlValue[] = [generationId, criteria.stage ?? null, criteria.stage ?? null];
   if (criteria.organizationId) {
     where.push('EXISTS (SELECT 1 FROM procurement_chain_roles r WHERE r.generation_id=c.generation_id AND r.chain_id=c.chain_id AND r.org_id=?)');
     bind.push(criteria.organizationId);
   }
-  if (criteria.query) {
-    where.push(`(c.title_json LIKE ? ESCAPE '\\' OR COALESCE(c.solicitation_number, '') LIKE ? ESCAPE '\\')`);
-    const pattern = likePattern(criteria.query);
-    bind.push(pattern, pattern);
+  if (query) {
+    where.push('(' + chainQueryColumns.map(column => `${column} LIKE ? ESCAPE '\\'`).join(' OR ') + ')');
+    const pattern = likePattern(query);
+    bind.push(...chainQueryColumns.map(() => pattern));
   }
   const rows = await db.prepare(`SELECT c.* FROM procurement_chains c WHERE ${where.join(' AND ')}
     ${chainOrderSql(criteria.sort)}
@@ -993,6 +1011,58 @@ export async function listChains(db: ProcurementDatabase, criteria: StoredChainC
 }
 
 
+export const PROCUREMENT_CHAIN_OPTION_CHUNK_SIZE = 50;
+export const PROCUREMENT_CHAIN_ID_MAX_LENGTH = 160;
+
+const procurementChainOptionSchema = z.strictObject({
+  chainId: z.string().trim().min(1),
+  title: z.object({
+    en: z.string().trim().min(1),
+    fr: z.string().trim().min(1).nullable().optional(),
+  }),
+  action: z.strictObject({
+    label: z.strictObject({ en: z.string().trim().min(1), fr: z.string().trim().min(1) }),
+  }),
+});
+export type ProcurementChainOption = z.infer<typeof procurementChainOptionSchema>;
+
+/**
+ * Resolve a bounded set of chain ids to their brief-builder options in the
+ * currently published generation, in input order. The IN-list is chunked so
+ * many watched ids stay well under D1's bind-parameter limit, and ids that are
+ * not in the published slice are simply omitted.
+ */
+export async function listChainOptionsByIds(
+  db: ProcurementDatabase,
+  chainIds: readonly string[],
+): Promise<ProcurementChainOption[]> {
+  const generationId = await currentGenerationId(db);
+  const uniqueIds = [...new Set(chainIds
+    .map(chainId => chainId.trim())
+    .filter(chainId => chainId.length > 0 && chainId.length <= PROCUREMENT_CHAIN_ID_MAX_LENGTH))];
+  if (uniqueIds.length === 0) return [];
+  const byId = new Map<string, ProcurementChainOption>();
+  for (let start = 0; start < uniqueIds.length; start += PROCUREMENT_CHAIN_OPTION_CHUNK_SIZE) {
+    const chunk = uniqueIds.slice(start, start + PROCUREMENT_CHAIN_OPTION_CHUNK_SIZE);
+    const rows = await db.prepare(`SELECT canonical_chain_id, title_json, action_verdict_json
+      FROM procurement_chains WHERE generation_id=? AND canonical_chain_id IN (${chunk.map(() => '?').join(',')})`)
+      .bind(generationId, ...chunk)
+      .all<{ canonical_chain_id: string; title_json: string; action_verdict_json: string }>();
+    for (const row of rows.results) {
+      const verdict = json<{ label: unknown }>(row.action_verdict_json);
+      const option = procurementChainOptionSchema.parse({
+        chainId: row.canonical_chain_id,
+        title: json(row.title_json),
+        action: { label: verdict.label },
+      });
+      byId.set(option.chainId, option);
+    }
+  }
+  return uniqueIds
+    .map(chainId => byId.get(chainId))
+    .filter((option): option is ProcurementChainOption => option !== undefined);
+}
+
 /**
  * Resolve a solicitation number to its canonical chain id. The chain id is
  * built from the normalised solicitation (chain.ts chainIdFor), so the same
@@ -1017,7 +1087,8 @@ export async function findChainIdBySolicitation(db: ProcurementDatabase, value: 
   if (activeMatches.length > 1) {
     throw new ProcurementChainIdentityCollisionError(solicitation, activeMatches.map(row => row.canonical_chain_id));
   }
-  if (solicitationRows.length === 1) return solicitationRows[0]!.canonical_chain_id;
+  const [singleMatch] = solicitationRows;
+  if (solicitationRows.length === 1 && singleMatch) return singleMatch.canonical_chain_id;
   return activeMatches[0]?.canonical_chain_id ?? null;
 }
 

@@ -53,6 +53,7 @@ const mappings: ReadonlyArray<readonly [file: string, selector: string, size: 12
   ['parlvu.css', '.parlvu-follow-state', 12],
   ['parlvu.css', '.parlvu-follow-button', 13],
   ['parlvu.css', '.parlvu-coverage', 13],
+  ['policy-setup.css', '.policy-setup-autosave-note', 13],
   ['policy-setup.css', '.policy-setup-field p', 13],
   ['policy-setup.css', '.policy-setup-summary dt', 12],
   ['workspace-calendar.css', '.workspace-calendar-range', 12],

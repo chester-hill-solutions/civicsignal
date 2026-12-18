@@ -7,9 +7,9 @@ import {
   type OrganizationResolver, type ProcurementChain, type ProcurementStage,
 } from '../src/procurement/chain';
 import {
-  listChains, migrateProcurementStore, preserveProcurementChainIds, readChain, readChainPage,
+  listChainOptionsByIds, listChains, migrateProcurementStore, preserveProcurementChainIds, readChain, readChainPage,
   findChainIdBySolicitation, readChainsByIds, readProcurementChainIdentities, readProcurementMaterialization,
-  writeChain, writeProcurementMaterialization,
+  writeChain, writeProcurementMaterialization, PROCUREMENT_CHAIN_QUERY_MAX_LENGTH,
   type ProcurementDatabase, type ProcurementMaterializationPointer, type ProcurementSqlValue, type ProcurementStatement,
 } from '../src/procurement/store';
 import { normalizeForSearch } from '../src/text';
@@ -68,6 +68,33 @@ async function publishTestPointer(db: ProcurementDatabase, generationId: string,
 async function publishTestChains(db: ProcurementDatabase, chainsToWrite: readonly ProcurementChain[]) {
   for (const chain of chainsToWrite) await writeChain(db, chain, TEST_GENERATION);
   return publishTestPointer(db, TEST_GENERATION, 1, chainsToWrite, null);
+}
+
+function cloneChainRows(
+  sqlite: SqliteDatabase,
+  generationId: string,
+  count: number,
+  mutate?: (index: number, row: Record<string, unknown>) => Record<string, unknown>,
+) {
+  const columns = sqlite.prepare('PRAGMA table_info(procurement_chains)').all()
+    .map(row => String((row as { name: string }).name));
+  const source = sqlite.prepare('SELECT * FROM procurement_chains WHERE generation_id=? LIMIT 1').get(generationId) as
+    Record<string, unknown> | undefined;
+  if (!source) throw new Error('Missing source row for bulk chains');
+  const insert = sqlite.prepare(`INSERT INTO procurement_chains (${columns.join(',')})
+    VALUES (${columns.map(() => '?').join(',')})`);
+  for (let index = 0; index < count; index += 1) {
+    const id = 'pchain:bulk-' + String(index).padStart(3, '0');
+    const base: Record<string, unknown> = {
+      ...source,
+      chain_id: id,
+      canonical_chain_id: id,
+      title_json: JSON.stringify({ en: 'Bulk chain ' + index, fr: 'Chaîne en vrac ' + index }),
+      solicitation_number: 'BULK-' + index,
+    };
+    const row = mutate ? mutate(index, base) : base;
+    insert.run(...columns.map(column => row[column] as string | number | null));
+  }
 }
 
 describe('procurement read-model store', () => {
@@ -425,5 +452,118 @@ describe('procurement read-model store', () => {
     const listed = await listChains(limited, { limit: 100 });
     expect(listed.items).toHaveLength(100);
     expect(listed.items.every(item => item.chainId.startsWith('pchain:'))).toBe(true);
+  });
+
+  it('searches and paginates all published chains beyond the first 100 with bounded query input', async () => {
+    await publishTestChains(db, chains);
+    cloneChainRows(sqlite, TEST_GENERATION, 130, (index, row) => {
+      if (index !== 120) return row;
+      const verdict = JSON.parse(String(row.action_verdict_json)) as { label: { en: string; fr: string } };
+      verdict.label = { en: 'ZebraAction bid', fr: 'Action zébra' };
+      return {
+        ...row,
+        title_json: JSON.stringify({ en: 'Zebra Target Procurement', fr: 'Cible zébra' }),
+        solicitation_number: 'ZZ-120',
+        action_verdict_json: JSON.stringify(verdict),
+      };
+    });
+    const firstPage = await listChains(db, { query: 'bulk', limit: 100, offset: 0 });
+    expect(firstPage.total).toBe(130);
+    expect(firstPage.items).toHaveLength(100);
+    expect(firstPage.items.some(item => item.chainId === 'pchain:bulk-120')).toBe(false);
+    expect(firstPage.nextOffset).toBe(100);
+    const laterPage = await listChains(db, { query: 'bulk', limit: 20, offset: 120 });
+    expect(laterPage.items.map(item => item.chainId)).toContain('pchain:bulk-120');
+    expect(laterPage.nextOffset).toBeNull();
+
+    const byTitle = await listChains(db, { query: 'zebra target', limit: 20 });
+    expect(byTitle.total).toBe(1);
+    expect(byTitle.items[0]?.chainId).toBe('pchain:bulk-120');
+    expect((await listChains(db, { query: 'cible zébra', limit: 20 })).items.map(item => item.chainId))
+      .toEqual(['pchain:bulk-120']);
+    expect((await listChains(db, { query: 'ZEBRAACTION', limit: 20 })).items.map(item => item.chainId))
+      .toEqual(['pchain:bulk-120']);
+    expect((await listChains(db, { query: 'zz-120', limit: 20 })).items.map(item => item.chainId))
+      .toEqual(['pchain:bulk-120']);
+    expect((await listChains(db, { query: 'pchain:bulk-120', limit: 20 })).items.map(item => item.chainId))
+      .toEqual(['pchain:bulk-120']);
+
+    for (const wildcard of ['_', '%', 'bulk_', 'bulk%', '\\']) {
+      expect((await listChains(db, { query: wildcard, limit: 20 })).total, wildcard).toBe(0);
+    }
+    const oversize = await listChains(db, {
+      query: 'x'.repeat(PROCUREMENT_CHAIN_QUERY_MAX_LENGTH + 50), limit: 999, offset: -10,
+    });
+    expect(oversize.items.length).toBeLessThanOrEqual(100);
+    expect(oversize.total).toBe(0);
+    expect((await listChains(db, { limit: 0 })).items).toHaveLength(1);
+    const negativeOffset = await listChains(db, { limit: 5, offset: -100 });
+    const zeroOffset = await listChains(db, { limit: 5 });
+    expect(negativeOffset.items.map(item => item.chainId)).toEqual(zeroOffset.items.map(item => item.chainId));
+    expect((await listChains(db, { limit: 5, offset: Number.MAX_SAFE_INTEGER })).items).toEqual([]);
+    expect((await listChains(db, { limit: Number.NaN, offset: Number.NaN })).items).toHaveLength(25);
+  });
+
+  it('searches and resolves brief options only from the currently published generation', async () => {
+    const original = chains.find(chain => chain.chainId === 'pchain:w0107-275641');
+    const replacement = chains.find(chain => chain.chainId === 'pchain:w6570-25007');
+    if (!original || !replacement) throw new Error('Missing fixture chains');
+    const oldChain = { ...original, title: { en: 'Legacy Zebra Old', fr: 'Ancienne zébra' } };
+    await writeChain(db, oldChain, 'search-old');
+    const oldPointer = await publishTestPointer(db, 'search-old', 1, [oldChain], null);
+    const newChain = { ...replacement, title: { en: 'Current Zebra New', fr: 'Nouvelle zébra' } };
+    await writeChain(db, newChain, 'search-new');
+    const stagedChain = {
+      ...replacement, chainId: 'pchain:staged-secret',
+      title: { en: 'Staged Secret Zebra', fr: null },
+    };
+    await writeChain(db, stagedChain, 'search-staged');
+    await publishTestPointer(db, 'search-new', 2, [newChain], oldPointer.generationId);
+
+    expect((await listChains(db, { query: 'legacy zebra', limit: 20 })).total).toBe(0);
+    expect((await listChains(db, { query: 'staged secret', limit: 20 })).total).toBe(0);
+    expect((await listChains(db, { query: 'current zebra', limit: 20 })).items.map(item => item.chainId))
+      .toEqual([replacement.chainId]);
+    const options = await listChainOptionsByIds(db, [
+      original.chainId, replacement.chainId, replacement.chainId, 'pchain:missing', 'x'.repeat(500),
+    ]);
+    expect(options).toEqual([{
+      chainId: replacement.chainId,
+      title: { en: 'Current Zebra New', fr: 'Nouvelle zébra' },
+      action: { label: replacement.actionVerdict.label },
+    }]);
+  });
+
+  it('keeps brief option lookups and filtered pages within D1 bind limits for many chains and organizations', async () => {
+    await publishTestChains(db, chains);
+    cloneChainRows(sqlite, TEST_GENERATION, 130);
+    const limited: ProcurementDatabase = {
+      prepare(sql) {
+        const statement = db.prepare(sql);
+        const wrap = (current: ProcurementStatement): ProcurementStatement => ({
+          bind(...values) {
+            if (values.length > 100) throw new Error('D1 max bound parameters exceeded');
+            return wrap(current.bind(...values));
+          },
+          first: <T>() => current.first<T>(),
+          all: <T>() => current.all<T>(),
+          run: () => current.run(),
+        });
+        return wrap(statement);
+      },
+    };
+    const filtered = await listChains(limited, { query: 'bulk', organizationId: 'org:dnd', limit: 100 });
+    expect(filtered.total).toBe(0);
+    const bulk = await listChains(limited, { query: 'bulk', limit: 100 });
+    expect(bulk.items).toHaveLength(100);
+    const ids = [
+      ...Array.from({ length: 130 }, (_, index) => 'pchain:bulk-' + String(index).padStart(3, '0')),
+      'pchain:bulk-000', 'pchain:not-there', 'x'.repeat(200),
+    ];
+    const options = await listChainOptionsByIds(limited, ids);
+    expect(options).toHaveLength(130);
+    expect(options[0]?.chainId).toBe('pchain:bulk-000');
+    expect(options[129]?.chainId).toBe('pchain:bulk-129');
+    expect(new Set(options.map(option => option.chainId)).size).toBe(130);
   });
 });

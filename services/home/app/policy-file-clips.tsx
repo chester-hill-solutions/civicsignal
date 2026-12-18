@@ -22,17 +22,22 @@ export type ClipCiteResponse = {
 export const clipCiteCopy = {
   en: {
     cite: 'Cite this clip', citing: 'Citing…',
+    citeToBrief: 'Cite and add to brief', citingToBrief: 'Citing and opening brief…',
     saved: 'Added to saved sources.', alreadySaved: 'Already in saved sources.',
     saveInvalid: 'Couldn’t cite this clip. Try again.',
     saveForbidden: 'Your role can’t add sources to this file.',
     saveUnavailable: 'Couldn’t cite this clip right now. Try again.',
+    briefUnavailable: 'Couldn’t add this clip to a brief right now.',
   },
   fr: {
     cite: 'Citer cet extrait', citing: 'Citation…',
+    citeToBrief: 'Citer et ajouter à la note de breffage',
+    citingToBrief: 'Citation et ouverture de la note de breffage…',
     saved: 'Ajouté aux sources enregistrées.', alreadySaved: 'Déjà dans les sources enregistrées.',
     saveInvalid: 'Impossible de citer cet extrait. Réessayez.',
     saveForbidden: 'Votre rôle ne permet pas d’ajouter des sources à ce dossier.',
     saveUnavailable: 'Impossible de citer cet extrait pour le moment. Réessayez.',
+    briefUnavailable: 'Impossible d’ajouter cet extrait à une note de breffage pour le moment.',
   },
 } as const;
 
@@ -90,7 +95,7 @@ function CiteClip({ clip, language, destination }: {
     : state === 'saveInvalid' ? t.saveInvalid : state === 'saveForbidden' ? t.saveForbidden
       : state === 'saveUnavailable' ? t.saveUnavailable : '';
   const failed = state === 'saveInvalid' || state === 'saveForbidden' || state === 'saveUnavailable';
-  return <fetcher.Form method="post" action={destination}
+  return <fetcher.Form method="post" action={destination} className="policy-clip-copy"
     onSubmit={event => { if (done || busy) event.preventDefault(); }}>
     <input type="hidden" name="intent" value="cite-clip" />
     <input type="hidden" name="clipId" value={clip.id} />
@@ -102,8 +107,33 @@ function CiteClip({ clip, language, destination }: {
   </fetcher.Form>;
 }
 
-function ClipItem({ clip, language, highlighted, canWrite, destination }: {
-  clip: ClipRecord; language: Language; highlighted: boolean; canWrite: boolean; destination: string;
+/** One action from a saved clip: cite it into saved sources and open the brief with it selected. */
+function CiteClipToBrief({ clip, language, destination }: {
+  clip: ClipRecord; language: Language; destination: string;
+}) {
+  const t = clipCiteCopy[language];
+  const fetcher = useFetcher<ClipCiteResponse>();
+  const busy = fetcher.state !== 'idle';
+  const state = busy ? undefined : fetcher.data?.state;
+  const message = state === 'saveInvalid' ? t.saveInvalid
+    : state === 'saveForbidden' ? t.saveForbidden
+      : state === 'saveUnavailable' ? t.briefUnavailable : '';
+  const failed = state === 'saveInvalid' || state === 'saveForbidden' || state === 'saveUnavailable';
+  return <fetcher.Form method="post" action={destination} className="policy-clip-copy"
+    onSubmit={event => { if (busy) event.preventDefault(); }}>
+    <input type="hidden" name="intent" value="cite-clip-to-brief" />
+    <input type="hidden" name="clipId" value={clip.id} />
+    <input type="hidden" name="language" value={citationLanguage(clip, language)} />
+    <Button type="submit" variant="outline" size="touch" aria-disabled={busy || undefined}>
+      {busy ? t.citingToBrief : t.citeToBrief}
+    </Button>
+    {message && <p className="policy-clip-copy-status" role={failed ? 'alert' : 'status'}>{message}</p>}
+  </fetcher.Form>;
+}
+
+function ClipItem({ clip, language, highlighted, canWrite, canCiteToBrief, destination }: {
+  clip: ClipRecord; language: Language; highlighted: boolean; canWrite: boolean;
+  canCiteToBrief: boolean; destination: string;
 }) {
   const t = clipListCopy[language];
   const itemRef = useRef<HTMLLIElement>(null);
@@ -149,6 +179,7 @@ function ClipItem({ clip, language, highlighted, canWrite, destination }: {
       </a>}
       <CopyCitation clip={clip} language={language} />
       {canWrite && <CiteClip clip={clip} language={language} destination={destination} />}
+      {canWrite && canCiteToBrief && <CiteClipToBrief clip={clip} language={language} destination={destination} />}
     </div>
   </li>;
 }
@@ -158,8 +189,9 @@ function ClipItem({ clip, language, highlighted, canWrite, destination }: {
  * so this section never blocks the file itself; a rejected read renders the
  * honest unavailable state through the Await error element as well.
  */
-export function PolicyFileClips({ language, clips, canWrite, destination }: {
-  language: Language; clips: Promise<ClipListState>; canWrite: boolean; destination: string;
+export function PolicyFileClips({ language, clips, canWrite, canCiteToBrief = true, destination }: {
+  language: Language; clips: Promise<ClipListState>; canWrite: boolean;
+  canCiteToBrief?: boolean; destination: string;
 }) {
   const t = clipListCopy[language];
   const { hash } = useLocation();
@@ -174,7 +206,8 @@ export function PolicyFileClips({ language, clips, canWrite, destination }: {
             ? <p className="muted">{t.empty}</p>
             : <ul className="workspace-list policy-clips">
               {read.clips.map(clip => <ClipItem key={clip.id} clip={clip} language={language}
-                highlighted={hash === `#clip-${clip.id}`} canWrite={canWrite} destination={destination} />)}
+                highlighted={hash === `#clip-${clip.id}`} canWrite={canWrite}
+                canCiteToBrief={canCiteToBrief} destination={destination} />)}
             </ul>}
       </Await>
     </Suspense>

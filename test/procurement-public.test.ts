@@ -3,13 +3,14 @@ import { createRequire } from 'node:module';
 import type { DatabaseSync as SqliteDatabase, StatementSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  buildCitedBrief, buildProcurementChains,
+  buildCitedBrief, buildProcurementChains, toChainPage,
   type ChainInput, type CitedBrief, type OrganizationIdentity, type OrganizationResolver,
 } from '../src/procurement/chain';
 import {
   readProcurementMaterialization, writeChain, writeProcurementMaterialization,
   type ProcurementDatabase, type ProcurementMaterializationPointer, type ProcurementSqlValue, type ProcurementStatement,
 } from '../src/procurement/store';
+import { projectPublicChainPage } from '../src/procurement/public';
 import { loadProcurementBrief } from '../services/home/app/routes/procurement-brief-public.server';
 import { normalizeForSearch } from '../src/text';
 
@@ -154,5 +155,15 @@ describe('public procurement brief boundary', () => {
     await expect(call('brief-missing')).rejects.toMatchObject({ status: 404 });
     await expect(call('brief-public-1', 'de')).rejects.toMatchObject({ status: 404 });
     await expect(call('%E0%A4%A')).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('keeps the public chain projection free of per-user watch state', () => {
+    const chain = chains.find(item => item.chainId === 'pchain:s5463484');
+    if (!chain) throw new Error('Missing FIN-16 chain');
+    const projection = projectPublicChainPage(toChainPage(chain));
+    expect(projection).not.toHaveProperty('viewer');
+    expect(projection).not.toHaveProperty('privateCache');
+    expect(projection).not.toHaveProperty('watched');
+    expect(JSON.stringify(projection)).not.toContain('watched');
   });
 });

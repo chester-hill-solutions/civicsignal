@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type RefObject } from 'react';
 import { createSearchParams } from '@chester-hill-solutions/search-params';
-import { Form, Link, useLocation, useNavigation } from 'react-router';
+import { Form, Link, useFetcher, useLocation, useNavigation, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { FeatureDenied } from '../feature-denial';
@@ -11,7 +11,7 @@ import { PolicySetupEvidence } from '../policy-setup-evidence';
 import { PolicySetupSummary } from '../policy-setup-summary';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policySetupHref, workspaceFilesHref } from '../workspace-paths';
-import { loadPolicySetup, submitPolicySetup } from '../workspace-policy-setup.server';
+import { loadPolicySetup, submitPolicySetup, type PolicySetupAutosaveResponse } from '../workspace-policy-setup.server';
 import type { Route } from './+types/workspace-policy-setup';
 
 export const loader = loadPolicySetup;
@@ -22,6 +22,12 @@ export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
   return actionHeaders.has('Cache-Control') ? actionHeaders : loaderHeaders;
 }
 
+export function shouldRevalidate({ formData, currentUrl, nextUrl, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
+  // Autosave updates one draft in place; revalidating would remount the form and steal typing focus.
+  if (formData?.get('intent') === 'autosave' && currentUrl.href === nextUrl.href) return false;
+  return defaultShouldRevalidate;
+}
+
 export function meta({ location }: Route.MetaArgs) {
   const params = new URLSearchParams(location.search);
   const t = setupCopy[languageFromParams(params)];
@@ -29,9 +35,217 @@ export function meta({ location }: Route.MetaArgs) {
 }
 
 type SetupData = Extract<Route.ComponentProps['loaderData'], { denied: null }>;
-type SetupError = Route.ComponentProps['actionData'];
-type EditProps = { language: SetupLanguage; setup: SetupData; result: SetupError; destination: string; busy: boolean };
+type SetupActionData = Route.ComponentProps['actionData'];
+type SetupError = Exclude<NonNullable<SetupActionData>, PolicySetupAutosaveResponse>;
+type EditProps = { language: SetupLanguage; setup: SetupData; result: SetupError | undefined; destination: string; busy: boolean };
 const locales = ['en', 'fr'] as const;
+const AUTOSAVE_DELAY_MS = 800;
+
+type AutosaveFields = { title: string; question: string; termEn: string; termFr: string; exclusionsEn: string; exclusionsFr: string };
+type AutosaveErrorKind = 'conflict' | 'invalid' | 'unavailable';
+
+function fieldsFromForm(form: HTMLFormElement): AutosaveFields {
+  const read = (name: keyof AutosaveFields) => {
+    const field = form.elements.namedItem(name);
+    return field && 'value' in field && typeof field.value === 'string' ? field.value : '';
+  };
+  return { title: read('title'), question: read('question'), termEn: read('termEn'), termFr: read('termFr'),
+    exclusionsEn: read('exclusionsEn'), exclusionsFr: read('exclusionsFr') };
+}
+
+function autosaveFormData(fields: AutosaveFields, draftId: string, version: number | null) {
+  const data = new FormData();
+  data.set('intent', 'autosave');
+  data.set('draftId', draftId);
+  data.set('version', version === null ? '' : String(version));
+  for (const [name, value] of Object.entries(fields)) data.set(name, value);
+  return data;
+}
+
+function useSetupAutosave({ setup, destination, enabled, busy, blocked }: {
+  setup: SetupData; destination: string; enabled: boolean; busy: boolean; blocked: boolean;
+}) {
+  const fetcher = useFetcher<PolicySetupAutosaveResponse>();
+  const fetcherRef = useRef(fetcher);
+  fetcherRef.current = fetcher;
+  const formRef = useRef<HTMLFormElement>(null);
+  const versionInputRef = useRef<HTMLInputElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const versionRef = useRef<number | null>(setup.saved?.version ?? null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dirtyRef = useRef(false);
+  const inFlightRef = useRef(false);
+  const seenBusyRef = useRef(false);
+  const stoppedRef = useRef(false);
+  const processedRef = useRef<PolicySetupAutosaveResponse | null>(null);
+  const pendingSubmitRef = useRef<{ submitter: HTMLElement | null } | null>(null);
+  const latestFieldsRef = useRef<AutosaveFields | null>(null);
+  const sendRef = useRef<() => void>(() => {});
+  const keepaliveRef = useRef<() => void>(() => {});
+  const destinationRef = useRef(destination);
+  destinationRef.current = destination;
+  const draftIdRef = useRef(setup.draftId);
+  draftIdRef.current = setup.draftId;
+  const [status, setStatus] = useState<'saving' | 'saved' | null>(null);
+  const [error, setError] = useState<AutosaveErrorKind | null>(null);
+  const canAutosaveRef = useRef(false);
+  canAutosaveRef.current = enabled && !busy && !blocked && !stoppedRef.current;
+
+  function clearTimer() {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }
+
+  function send() {
+    clearTimer();
+    if (!canAutosaveRef.current || stoppedRef.current || inFlightRef.current || !dirtyRef.current) return;
+    const fields = formRef.current ? fieldsFromForm(formRef.current) : latestFieldsRef.current;
+    if (!fields) return;
+    latestFieldsRef.current = fields;
+    dirtyRef.current = false;
+    inFlightRef.current = true;
+    seenBusyRef.current = false;
+    setStatus('saving');
+    setError(current => current === 'conflict' ? current : null);
+    fetcherRef.current.submit(autosaveFormData(fields, draftIdRef.current, versionRef.current),
+      { method: 'POST', action: destinationRef.current });
+  }
+
+  function keepaliveSave() {
+    clearTimer();
+    if (!canAutosaveRef.current || stoppedRef.current || inFlightRef.current || !dirtyRef.current) return;
+    const fields = latestFieldsRef.current ?? (formRef.current ? fieldsFromForm(formRef.current) : null);
+    if (!fields) return;
+    dirtyRef.current = false;
+    void fetch(destinationRef.current, { method: 'POST',
+      body: autosaveFormData(fields, draftIdRef.current, versionRef.current),
+      keepalive: true, credentials: 'same-origin' }).catch(() => {});
+  }
+
+  function schedule() {
+    clearTimer();
+    if (!canAutosaveRef.current || stoppedRef.current) return;
+    timerRef.current = setTimeout(() => { timerRef.current = null; sendRef.current(); }, AUTOSAVE_DELAY_MS);
+  }
+
+  sendRef.current = send;
+  keepaliveRef.current = keepaliveSave;
+
+  function handleInput(event: FormEvent<HTMLFormElement>) {
+    latestFieldsRef.current = fieldsFromForm(event.currentTarget);
+    if (!enabled || stoppedRef.current || !canAutosaveRef.current) return;
+    dirtyRef.current = true;
+    setStatus(null);
+    setError(current => current === 'conflict' ? current : null);
+    schedule();
+  }
+
+  function handleBlur(event: FocusEvent<HTMLFormElement>) {
+    if (!dirtyRef.current || !canAutosaveRef.current || stoppedRef.current) return;
+    const next = event.relatedTarget;
+    if (next instanceof Element && event.currentTarget.contains(next) && next.closest('button')) return;
+    sendRef.current();
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    if (busy || blocked || stoppedRef.current) { event.preventDefault(); return; }
+    clearTimer();
+    setError(null);
+    if (inFlightRef.current) {
+      event.preventDefault();
+      const native = event.nativeEvent as SubmitEvent;
+      const submitter = native.submitter;
+      const fallback = event.currentTarget.querySelector<HTMLElement>('button[type="submit"][name="intent"]');
+      pendingSubmitRef.current = { submitter: submitter instanceof HTMLElement ? submitter : fallback };
+      return;
+    }
+    dirtyRef.current = false;
+    setStatus(null);
+  }
+
+  useEffect(() => {
+    if (!inFlightRef.current) return;
+    if (fetcher.state !== 'idle') { seenBusyRef.current = true; return; }
+    if (!seenBusyRef.current) return;
+    seenBusyRef.current = false;
+    inFlightRef.current = false;
+    const response = fetcher.data;
+    let outcome: AutosaveErrorKind | null = null;
+    if (response && response !== processedRef.current) {
+      processedRef.current = response;
+      if (response.ok) {
+        versionRef.current = response.version;
+        if (versionInputRef.current) versionInputRef.current.value = String(response.version);
+        setStatus(dirtyRef.current ? null : 'saved');
+      } else {
+        outcome = response.error;
+      }
+    } else {
+      outcome = 'unavailable';
+    }
+    if (outcome === 'conflict') {
+      stoppedRef.current = true;
+      pendingSubmitRef.current = null;
+      clearTimer();
+      setStatus(null);
+      setError('conflict');
+      return;
+    }
+    if (outcome) {
+      setStatus(null);
+      setError(outcome);
+    }
+    const pending = pendingSubmitRef.current;
+    if (pending) {
+      pendingSubmitRef.current = null;
+      dirtyRef.current = false;
+      clearTimer();
+      setStatus(null);
+      const form = formRef.current;
+      if (form) {
+        if (pending.submitter) form.requestSubmit(pending.submitter);
+        else form.requestSubmit();
+      }
+      return;
+    }
+    if (!outcome && dirtyRef.current && canAutosaveRef.current && !stoppedRef.current) {
+      clearTimer();
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') sendRef.current();
+      else timerRef.current = setTimeout(() => { timerRef.current = null; sendRef.current(); }, AUTOSAVE_DELAY_MS);
+    }
+  }, [fetcher.state, fetcher.data]);
+
+  useEffect(() => {
+    if (busy || blocked || error === 'conflict') clearTimer();
+  }, [busy, blocked, error]);
+
+  useEffect(() => {
+    if (error === 'conflict') alertRef.current?.focus();
+  }, [error]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden' && dirtyRef.current && !inFlightRef.current) sendRef.current();
+    };
+    const onPageHide = () => keepaliveRef.current();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+    };
+  }, [enabled]);
+
+  useEffect(() => () => {
+    clearTimer();
+    keepaliveRef.current();
+  }, []);
+
+  return { formRef, versionInputRef, alertRef, status, error, handleInput, handleBlur, handleSubmit };
+}
 
 function SetupProgress({ language, stage }: { language: SetupLanguage; stage: SetupData['stage'] }) {
   const t = setupCopy[language];
@@ -49,15 +263,52 @@ function IdentityFields({ setup: { draftId, saved } }: { setup: SetupData }) {
   </>;
 }
 
-function EditSetup({ language, setup, result, destination, busy }: EditProps) {
+function AutosaveFeedback({ language, result, status, error, available, resumeHref, alertRef }: {
+  language: SetupLanguage; result: SetupError | undefined; status: 'saving' | 'saved' | null;
+  error: AutosaveErrorKind | null; available: boolean; resumeHref: string; alertRef: RefObject<HTMLDivElement | null>;
+}) {
+  const t = setupCopy[language];
+  const statusText = result ? null : status === 'saving' ? t.autosaveSaving : status === 'saved' ? t.autosaved : null;
+  const errorText = error === 'conflict' ? t.conflict : error === 'invalid' ? t.autosaveInvalid
+    : error === 'unavailable' ? t.unavailable : null;
+  return <>
+    {errorText && <div className="policy-setup-status" role="alert" tabIndex={-1} ref={alertRef}>
+      <p>{errorText}</p>
+      {error === 'conflict' && <Link to={resumeHref}>{t.openCurrent}</Link>}
+    </div>}
+    {statusText && <p className="policy-setup-status" role="status">{statusText}</p>}
+    {!available && <p className="policy-setup-autosave-note">{t.autosaveOff}</p>}
+  </>;
+}
+
+function explicitActionData(actionData: SetupActionData): SetupError | undefined {
+  if (!actionData || 'ok' in actionData) return undefined;
+  return actionData as SetupError;
+}
+
+function setupActionConflict(result: SetupError | undefined) {
+  return result?.error === 'conflict';
+}
+
+function setupBlocked(result: SetupError | undefined, error: AutosaveErrorKind | null) {
+  return setupActionConflict(result) || error === 'conflict';
+}
+
+function EditSetup({ language, setup, result, destination, busy, resumeHref }: EditProps & { resumeHref: string }) {
   const t = setupCopy[language];
   const draft = setup.saved?.draft;
   const fields = result?.fields;
   const invalid = (name: NonNullable<NonNullable<SetupError>['issues']>[number]) => result?.issues?.includes(name) || undefined;
-  const blocked = result?.error === 'conflict';
-  return <Form method="post" action={destination} className="policy-setup-form" aria-busy={busy || undefined}
-    onSubmit={event => { if (busy || blocked) event.preventDefault(); }}>
-    <IdentityFields setup={setup} />
+  const actionBlocked = setupActionConflict(result);
+  const autosave = useSetupAutosave({ setup, destination, enabled: setup.autosaveAvailable, busy, blocked: actionBlocked });
+  const blocked = setupBlocked(result, autosave.error);
+  return <Form ref={autosave.formRef} method="post" action={destination} className="policy-setup-form" aria-busy={busy || undefined}
+    onInput={autosave.handleInput} onBlur={autosave.handleBlur}
+    onSubmit={event => { autosave.handleSubmit(event); if (busy || blocked) event.preventDefault(); }}>
+    <input type="hidden" name="draftId" value={setup.draftId} />
+    <input type="hidden" name="version" ref={autosave.versionInputRef} defaultValue={setup.saved?.version ?? ''} />
+    <AutosaveFeedback language={language} result={result} status={autosave.status} error={autosave.error}
+      available={setup.autosaveAvailable} resumeHref={resumeHref} alertRef={autosave.alertRef} />
     <div className="policy-setup-fields">
       <div className="policy-setup-field">
         <label htmlFor="setup-title">{t.titleRequired}</label>
@@ -125,13 +376,14 @@ function ReviewSetup({ language, setup, result, destination, draftHref, busy }: 
   </div>;
 }
 
-export default function WorkspacePolicySetup({ loaderData, actionData: result }: Route.ComponentProps) {
+export default function WorkspacePolicySetup({ loaderData, actionData }: Route.ComponentProps) {
   const language = useAppLanguage();
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={setupCopy[language].editTitle} language={language} />;
   const setup = loaderData;
   const t = setupCopy[language];
   const { pathname, search } = useLocation();
   const busy = useNavigation().formData?.has('intent') ?? false;
+  const result = explicitActionData(actionData);
   const heading = useRef<HTMLHeadingElement>(null);
   const alert = useRef<HTMLDivElement>(null);
   const lastStage = useRef(setup.stage);
@@ -167,6 +419,6 @@ export default function WorkspacePolicySetup({ loaderData, actionData: result }:
     {!reviewing && setup.saved && <p className="policy-setup-status"><Link to={newHref}>{t.startNew}</Link></p>}
     {reviewing
       ? <ReviewSetup {...{ language, setup, result, draftHref, busy }} destination={pathname + search} />
-      : <EditSetup key={`${setup.draftId}:${setup.saved?.version}`} {...{ language, setup, result, busy }} destination={pathname + search} />}
+      : <EditSetup key={`${setup.draftId}:${setup.saved?.version}`} {...{ language, setup, result, busy, resumeHref }} destination={pathname + search} />}
   </section>;
 }

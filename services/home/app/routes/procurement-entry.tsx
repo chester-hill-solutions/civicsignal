@@ -11,7 +11,9 @@ import { recordCopy } from '../../../../src/procurement/record-view';
 import type { ChainListItem } from '../../../../src/procurement/chain';
 import type { ProcurementChainSort } from '../../../../src/procurement/store';
 import type { ProcurementOrganizationChoice } from '../../../../src/procurement/workspace';
+import { procurementLangHref } from '../../../../src/procurement/gate';
 import { loadProcurementEntry } from './procurement-entry.server';
+import '../procurement.css';
 import type { Route } from './+types/procurement-entry';
 
 const copy = {
@@ -37,6 +39,7 @@ const copy = {
     notFound: (query: string) => 'No notice matches solicitation number “' + query + '”.',
     closing: 'Closing', changed: 'Changed',
     editions: 'editions', changes: 'changes',
+    backToWatch: 'Back to workspace procurement watch',
   },
   fr: {
     title: 'Approvisionnement',
@@ -60,6 +63,7 @@ const copy = {
     notFound: (query: string) => 'Aucun avis ne correspond au numéro de sollicitation « ' + query + ' ».',
     closing: 'Clôture', changed: 'Modifié',
     editions: 'éditions', changes: 'changements',
+    backToWatch: 'Retour à la veille des approvisionnements de l’espace',
   },
 } as const;
 
@@ -69,6 +73,7 @@ type FrontDoorState = {
   organization: string | null;
   sort: ProcurementChainSort;
   page: number;
+  from: string | null;
 };
 
 /** One URL for every front-door state; the default sort and page 1 stay out of it. */
@@ -80,12 +85,14 @@ function frontDoorHref(state: FrontDoorState, patch: Partial<FrontDoorState> = {
   if (next.organization) params.set('organization', next.organization);
   if (next.sort !== 'active') params.set('sort', next.sort);
   if (next.page > 1) params.set('page', String(next.page));
+  if (next.from) params.set('from', next.from);
   const search = params.toString();
   return '/procurement' + (search ? '?' + search : '');
 }
 
-function recordHref(lang: 'en' | 'fr', chainId: string): string {
-  return '/' + lang + '/record/' + encodeURIComponent(chainId);
+function recordHref(lang: 'en' | 'fr', chainId: string, from: string | null = null): string {
+  const base = '/' + lang + '/record/' + encodeURIComponent(chainId);
+  return from ? base + '?from=' + encodeURIComponent(from) : base;
 }
 
 function organizationNames(item: ChainListItem, lang: 'en' | 'fr'): string[] {
@@ -152,11 +159,11 @@ export function meta({ location }: Route.MetaArgs) {
 }
 
 export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
-  const { lang, lookup, query, organization, sort, page, limit, total, nextOffset, items, deferred } = loaderData;
+  const { lang, lookup, query, organization, sort, page, from, limit, total, nextOffset, items, deferred } = loaderData;
   const t = copy[lang];
   const labels = procurementLabels[lang];
   const stages = recordCopy[lang].stages;
-  const state: FrontDoorState = { lang, query, organization, sort, page };
+  const state: FrontDoorState = { lang, query, organization, sort, page, from };
   const pageCount = Math.max(1, Math.ceil(total / limit));
   return <CivicSignalShell>
     <div className="workspace-surface">
@@ -164,6 +171,9 @@ export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
         <div>
           <h1>{t.title}</h1>
           <p className="workspace-surface-description">{t.description}</p>
+          {from && <p className="workspace-editorial-meta">
+            <a className="inline-flex min-h-11 items-center underline underline-offset-4" href={procurementLangHref(from, lang)}>← {t.backToWatch}</a>
+          </p>}
         </div>
       </header>
 
@@ -172,6 +182,7 @@ export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
         <p className="workspace-surface-description">{t.lookupDescription}</p>
         <form method="get" className="flex flex-wrap items-end gap-3">
           {lang === 'fr' && <input type="hidden" name="lang" value="fr" />}
+          {from && <input type="hidden" name="from" value={from} />}
           <label className="grid gap-1 text-sm" htmlFor="solicitation">{t.lookupLabel}
             <Input id="solicitation" name="solicitation" defaultValue={lookup.query} placeholder={t.lookupPlaceholder} size="touch" />
           </label>
@@ -184,6 +195,7 @@ export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
         <h2 id="procurement-records-title">{t.records}</h2>
         <form method="get" role="search" className="grid gap-3">
           {lang === 'fr' && <input type="hidden" name="lang" value="fr" />}
+          {from && <input type="hidden" name="from" value={from} />}
           <div className="flex flex-wrap items-end gap-3">
             <label className="grid min-w-48 flex-1 gap-1 text-sm" htmlFor="q">{t.search}
               <Input id="q" name="q" type="search" defaultValue={query} placeholder={t.searchPlaceholder} size="touch" />
@@ -217,7 +229,7 @@ export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
               const organizations = organizationNames(item, lang);
               return <li className="workspace-editorial-row" key={item.chainId}>
                 <h3 className="workspace-editorial-title">
-                  <a href={recordHref(lang, item.chainId)}>{item.title[lang] ?? item.title.en}</a>
+                  <a href={recordHref(lang, item.chainId, from)}>{item.title[lang] ?? item.title.en}</a>
                 </h3>
                 <p className="workspace-editorial-meta">
                   {stages[item.stage]}

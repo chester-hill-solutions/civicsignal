@@ -108,13 +108,15 @@ function firstExcerptText(excerpts: readonly { text: string }[]): string | null 
   return text ? text.slice(0, 1800) : null;
 }
 
-/** The excerpt language for the requested language, else any usable excerpt language, else the requested one. */
+/**
+ * The first spoken excerpt language in excerpt order when it is known, else
+ * the requested (interface) language. This matches the clip list's citation
+ * language helper so both one-action paths resolve the same source key.
+ */
 function citationLanguage(excerpts: readonly { language: string | null }[], requested: 'en' | 'fr'): 'en' | 'fr' {
   const usable = (value: string | null | undefined): value is 'en' | 'fr' => value === 'en' || value === 'fr';
-  const preferred = excerpts.find(excerpt => excerpt.language === requested);
-  if (usable(preferred?.language)) return preferred.language;
-  const fallback = excerpts.find(excerpt => usable(excerpt.language));
-  return fallback && usable(fallback.language) ? fallback.language : requested;
+  const spoken = excerpts.find(excerpt => usable(excerpt.language));
+  return spoken && usable(spoken.language) ? spoken.language : requested;
 }
 
 export const createPolicyFileForm = z.object({ operationId: z.uuid(), title: z.string().trim().min(1).max(160) });
@@ -453,7 +455,12 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
 
   // A clip citation takes no browser proof: the clip already exists in this database, so the
   // insert selects it with the actor's workspace, file and write permission in one statement.
-  async function saveClipCitation(actor: FileActor, clipId: string, requested: unknown) {
+  /**
+   * Cite one clip and return the canonical brief source key for the row that
+   * was saved (or was already present). The key is resolved from typedEvidence
+   * so it matches the brief loader's identity byte for byte.
+   */
+  async function citeClipWithSourceKey(actor: FileActor, clipId: string, requested: unknown) {
     await requireLookupAccess(actor);
     const language = z.enum(['en', 'fr']).safeParse(requested);
     if (!language.success || typeof clipId !== 'string' || clipId.length < 1
@@ -467,7 +474,7 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
       .all<{ language: string | null; text: string }>();
     const chosen = citationLanguage(excerpts, language.data);
     const sourceId = clipSourceId(clip.id);
-    const state = await insertEvidence(database, actor, {
+    const inserted = await insertEvidence(database, actor, {
       corpusId: 'parlvu-hoc', sourceId, language: chosen, act: clip.channel.slice(0, 200),
       section: clipSection(clip.inMs, clip.outMs), attribution: clipAttribution(chosen),
       citation: clipCitation({ title: clip.channel, eventDate: clipEventDate(clip.createdAt),
@@ -478,11 +485,22 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
       join: 'JOIN policy_file_clip AS clip ON clip.workspace_id = file.workspace_id AND clip.file_id = file.id AND clip.id = ?14',
       binds: [clip.id],
     });
-    if (state) return state;
+    if (!inserted) {
+      await requireLookupAccess(actor);
+      if (!(await savedEvidence(database, actor, 'parlvu-hoc', sourceId, chosen))) {
+        throw new PolicyFileError('not-found');
+      }
+    }
+    const row = (await typedEvidence(actor)).find((item) => {
+      const evidence = item as PolicyFileEvidence;
+      return evidence.corpusId === 'parlvu-hoc' && evidence.sourceId === sourceId && evidence.language === chosen;
+    });
+    if (!row) throw new PolicyFileError('not-found');
+    return { state: inserted ?? 'already-saved' as const, sourceKey: policyBriefSourceKey(row) };
+  }
 
-    await requireLookupAccess(actor);
-    if (await savedEvidence(database, actor, 'parlvu-hoc', sourceId, chosen)) return 'already-saved' as const;
-    throw new PolicyFileError('not-found');
+  async function saveClipCitation(actor: FileActor, clipId: string, requested: unknown) {
+    return (await citeClipWithSourceKey(actor, clipId, requested)).state;
   }
 
   async function followEvidence(actor: FileActor & { sourceId: string; language: 'en' | 'fr' }) {
@@ -561,7 +579,7 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
 
   return { list, read, readFile, create, addNote, requireLookupAccess, issueEvidenceProof: proofs.issue, saveEvidence,
     issueSourceEvidenceProof, issueSavedEvidenceProof, selectEvidenceExcerpt, typedEvidence, saveSourceEvidence,
-    addEvidenceToBrief, saveClipCitation,
+    addEvidenceToBrief, saveClipCitation, citeClipWithSourceKey,
     followEvidence, unfollowEvidence, readWatches, readSelectedCheckResults, watchForCheck, recordWatchCheck };
 }
 

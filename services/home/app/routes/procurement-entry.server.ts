@@ -1,6 +1,9 @@
 import { redirect } from 'react-router';
 import { appEnv, type AppEnv } from '../env.server';
-import { procurementGateIntents, procurementWorkspaceHref, safeProcurementReturnTo, type ProcurementGateIntent } from '../../../../src/procurement/gate';
+import {
+  procurementGateIntents, procurementWorkspaceHref, safeProcurementCatalogueFrom, safeProcurementReturnTo,
+  type ProcurementGateIntent,
+} from '../../../../src/procurement/gate';
 import {
   findChainIdBySolicitation, listChains, procurementChainSorts,
   type ProcurementChainSort, type ProcurementDatabase,
@@ -33,6 +36,8 @@ export type ProcurementFrontDoorData = {
   organization: string | null;
   sort: ProcurementChainSort;
   page: number;
+  /** Safe workspace watch path to return to, carried under `from` (never the gate). */
+  from: string | null;
   limit: number;
   total: number;
   nextOffset: number | null;
@@ -98,7 +103,8 @@ export async function loadProcurementEntry(
   const lang = url.searchParams.get('lang') === 'fr' ? 'fr' as const : 'en' as const;
 
   // Anything carrying an intent or a return target still goes through the
-  // signed-in gate, so watch and brief links keep their action.
+  // signed-in gate, so watch and brief links keep their action. The catalogue's
+  // `from` context is deliberately not a gate parameter.
   if (url.searchParams.has('intent') || url.searchParams.has('returnTo')) {
     return redirectThroughProcurementGate(env, request, url, lang);
   }
@@ -138,7 +144,9 @@ export async function loadProcurementEntry(
   return {
     kind: 'list', lang,
     lookup: { query: solicitation, notFound: solicitation !== '' },
-    query, organization, sort, page, limit,
+    query, organization, sort, page,
+    from: safeProcurementCatalogueFrom(url.searchParams.get('from')),
+    limit,
     total: result.total, nextOffset: result.nextOffset, items: result.items,
     deferred: { organizations },
   };

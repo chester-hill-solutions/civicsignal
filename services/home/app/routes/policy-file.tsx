@@ -228,6 +228,10 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
     ]);
     const canBrief = featureState(context, 'workspace.brief').allowed;
     const briefReady = record.workspace.canWritePolicy && canBrief;
+    const canCiteToBrief = record.workspace.canWritePolicy && canBrief
+      && featureState(context, 'workspace.file_feed').allowed
+      && featureState(context, 'workspace.policy_files').allowed
+      && featureState(context, 'workspace.policy_view').allowed;
     const checksAvailable = Boolean(await workspaceGazetteRequest(env, gate));
     const feedEnabled = !criteriaEditMode && featureState(context, 'workspace.file_feed').allowed;
     const committeeRequest = feedEnabled
@@ -236,7 +240,7 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
     const feed = await readPolicyFileFeed(database, actor, { committeeRequest: committeeRequest ?? undefined,
       language: languageFromParams(url.searchParams), evidenceSecret: env.APP_AUTH_SECRET, criteria: feedCriteria ?? undefined, resolved });
     return data({ ...record, typedSources: [...typedEvidence, ...typedGazette], setup, lanes: gazette.watches,
-      lookupAvailable, briefReady, canBrief, checksAvailable, feed, clips,
+      lookupAvailable, briefReady, canBrief, canCiteToBrief, checksAvailable, feed, clips,
       fileCriteria, criteriaEditMode, criteriaOperationId: crypto.randomUUID(),
       historyPage: history.page, historyCursor: history.cursor, historyState: history.state,
       feedEnabled,
@@ -381,9 +385,16 @@ async function addSourceToBrief(context: Route.ActionArgs['context'], files: Ret
 
 type ClipCiteResult = { state: 'saved' | 'already-saved' | 'saveInvalid' | 'saveForbidden' | 'saveUnavailable' };
 
-async function citeClip({ context, env, files, actor, form, headers }: {
+/**
+ * Cite a clip into the file's saved sources. The plain `cite-clip` intent
+ * returns the outcome for the clip list; `cite-clip-to-brief` adds the same
+ * citation, resolves its canonical saved-source key and redirects to the brief
+ * with exactly that source selected. Both intents share the server citation,
+ * language choice and idempotent insert.
+ */
+async function citeClip({ context, env, files, actor, form, headers, database, url, toBrief }: {
   context: Route.ActionArgs['context']; env: AppEnv; files: ReturnType<typeof createPolicyFiles>;
-  actor: Actor; form: FormData; headers: Headers;
+  actor: Actor; form: FormData; headers: Headers; database: D1Database; url: URL; toBrief: boolean;
 }) {
   if (!(featureState(context, 'workspace.parlvu').allowed && env.PARLVU_PREVIEW === 'on')) {
     throw new Response(null, { status: 404, headers });
@@ -393,10 +404,26 @@ async function citeClip({ context, env, files, actor, form, headers }: {
   if (typeof clipId !== 'string' || !clipId || (language !== 'en' && language !== 'fr')) {
     return data<ClipCiteResult>({ state: 'saveInvalid' }, { status: 400, headers });
   }
+  if (toBrief) {
+    // Preserve the policy-file route gates and add the same brief requirements as add-source-to-brief.
+    requireFeature(context, 'workspace.policy_files');
+    requireFeature(context, 'workspace.policy_view');
+    requireFeature(context, 'workspace.file_feed');
+    requireFeature(context, 'workspace.brief');
+  }
   try {
+    if (toBrief) {
+      const { sourceKey } = await files.citeClipWithSourceKey(actor, clipId, language);
+      const canonical = await createSavedPolicyBriefs(database).resolveAddToBrief(actor, sourceKey);
+      const destination = new URL(localeHref(policyBriefHref(actor.workspaceId, actor.fileId),
+        languageFromParams(url.searchParams)), url);
+      destination.searchParams.set('add', canonical);
+      return redirect(`${destination.pathname}${destination.search}`, { status: 303, headers });
+    }
     const state = await files.saveClipCitation(actor, clipId, language);
     return data<ClipCiteResult>({ state }, { headers });
   } catch (error) {
+    if (error instanceof Response) throw error;
     if (error instanceof PolicyFileError) return data<ClipCiteResult>({ state: 'saveInvalid' }, { status: 400, headers });
     if (error instanceof WorkspaceAccessError) {
       return error.status === 403
@@ -617,10 +644,13 @@ async function submitFileIntent(options: {
   form: FormData;
   intent: string;
   headers: Headers;
+  database: D1Database;
+  url: URL;
 }) {
   if (options.intent === 'lookup') return runLookup(options.env, options.files, options.actor, options.form, options.headers);
   if (options.intent === 'save-evidence') return saveEvidence(options.context, options.files, options.actor, options.form, options.headers);
-  if (options.intent === 'cite-clip') return citeClip(options);
+  if (options.intent === 'cite-clip') return citeClip({ ...options, toBrief: false });
+  if (options.intent === 'cite-clip-to-brief') return citeClip({ ...options, toBrief: true });
   if (options.intent === 'follow' || options.intent === 'unfollow') {
     requireFeature(options.context, 'workspace.provision_watch');
     return changeFollow(options.files, options.actor, options.form, options.intent, options.headers);
@@ -652,7 +682,7 @@ export async function action({ context, request, url, params }: Route.ActionArgs
     if (feedIntent) return feedIntent;
   }
   if (typeof intent === 'string') {
-    const fileIntent = await submitFileIntent({ context, env, actor, files, form, intent, headers });
+    const fileIntent = await submitFileIntent({ context, env, actor, files, form, intent, headers, database, url });
     if (fileIntent) return fileIntent;
   }
   try {
@@ -756,7 +786,7 @@ function PolicyNotes({ language, notes, canWrite, open, onOpen, draft, bodyRef, 
 }
 
 function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCriteria, criteriaEditMode, criteriaOperationId,
-  lanes, lookupAvailable, briefReady, canBrief, checksAvailable,
+  lanes, lookupAvailable, briefReady, canBrief, canCiteToBrief, checksAvailable,
   feed, historyPage, historyCursor, historyState, feedEnabled, readerEnabled, flagsEnabled, operationId, clips }: PolicyFileData) {
   const language = useAppLanguage();
   const { pathname, search } = useLocation();
@@ -825,7 +855,8 @@ function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCr
           {fileCriteria || setup ? t.editWatchTerms : t.setWatchTerms}
         </Link>
       </section>}
-      {clips && <PolicyFileClips language={language} clips={clips} canWrite={workspace.canWritePolicy} destination={destination} />}
+      {clips && <PolicyFileClips language={language} clips={clips} canWrite={workspace.canWritePolicy}
+        canCiteToBrief={canCiteToBrief} destination={destination} />}
     </>}
   </>;
 }

@@ -120,6 +120,15 @@ describe('live route loader', () => {
     expect(payload(await live.loader(loaderArgs(provider, '?date=yesterday'))).answerDate).toBe('yesterday');
     expect(payload(await live.loader(loaderArgs(provider, '?date=2026-12-08'))).answerDate).toBe('2026-12-08');
   });
+
+  it('withholds the cite-to-brief action when the brief gate is dark', async () => {
+    const deniedBrief = { allowed: false as const, denial: 'plan_upgrade_required' as const, source: 'plan' as const };
+    const blocked = context({ PARLVU_PREVIEW: 'on' },
+      gate({ 'workspace.parlvu': allowedLive, 'workspace.brief': deniedBrief }));
+    expect(payload(await live.loader(loaderArgs(blocked))).canCiteToBrief).toBe(false);
+    const allowed = context({ PARLVU_PREVIEW: 'on' }, gate({ 'workspace.parlvu': allowedLive }));
+    expect(payload(await live.loader(loaderArgs(allowed))).canCiteToBrief).toBe(true);
+  });
 });
 
 describe('live route copy', () => {

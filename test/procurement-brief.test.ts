@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { briefChainCountMessage, briefChainCountState, filterBriefChains, seatLabel } from '../src/procurement/brief-form';
+import {
+  briefAddChainParam, briefBuilderHref, briefChainCountMessage, briefChainCountState, briefChainIdMaxLength,
+  briefChainIdValue, briefMaxPage, briefPageNumber, briefPageSize, briefSearchMaxLength, briefSearchQuery,
+  briefSelectionMax, briefSelectionParam, dedupeBriefChains, filterBriefChains, parseBriefChainIdList,
+  pinnedBriefChains, seatLabel, toggleBriefChainId,
+} from '../src/procurement/brief-form';
 import { briefCoverageView, citedBriefDataThrough, readableCitation, sourceReceiptName } from '../src/procurement/brief-view';
 import type { ChainCoverage, Citation } from '../src/procurement/chain';
 import { formatProcurementObserved } from '../src/procurement/format';
@@ -57,6 +62,91 @@ describe('cited brief form rules', () => {
     expect(seatLabel('capture', 'en')).toBe('Capture');
     expect(seatLabel('capture', 'fr')).toBe('Capture (soumission)');
     expect(seatLabel('bd-gr', 'fr')).toBe('BD / GR');
+  });
+
+  it('bounds and validates chain ids from URL params', () => {
+    expect(briefChainIdValue('  pchain:w0107-275641  ')).toBe('pchain:w0107-275641');
+    expect(briefChainIdValue('')).toBeNull();
+    expect(briefChainIdValue('pchain:a b')).toBeNull();
+    expect(briefChainIdValue('../pchain:a')).toBeNull();
+    expect(briefChainIdValue('pchain:a\nb')).toBeNull();
+    expect(briefChainIdValue('pchain:' + 'a'.repeat(briefChainIdMaxLength))).toBeNull();
+    expect(briefChainIdValue('a'.repeat(briefChainIdMaxLength))).not.toBeNull();
+    expect(parseBriefChainIdList(['pchain:a', 'pchain:a', 'bad id', 'pchain:b'])).toEqual(['pchain:a', 'pchain:b']);
+    expect(parseBriefChainIdList(['pchain:a', 'pchain:b', 'pchain:c'], 2)).toEqual(['pchain:a', 'pchain:b']);
+    const many = Array.from({ length: briefSelectionMax + 5 }, (_, index) => 'pchain:' + index);
+    expect(parseBriefChainIdList(many)).toHaveLength(briefSelectionMax);
+  });
+
+  it('parses search, page, add and selection params with bounds', () => {
+    const search = new URLSearchParams({ q: '  radar  ' });
+    expect(briefSearchQuery(search)).toBe('radar');
+    expect(briefSearchQuery(new URLSearchParams({ q: 'x'.repeat(briefSearchMaxLength + 20) }))).toHaveLength(briefSearchMaxLength);
+    expect(briefSearchQuery(new URLSearchParams())).toBe('');
+    expect(briefPageNumber(new URLSearchParams())).toBe(1);
+    expect(briefPageNumber(new URLSearchParams({ page: '3' }))).toBe(3);
+    expect(briefPageNumber(new URLSearchParams({ page: '0' }))).toBe(1);
+    expect(briefPageNumber(new URLSearchParams({ page: '-4' }))).toBe(1);
+    expect(briefPageNumber(new URLSearchParams({ page: 'nope' }))).toBe(1);
+    expect(briefPageNumber(new URLSearchParams({ page: '999999999999' }))).toBe(briefMaxPage);
+    expect(briefAddChainParam(new URLSearchParams({ add: 'pchain:w0107-275641' }))).toBe('pchain:w0107-275641');
+    expect(briefAddChainParam(new URLSearchParams({ add: 'bad id' }))).toBeNull();
+    expect(briefAddChainParam(new URLSearchParams({ add: '+' }))).toBeNull();
+    expect(briefAddChainParam(new URLSearchParams('add=pchain:a&add=pchain:b'))).toBe('pchain:a');
+    const selection = new URLSearchParams('selected=pchain:a&selected=pchain:a&selected=bad%20id&selected=pchain:b');
+    expect(briefSelectionParam(selection)).toEqual(['pchain:a', 'pchain:b']);
+  });
+
+  it('builds pagination/search hrefs that preserve language, returnTo, query and selection', () => {
+    const href = briefBuilderHref({
+      path: '/workspaces/ws-1/procurement/briefs/new', lang: 'fr', query: ' radar ',
+      page: 2, returnTo: '/fr/record/pchain%3Aw0107-275641',
+      selected: ['pchain:a', 'pchain:a', 'pchain:b', 'bad id'],
+    });
+    const url = new URL(href, 'https://civicsignal.invalid');
+    expect(url.pathname).toBe('/workspaces/ws-1/procurement/briefs/new');
+    expect(url.searchParams.get('lang')).toBe('fr');
+    expect(url.searchParams.get('q')).toBe('radar');
+    expect(url.searchParams.get('page')).toBe('2');
+    expect(url.searchParams.get('returnTo')).toBe('/fr/record/pchain%3Aw0107-275641');
+    expect(url.searchParams.getAll('selected')).toEqual(['pchain:a', 'pchain:b']);
+    expect(briefPageNumber(url.searchParams)).toBe(2);
+    expect(briefSearchQuery(url.searchParams)).toBe('radar');
+    expect(briefSelectionParam(url.searchParams)).toEqual(['pchain:a', 'pchain:b']);
+
+    const defaults = briefBuilderHref({ path: '/p', lang: 'en', page: 1, query: '', returnTo: '//evil', selected: [] });
+    expect(defaults).toBe('/p');
+    expect(briefBuilderHref({ path: '/p', lang: 'fr', page: 1, query: '\n' })).toBe('/p?lang=fr');
+    expect(briefBuilderHref({ path: '/p', lang: 'en', page: briefMaxPage + 10 }))
+      .toBe('/p?page=' + briefMaxPage);
+    expect(briefBuilderHref({ path: '/p', lang: 'en', query: 'q'.repeat(briefSearchMaxLength + 10) }))
+      .toContain('q=' + 'q'.repeat(briefSearchMaxLength));
+    expect(briefPageSize).toBeGreaterThan(0);
+  });
+
+  it('toggles, dedupes and pins chains without repeating a visible row', () => {
+    expect(toggleBriefChainId(['pchain:a'], 'pchain:b', true)).toEqual(['pchain:a', 'pchain:b']);
+    expect(toggleBriefChainId(['pchain:a', 'pchain:b'], 'pchain:a', true)).toEqual(['pchain:a', 'pchain:b']);
+    expect(toggleBriefChainId(['pchain:a', 'pchain:b'], 'pchain:a', false)).toEqual(['pchain:b']);
+    expect(toggleBriefChainId(['pchain:a'], 'bad id', true)).toEqual(['pchain:a']);
+    const option = (chainId: string) => ({
+      chainId, title: { en: chainId }, action: { label: { en: 'Act', fr: 'Agir' } },
+    });
+    const page = [option('pchain:page')];
+    const pinned = pinnedBriefChains({
+      watched: [option('pchain:watched'), option('pchain:watched'), option('pchain:page')],
+      added: option('pchain:watched'),
+      page,
+    });
+    expect(pinned.watched.map(chain => chain.chainId)).toEqual(['pchain:watched']);
+    expect(pinned.added).toBeNull();
+    const addedOnly = pinnedBriefChains({
+      watched: [], added: option('pchain:added'), page,
+    });
+    expect(addedOnly.added?.chainId).toBe('pchain:added');
+    expect(pinnedBriefChains({ watched: [], added: option('pchain:page'), page }).added).toBeNull();
+    expect(dedupeBriefChains([option('pchain:a'), option('pchain:a'), option('pchain:b')])
+      .map(chain => chain.chainId)).toEqual(['pchain:a', 'pchain:b']);
   });
 });
 

@@ -24,6 +24,7 @@ import {
   streamNowMs,
   toggleMark,
   writeMarkDraft,
+  type CiteClipBriefResponse,
   type ClockAnchor,
   type MarkCopy,
   type MarkDraft,
@@ -57,6 +58,8 @@ export interface ParlvuMarkPanelProps {
   playerUrl: string | null;
   /** The bounded policy-file list, streamed; null for viewers. */
   files: Promise<PolicyFileOptions> | null;
+  /** True when the policy-file and brief feature gates allow citing into a brief. */
+  canCiteToBrief?: boolean;
 }
 
 interface Nudge {
@@ -141,36 +144,69 @@ function SaveControls({ fetcher, fields, files, retry, t }: {
   </Suspense>;
 }
 
-function ClipSaveForm({ fetcher, fields, files, targetAvailable, save, workspaceId, t, statusRef, onSubmit }: {
+/** Post-save one-action path: cite this saved clip and open the brief with it selected. */
+function CiteClipToBriefAction({ clipId, fileId, uiLanguage, t }: {
+  clipId: string; fileId: string; uiLanguage: 'en' | 'fr'; t: MarkSaveCopy;
+}) {
+  const fetcher = useFetcher<CiteClipBriefResponse>();
+  const busy = fetcher.state !== 'idle';
+  const state = busy ? undefined : fetcher.data?.state;
+  const message = state === 'saveInvalid' ? t.citeInvalid
+    : state === 'saveForbidden' || state === 'permission' ? t.citeForbidden
+      : state === 'saveUnavailable' ? t.citeUnavailable : '';
+  const failed = state === 'saveInvalid' || state === 'saveForbidden'
+    || state === 'saveUnavailable' || state === 'permission';
+  return <fetcher.Form method="post" className="parlvu-mark-cite">
+    <input type="hidden" name="intent" value="cite-clip-to-brief" />
+    <input type="hidden" name="clipId" value={clipId} />
+    <input type="hidden" name="fileId" value={fileId} />
+    <input type="hidden" name="language" value={uiLanguage} />
+    <Button type="submit" variant="outline" size="touch" aria-disabled={busy || undefined}>
+      {busy ? t.citingAndBrief : t.citeAndBrief}
+    </Button>
+    {message && <p className="parlvu-mark-cite-status" role={failed ? 'alert' : 'status'}
+      data-failed={failed || undefined}>{message}</p>}
+  </fetcher.Form>;
+}
+
+function ClipSaveForm({ fetcher, fields, files, targetAvailable, save, workspaceId, uiLanguage, canCiteToBrief, t, statusRef, onSubmit }: {
   fetcher: FetcherWithComponents<SaveClipResponse>;
   fields: Record<string, string> | null;
   files: Promise<PolicyFileOptions> | null;
   targetAvailable: boolean;
   save: MarkSaveState;
   workspaceId: string;
+  uiLanguage: 'en' | 'fr';
+  canCiteToBrief: boolean;
   t: MarkSaveCopy;
   statusRef: RefObject<HTMLDivElement | null>;
   onSubmit: () => void;
 }) {
   const retry = save.status === 'failed' || save.status === 'uncertain';
   const pending = fetcher.state !== 'idle';
-  return <fetcher.Form method="post" className="parlvu-mark-save" onSubmit={onSubmit}>
-    <input type="hidden" name="intent" value="save-clip" />
-    {fields !== null && Object.entries(fields).map(([name, value]) =>
-      <input key={name} type="hidden" name={name} value={value} />)}
-    {!targetAvailable && <p className="parlvu-mark-save-unavailable">{t.unavailable}</p>}
-    {targetAvailable && files !== null
-      && <SaveControls fetcher={fetcher} fields={fields} files={files} retry={retry} t={t} />}
-    {targetAvailable && files === null && <Button type="submit" size="touch" isDisabled>
-      {retry ? t.retry : t.save}
-    </Button>}
-    {!targetAvailable && <Button type="submit" size="touch" isDisabled>{pending ? t.saving : t.save}</Button>}
-    <SaveStatus save={save} workspaceId={workspaceId} t={t} statusRef={statusRef} />
-  </fetcher.Form>;
+  return <>
+    <fetcher.Form method="post" className="parlvu-mark-save" onSubmit={onSubmit}>
+      <input type="hidden" name="intent" value="save-clip" />
+      {fields !== null && Object.entries(fields).map(([name, value]) =>
+        <input key={name} type="hidden" name={name} value={value} />)}
+      {!targetAvailable && <p className="parlvu-mark-save-unavailable">{t.unavailable}</p>}
+      {targetAvailable && files !== null
+        && <SaveControls fetcher={fetcher} fields={fields} files={files} retry={retry} t={t} />}
+      {targetAvailable && files === null && <Button type="submit" size="touch" isDisabled>
+        {retry ? t.retry : t.save}
+      </Button>}
+      {!targetAvailable && <Button type="submit" size="touch" isDisabled>{pending ? t.saving : t.save}</Button>}
+      <SaveStatus save={save} workspaceId={workspaceId} t={t} statusRef={statusRef} />
+    </fetcher.Form>
+    {(save.status === 'saved' || save.status === 'duplicate') && canCiteToBrief
+      && <CiteClipToBriefAction key={`${save.fileId}:${save.clipId}`}
+        clipId={save.clipId} fileId={save.fileId} uiLanguage={uiLanguage} t={t} />}
+  </>;
 }
 
 export function ParlvuMarkPanel({
   workspaceId, sessionId, timelineStartMs, mediaStartAt, nowMs, uiLanguage, canWrite, playerUrl, files,
+  canCiteToBrief = true,
 }: ParlvuMarkPanelProps) {
   const t = markCopy[uiLanguage];
   const markRef = useRef<HTMLButtonElement>(null);
@@ -331,7 +367,8 @@ export function ParlvuMarkPanel({
     </p>
     {canWrite
       ? <ClipSaveForm fetcher={fetcher} fields={fields} files={files} targetAvailable={target !== null}
-          save={save} workspaceId={workspaceId} t={t.save} statusRef={saveStatusRef}
+          save={save} workspaceId={workspaceId} uiLanguage={uiLanguage} canCiteToBrief={canCiteToBrief}
+          t={t.save} statusRef={saveStatusRef}
           onSubmit={() => {
             submitted.current = true;
             setSave(current => reduceMarkSave(current, { type: 'submit' }));

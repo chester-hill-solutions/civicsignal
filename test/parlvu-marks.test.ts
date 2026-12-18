@@ -342,8 +342,8 @@ describe('save state', () => {
   it('moves through submitting to each settled state', () => {
     const submitting = reduceMarkSave(idle, { type: 'submit' });
     expect(submitting).toEqual({ status: 'submitting' });
-    expect(reduceMarkSave(submitting, { type: 'saved', fileId: 'f', fileTitle: 'Housing' }))
-      .toEqual({ status: 'saved', fileId: 'f', fileTitle: 'Housing' });
+    expect(reduceMarkSave(submitting, { type: 'saved', fileId: 'f', fileTitle: 'Housing', clipId: 'c' }))
+      .toEqual({ status: 'saved', fileId: 'f', fileTitle: 'Housing', clipId: 'c' });
     expect(reduceMarkSave(submitting, { type: 'duplicate', fileId: 'f', fileTitle: 'Housing', clipId: 'c' }))
       .toEqual({ status: 'duplicate', fileId: 'f', fileTitle: 'Housing', clipId: 'c' });
     expect(reduceMarkSave(submitting, { type: 'failed' })).toEqual({ status: 'failed' });
@@ -355,13 +355,13 @@ describe('save state', () => {
     expect(reduceMarkSave({ status: 'failed' }, { type: 'submit' })).toEqual({ status: 'submitting' });
     expect(reduceMarkSave({ status: 'uncertain' }, { type: 'submit' })).toEqual({ status: 'submitting' });
     expect(reduceMarkSave({ status: 'permission' }, { type: 'submit' })).toEqual({ status: 'permission' });
-    expect(reduceMarkSave({ status: 'saved', fileId: 'f', fileTitle: 't' }, { type: 'reset' }))
+    expect(reduceMarkSave({ status: 'saved', fileId: 'f', fileTitle: 't', clipId: 'c' }, { type: 'reset' }))
       .toEqual({ status: 'idle' });
   });
 
   it('maps action responses to reducer events', () => {
     expect(saveEventFor({ state: 'saved', fileId: 'f', fileTitle: 't', clipId: 'c' }))
-      .toEqual({ type: 'saved', fileId: 'f', fileTitle: 't' });
+      .toEqual({ type: 'saved', fileId: 'f', fileTitle: 't', clipId: 'c' });
     expect(saveEventFor({ state: 'duplicate', fileId: 'f', fileTitle: 't', clipId: 'c' }))
       .toEqual({ type: 'duplicate', fileId: 'f', fileTitle: 't', clipId: 'c' });
     expect(saveEventFor({ state: 'permission' })).toEqual({ type: 'permission' });

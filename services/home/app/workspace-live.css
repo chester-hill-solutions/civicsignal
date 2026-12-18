@@ -577,3 +577,27 @@
   font-size: .85rem;
   font-weight: 650;
 }
+
+/* Post-save cite path (S11): one action from a saved clip into the brief. */
+.parlvu-mark-cite {
+  display: grid;
+  gap: .35rem;
+  min-inline-size: 0;
+}
+
+.parlvu-mark-cite > button {
+  justify-self: start;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+.parlvu-mark-cite-status {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .8rem;
+}
+
+.parlvu-mark-cite-status[data-failed='true'] {
+  color: var(--ui-warning-text);
+  font-weight: 650;
+}

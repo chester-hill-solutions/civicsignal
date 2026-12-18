@@ -209,6 +209,17 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip recor
     expect(await fileClips(fileId)).toBe(4);
   });
 
+  it('returns the existing clip id for a duplicate save so callers can still cite it', async () => {
+    const fileId = await newFile('Duplicate citation target');
+    const first = await clips.saveClip({ ...writer, fileId }, clipInput(crypto.randomUUID(), { inMs: 1000, outMs: 5000 }));
+    expect(first.result).toBe('saved');
+    const duplicate = await clips.saveClip({ ...owner, fileId }, clipInput(crypto.randomUUID(), { inMs: 4000, outMs: 6000 }));
+    expect(duplicate).toEqual({ result: 'duplicate', clipId: first.clipId });
+    expect(await fileClips(fileId)).toBe(1);
+    const listed = await clips.listClips(viewer, { fileId });
+    expect(listed.clips.map(clip => clip.id)).toEqual([first.clipId]);
+  });
+
   it('denies viewers and non-members without writing, while viewers can read', async () => {
     const fileId = await newFile('Permissions');
     const input = clipInput(crypto.randomUUID());

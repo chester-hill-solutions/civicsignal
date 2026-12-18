@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  canadaBuysUrl, isProcurementRecordTarget, procurementGateHref, procurementGateReturnTarget, procurementLangHref,
-  procurementSourceLink, procurementWorkspaceHref, procurementWorkspaceIdFromPath, procurementWorkspaceViewHref,
-  safeProcurementReturnTo,
+  canadaBuysUrl, isProcurementRecordTarget, procurementBriefAddHref, procurementCatalogueHref, procurementGateHref,
+  procurementGateReturnTarget, procurementLangHref, procurementSourceLink, procurementWorkspaceHref,
+  procurementWorkspaceIdFromPath, procurementWorkspaceViewHref, safeProcurementCatalogueFrom, safeProcurementReturnTo,
 } from '../src/procurement/gate';
 
 describe('procurement gate handoff', () => {
@@ -88,5 +88,39 @@ describe('procurement gate handoff', () => {
     expect(procurementWorkspaceIdFromPath('/workspaces/ws1/procurement')).toBe('ws1');
     expect(procurementWorkspaceIdFromPath('/workspaces/ws1/files')).toBeNull();
     expect(procurementWorkspaceIdFromPath('/en/record/x')).toBeNull();
+  });
+
+  it('links to the public catalogue with language and a safe workspace return context, never gate params', () => {
+    const from = '/workspaces/ws1/procurement/alerts?lang=fr&returnTo=%2Ffr%2Frecord%2Fx%23watch';
+    const href = procurementCatalogueHref({ lang: 'fr', from });
+    const url = new URL(href, 'https://civicsignal.test');
+    expect(url.pathname).toBe('/procurement');
+    expect(url.searchParams.get('lang')).toBe('fr');
+    expect(url.searchParams.get('from')).toBe(from);
+    expect(url.searchParams.has('intent')).toBe(false);
+    expect(url.searchParams.has('returnTo')).toBe(false);
+    expect(procurementCatalogueHref()).toBe('/procurement');
+    expect(procurementCatalogueHref({ lang: 'en' })).toBe('/procurement');
+    // Unsafe or non-workspace return targets are dropped rather than emitted.
+    expect(safeProcurementCatalogueFrom('/en/record/x')).toBeNull();
+    expect(safeProcurementCatalogueFrom('https://evil.test/workspaces/ws1/procurement')).toBeNull();
+    expect(safeProcurementCatalogueFrom('/workspaces/ws1/files')).toBeNull();
+    expect(procurementCatalogueHref({ from: 'https://evil.test' })).toBe('/procurement');
+    expect(procurementCatalogueHref({ from: '/workspaces/ws1/files' })).toBe('/procurement');
+  });
+
+  it('builds an add-to-brief link that encodes the chain, language and return target', () => {
+    const returnTo = '/fr/record/pchain%3Aw0107-275641#watch';
+    const href = procurementBriefAddHref('ws 1', 'pchain:w0107-275641', { lang: 'fr', returnTo });
+    const url = new URL(href, 'https://civicsignal.test');
+    expect(url.pathname).toBe('/workspaces/ws%201/procurement/briefs/new');
+    expect(url.searchParams.get('add')).toBe('pchain:w0107-275641');
+    expect(url.searchParams.get('lang')).toBe('fr');
+    expect(url.searchParams.get('returnTo')).toBe(returnTo);
+    expect(href).toContain('add=pchain%3Aw0107-275641');
+    expect(procurementWorkspaceViewHref('ws1', 'alerts', { add: 'pchain:x' }))
+      .toBe('/workspaces/ws1/procurement/alerts');
+    expect(procurementWorkspaceViewHref('ws1', 'brief', { add: '  ' }))
+      .toBe('/workspaces/ws1/procurement/briefs/new');
   });
 });

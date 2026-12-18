@@ -273,10 +273,23 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
         {view.action.caveats.length > 0 && <div className="proc-caveats">
           {view.action.caveats.map(caveat => <p key={caveat}>{caveat}</p>)}
         </div>}
-        <div className="proc-actions" id="watch">
-          <a className="proc-btn proc-btn--primary" href={view.action.watchHref}><span className="proc-btn-full">{copy.watchThis}</span><span className="proc-btn-short">{copy.watchShort}</span></a>
-          {view.action.officialUrl && <a className="proc-btn" href={view.action.officialUrl} target="_blank" rel="noreferrer"><span className="proc-btn-full">{view.action.officialLabel} ↗</span><span className="proc-btn-short">{copy.source} ↗</span></a>}
-          <CopyCitation view={view} />
+        <div className="proc-watch-block" id="watch">
+          {view.watched && <div className="proc-watched" role="status" data-procurement-watched="true">
+            <p className="proc-watched-title">
+              <span className="proc-watched-mark" aria-hidden="true">✓</span>
+              <span>{copy.watchedTitle}{view.watched.workspaceName ? ' · ' + copy.watchedWorkspace(view.watched.workspaceName) : ''}</span>
+            </p>
+            <p className="proc-watched-note">{copy.watchedNote}</p>
+            <div className="proc-watched-actions">
+              <a className="proc-btn" href={view.watched.watchHref}>{copy.openWatch}</a>
+              <a className="proc-btn proc-btn--primary" href={view.watched.briefHref} aria-label={copy.addToBriefLabel(view.title)}>{copy.addToBrief}</a>
+            </div>
+          </div>}
+          <div className="proc-actions">
+            <a className={`proc-btn ${view.watched ? '' : 'proc-btn--primary'}`} href={view.action.watchHref}><span className="proc-btn-full">{copy.watchThis}</span><span className="proc-btn-short">{copy.watchShort}</span></a>
+            {view.action.officialUrl && <a className="proc-btn" href={view.action.officialUrl} target="_blank" rel="noreferrer"><span className="proc-btn-full">{view.action.officialLabel} ↗</span><span className="proc-btn-short">{copy.source} ↗</span></a>}
+            <CopyCitation view={view} />
+          </div>
         </div>
       </section>
 

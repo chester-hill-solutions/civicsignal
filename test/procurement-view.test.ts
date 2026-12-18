@@ -4,7 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { buildProcurementChains, publicCoverageFor, toChainPage, type ChainInput, type OrganizationIdentity, type OrganizationResolver, type ProcurementChain } from '../src/procurement/chain';
 import { projectPublicChainPage } from '../src/procurement/public';
-import { recordCopy, toProcurementRecordView, type ProcurementRecordView, type RecordEvidenceView } from '../src/procurement/record-view';
+import {
+  recordCopy, toProcurementRecordView, type ProcurementRecordView, type ProcurementRecordViewer, type RecordEvidenceView,
+} from '../src/procurement/record-view';
 import { PROCUREMENT_STALE_AFTER_HOURS } from '../src/procurement/stale';
 import { toAwardHistory, toCoverageView, toPublicPageComponents, toWhoBlock, type ContractHistoryRow } from '../src/procurement/view';
 import { normalizeForSearch } from '../src/text';
@@ -191,6 +193,95 @@ describe('procurement public page components', () => {
     expect(french.backHref).toBe('/procurement?lang=fr');
     expect(view.backHref).not.toContain('intent=');
     expect(view.backHref).not.toContain('#watch');
+  });
+});
+
+describe('procurement record watch confirmation and Add to brief', () => {
+  function recordView(options: {
+    chainId?: string; lang?: 'en' | 'fr'; viewer?: ProcurementRecordViewer | null; from?: string | null;
+  } = {}) {
+    const chain = byId(options.chainId ?? 'pchain:ws5656592668');
+    const page = toChainPage(chain);
+    const data = {
+      page, ...toPublicPageComponents(chain), access: page.access, lang: options.lang ?? 'en',
+      ...(options.viewer !== undefined ? { viewer: options.viewer } : {}),
+      ...(options.from ? { from: options.from } : {}),
+    };
+    return { view: toProcurementRecordView(data), chain, page };
+  }
+
+  it('confirms a signed-in watched chain and offers the watch and preselected Add-to-brief links', () => {
+    const { view, chain, page } = recordView({
+      lang: 'fr',
+      viewer: { watched: true, workspaceId: 'ws 1', workspaceName: 'Équipe DND' },
+    });
+    const returnTo = page.canonical.path + '#watch';
+    expect(view.watched?.workspaceId).toBe('ws 1');
+    expect(view.watched?.workspaceName).toBe('Équipe DND');
+    const watch = new URL(view.watched!.watchHref, 'https://civicsignal.test');
+    expect(watch.pathname).toBe('/workspaces/ws%201/procurement');
+    expect(watch.searchParams.get('lang')).toBe('fr');
+    expect(watch.searchParams.get('returnTo')).toBe(returnTo);
+    const brief = new URL(view.watched!.briefHref, 'https://civicsignal.test');
+    expect(brief.pathname).toBe('/workspaces/ws%201/procurement/briefs/new');
+    expect(brief.searchParams.get('add')).toBe(chain.chainId);
+    expect(brief.searchParams.get('lang')).toBe('fr');
+    expect(brief.searchParams.get('returnTo')).toBe(returnTo);
+
+    const html = renderToStaticMarkup(createElement(chainUi.ProcurementRecordPage, { view }));
+    expect(html).toContain('id="watch"');
+    expect(html).toContain('data-procurement-watched="true"');
+    expect(html).toContain('role="status"');
+    expect(html).toContain(view.copy.watchedTitle);
+    expect(html).toContain(view.copy.watchedNote);
+    expect(html).toContain('Équipe DND');
+    expect(html).toContain(view.copy.openWatch);
+    expect(html).toContain(view.copy.addToBrief);
+    expect(html).toContain('add=' + encodeURIComponent(chain.chainId));
+    expect(html).toContain('aria-label="' + view.copy.addToBriefLabel(view.title) + '"');
+  });
+
+  it('shows no watched confirmation for anonymous or non-watched signed-in readers', () => {
+    const anonymous = recordView().view;
+    expect(anonymous.watched).toBeNull();
+    const anonymousHtml = renderToStaticMarkup(createElement(chainUi.ProcurementRecordPage, { view: anonymous }));
+    expect(anonymousHtml).not.toContain('data-procurement-watched');
+    expect(anonymousHtml).not.toContain(anonymous.copy.watchedTitle);
+    expect(anonymousHtml).not.toContain('>Add to brief<');
+
+    const signedInNotWatching = recordView({
+      viewer: { watched: false, workspaceId: null, workspaceName: null },
+    }).view;
+    expect(signedInNotWatching.watched).toBeNull();
+    const notWatchingHtml = renderToStaticMarkup(createElement(chainUi.ProcurementRecordPage, { view: signedInNotWatching }));
+    expect(notWatchingHtml).not.toContain('data-procurement-watched');
+  });
+
+  it('keeps EN/FR confirmation copy in parity and accessible', () => {
+    expect(recordCopy.en.watchedTitle).toBeTruthy();
+    expect(recordCopy.fr.watchedTitle).toBeTruthy();
+    expect(recordCopy.en.watchedNote).toBeTruthy();
+    expect(recordCopy.fr.watchedNote).toBeTruthy();
+    expect(recordCopy.en.openWatch).toBeTruthy();
+    expect(recordCopy.fr.openWatch).toBeTruthy();
+    expect(recordCopy.en.addToBrief).toBeTruthy();
+    expect(recordCopy.fr.addToBrief).toBeTruthy();
+    expect(recordCopy.en.addToBriefLabel('Chain A')).toContain('Chain A');
+    expect(recordCopy.fr.addToBriefLabel('Chaîne A')).toContain('Chaîne A');
+    expect(recordCopy.en.watchedWorkspace('Policy')).toBe('Workspace: Policy');
+    expect(recordCopy.fr.watchedWorkspace('Politique')).toBe('Espace de travail : Politique');
+  });
+
+  it('keeps the safe catalogue return context on backHref in either language', () => {
+    const from = '/workspaces/ws1/procurement/alerts?lang=fr';
+    const english = recordView({ lang: 'en', from }).view;
+    const enBack = new URL(english.backHref, 'https://civicsignal.test');
+    expect(enBack.pathname).toBe('/procurement');
+    expect(enBack.searchParams.get('from')).toBe(from);
+    expect(enBack.searchParams.has('intent')).toBe(false);
+    expect(enBack.searchParams.has('returnTo')).toBe(false);
+    const french = recordView({ lang: 'fr', from: 'https://evil.test' }).view;
+    expect(french.backHref).toBe('/procurement?lang=fr');
   });
 });
 

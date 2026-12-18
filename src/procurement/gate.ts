@@ -34,7 +34,7 @@ export type ProcurementWorkspaceView = 'watch' | 'alerts' | 'organization' | 'br
 export function procurementWorkspaceViewHref(
   workspaceId: string,
   view: ProcurementWorkspaceView,
-  options: { lang?: 'en' | 'fr'; returnTo?: string | null } = {},
+  options: { lang?: 'en' | 'fr'; returnTo?: string | null; add?: string | null } = {},
 ): string {
   const base = `/workspaces/${encodeURIComponent(workspaceId)}/procurement`;
   const path = view === 'alerts' ? `${base}/alerts`
@@ -44,7 +44,48 @@ export function procurementWorkspaceViewHref(
   if (options.lang === 'fr') query.set('lang', 'fr');
   const returnTo = safeProcurementReturnTo(options.returnTo);
   if (returnTo) query.set('returnTo', returnTo);
+  // Only the brief builder consumes a preselected chain; other views ignore it.
+  const add = view === 'brief' ? options.add?.trim() : '';
+  if (add) query.set('add', add);
   return path + (query.size ? `?${query.toString()}` : '');
+}
+
+/**
+ * The brief builder URL with one chain preselected. The builder owns the
+ * selection semantics; this only encodes the chain, language and return target.
+ */
+export function procurementBriefAddHref(
+  workspaceId: string,
+  chainId: string,
+  options: { lang?: 'en' | 'fr'; returnTo?: string | null } = {},
+): string {
+  return procurementWorkspaceViewHref(workspaceId, 'brief', { ...options, add: chainId });
+}
+
+/**
+ * A safe return target for the public catalogue: only a workspace procurement
+ * path. The catalogue reads it as context, never as the signed-in gate intent.
+ */
+export function safeProcurementCatalogueFrom(value: string | null | undefined): string | null {
+  const safe = safeProcurementReturnTo(value);
+  if (!safe) return null;
+  const url = new URL(safe, 'https://civicsignal.invalid');
+  return procurementWorkspaceIdFromPath(url.pathname) ? safe : null;
+}
+
+/**
+ * The public catalogue link from a workspace watch view. It carries the
+ * reader's language and a safe workspace return context under `from`, a
+ * parameter that never triggers the signed-in intent/returnTo gate.
+ */
+export function procurementCatalogueHref(
+  options: { lang?: 'en' | 'fr'; from?: string | null } = {},
+): string {
+  const query = new URLSearchParams();
+  if (options.lang === 'fr') query.set('lang', 'fr');
+  const from = safeProcurementCatalogueFrom(options.from);
+  if (from) query.set('from', from);
+  return '/procurement' + (query.size ? `?${query.toString()}` : '');
 }
 
 export function procurementGateHref(intent: ProcurementGateIntent, returnTo: string): string {

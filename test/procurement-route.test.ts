@@ -9,7 +9,9 @@ import {
 } from '../src/procurement/public';
 import { toProcurementRecordView } from '../src/procurement/record-view';
 import { readProcurementChainTool } from '../src/mcp/procurement';
-import { loadProcurementRecord, procurementRecordResponse } from '../services/home/app/routes/procurement-record.server';
+import {
+  hasProcurementSessionCookie, loadProcurementRecord, procurementRecordCacheHeaders, procurementRecordResponse,
+} from '../services/home/app/routes/procurement-record.server';
 import { loadProcurementEntry } from '../services/home/app/routes/procurement-entry.server';
 import type { ProcurementOrganizationChoice } from '../src/procurement/workspace';
 import { normalizeForSearch } from '../src/text';
@@ -432,6 +434,63 @@ describe('public procurement route', () => {
       },
     };
     expect(() => emitPublicChainPage(receiptPoisoned)).toThrow(/FIN-16 receipt or coverage/);
+  });
+
+  it('detects only a CivicSignal session cookie before reading the session', () => {
+    const request = (cookie?: string) => new Request('https://civicsignal.test/en/record/x', {
+      headers: cookie ? { cookie } : undefined,
+    });
+    expect(hasProcurementSessionCookie(request('civicsignal.session_token=abc'))).toBe(true);
+    expect(hasProcurementSessionCookie(request('a=1; __Secure-civicsignal.session_token=abc'))).toBe(true);
+    expect(hasProcurementSessionCookie(request('__Secure-civicsignal.session_token.0=abc'))).toBe(true);
+    expect(hasProcurementSessionCookie(request('other_session=abc'))).toBe(false);
+    expect(hasProcurementSessionCookie(request())).toBe(false);
+    expect(hasProcurementSessionCookie(undefined)).toBe(false);
+  });
+
+  it('keeps JSON public and anonymous while private HTML carries no-store and Vary: Cookie', async () => {
+    const chainId = 'pchain:w0107-275641';
+    const data = await loadProcurementRecord({ context: context(), params: { lang: 'en', chainId: encodeURIComponent(chainId) } });
+    const anonymous = procurementRecordCacheHeaders(data);
+    expect(anonymous.get('Cache-Control')).toBe('public, max-age=60');
+    expect(anonymous.get('Vary')).toBe('Cookie');
+    const privateHeaders = procurementRecordCacheHeaders({ ...data, privateCache: true });
+    expect(privateHeaders.get('Cache-Control')).toBe('private, no-store');
+    expect(privateHeaders.get('Vary')).toBe('Cookie');
+    const jsonHeaders = procurementRecordCacheHeaders({ ...data, privateCache: true }, 'json');
+    expect(jsonHeaders.get('Cache-Control')).toBe('public, max-age=60');
+    expect(jsonHeaders.get('Vary')).toBeNull();
+
+    const withViewer = {
+      ...data,
+      viewer: { watched: true, workspaceId: 'ws-private', workspaceName: 'Private workspace' },
+      privateCache: true,
+    };
+    const response = procurementRecordResponse(withViewer, 'json') as Response;
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=60');
+    const body = await response.json() as Record<string, unknown>;
+    expect(body).not.toHaveProperty('viewer');
+    expect(body).not.toHaveProperty('privateCache');
+    expect(JSON.stringify(body)).not.toContain('ws-private');
+    expect(procurementRecordResponse(data, null)).toBe(data);
+  });
+
+  it('keeps the safe catalogue return context on the record back link', async () => {
+    const chainId = 'pchain:w0107-275641';
+    const from = '/workspaces/ws1/procurement?lang=fr';
+    const request = new Request('https://civicsignal.test/en/record/' + encodeURIComponent(chainId)
+      + '?from=' + encodeURIComponent(from));
+    const data = await loadProcurementRecord({
+      context: context(), request, params: { lang: 'en', chainId: encodeURIComponent(chainId) },
+    });
+    expect(data.from).toBe(from);
+    expect(data.privateCache).toBeUndefined();
+    const view = toProcurementRecordView(data);
+    const back = new URL(view.backHref, 'https://civicsignal.test');
+    expect(back.pathname).toBe('/procurement');
+    expect(back.searchParams.get('from')).toBe(from);
+    expect(back.searchParams.has('intent')).toBe(false);
+    expect(back.searchParams.has('returnTo')).toBe(false);
   });
 
   it('keeps the private validation read separate', async () => {

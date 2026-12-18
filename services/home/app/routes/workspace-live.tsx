@@ -1,8 +1,9 @@
 import { ExternalLink } from 'lucide-react';
-import { data, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { data, redirect, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyClips, type ClipExcerptInput } from '../../../../src/web/policy-clips.server';
 import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
+import { createSavedPolicyBriefs } from '../../../../src/web/policy-saved-briefs.server';
 import { WorkspaceAccessError } from '../../../../src/web/workspace-access.server';
 import { isValidSessionId, type ParlvuCaptionLanguage } from '../../../../src/parlvu/captions';
 import type { CaptionReadView } from '../../../../src/parlvu/captions.server';
@@ -14,7 +15,8 @@ import { nextSittingDate } from '../workspace-copy';
 import { loadParlvuPublic, type ParlvuPublicData, type ParlvuPublicSession } from './parlvu-public.server';
 import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, resolvedWorkspace, workspaceGate } from '../middleware.server';
+import { denialStatus } from '../gates';
+import { featureDenial, featureMiddleware, featureState, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { optionalProcurementStore } from '../procurement-env.server';
 import { ParlvuMarkPanel } from '../parlvu-marks-panel';
 import {
@@ -22,6 +24,7 @@ import {
   clipClockSource,
   excerptTrack,
   selectMarkExcerpts,
+  type CiteClipBriefResponse,
   type ClipClockSource,
   type PolicyFileOptions,
   type SaveClipResponse,
@@ -31,7 +34,8 @@ import { liveCopy, liveState } from '../calendar-live';
 import { loadSittingAnswer } from '../parlvu-answer.server';
 import type { SittingAnswer } from '../parlvu-answer';
 import { SittingAnswerPanel } from '../workspace-sitting-answer';
-import { languageFromParams, useAppLanguage } from '../root';
+import { languageFromParams, localeHref, useAppLanguage } from '../root';
+import { policyBriefHref } from '../workspace-paths';
 import { readWorkspaceForm } from '../workspace.server';
 import type { Route } from './+types/workspace-live';
 
@@ -103,6 +107,8 @@ interface LiveShellData {
   nextSitting: string | null;
   /** True when the role may save policy content; viewers get no save controls. */
   canWrite: boolean;
+  /** True when the policy-file and brief gates allow the cite-to-brief action. */
+  canCiteToBrief: boolean;
   /** Bounded policy files for the save selector, streamed after first paint. Null for viewers. */
   files: Promise<PolicyFileOptions> | null;
 }
@@ -196,6 +202,12 @@ async function liveShellData(
     nowMs: now,
     answer, answerEtag, answerUnavailable, answerDate, nextSitting,
     canWrite: gate.canWritePolicy,
+    canCiteToBrief: gate.canWritePolicy
+      && gate.features['workspace.parlvu'].allowed
+      && gate.features['workspace.policy_files'].allowed
+      && gate.features['workspace.policy_view'].allowed
+      && gate.features['workspace.file_feed'].allowed
+      && gate.features['workspace.brief'].allowed,
     files,
   };
 }
@@ -211,7 +223,7 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
       denied, workspaceId: params.workspaceId, workspaceName: gate.workspaceName, playerUrl: null,
       session: null, ...emptyRead(), activeTrack: null, timelineStartMs: null, nowMs: Date.now(),
       answer: null, answerEtag: null, answerUnavailable: false, answerDate, nextSitting: null,
-      canWrite: false, files: null,
+      canWrite: false, canCiteToBrief: false, files: null,
     } satisfies LiveShellData, { headers: gate.headers });
   }
   return data(await liveShellData(env, gate, params.workspaceId, url), { headers: gate.headers });
@@ -245,6 +257,55 @@ async function savedFileTitle(gate: ReturnType<typeof workspaceGate>, fileId: st
 
 const invalidSave = (headers: Headers, status = 400) =>
   data<SaveClipResponse>({ state: 'invalid' }, { status, headers });
+
+const citeBriefGateKeys = ['workspace.parlvu', 'workspace.policy_files', 'workspace.policy_view',
+  'workspace.file_feed', 'workspace.brief'] as const;
+
+/**
+ * Cite a saved clip into the target policy file and redirect to the brief with
+ * exactly that saved source selected. Every write still goes through the same
+ * server citation and saved-source resolution as the policy-file route.
+ */
+async function citeClipToBrief({ context, gate, form, url }: {
+  context: Route.ActionArgs['context']; gate: ReturnType<typeof workspaceGate>;
+  form: FormData; url: URL;
+}) {
+  const { headers, database } = gate;
+  const clipId = textField(form, 'clipId');
+  const fileId = textField(form, 'fileId');
+  const language = form.get('language');
+  if (clipId === null || clipId.length === 0 || fileId === null || fileId.length === 0
+    || fileId.length > 512 || (language !== 'en' && language !== 'fr')) {
+    return data<CiteClipBriefResponse>({ state: 'saveInvalid' }, { status: 400, headers });
+  }
+  for (const key of citeBriefGateKeys) {
+    const decision = featureState(context, key);
+    if (!decision.allowed) {
+      return data<CiteClipBriefResponse>({ state: 'saveUnavailable' },
+        { status: denialStatus(decision.denial), headers });
+    }
+  }
+  const actor = { userId: gate.userId, workspaceId: gate.workspaceId, fileId };
+  try {
+    const { sourceKey } = await createPolicyFiles(database).citeClipWithSourceKey(actor, clipId, language);
+    const canonical = await createSavedPolicyBriefs(database).resolveAddToBrief(actor, sourceKey);
+    const destination = new URL(localeHref(policyBriefHref(gate.workspaceId, fileId),
+      languageFromParams(url.searchParams)), url);
+    destination.searchParams.set('add', canonical);
+    return redirect(`${destination.pathname}${destination.search}`, { status: 303, headers });
+  } catch (error) {
+    if (error instanceof Response) throw error;
+    if (error instanceof PolicyFileError) {
+      return data<CiteClipBriefResponse>({ state: 'saveInvalid' }, { status: 400, headers });
+    }
+    if (error instanceof WorkspaceAccessError) {
+      return error.status === 403
+        ? data<CiteClipBriefResponse>({ state: 'saveForbidden' }, { status: 403, headers })
+        : data<CiteClipBriefResponse>({ state: 'saveInvalid' }, { status: 400, headers });
+    }
+    return data<CiteClipBriefResponse>({ state: 'saveUnavailable' }, { status: 503, headers });
+  }
+}
 const failedSave = (headers: Headers, status: number) =>
   data<SaveClipResponse>({ state: 'failed' }, { status, headers });
 const uncertainSave = (headers: Headers) =>
@@ -379,6 +440,7 @@ export async function action({ context, request, url }: Route.ActionArgs) {
   } catch (error) {
     return invalidSave(headers, error instanceof RequestInputError ? error.status : 400);
   }
+  if (form.get('intent') === 'cite-clip-to-brief') return citeClipToBrief({ context, gate, form, url });
   if (form.get('intent') !== 'save-clip') return invalidSave(headers);
   const fields = parseSaveFields(form);
   if (fields === null) return invalidSave(headers);
@@ -412,19 +474,21 @@ function stripState(session: ParlvuPublicSession | null, language: Language): st
 }
 
 /** Keeps the session-to-mark prop mapping out of the page component's complexity budget. */
-function LiveMarkMoment({ workspaceId, session, timelineStartMs, nowMs, language, canWrite, files, playerUrl }: {
+function LiveMarkMoment({ workspaceId, session, timelineStartMs, nowMs, language, canWrite, canCiteToBrief, files, playerUrl }: {
   workspaceId: string;
   session: ParlvuPublicSession | null;
   timelineStartMs: number | null;
   nowMs: number;
   language: Language;
   canWrite: boolean;
+  canCiteToBrief: boolean;
   files: Promise<PolicyFileOptions> | null;
   playerUrl: string | null;
 }) {
   return <ParlvuMarkPanel workspaceId={workspaceId} sessionId={session?.id ?? null}
     timelineStartMs={timelineStartMs} mediaStartAt={session?.mediaStartAt ?? null}
-    nowMs={nowMs} uiLanguage={language} canWrite={canWrite} files={files} playerUrl={playerUrl} />;
+    nowMs={nowMs} uiLanguage={language} canWrite={canWrite} canCiteToBrief={canCiteToBrief}
+    files={files} playerUrl={playerUrl} />;
 }
 
 export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
@@ -481,7 +545,8 @@ export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
     </section>
     <LiveMarkMoment workspaceId={loaderData.workspaceId} session={session}
       timelineStartMs={loaderData.timelineStartMs} nowMs={loaderData.nowMs} language={language}
-      canWrite={loaderData.canWrite} files={loaderData.files} playerUrl={loaderData.playerUrl} />
+      canWrite={loaderData.canWrite} canCiteToBrief={loaderData.canCiteToBrief}
+      files={loaderData.files} playerUrl={loaderData.playerUrl} />
     <section className="workspace-section" aria-labelledby="parlvu-transcript-section-title">
       <h2 id="parlvu-transcript-section-title">{t.transcript}</h2>
       {session === null && <p className="muted">{t.noSession}</p>}

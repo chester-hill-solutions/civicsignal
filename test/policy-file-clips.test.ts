@@ -1,3 +1,6 @@
+import { createElement } from 'react';
+import { renderToReadableStream } from 'react-dom/server';
+import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import {
   clipAttribution,
@@ -7,6 +10,9 @@ import {
   clipListCopy,
   clipSection,
 } from '../src/web/policy-clip-citation';
+import type { ClipRecord } from '../src/web/policy-clips.server';
+// @ts-expect-error -- Vitest transforms TSX; the tooling tsconfig leaves JSX disabled.
+import { clipCiteCopy, PolicyFileClips } from '../services/home/app/policy-file-clips';
 
 const base = { title: 'HoC Sitting No. 180', eventDate: '2026-12-07', inMs: 1000, outMs: 65_000 } as const;
 const officialUrl = 'https://parlavu.parl.gc.ca/en/player?stream=floor';
@@ -77,5 +83,63 @@ describe('clip list copy', () => {
         else expect(value.trim(), `${language}.${key}`).not.toBe('');
       }
     }
+  });
+});
+const clip: ClipRecord = {
+  id: 'clip-1', sessionKey: '46229:2026-12-07', channel: 'HoC Sitting No. 180',
+  officialUrl, inMs: 1000, outMs: 65_000, clockSource: 'stream', asrOffsetMs: 0,
+  note: null, author: 'Analyst', createdAt: Date.parse('2026-12-07T21:30:00Z'),
+  asrModel: null, asrVersion: null, confidenceFlag: null, transcriptAvailable: true,
+  officialRecordUrl: null,
+  excerpts: [{ id: 'excerpt-1', language: 'fr', track: 'fl', startMs: 1000, endMs: 65_000,
+    text: 'Texte de l’extrait', asrModel: null, asrVersion: null, confidenceFlag: null }],
+};
+
+async function renderClipList(language: 'en' | 'fr', options: { canWrite?: boolean; canCiteToBrief?: boolean } = {}) {
+  const path = '/workspaces/ws/files/file-1';
+  const destination = language === 'fr' ? `${path}?lang=fr` : path;
+  const handler = createStaticHandler([{ path, Component: () => createElement(PolicyFileClips, {
+    language, clips: Promise.resolve({ state: 'ok' as const, clips: [clip] }),
+    canWrite: options.canWrite ?? true, canCiteToBrief: options.canCiteToBrief ?? true, destination,
+  }) }]);
+  const context = await handler.query(new Request(`https://civicsignal.test${destination}`));
+  if (context instanceof Response) throw new Error('Expected clip list route context');
+  const stream = await renderToReadableStream(createElement(StaticRouterProvider, {
+    router: createStaticRouter(handler.dataRoutes, context), context, hydrate: false,
+  }));
+  await stream.allReady;
+  return new Response(stream).text();
+}
+
+describe('clip list actions', () => {
+  it('renders both cite actions with only structural intent fields', async () => {
+    for (const language of ['en', 'fr'] as const) {
+      const html = await renderClipList(language);
+      const t = clipCiteCopy[language];
+      expect(html).toContain(t.cite);
+      expect(html).toContain(t.citeToBrief);
+      expect(html).toContain('name="intent" value="cite-clip"');
+      expect(html).toContain('name="intent" value="cite-clip-to-brief"');
+      expect(html).toContain('name="clipId" value="clip-1"');
+      // Spoken excerpt language wins for the citation language field.
+      expect(html).toContain('name="language" value="fr"');
+      expect(html).not.toMatch(/name="(?:citation|excerpt|title|sourceUrl|officialUrl|act|section|attribution)"/u);
+      expect(html).toContain(`action="${language === 'fr' ? '/workspaces/ws/files/file-1?lang=fr' : '/workspaces/ws/files/file-1'}"`);
+    }
+  });
+
+  it('hides cite-to-brief behind the brief gate and both actions from viewers', async () => {
+    const gated = await renderClipList('en', { canCiteToBrief: false });
+    expect(gated).toContain('value="cite-clip"');
+    expect(gated).not.toContain('value="cite-clip-to-brief"');
+    const viewer = await renderClipList('en', { canWrite: false });
+    expect(viewer).not.toContain('value="cite-clip"');
+    expect(viewer).not.toContain('value="cite-clip-to-brief"');
+  });
+
+  it('keeps the new copy keys in both languages', () => {
+    expect(Object.keys(clipCiteCopy.fr).sort()).toEqual(Object.keys(clipCiteCopy.en).sort());
+    expect(clipCiteCopy.en.citeToBrief).not.toBe('');
+    expect(clipCiteCopy.fr.citeToBrief).not.toBe('');
   });
 });

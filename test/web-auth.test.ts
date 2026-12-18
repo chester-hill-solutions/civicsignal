@@ -59,6 +59,7 @@ describe('post-sign-in return paths', () => {
     '/admin?pipeline=FIN-07',
     '/workspaces/team-a?lang=fr',
     '/procurement?intent=watch&returnTo=%2Fen%2Frecord%2Fpchain%253Aw0107-275641%23watch',
+    '/procurement?intent=watch&returnTo=%2Fen%2Frecord%2Fpchain%253Aw0107-275641%23watch#watch',
     '/en/record/pchain%3Aw0107-275641#watch',
     '/en/record/pchain%3Aw0107-275641?lang=fr#c4',
   ])('keeps the same-origin target %s', target => {
@@ -70,6 +71,8 @@ describe('post-sign-in return paths', () => {
     '//another.example/steal',
     '/\\another.example/steal',
     'javascript:alert(1)',
+    '/workspaces/team-a\u0000',
+    '/admin\r\nSet-Cookie: injected=1',
     '/',
     '/sign-in?continue=/admin',
   ])('refuses %s and falls back to the workspace home', target => {
@@ -357,6 +360,7 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('password sign-in works 
     const login = async (email: string) => {
       const res = await app.beginEmailSignIn(form(email, 'correct-horse-test-1'), '/workspaces');
       expect(res.status).toBe(303);
+      expect(res.headers.get('Location')).toBe('/workspaces');
       const pair = setCookies(res.headers).find(cookie => cookie.includes('session_token='))?.split(';')[0];
       if (!pair) throw new Error('no session cookie issued');
       return new Headers([['Cookie', pair]]);

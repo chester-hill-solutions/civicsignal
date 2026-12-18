@@ -9,8 +9,8 @@ import { policySetupDraftSchema, readyPolicySetupDraftSchema, type PolicySetupDr
 import { WorkspaceAccessError, type ResolvedWorkspace } from '../../../src/web/workspace-access.server';
 import { readWorkspaceSetupSources } from '../../../src/web/workspace-library.server';
 import { appEnv } from './env.server';
-import { featureDenial, requireFeature, resolvedWorkspace, workspaceGate } from './middleware.server';
-import { languageFromParams, localeHref } from './root';
+import { featureDenial, featureState, requireFeature, resolvedWorkspace, workspaceGate } from './middleware.server';
+import { languageFromParams, localeHref } from './language-path';
 import { policyFileHref, policySetupHref } from './workspace-paths';
 import { workspaceGazetteRequest } from './workspace-gazette.server';
 import { readWorkspaceForm, workspaceReadError } from './workspace.server';
@@ -18,10 +18,13 @@ import { readWorkspaceForm, workspaceReadError } from './workspace.server';
 type SetupStage = 'edit' | 'review';
 type EditFields = Record<keyof PolicySetupDraft, string>;
 type SetupResponse = { error: 'invalid' | 'conflict' | 'unavailable' | 'availabilityChanged'; fields?: EditFields; issues?: (keyof EditFields)[] };
+export type PolicySetupAutosaveResponse =
+  | { ok: true; version: number; updatedAt: number }
+  | { ok: false; error: 'invalid' | 'conflict' | 'unavailable' };
 
 const idSchema = z.uuid();
 const versionSchema = z.string().regex(/^(?:[1-9]\d{0,8})?$/u).transform(value => value ? Number(value) : null);
-const editSchema = z.strictObject({ intent: z.enum(['save', 'review']), draftId: idSchema, version: versionSchema,
+const editSchema = z.strictObject({ intent: z.enum(['save', 'review', 'autosave']), draftId: idSchema, version: versionSchema,
   title: z.string(), question: z.string(), termEn: z.string(), termFr: z.string(), exclusionsEn: z.string(), exclusionsFr: z.string() });
 const confirmSchema = z.strictObject({ intent: z.literal('confirm'), draftId: idSchema, version: versionSchema,
   reviewedGazette: z.enum(['0', '1']).transform(value => value === '1') });
@@ -34,6 +37,10 @@ function inputFields(form: FormData): EditFields {
   };
   return { title: field('title'), question: field('question'), termEn: field('termEn'), termFr: field('termFr'),
     exclusionsEn: field('exclusionsEn'), exclusionsFr: field('exclusionsFr') };
+}
+
+function setupStage(wantsReview: boolean, draft: PolicySetupDraft | undefined): SetupStage {
+  return wantsReview && readyPolicySetupDraftSchema.safeParse(draft).success ? 'review' : 'edit';
 }
 
 function setupLocation(workspaceId: string, language: 'en' | 'fr', draftId: string, stage: SetupStage, saved = false) {
@@ -56,14 +63,14 @@ export async function loadPolicySetup({ context, url }: LoaderFunctionArgs) {
     const startNew = url.searchParams.get('new') === '1';
     const saved = startNew ? null : await createPolicySetups(database).read(actor, draftId ?? undefined, resolved);
     if (saved?.confirmation) return redirect(localeHref(policyFileHref(workspaceId, saved.confirmation.fileId), language), { headers });
-    const wantsReview = url.searchParams.get('step') === 'review';
-    const stage: SetupStage = wantsReview && readyPolicySetupDraftSchema.safeParse(saved?.draft).success ? 'review' : 'edit';
+    const stage = setupStage(url.searchParams.get('step') === 'review', saved?.draft);
     const gazetteAvailable = Boolean(await workspaceGazetteRequest(env, workspaceGate(context)));
     const preview = stage === 'review' && saved ? await reviewPolicySetup(database, actor, saved.draft, resolved) : null;
     const denied = featureDenial(context, 'workspace.setup');
     if (denied) return data({ denied, workspaceId }, { headers });
+    const autosaveAvailable = gate.canWritePolicy && featureState(context, 'workspace.drafts').allowed;
     return data({ workspaceId, stage, draftId: saved?.id ?? crypto.randomUUID(), saved, preview, gazetteAvailable, startNew,
-      denied: null, showSaved: Boolean(saved && stage === 'edit' && url.searchParams.get('saved') === '1') }, { headers });
+      autosaveAvailable, denied: null, showSaved: Boolean(saved && stage === 'edit' && url.searchParams.get('saved') === '1') }, { headers });
   } catch (error) {
     if (error instanceof PolicyFileError) throw new Response(null, { status: error.status, headers });
     return workspaceReadError(error, headers);
@@ -97,6 +104,14 @@ function submitError(error: unknown, fields: EditFields | undefined, headers: He
   return data<SetupResponse>({ error: kind, fields }, { status, headers });
 }
 
+function autosaveError(error: unknown, headers: Headers) {
+  if (error instanceof Response) throw error;
+  const status = error instanceof RequestInputError || error instanceof PolicyFileError || error instanceof WorkspaceAccessError ? error.status : 503;
+  if (status === 403 || status === 404) throw new Response(null, { status, headers });
+  const kind = status === 409 ? 'conflict' : status === 400 || status === 413 ? 'invalid' : 'unavailable';
+  return data<PolicySetupAutosaveResponse>({ ok: false, error: kind }, { status, headers });
+}
+
 export async function submitPolicySetup({ context, request, url }: ActionFunctionArgs) {
   requireFeature(context, 'workspace.setup');
   const env = context.get(appEnv);
@@ -114,15 +129,18 @@ export async function submitPolicySetup({ context, request, url }: ActionFunctio
   const actor = { workspaceId, userId: gate.userId };
   const language = languageFromParams(url.searchParams);
   let fields: EditFields | undefined;
+  let autosave = false;
   try {
     await access.requireWorkspace(actor, 'write-policy');
     const form = await readWorkspaceForm(request);
-    if (form.get('intent') === 'save') requireFeature(context, 'workspace.drafts');
+    const intent = form.get('intent');
+    autosave = intent === 'autosave';
+    if (intent === 'save' || autosave) requireFeature(context, 'workspace.drafts');
     const entries = Array.from(form.entries());
     if (new Set(entries.map(([key]) => key)).size !== entries.length) throw new RequestInputError('Use each field once.');
     const object = Object.fromEntries(entries);
     const setups = createPolicySetups(database);
-    if (form.get('intent') === 'confirm') {
+    if (intent === 'confirm') {
       const parsed = confirmSchema.safeParse(object);
       if (!parsed.success || parsed.data.version === null) return data<SetupResponse>({ error: 'invalid' }, { status: 400, headers });
       const confirmed = await setups.confirm({ ...actor, draftId: parsed.data.draftId, expectedVersion: parsed.data.version,
@@ -131,14 +149,23 @@ export async function submitPolicySetup({ context, request, url }: ActionFunctio
     }
     fields = inputFields(form);
     const submitted = editSchema.safeParse(object);
-    if (!submitted.success) return draftError(submitted.error, fields, headers);
+    if (!submitted.success) {
+      if (autosave) return data<PolicySetupAutosaveResponse>({ ok: false, error: 'invalid' }, { status: 400, headers });
+      return draftError(submitted.error, fields, headers);
+    }
     const wantsReview = submitted.data.intent === 'review';
+    const wantsAutosave = submitted.data.intent === 'autosave';
     const parsed = (wantsReview ? readyPolicySetupDraftSchema : policySetupDraftSchema).safeParse(draftInput(fields));
-    if (!parsed.success) return draftError(parsed.error, fields, headers);
+    if (!parsed.success) {
+      if (wantsAutosave) return data<PolicySetupAutosaveResponse>({ ok: false, error: 'invalid' }, { status: 400, headers });
+      return draftError(parsed.error, fields, headers);
+    }
     const saved = await setups.save({ ...actor, draftId: submitted.data.draftId,
       expectedVersion: submitted.data.version, draft: parsed.data });
+    if (wantsAutosave) return data<PolicySetupAutosaveResponse>({ ok: true, version: saved.version, updatedAt: saved.updatedAt }, { headers });
     return redirect(setupLocation(workspaceId, language, saved.id, wantsReview ? 'review' : 'edit', !wantsReview), { status: 303, headers });
   } catch (error) {
+    if (autosave) return autosaveError(error, headers);
     return submitError(error, fields, headers);
   }
 }

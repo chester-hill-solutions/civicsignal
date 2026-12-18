@@ -31,6 +31,38 @@ export async function listWatchedChainIds(db: ProcurementDatabase, actor: Procur
   return result.results.map(row => String(row.chain_id));
 }
 
+export type WatchedChainStatus = {
+  watched: boolean;
+  workspaceId: string | null;
+  workspaceName: string | null;
+};
+
+/**
+ * Whether a user watches a chain in any workspace they can still read.
+ *
+ * The public record asks this after a watch to confirm the saved state. It is
+ * scoped to the user's own watch rows and only names a workspace the caller
+ * already resolved from their memberships; nobody else's watch state is read.
+ */
+export async function readWatchedChainStatus(
+  db: ProcurementDatabase,
+  userId: string,
+  workspaces: readonly { id: string; name: string }[],
+  chainId: string,
+): Promise<WatchedChainStatus> {
+  if (!userId || !chainId || workspaces.length === 0) {
+    return { watched: false, workspaceId: null, workspaceName: null };
+  }
+  const result = await db.prepare('SELECT workspace_id FROM procurement_watches WHERE user_id=? AND chain_id=? ORDER BY created_at DESC')
+    .bind(userId, chainId).all<{ workspace_id: string }>();
+  const allowed = new Map(workspaces.map(workspace => [workspace.id, workspace]));
+  for (const row of result.results) {
+    const workspace = allowed.get(String(row.workspace_id));
+    if (workspace) return { watched: true, workspaceId: workspace.id, workspaceName: workspace.name };
+  }
+  return { watched: false, workspaceId: null, workspaceName: null };
+}
+
 /** The Reviewed baseline, derived from the latest review event (second resolution). */
 export async function readReviewState(db: ProcurementDatabase, actor: ProcurementWorkspaceActor): Promise<string | null> {
   return readReviewBaseline(db, actor);

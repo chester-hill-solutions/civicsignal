@@ -1,8 +1,9 @@
 import { useLoaderData, useLocation, useRouteError } from 'react-router';
 import { watchActionDisplay, type WatchView, type WatchViewItem } from '../../../src/procurement/chain';
 import {
-  isProcurementRecordTarget, procurementLangHref, procurementSourceLink, procurementWorkspaceIdFromPath,
-  procurementWorkspaceViewHref, safeProcurementReturnTo, type ProcurementWorkspaceView,
+  isProcurementRecordTarget, procurementBriefAddHref, procurementCatalogueHref, procurementLangHref,
+  procurementSourceLink, procurementWorkspaceIdFromPath, procurementWorkspaceViewHref, safeProcurementReturnTo,
+  type ProcurementWorkspaceView,
 } from '../../../src/procurement/gate';
 import { procurementStoreStateFromError, unreadWatchItems, watchEmptyState } from '../../../src/procurement/workspace';
 import { SectionHeader } from '../components/ui/section-header';
@@ -36,6 +37,9 @@ const copy = {
     alerts: 'In-app alerts',
     organization: 'Organization watch',
     brief: 'Create a cited brief',
+    findChain: 'Find a chain',
+    addToBrief: 'Add to brief',
+    addToBriefLabel: (title: string) => `Add “${title}” to a brief`,
     back: 'Back to the record',
     unwatch: 'Stop watching',
     actBy: 'Act by',
@@ -64,6 +68,7 @@ const copy = {
       brief: 'Create a cited brief',
       sourceRecord: 'Open the record you came from',
       sourceCanadaBuys: 'Open CanadaBuys',
+      findChain: 'Find a chain in the public catalogue',
       sourceRecordNote: 'Official source: the record you came from.',
       sourceCanadaBuysNote: 'Official source: CanadaBuys.',
     },
@@ -92,6 +97,9 @@ const copy = {
     alerts: 'Alertes dans l’application',
     organization: 'Veille de l’organisation',
     brief: 'Créer une note citée',
+    findChain: 'Trouver une chaîne',
+    addToBrief: 'Ajouter à la note',
+    addToBriefLabel: (title: string) => `Ajouter « ${title} » à une note`,
     back: 'Retour à la fiche',
     unwatch: 'Cesser de suivre',
     actBy: 'À traiter avant le',
@@ -120,6 +128,7 @@ const copy = {
       brief: 'Créer une note citée',
       sourceRecord: 'Ouvrir la fiche d’où vous venez',
       sourceCanadaBuys: 'Ouvrir CanadaBuys',
+      findChain: 'Trouver une chaîne dans le catalogue public',
       sourceRecordNote: 'Source officielle : la fiche d’où vous venez.',
       sourceCanadaBuysNote: 'Source officielle : CanadaBuys.',
     },
@@ -140,11 +149,13 @@ function emptyMessage(state: ReturnType<typeof watchEmptyState>, scope: Scope, t
   return null;
 }
 
-function WatchRow({ item, lang, t, canUnwatch }: {
+function WatchRow({ item, lang, t, canUnwatch, workspaceId, returnTo }: {
   item: WatchViewItem; lang: 'en' | 'fr'; t: Copy; canUnwatch: boolean;
+  workspaceId: string; returnTo: string | null;
 }) {
   const title = item.title[lang] ?? item.title.en;
   const display = watchActionDisplay(item.action, lang, t.noAction);
+  const briefHref = procurementBriefAddHref(workspaceId, item.chainId, { lang, returnTo });
   return <article className={`proc-watch-row ${item.unread ? 'is-unread' : 'is-read'}`}>
     <span className="proc-watch-unread" aria-hidden="true" />
     <div className="proc-watch-body">
@@ -156,11 +167,14 @@ function WatchRow({ item, lang, t, canUnwatch }: {
       <p className="proc-watch-action">{display.label}{' '}
         <a className="proc-watch-source" href={item.citation.url ?? item.citation.receipt.sourceUrl} aria-label={t.viewSource}>{t.source} ↗</a>
       </p>
-      {canUnwatch && <form method="post">
-        <input type="hidden" name="intent" value="unwatch" />
-        <input type="hidden" name="chainId" value={item.chainId} />
-        <button className="proc-watch-unwatch" type="submit">{t.unwatch}</button>
-      </form>}
+      <div className="proc-watch-rowactions">
+        <a className="proc-watch-brief" href={briefHref} aria-label={t.addToBriefLabel(title)}>{t.addToBrief}</a>
+        {canUnwatch && <form method="post">
+          <input type="hidden" name="intent" value="unwatch" />
+          <input type="hidden" name="chainId" value={item.chainId} />
+          <button className="proc-watch-unwatch" type="submit">{t.unwatch}</button>
+        </form>}
+      </div>
     </div>
     {display.deadline && <div className="proc-watch-side">
       <span className="proc-watch-act">{t.actBy} {watchTime(display.deadline, lang)}</span>
@@ -169,13 +183,15 @@ function WatchRow({ item, lang, t, canUnwatch }: {
   </article>;
 }
 
-function WatchGroup({ id, title, items, lang, t, canUnwatch }: {
+function WatchGroup({ id, title, items, lang, t, canUnwatch, workspaceId, returnTo }: {
   id: string; title: string; items: WatchViewItem[]; lang: 'en' | 'fr'; t: Copy; canUnwatch: boolean;
+  workspaceId: string; returnTo: string | null;
 }) {
   if (items.length === 0) return null;
   return <section className="proc-watch-group" aria-labelledby={id}>
     <SectionHeader id={id} title={title} count={<>· {items.length}</>} />
-    {items.map(item => <WatchRow key={item.chainId + ':' + item.changedAt} item={item} lang={lang} t={t} canUnwatch={canUnwatch} />)}
+    {items.map(item => <WatchRow key={item.chainId + ':' + item.changedAt} item={item} lang={lang} t={t}
+      canUnwatch={canUnwatch} workspaceId={workspaceId} returnTo={returnTo} />)}
   </section>;
 }
 
@@ -184,6 +200,9 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
 }) {
   const t = copy[lang];
   const href = (target: ProcurementWorkspaceView) => procurementWorkspaceViewHref(workspaceId, target, { lang, returnTo });
+  const currentView: ProcurementWorkspaceView = scope === 'alerts' ? 'alerts'
+    : scope === 'organization' ? 'organization' : 'watch';
+  const catalogueHref = procurementCatalogueHref({ lang, from: href(currentView) });
   const organizationLabel = view.organizationLabel?.[lang] ?? view.organizationLabel?.en ?? t.organizationFallback;
   // Pursuit without a review uses the open sentinel '0000-01-01' as its window start;
   // that is not a date to print as "Jan 1, 1". Say this is the first visit instead.
@@ -221,24 +240,32 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
               {reviewed && <><span aria-hidden="true">·</span><span>{t.reviewedAt} {reviewed}</span></>}
             </p>
           </div>
-          <form method="post">
-            <input type="hidden" name="intent" value="review" />
-            <button className="proc-btn proc-watch-reviewed" type="submit">{t.reviewed}</button>
-          </form>
+          <div className="proc-watch-head-actions">
+            <a className="proc-btn proc-watch-find" href={catalogueHref}>{t.findChain}</a>
+            <form method="post">
+              <input type="hidden" name="intent" value="review" />
+              <button className="proc-btn proc-watch-reviewed" type="submit">{t.reviewed}</button>
+            </form>
+          </div>
         </header>
         {emptyState === 'has-items'
           ? <>
-            <WatchGroup id="proc-watch-today" title={scope === 'pursuit' ? t.needsActionToday : scope === 'alerts' ? t.alertsTitle : t.thisWeek} items={scope === 'pursuit' ? today : week} lang={lang} t={t} canUnwatch={canUnwatch} />
-            {scope === 'pursuit' && <WatchGroup id="proc-watch-week" title={t.thisWeek} items={week} lang={lang} t={t} canUnwatch={canUnwatch} />}
+            <WatchGroup id="proc-watch-today" title={scope === 'pursuit' ? t.needsActionToday : scope === 'alerts' ? t.alertsTitle : t.thisWeek}
+              items={scope === 'pursuit' ? today : week} lang={lang} t={t} canUnwatch={canUnwatch}
+              workspaceId={workspaceId} returnTo={returnTo} />
+            {scope === 'pursuit' && <WatchGroup id="proc-watch-week" title={t.thisWeek} items={week} lang={lang} t={t}
+              canUnwatch={canUnwatch} workspaceId={workspaceId} returnTo={returnTo} />}
           </>
           : <div data-watch-empty-state={emptyState}>
             <WorkspaceEmpty title={emptyMessage(emptyState, scope, t)}
-              description={emptyState === 'nothing-watched' ? t.nothingWatchedNote : undefined} />
+              description={emptyState === 'nothing-watched' ? t.nothingWatchedNote : undefined}
+              action={<a className="proc-btn proc-btn--primary proc-watch-find-empty" href={catalogueHref}>{t.findChain}</a>} />
           </div>}
         <nav className="proc-watch-nav" aria-label="Procurement watch views">
           <a href={href('alerts')}>{t.alerts}</a>
           <a href={href('organization')}>{t.organization}</a>
           <a href={href('brief')}>{t.brief}</a>
+          <a href={catalogueHref}>{t.findChain}</a>
           {backHref && <a href={backHref}>{t.back}</a>}
         </nav>
       </div>
@@ -290,6 +317,9 @@ export function ProcurementStoreSurface({ state, lang, workspaceId, returnTo, re
   const href = (target: ProcurementWorkspaceView) => workspaceId
     ? procurementWorkspaceViewHref(workspaceId, target, { lang, returnTo })
     : procurementLangHref('/workspaces', lang);
+  const catalogueHref = procurementCatalogueHref({
+    lang, from: workspaceId ? procurementWorkspaceViewHref(workspaceId, 'watch', { lang, returnTo }) : null,
+  });
   return <section className="proc-store-panel" aria-labelledby="proc-store-title" lang={lang}
     data-procurement-store-state={state ?? 'unavailable'}>
     <p className="proc-eyebrow">{t.capability}</p>
@@ -303,6 +333,7 @@ export function ProcurementStoreSurface({ state, lang, workspaceId, returnTo, re
         <li><a href={href('alerts')}>{t.alerts}</a></li>
         <li><a href={href('organization')}>{t.organization}</a></li>
         <li><a href={href('brief')}>{t.brief}</a></li>
+        <li><a href={catalogueHref}>{t.findChain}</a></li>
         <li><a href={source.href}>{source.kind === 'record' ? t.sourceRecord : t.sourceCanadaBuys}</a>
           <span className="proc-store-source-note">{source.kind === 'record' ? t.sourceRecordNote : t.sourceCanadaBuysNote}</span></li>
       </ul>

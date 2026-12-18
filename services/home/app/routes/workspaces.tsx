@@ -1,8 +1,8 @@
-import { data, Link } from 'react-router';
+import { data, Link, redirect } from 'react-router';
 import { Badge } from '../../components/ui/badge';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../../components/ui/empty';
 import { appEnv } from '../env.server';
-import { localeHref, useAppLanguage } from '../root';
+import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceRoleLabel } from '../workspace-copy';
 import { workspaceHref } from '../workspace-paths';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
@@ -10,11 +10,16 @@ import type { Route } from './+types/workspaces';
 
 export async function loader({ context, request, url }: Route.LoaderArgs) {
   const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
-  try {
-    return data({ workspaces: await access.listWorkspaces(user.id) }, { headers });
-  } catch (error) {
-    return workspaceReadError(error, headers);
+  const workspaces = await access.listWorkspaces(user.id).catch((error: unknown) => workspaceReadError(error, headers));
+  // Single-workspace users skip the list and land in their Inbox. The list is
+  // server-filtered to readable memberships, so only an allowed workspace can
+  // become the destination.
+  const [workspace] = workspaces;
+  if (workspaces.length === 1 && workspace) {
+    const language = languageFromParams(url.searchParams);
+    throw redirect(localeHref(workspaceHref(workspace.id), language), { headers });
   }
+  return data({ workspaces }, { headers });
 }
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) { return loaderHeaders; }

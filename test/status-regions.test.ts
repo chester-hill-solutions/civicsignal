@@ -44,6 +44,8 @@ const CONDITIONAL: [string, string, string][] = [
     '{copied !== null && <p className="workspace-record-status" role="status">'],
   ['workspace-policy-setup.tsx edit busy', 'services/home/app/routes/workspace-policy-setup.tsx',
     '{busy && <span role="status" className="muted">{t.busy}</span>}'],
+  ['workspace-policy-setup.tsx autosave', 'services/home/app/routes/workspace-policy-setup.tsx',
+    '{statusText && <p className="policy-setup-status" role="status">{statusText}</p>}'],
   ['workspace-policy-setup.tsx resume', 'services/home/app/routes/workspace-policy-setup.tsx',
     '!reviewing && (setup.showSaved || setup.saved) && <p className="policy-setup-status" role="status">'],
   ['workspace-statute-lookup.tsx save', 'services/home/app/workspace-statute-lookup.tsx',

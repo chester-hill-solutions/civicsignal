@@ -420,10 +420,14 @@ export type SaveClipResponse =
   | { state: 'uncertain' }
   | { state: 'permission' };
 
+/** Error-only response from the cite-clip-to-brief action; success is a redirect to the brief. */
+export type CiteClipBriefResponse =
+  | { state: 'saveInvalid' | 'saveForbidden' | 'saveUnavailable' | 'permission' };
+
 export type MarkSaveState =
   | { status: 'idle' }
   | { status: 'submitting' }
-  | { status: 'saved'; fileId: string; fileTitle: string }
+  | { status: 'saved'; fileId: string; fileTitle: string; clipId: string }
   | { status: 'duplicate'; fileId: string; fileTitle: string; clipId: string }
   | { status: 'failed' }
   | { status: 'uncertain' }
@@ -431,7 +435,7 @@ export type MarkSaveState =
 
 export type MarkSaveEvent =
   | { type: 'submit' }
-  | { type: 'saved'; fileId: string; fileTitle: string }
+  | { type: 'saved'; fileId: string; fileTitle: string; clipId: string }
   | { type: 'duplicate'; fileId: string; fileTitle: string; clipId: string }
   | { type: 'failed' }
   | { type: 'uncertain' }
@@ -446,7 +450,9 @@ export type MarkSaveEvent =
 export function reduceMarkSave(state: MarkSaveState, event: MarkSaveEvent): MarkSaveState {
   if (event.type === 'reset') return { status: 'idle' };
   if (event.type === 'submit') return state.status === 'permission' ? state : { status: 'submitting' };
-  if (event.type === 'saved') return { status: 'saved', fileId: event.fileId, fileTitle: event.fileTitle };
+  if (event.type === 'saved') {
+    return { status: 'saved', fileId: event.fileId, fileTitle: event.fileTitle, clipId: event.clipId };
+  }
   if (event.type === 'duplicate') {
     return { status: 'duplicate', fileId: event.fileId, fileTitle: event.fileTitle, clipId: event.clipId };
   }
@@ -458,7 +464,9 @@ export function reduceMarkSave(state: MarkSaveState, event: MarkSaveEvent): Mark
 
 /** The reducer event for one action response. An invalid form is a failed save. */
 export function saveEventFor(response: SaveClipResponse): MarkSaveEvent {
-  if (response.state === 'saved') return { type: 'saved', fileId: response.fileId, fileTitle: response.fileTitle };
+  if (response.state === 'saved') {
+    return { type: 'saved', fileId: response.fileId, fileTitle: response.fileTitle, clipId: response.clipId };
+  }
   if (response.state === 'duplicate') {
     return { type: 'duplicate', fileId: response.fileId, fileTitle: response.fileTitle, clipId: response.clipId };
   }
@@ -479,6 +487,11 @@ export interface MarkSaveCopy {
   saved: (file: string) => string;
   duplicate: string;
   openClip: string;
+  citeAndBrief: string;
+  citingAndBrief: string;
+  citeInvalid: string;
+  citeForbidden: string;
+  citeUnavailable: string;
   failed: string;
   uncertain: string;
   permission: string;
@@ -565,6 +578,11 @@ export const markCopy: { en: MarkCopy; fr: MarkCopy } = {
       saved: (file) => `Saved to ${file}.`,
       duplicate: 'This moment is already saved. Opening the existing clip.',
       openClip: 'Open the saved clip',
+      citeAndBrief: 'Cite and add to brief',
+      citingAndBrief: 'Citing and opening brief…',
+      citeInvalid: 'Couldn’t cite this clip. Try again.',
+      citeForbidden: 'Your role can’t add sources to this file.',
+      citeUnavailable: 'Couldn’t add this clip to a brief right now.',
       failed: 'Couldn’t save. Your mark is kept.',
       uncertain: 'No confirmation received. Check the clip list before trying again.',
       permission: 'You can view this file but not add clips.',
@@ -615,6 +633,11 @@ export const markCopy: { en: MarkCopy; fr: MarkCopy } = {
       saved: (file) => `Enregistré dans ${file}.`,
       duplicate: 'Ce moment est déjà enregistré. Ouverture de l’extrait existant.',
       openClip: 'Ouvrir l’extrait enregistré',
+      citeAndBrief: 'Citer et ajouter à la note de breffage',
+      citingAndBrief: 'Citation et ouverture de la note de breffage…',
+      citeInvalid: 'Impossible de citer cet extrait. Réessayez.',
+      citeForbidden: 'Votre rôle ne permet pas d’ajouter des sources à ce dossier.',
+      citeUnavailable: 'Impossible d’ajouter cet extrait à une note de breffage pour le moment.',
       failed: 'Échec de l’enregistrement. Votre marque est conservée.',
       uncertain: 'Aucune confirmation reçue. Vérifiez la liste des extraits avant de réessayer.',
       permission: 'Vous pouvez consulter ce dossier, mais pas y ajouter d’extraits.',

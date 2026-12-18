@@ -4,6 +4,7 @@ import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { briefSourceKey } from '../src/web/brief-citation';
 import { assemblePolicyBrief, policyBriefFingerprint } from '../src/web/policy-brief';
+import { policyBriefSourceKey } from '../src/web/brief-citation';
 import {
   clipAttribution, clipCitation, clipEventDate, clipSection, clipSourceId, clipSourceIdMaxClipId,
 } from '../src/web/policy-clip-citation';
@@ -207,6 +208,37 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip citat
     await expect(clips.countClips(outsider, { fileId })).rejects.toMatchObject({ status: 404 });
     const empty = await files.create({ ...owner, operationId: crypto.randomUUID(), title: 'No clips' });
     await expect(clips.countClips(owner, { fileId: empty })).resolves.toBe(0);
+  });
+
+  it('returns the canonical saved-source key for a clip and resolves it for a brief', async () => {
+    const input = {
+      sessionKey: 'hoc-2026-12-07', channel: clipChannel, officialUrl: clipUrl,
+      inMs: 50_000, outMs: 55_000, clockSource: 'asr' as const, transcriptAvailable: true,
+      excerpts: [{ language: 'en' as const, track: 'en' as const, startMs: 50_000, endMs: 55_000, text: 'Clip excerpt' }],
+    };
+    const saved = await clips.saveClip({ ...owner, fileId }, { ...input, operationId: crypto.randomUUID() });
+    expect(saved.result).toBe('saved');
+    const before = await evidenceCount(fileId);
+    const first = await files.citeClipWithSourceKey({ ...owner, fileId }, saved.clipId, 'en');
+    expect(first.state).toBe('saved');
+    const projected = (await files.typedEvidence({ ...owner, fileId })).find(item =>
+      item.sourceId === clipSourceId(saved.clipId) && item.language === 'en');
+    expect(projected).toBeDefined();
+    if (!projected) throw new Error('Expected the cited clip evidence row');
+    expect(first.sourceKey).toBe(policyBriefSourceKey(projected));
+    expect(await evidenceCount(fileId)).toBe(before + 1);
+
+    const repeated = await files.citeClipWithSourceKey({ ...writer, fileId }, saved.clipId, 'en');
+    expect(repeated).toEqual({ state: 'already-saved', sourceKey: first.sourceKey });
+    expect(await evidenceCount(fileId)).toBe(before + 1);
+
+    const duplicate = await clips.saveClip({ ...owner, fileId }, { ...input, operationId: crypto.randomUUID() });
+    expect(duplicate).toEqual({ result: 'duplicate', clipId: saved.clipId });
+    const duplicateCite = await files.citeClipWithSourceKey({ ...owner, fileId }, duplicate.clipId, 'en');
+    expect(duplicateCite).toEqual({ state: 'already-saved', sourceKey: first.sourceKey });
+    expect(await evidenceCount(fileId)).toBe(before + 1);
+    await expect(createSavedPolicyBriefs(db).resolveAddToBrief({ ...owner, fileId }, first.sourceKey))
+      .resolves.toBe(first.sourceKey);
   });
 
   it('accepts a ParlVu evidence row in the saved-brief selection', async () => {

@@ -15,6 +15,7 @@ vi.mock('../services/home/app/workspace.server', () => ({
 }));
 
 import { loadProcurementEntry } from '../services/home/app/routes/procurement-entry.server';
+import { workspaceRequest } from '../services/home/app/workspace.server';
 import { listWatchedChainIds } from '../src/procurement/workspace';
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: typeof SqliteDatabase };
@@ -127,5 +128,61 @@ describe('procurement signed-out gate entry', () => {
     const location = (result as Response).headers.get('Location') ?? '';
     expect(location).toContain('/workspaces/ws-entry/procurement/alerts');
     expect(location).toContain('returnTo=' + encodeURIComponent(returnTo));
+  });
+
+  it('preserves the exact #watch anchor on the watch redirect and appends nothing', async () => {
+    const returnTo = '/fr/record/pchain%3Aw0107-275641?lang=fr#watch';
+    const result = await call('?intent=watch&returnTo=' + encodeURIComponent(returnTo)).catch((error: unknown) => error);
+    expect(result).toBeInstanceOf(Response);
+    expect((result as Response).status).toBe(302);
+    expect((result as Response).headers.get('Location')).toBe(returnTo);
+  });
+
+  it('keeps the public catalogue reachable for signed-in readers when from carries workspace context', async () => {
+    const gate = vi.mocked(workspaceRequest);
+    const before = gate.mock.calls.length;
+    const from = '/workspaces/ws-entry/procurement?lang=fr';
+    const data = await call('?lang=fr&from=' + encodeURIComponent(from));
+    expect(data.kind).toBe('list');
+    expect(data.lang).toBe('fr');
+    expect(data.from).toBe(from);
+    expect(gate.mock.calls.length).toBe(before);
+    await data.deferred.organizations;
+
+    const unsafe = await call('?from=' + encodeURIComponent('https://evil.test/workspaces/ws-entry/procurement'));
+    expect(unsafe.kind).toBe('list');
+    expect(unsafe.from).toBeNull();
+    await unsafe.deferred.organizations;
+
+    // A gate intent still takes the signed-in branch.
+    const gateResult = await call('?intent=watch&returnTo=' + encodeURIComponent('/en/record/pchain%3Aw0107-275641#watch'))
+      .catch((error: unknown) => error);
+    expect(gateResult).toBeInstanceOf(Response);
+    expect(gate.mock.calls.length).toBe(before + 1);
+  });
+
+  it('sends a signed-out watch click to sign-in and writes no watch', async () => {
+    vi.mocked(workspaceRequest).mockRejectedValueOnce(new Response(null, {
+      status: 302,
+      headers: { Location: '/sign-in?continue=' + encodeURIComponent('/procurement?intent=watch'), 'Cache-Control': 'private, no-store' },
+    }));
+    const result = await call('?intent=watch&returnTo=' + encodeURIComponent('/en/record/pchain%3Aw0107-275641#watch'))
+      .catch((error: unknown) => error);
+    expect(result).toBeInstanceOf(Response);
+    expect((result as Response).status).toBe(302);
+    expect((result as Response).headers.get('Location')).toContain('/sign-in?continue=');
+    expect(await listWatchedChainIds(db, { workspaceId: 'ws-entry', userId: 'user-entry' })).toEqual([]);
+  });
+
+  it('returns 404 for a watch click when the signed-in reader has no workspace', async () => {
+    vi.mocked(workspaceRequest).mockResolvedValueOnce({
+      user: { id: 'user-entry' }, headers: new Headers({ 'Cache-Control': 'private, no-store' }),
+      access: { listWorkspaces: async () => [] },
+    } as never);
+    const result = await call('?intent=watch&returnTo=' + encodeURIComponent('/en/record/pchain%3Aw0107-275641#watch'))
+      .catch((error: unknown) => error);
+    expect(result).toBeInstanceOf(Response);
+    expect((result as Response).status).toBe(404);
+    expect(await listWatchedChainIds(db, { workspaceId: 'ws-entry', userId: 'user-entry' })).toEqual([]);
   });
 });

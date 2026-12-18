@@ -2,7 +2,10 @@ import type { Citation, ProcurementChange } from './chain';
 import { PROCUREMENT_STALE_AFTER_HOURS } from './stale';
 import type { PublicProcurementChain } from './public';
 import type { PublicTraceability, PublicTraceabilityFact } from './traceability';
-import { procurementGateHref, type ProcurementGateIntent } from './gate';
+import {
+  procurementBriefAddHref, procurementGateHref, procurementWorkspaceViewHref, safeProcurementCatalogueFrom,
+  type ProcurementGateIntent,
+} from './gate';
 import { formatProcurementDate, formatProcurementDateTime, formatProcurementObserved } from './format';
 import { procurementLabels } from './labels';
 
@@ -127,6 +130,12 @@ export const recordCopy = {
     },
     watchThis: 'Watch this pursuit',
     watchShort: 'Watch',
+    watchedTitle: 'Watching this chain',
+    watchedNote: 'Saved to your procurement watch. Open the watch or add this chain to a cited brief.',
+    watchedWorkspace: (name: string) => `Workspace: ${name}`,
+    openWatch: 'Open your watch',
+    addToBrief: 'Add to brief',
+    addToBriefLabel: (title: string) => `Add “${title}” to a brief`,
     published: 'Published',
     changed: 'Changed',
     amendmentsCount: (n: number) => n === 1 ? '1 amendment' : `${n} amendments`,
@@ -266,6 +275,12 @@ export const recordCopy = {
     },
     watchThis: 'Suivre cette poursuite',
     watchShort: 'Suivre',
+    watchedTitle: 'Vous suivez cette chaîne',
+    watchedNote: 'Enregistrée dans votre veille des approvisionnements. Ouvrez la veille ou ajoutez cette chaîne à une note citée.',
+    watchedWorkspace: (name: string) => `Espace de travail : ${name}`,
+    openWatch: 'Ouvrir votre veille',
+    addToBrief: 'Ajouter à la note',
+    addToBriefLabel: (title: string) => `Ajouter « ${title} » à une note`,
     published: 'Publié',
     changed: 'Modifié',
     amendmentsCount: (n: number) => n === 1 ? '1 modification' : `${n} modifications`,
@@ -353,6 +368,20 @@ export type RecordCoverage = {
   notes: string[]; observation: string; observationState: 'observed' | 'not-observed-in-import';
   timeZone: string; sourceHeading: string; sources: { url: string; observed: string; cadence: string; citation: number | null }[];
 };
+/** Per-user watch state the record route attaches only for an authenticated read. */
+export type ProcurementRecordViewer = {
+  watched: boolean;
+  workspaceId: string | null;
+  workspaceName: string | null;
+};
+
+export type ProcurementRecordWatcher = {
+  workspaceId: string;
+  workspaceName: string | null;
+  watchHref: string;
+  briefHref: string;
+};
+
 export type ProcurementRecordView = {
   lang: Lang; copy: typeof recordCopy[Lang]; chainId: string; backHref: string; title: string; kicker: string; stageLabel: string;
   publishedAt: string | null; changedAt: string | null; amendmentCount: number;
@@ -374,6 +403,8 @@ export type ProcurementRecordView = {
   coverage: RecordCoverage;
   citations: RecordCitationView[];
   gate: Record<ProcurementGateIntent, string>;
+  /** Present only when the signed-in reader watches this chain in a workspace. */
+  watched: ProcurementRecordWatcher | null;
 };
 
 const traceabilityGapCopy: Record<'en' | 'fr', Record<PublicTraceability['facts'][number]['gaps'][number], string>> = {
@@ -439,7 +470,11 @@ function formatChangeValue(value: string | null | undefined, field: string, lang
   return field === 'closingAt' ? formatProcurementDateTime(value, lang) : value;
 }
 
-export function toProcurementRecordView(data: PublicProcurementChain & { lang: Lang }): ProcurementRecordView {
+export function toProcurementRecordView(data: PublicProcurementChain & {
+  lang: Lang;
+  viewer?: ProcurementRecordViewer | null;
+  from?: string | null;
+}): ProcurementRecordView {
   const { page, lang } = data;
   const copy = recordCopy[lang];
   const key = (citation: Citation) => `${citation.source}|${citation.recordId}|${citation.publishedAt ?? ''}|${citation.language}`;
@@ -569,6 +604,19 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     ?? null;
   const officialLabel = latestEdition?.noticeUrl ? copy.openOfficial : copy.openSource;
   const returnTo = page.canonical.path + '#watch';
+  const catalogueFrom = safeProcurementCatalogueFrom(data.from);
+  const backParams = new URLSearchParams();
+  if (lang === 'fr') backParams.set('lang', 'fr');
+  if (catalogueFrom) backParams.set('from', catalogueFrom);
+  const backHref = '/procurement' + (backParams.size ? '?' + backParams.toString() : '');
+  const watchedWorkspace = data.viewer?.watched && data.viewer.workspaceId
+    ? { workspaceId: data.viewer.workspaceId, workspaceName: data.viewer.workspaceName ?? null }
+    : null;
+  const watched: ProcurementRecordWatcher | null = watchedWorkspace ? {
+    ...watchedWorkspace,
+    watchHref: procurementWorkspaceViewHref(watchedWorkspace.workspaceId, 'watch', { lang, returnTo }),
+    briefHref: procurementBriefAddHref(watchedWorkspace.workspaceId, page.chain.chainId, { lang, returnTo }),
+  } : null;
   const buyer = page.chain.organizations.find(org => org.role === 'buyer') ?? page.chain.organizations[0] ?? null;
   const noticeType = latestEdition ? (lang === 'fr' ? latestEdition.noticeTypeFr ?? latestEdition.noticeTypeEn : latestEdition.noticeTypeEn) : null;
   const kicker = [buyer ? (lang === 'fr' ? buyer.nameFr ?? buyer.nameEn : buyer.nameEn) : null, noticeType, page.chain.solicitationNumber]
@@ -666,7 +714,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     : null;
 
   return {
-    lang, copy, chainId: page.chain.chainId, backHref: lang === 'fr' ? '/procurement?lang=fr' : '/procurement',
+    lang, copy, chainId: page.chain.chainId, backHref,
     title: lang === 'fr' ? page.chain.title.fr ?? page.chain.title.en : page.chain.title.en,
     kicker, stageLabel: copy.stages[page.chain.stage] ?? copy.stages.unknown,
     publishedAt: formatProcurementDate(latestEdition?.publishedAt, lang),
@@ -768,5 +816,6 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
       'organization-watch': procurementGateHref('organization-watch', returnTo),
       'brief-create': procurementGateHref('brief-create', returnTo),
     },
+    watched,
   };
 }

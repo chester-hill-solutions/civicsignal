@@ -146,6 +146,9 @@ function configuredOrigin(value: string | undefined): string | null {
  * by safePostLoginRedirectPath and fall back to the workspace home.
  */
 export function postLoginPath(request: Request, raw: string | null | undefined): string {
+  // Refuse raw control characters outright: URL parsing would otherwise strip
+  // or percent-encode them into a different path than the caller supplied.
+  if (raw && /[\u0000-\u001f\u007f]/u.test(raw)) return workspacesPath;
   const target = safePostLoginRedirectPath(request, raw, {
     blockedPaths: ['/', '/login', signInPath, authPath],
   });
