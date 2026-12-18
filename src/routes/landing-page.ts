@@ -6,19 +6,92 @@ interface LandingOptions {
   discovery?: { instructions: string; capabilities: string };
   availableSources?: { path?: string; label: string }[];
   mcpTools?: string[];
+  /** The page language. French is served for ?lang=fr; English is the default. */
+  language?: LandingLanguage;
 }
 
-function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools = [] }: LandingOptions): string {
+type LandingLanguage = 'en' | 'fr';
+
+/**
+ * The landing page copy. English is the deployed default; French is served for
+ * ?lang=fr on the Home surface. Code samples, route paths, API identifiers and
+ * the Authorization header stay in English in both languages.
+ */
+const landingCopy = {
+  en: {
+    htmlLang: 'en',
+    metaDescription: 'Discover which Canadian policy sources you can query, their coverage dates and example research questions.',
+    title: 'CivicSignal | Agent quickstart',
+    skip: 'Skip to main content',
+    tagline: 'Canadian policy research',
+    onThisPage: 'On this page',
+    navConnect: 'Connect an agent',
+    navExample: 'HTTP example',
+    navSources: 'Available HTTP sources',
+    heading: 'Canadian policy research, with sources.',
+    intro: 'Find the HTTP routes and MCP tools advertised on your deployment. Use the returned citations to verify the source and date of a record.',
+    resources: 'Agent resources',
+    agentInstructions: 'Agent instructions',
+    liveCapabilities: 'Live capabilities (JSON)',
+    apiGuide: 'API and MCP guide',
+    getAccess: 'Get access',
+    developerDocs: 'Developer documentation',
+    procurement: 'Procurement',
+    signIn: 'Sign in',
+    connectTitle: 'Connect an agent',
+    readCapabilities: 'Read live capabilities. Where editions are listed, choose one and follow its example request.',
+    configureKey: (authGuide: string) => `Configure <code>Authorization: Bearer &lt;workspace API key&gt;</code> in your agent’s secret store. See the <a href="${authGuide}">authentication guide</a> for key requirements.`,
+    connectMcp: (origin: string) => `For MCP, connect to <code>${origin}/mcp</code> using Streamable HTTP. Initialize the session, then discover tools with <code>tools/list</code>.`,
+    mcpTools: (tools: string) => `Available MCP tools include ${tools}.`,
+    exampleTitle: 'Discover sources over HTTP',
+    exampleText: 'Check <code>endpoints</code> and <code>mcp.tools</code> for the advertised interface. If the response includes <code>sources</code>, it also lists queryable editions and their dates.',
+    sourcesTitle: 'Available HTTP sources',
+    sourcesText: 'Use live capabilities for edition-specific requests. Retrieval requires a workspace key.',
+  },
+  fr: {
+    htmlLang: 'fr',
+    metaDescription: 'Découvrez les sources de politiques canadiennes interrogeables, leurs dates de couverture et des exemples de questions de recherche.',
+    title: 'CivicSignal | Démarrage pour agents',
+    skip: 'Aller au contenu principal',
+    tagline: 'Recherche sur les politiques canadiennes',
+    onThisPage: 'Sur cette page',
+    navConnect: 'Connecter un agent',
+    navExample: 'Exemple HTTP',
+    navSources: 'Sources HTTP disponibles',
+    heading: 'La recherche sur les politiques canadiennes, avec sources.',
+    intro: 'Trouvez les routes HTTP et les outils MCP annoncés sur votre déploiement. Utilisez les citations renvoyées pour vérifier la source et la date d’un résultat.',
+    resources: 'Ressources pour agents',
+    agentInstructions: 'Instructions pour agents',
+    liveCapabilities: 'Capacités du service (JSON)',
+    apiGuide: 'Guide de l’API et de MCP',
+    getAccess: 'Obtenir l’accès',
+    developerDocs: 'Documentation pour développeurs',
+    procurement: 'Approvisionnement',
+    signIn: 'Connexion',
+    connectTitle: 'Connecter un agent',
+    readCapabilities: 'Consultez les capacités du service. Lorsque des éditions sont listées, choisissez-en une et suivez sa requête d’exemple.',
+    configureKey: (authGuide: string) => `Configurez <code>Authorization: Bearer &lt;workspace API key&gt;</code> dans le coffre de secrets de votre agent. Consultez le <a href="${authGuide}">guide d’authentification</a> pour les exigences de clé.`,
+    connectMcp: (origin: string) => `Pour MCP, connectez-vous à <code>${origin}/mcp</code> avec Streamable HTTP. Initialisez la session, puis découvrez les outils avec <code>tools/list</code>.`,
+    mcpTools: (tools: string) => `Les outils MCP disponibles incluent ${tools}.`,
+    exampleTitle: 'Découvrir les sources en HTTP',
+    exampleText: 'Vérifiez <code>endpoints</code> et <code>mcp.tools</code> pour l’interface annoncée. Si la réponse contient <code>sources</code>, elle liste aussi les éditions interrogeables et leurs dates.',
+    sourcesTitle: 'Sources HTTP disponibles',
+    sourcesText: 'Utilisez les capacités du service pour les requêtes propres à une édition. La recherche exige une clé d’espace de travail.',
+  },
+} as const;
+
+function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools = [], language = 'en' }: LandingOptions): string {
+  const copy = landingCopy[language];
   const hasSources = availableSources.length > 0;
   return `<!doctype html>
-<html lang="en">
+<html lang="${copy.htmlLang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#85CED1">
-  <meta name="description" content="Discover which Canadian policy sources you can query, their coverage dates and example research questions.">
+  <meta name="description" content="${copy.metaDescription}">
   ${discovery ? `<link rel="help" href="${discovery.instructions}">` : ''}
-  <title>CivicSignal | Agent quickstart</title>
+  <title>${copy.title}</title>
   <style>
     :root {
       color-scheme: light;
@@ -136,7 +209,7 @@ function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools =
   </style>
 </head>
 <body>
-  <a class="skip" href="#content">Skip to main content</a>
+  <a class="skip" href="#content">${copy.skip}</a>
   <header class="masthead">
     <div class="shell masthead-inner">
       <div class="identity">
@@ -144,47 +217,55 @@ function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools =
           <span class="mark" aria-hidden="true"><span class="bars"><span></span><span></span><span></span></span></span>
           CivicSignal
         </a>
-        <p class="tagline">Canadian policy research</p>
+        <p class="tagline">${copy.tagline}</p>
       </div>
-      <nav aria-label="On this page">
-        <a href="#connect">Connect an agent</a>
-        <a href="#http-example">HTTP example</a>
-        ${hasSources ? '<a href="#sources">Available HTTP sources</a>' : ''}
+      <nav aria-label="${copy.onThisPage}">
+        <a href="#connect">${copy.navConnect}</a>
+        <a href="#http-example">${copy.navExample}</a>
+        ${hasSources ? `<a href="#sources">${copy.navSources}</a>` : ''}
       </nav>
     </div>
   </header>
   <main class="shell layout" id="content">
     <section class="intro" aria-labelledby="page-title">
-      <h1 id="page-title">Canadian policy research, with sources.</h1>
-      <p>Find the HTTP routes and MCP tools advertised on your deployment. Use the returned citations to verify the source and date of a record.</p>
+      <h1 id="page-title">${copy.heading}</h1>
+      <p>${copy.intro}</p>
       ${discovery ? `
-      <nav class="actions" aria-label="Agent resources">
-        <a class="action primary" href="${discovery.instructions}">Agent instructions</a>
-        <a class="action secondary" href="${discovery.capabilities}">Live capabilities (JSON)</a>
-        <a class="action secondary" href="${apiOrigin ?? ''}${AGENT_GUIDE}">API and MCP guide</a>
+      <nav class="actions" aria-label="${copy.resources}">
+        <a class="action primary" href="${discovery.instructions}">${copy.agentInstructions}</a>
+        <a class="action secondary" href="${discovery.capabilities}">${copy.liveCapabilities}</a>
+        <a class="action secondary" href="${apiOrigin ?? ''}${AGENT_GUIDE}">${copy.apiGuide}</a>
+        <a class="action secondary" href="${apiOrigin ?? ''}${AUTH_GUIDE}#get-access">${copy.getAccess}</a>
+        <a class="action secondary" href="/docs">${copy.developerDocs}</a>
+        <a class="action secondary" href="/procurement">${copy.procurement}</a>
+        <a class="action secondary" href="/sign-in">${copy.signIn}</a>
       </nav>` : ''}
     </section>
 
     <section class="connect" aria-labelledby="connect">
-      <h2 id="connect">Connect an agent</h2>
+      <h2 id="connect">${copy.connectTitle}</h2>
       <ol>
-        ${discovery ? '<li>Read live capabilities. Where editions are listed, choose one and follow its example request.</li>' : ''}
-        <li>Configure <code>Authorization: Bearer &lt;workspace API key&gt;</code> in your agent’s secret store. See the <a href="${apiOrigin ?? ''}${AUTH_GUIDE}">authentication guide</a> for key requirements.</li>
-        <li>For MCP, connect to <code>${apiOrigin ?? ''}/mcp</code> using Streamable HTTP. Initialize the session, then discover tools with <code>tools/list</code>.</li>
+        ${discovery ? `<li>${copy.readCapabilities}</li>` : ''}
+        <li>${copy.configureKey(`${apiOrigin ?? ''}${AUTH_GUIDE}`)}</li>
+        <li>${copy.connectMcp(apiOrigin ?? '')}</li>
       </ol>
-      ${mcpTools.length ? `<p>Available MCP tools include ${mcpTools.map(name => `<code>${name}</code>`).join(', ')}.</p>` : ''}
+      ${mcpTools.length ? `<p>${copy.mcpTools(mcpTools.map(name => `<code>${name}</code>`).join(', '))}</p>` : ''}
     </section>
 
     <section class="example" aria-labelledby="http-example">
-      <h2 id="http-example">Discover sources over HTTP</h2>
+      <h2 id="http-example">${copy.exampleTitle}</h2>
       <pre><code>curl "${apiOrigin ?? '$CIVICSIGNAL_URL'}/.well-known/civicsignal.json"</code></pre>
-      <p>Check <code>endpoints</code> and <code>mcp.tools</code> for the advertised interface. If the response includes <code>sources</code>, it also lists queryable editions and their dates.</p>
+      <p>${copy.exampleText}</p>
     </section>${hasSources ? `
     <section class="preview">
-      <h2 id="sources">Available HTTP sources</h2>
-      <p>Use live capabilities for edition-specific requests. Retrieval requires a workspace key.</p>
+      <h2 id="sources">${copy.sourcesTitle}</h2>
+      <p>${copy.sourcesText}</p>
       <ul class="resource-list" role="list">
-        ${availableSources.map(({ path, label }) => path ? `<li><a href="${path}">${label} OpenAPI</a></li>` : `<li>${label}</li>`).join('\n        ')}
+        ${availableSources.map(({ path, label }) => {
+          // Capability labels come from the English manifest; mark them so a French page announces the switch.
+          const sourceLabel = language === 'fr' ? `<span lang="en">${label}</span>` : label;
+          return path ? `<li><a href="${path}">${sourceLabel} OpenAPI</a></li>` : `<li>${sourceLabel}</li>`;
+        }).join('\n        ')}
       </ul>
     </section>` : ''}
   </main>
@@ -196,6 +277,7 @@ export function landingPageResponse(correlationId: string, options: LandingOptio
   return new Response(renderLanding(options), {
     headers: {
       ...securityHeaders(),
+      'Cache-Control': 'public, max-age=300',
       'Content-Type': 'text/html; charset=UTF-8',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
       ...(options.discovery && { Link: `<${options.discovery.instructions}>; rel="help"` }),

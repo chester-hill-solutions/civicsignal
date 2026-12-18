@@ -18,11 +18,11 @@ import { Textarea } from '../../components/ui/textarea';
 import { appEnv } from '../env.server';
 import { BriefCorrectionReview, type BriefReviewActionResult, type BriefCorrectionCandidate } from '../brief-correction-review';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, requireFeature, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { PolicyBriefBody } from '../policy-brief-body';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime, savedBriefCopy, savedBriefSharePath } from '../saved-brief-copy';
-import { policyBriefHref, policyFileHref, savedBriefHref, savedBriefsHref } from '../workspace-copy';
+import { policyBriefHref, policyFileHref, savedBriefHref, savedBriefsHref } from '../workspace-paths';
 import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-saved-brief';
 
@@ -81,14 +81,16 @@ function actionHeaders(headers: Headers) {
   return result;
 }
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, url, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.brief');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
-  const { user, database, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
-  const actor = { ...params, userId: user.id };
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
+  const { database, headers, userId, access } = gate;
+  const resolved = resolvedWorkspace(gate);
+  const actor = { ...params, userId };
   try {
-    const { workspace, file } = await createPolicyFiles(database).readFile(actor);
-    const brief = await createSavedPolicyBriefs(database).read(actor);
+    const { workspace, file } = await createPolicyFiles(database).readFile(actor, resolved);
+    const brief = await createSavedPolicyBriefs(database).read(actor, resolved);
     const sharesApi = createPolicyBriefShares(database);
     const settings = createRuntimeSettings(database);
     const platformDefaults = await settings.getDocument({ group: 'brief-sharing', scope: { type: 'platform' }, key: 'defaults' });
@@ -96,18 +98,18 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
       group: 'brief-sharing', scope: { type: 'workspace', workspaceId: workspace.id }, key: 'defaults',
     }, { seed: platformDefaults.value });
     const [shares, canPublishInternal, canPublishExternal, canCreateRevision, review] = await Promise.all([
-      sharesApi.list({ workspaceId: workspace.id, userId: user.id }, { fileId: file.id, briefId: brief.id }),
-      access.hasCapability({ workspaceId: workspace.id, userId: user.id }, 'workspace.brief.publish.internal'),
-      access.hasCapability({ workspaceId: workspace.id, userId: user.id }, 'workspace.brief.publish.external'),
-      access.hasCapability({ workspaceId: workspace.id, userId: user.id }, 'workspace.policy.write'),
-      createPolicyBriefCorrections(database).readBriefReview({ workspaceId: workspace.id, userId: user.id }, { fileId: file.id, briefId: brief.id }),
+      sharesApi.list({ workspaceId: workspace.id, userId }, { fileId: file.id, briefId: brief.id }),
+      access.hasCapability({ workspaceId: workspace.id, userId }, 'workspace.brief.publish.internal'),
+      access.hasCapability({ workspaceId: workspace.id, userId }, 'workspace.brief.publish.external'),
+      access.hasCapability({ workspaceId: workspace.id, userId }, 'workspace.policy.write'),
+      createPolicyBriefCorrections(database).readBriefReview({ workspaceId: workspace.id, userId }, { fileId: file.id, briefId: brief.id }),
     ]);
     const [candidates, reissueOptions] = await Promise.all([
       review.canAttest && review.citedEvents.length > 0
-        ? correctionCandidates(database, { workspaceId: workspace.id, userId: user.id, fileId: file.id },
+        ? correctionCandidates(database, { workspaceId: workspace.id, userId, fileId: file.id },
           new Set(review.corrections.map(({ newEvent }) => newEvent.position))) : [],
       !review.needsCorrection && (canPublishInternal || canPublishExternal)
-        ? sharesApi.listReissueOptions({ workspaceId: workspace.id, userId: user.id }, { fileId: file.id, briefId: brief.id }) : [],
+        ? sharesApi.listReissueOptions({ workspaceId: workspace.id, userId }, { fileId: file.id, briefId: brief.id }) : [],
     ]);
     const correctionReview = {
       ...review,
@@ -414,27 +416,24 @@ function SavedBriefContent({ workspaceId, file, brief, shares, now, canPublishIn
     }
   }
 
-  return <section className="workspace-page policy-file" aria-labelledby="saved-brief-title">
-    <header className="workspace-file-heading policy-brief-empty">
-      <Link to={fileHref}>{file.title}</Link>
-      <div className="policy-brief-preview-head policy-saved-brief-heading">
-        <div>
-          <h1 id="saved-brief-title">{t.detail}</h1>
-          {review.needsCorrection && <StatusBadge tone="warn">{t.review.needsReview}</StatusBadge>}
-        </div>
-        <Button type="button" size="touch" variant="outline" onPress={copyBrief}>{t.copy}</Button>
+  return <>
+    <div className="policy-brief-preview-head policy-saved-brief-heading">
+      <div>
+        <h2 id="saved-brief-title" className="policy-file-page-title">{t.detail}</h2>
+        {review.needsCorrection && <StatusBadge tone="warn">{t.review.needsReview}</StatusBadge>}
       </div>
-      <p className="policy-brief-save-feedback" role="status">{copied === true ? t.copied : copied === false ? t.manual : ''}</p>
-      {copied === false && <label className="policy-saved-brief-heading">{t.plainText}
-        <Textarea lang={brief.language} rows={8} readOnly value={brief.text} />
-      </label>}
-      <p className="muted">{t.authorship(brief.author)} · <time className="policy-brief-date"
-        dateTime={new Date(brief.savedAt).toISOString()}>{formatSavedBriefTime(brief.savedAt, language)}</time> · {t[brief.language]}</p>
-      <div className="policy-file-actions"><Link to={localeHref(savedBriefsHref(workspaceId, file.id), language)}>{t.list}</Link></div>
-    </header>
+      <Button type="button" size="touch" variant="outline" onPress={copyBrief}>{t.copy}</Button>
+    </div>
+    {copied !== null && <p className="policy-brief-save-feedback" role="status">{copied ? t.copied : t.manual}</p>}
+    {copied === false && <label className="policy-saved-brief-heading">{t.plainText}
+      <Textarea lang={brief.language} rows={8} readOnly value={brief.text} />
+    </label>}
+    <p className="muted">{t.authorship(brief.author)} · <time className="policy-brief-date"
+      dateTime={new Date(brief.savedAt).toISOString()}>{formatSavedBriefTime(brief.savedAt, language)}</time> · {t[brief.language]}</p>
+    <div className="policy-file-actions"><Link to={localeHref(savedBriefsHref(workspaceId, file.id), language)}>{t.list}</Link></div>
     <div className="workspace-section policy-brief-preview policy-brief-empty">
       <div className="policy-brief-content" lang={brief.language}>
-        <PolicyBriefBody brief={brief.snapshot} title={brief.title} language={brief.language} heading="h2" />
+        <PolicyBriefBody brief={brief.snapshot} title={brief.title} language={brief.language} />
       </div>
     </div>
     <BriefCorrectionReview review={review} candidates={candidates} language={language} fileHref={fileHref}
@@ -448,12 +447,12 @@ function SavedBriefContent({ workspaceId, file, brief, shares, now, canPublishIn
       canPublishInternal={canPublishInternal} canPublishExternal={canPublishExternal} lifetimeDays={lifetimeDays} now={now} needsCorrection={review.needsCorrection} origin={origin} />
     <BriefShareReplacement options={reissueOptions} destination={destination} briefLanguage={brief.language}
       lifetimeDays={lifetimeDays} actionResult={actionResult?.intent === 'reissue' ? actionResult : undefined} origin={origin} />
-  </section>;
+  </>;
 }
 
 export default function PolicySavedBrief({ loaderData, actionData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={savedBriefCopy[language].detail} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={savedBriefCopy[language].detail} language={language} level="h2" />;
   const actionResult = actionData && 'intent' in actionData ? actionData : undefined;
   return <SavedBriefContent key={JSON.stringify([loaderData.workspaceId, loaderData.file.id, loaderData.brief.id])}
     {...loaderData} actionResult={actionResult} />;

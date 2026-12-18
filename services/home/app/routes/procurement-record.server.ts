@@ -1,7 +1,10 @@
-import { appEnv, type AppEnv } from '../env.server';
+import type { RouterContextProvider } from 'react-router';
+import { procurementStoreMessages } from '../../../../src/procurement/workspace';
 import { readPublicProcurementChain, type PublicProcurementChain } from '../../../../src/procurement/public';
+import { appEnv } from '../env.server';
+import { optionalProcurementStore } from '../procurement-env.server';
 
-type LoaderContext = { get(context: typeof appEnv): AppEnv };
+type LoaderContext = Pick<RouterContextProvider, 'get'>;
 
 export type ProcurementRecordData = PublicProcurementChain & { lang: 'en' | 'fr' };
 
@@ -31,15 +34,15 @@ export async function loadProcurementRecord(args: {
   } catch {
     throw notFound();
   }
-  const db = args.context.get(appEnv).PROCUREMENT_DB;
-  if (!db) throw unavailable('Procurement store is not connected.');
+  const db = optionalProcurementStore(args.context.get(appEnv));
+  if (!db) throw unavailable(procurementStoreMessages.notConnected);
   try {
     const data = await readPublicProcurementChain(db, chainId);
     if (!data) throw notFound();
     return { ...data, lang };
   } catch (error) {
     if (error instanceof Response) throw error;
-    if (String(error).includes('no such table')) throw unavailable('Procurement store is not migrated.');
+    if (String(error).includes('no such table')) throw unavailable(procurementStoreMessages.notMigrated);
     throw error;
   }
 }

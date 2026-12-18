@@ -1,7 +1,7 @@
 import { createAppAuth } from '../../../src/web/auth.server';
 import { readRequestBytes, RequestInputError } from '../../../src/http';
 import { createPolicyFiles, PolicyFileError } from '../../../src/web/policy-files.server';
-import { createWorkspaceAccess, WorkspaceAccessError } from '../../../src/web/workspace-access.server';
+import { createWorkspaceAccess, WorkspaceAccessError, type ResolvedWorkspace } from '../../../src/web/workspace-access.server';
 import type { AppEnv } from './env.server';
 
 type WorkspaceUser = Awaited<ReturnType<ReturnType<typeof createAppAuth>['requireWorkspaceUser']>>['user'];
@@ -39,11 +39,21 @@ export async function readWorkspaceForm(request: Request) {
   catch { throw new RequestInputError('Use a workspace form.'); }
 }
 
-export async function readWorkspacePolicyFile(env: AppEnv, request: Request, url: URL, params: { workspaceId: string; fileId: string }) {
-  const { user, headers, database } = await workspaceRequest(env, request, url);
+/** The verified session a workspace child route already holds from its layout middleware. */
+export type WorkspaceFileSession = { database: D1Database; userId: string; headers: Headers };
+
+/**
+ * Read one policy file for an already-authenticated session. The workspace
+ * layout resolved the gate once, so this does not re-run workspaceRequest;
+ * the file statement's own membership predicate still authorizes the read.
+ */
+export async function readWorkspacePolicyFile(session: WorkspaceFileSession,
+  params: { workspaceId: string; fileId: string }, resolved?: ResolvedWorkspace) {
+  const { database, userId, headers } = session;
   try {
     const { workspaceId, fileId } = params;
-    return { record: await createPolicyFiles(database).read({ userId: user.id, workspaceId, fileId }), headers, database, userId: user.id };
+    return { record: await createPolicyFiles(database).read({ userId, workspaceId, fileId }, undefined, resolved),
+      headers, database, userId };
   } catch (error) {
     if (error instanceof PolicyFileError) throw new Response(null, { status: error.status, headers });
     return workspaceReadError(error, headers);

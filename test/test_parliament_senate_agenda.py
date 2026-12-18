@@ -117,6 +117,30 @@ class SenateAgendaTest(unittest.TestCase):
         self.assertEqual(french["orders"][2]["status"], "listed")
         self.assertEqual(french["orders"][2]["url"], french["url"] + "#orders")
 
+    def test_keeps_every_item_when_the_publisher_reuses_an_order_number(self):
+        pages = sources()
+        english = agenda.BASE + paths(22, 3, "en")[0]
+        french = agenda.BASE + paths(22, 3, "fr")[0]
+        # The publisher numbers items per category and can reuse a number for a
+        # distinct inserted item (observed live: two No. 1 in Senate Public
+        # Bills - Second Reading). Both languages repeat it the same way.
+        for url, marker in ((english, b'No. 3.</span></p>'), (french, b'N<sup>o</sup> 3.</span></p>')):
+            pages[url] = pages[url].replace(b'<h3>Motions</h3>' if url == english else b'<h3>Motions</h3>',
+                                           b'<h3>Motions</h3>' + b'<p><span class="OrderNumber">' + marker + b'<p>Inserted item.</p>', 1)
+        result = agenda.collect(SESSION, pages.__getitem__)
+        english_record, french_record = [row for row in result["records"] if row["issue"] == 22]
+        keys = [order["key"] for order in english_record["orders"]]
+        self.assertIn("orders:government:motions:3", keys)
+        self.assertIn("orders:government:motions:3#2", keys)
+        self.assertEqual(keys, [order["key"] for order in french_record["orders"]])
+        self.assertEqual(english_record["orderNumberCollisions"],
+                         [{"key": "orders:government:motions:3#2", "number": 3, "occurrence": 2, "category": "government:motions"}])
+        self.assertEqual(french_record["orderNumberCollisions"], english_record["orderNumberCollisions"])
+        inserted = {order["key"]: order["paragraphs"] for order in english_record["orders"]
+                    if order["key"].startswith("orders:government:motions:3")}
+        self.assertEqual(inserted, {"orders:government:motions:3": ["Inserted item."],
+                                     "orders:government:motions:3#2": ["Example text government."]})
+
     def test_records_unlisted_issue_without_comparing_nonconsecutive_editions(self):
         result = agenda.collect(SESSION, sources((1, 3)).__getitem__)
         self.assertEqual(result["unlistedIssueNumbers"], [2])
@@ -145,8 +169,9 @@ class SenateAgendaTest(unittest.TestCase):
                 (original.replace(b'<h3>Interpellations</h3><p>Aucun</p>', b'<h3>Interpellations</h3>'),
                  "Incomplete Senate order categories"),
                 (original.replace(b'<p><span class="OrderNumber">N<sup>o</sup> 3.</span></p>',
-                                  b'<p><span class="OrderNumber">N<sup>o</sup> 3.</span></p>' * 2, 1),
-                 "Conflicting Senate order item"),
+                                  b'<p><span class="OrderNumber">N<sup>o</sup> 3.</span></p><p>Item repeated.</p>'
+                                  b'<p><span class="OrderNumber">N<sup>o</sup> 3.</span></p><p>Item repeated two.</p>', 1),
+                 "mismatched bilingual Orders"),
                 (original.replace(b'<h3>Motions</h3>', b'<h3>New schema</h3>', 1), "Unexpected Senate order category"),
             ]
             for bad, message in bad_editions:

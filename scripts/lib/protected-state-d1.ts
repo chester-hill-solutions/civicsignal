@@ -17,7 +17,7 @@ async function validatedSources(options:ProtectedD1SourceOptions){
  let chain=ZERO_PROTECTED_CHAIN,last=-1,key:ProtectedScalar=null;
  const sequences:ProtectedD1Admission['sequences']={corpus_runs:null,corpus_changes:null};
  for await(const raw of jsonLines(pagesPath)){
-  const page=await checkedProtectedPage(raw),index=PROTECTED_TABLE_ORDER.indexOf(page.table);if(index!==last)key=null;
+  const page=await checkedProtectedPage(raw,manifest.format),index=PROTECTED_TABLE_ORDER.indexOf(page.table);if(index!==last)key=null;
   for(const row of page.rows){demand(key===null||compareProtectedD1Keys(row[0]!,key)>0,'PROTECTED_D1_KEY_ORDER');key=row[0]!;
    if(page.table==='sqlite_sequence'){const name=row[0] as keyof typeof sequences;demand(sequences[name]===null,'PROTECTED_SEQUENCE_FACTS');sequences[name]=Number(row[1]);}}
   last=index;chain=await nextPageChain(chain,page.sha256);
@@ -62,7 +62,7 @@ export async function loadProtectedD1ClientPlan(options:ProtectedD1SourceOptions
  const protectedPrefixes=[{page:0,rows:0,chain:ZERO_PROTECTED_CHAIN,bodySha256:'',counts:Object.fromEntries(PROTECTED_TABLE_ORDER.map(table=>[table,0]))}];
  if(full){
   for await(const raw of jsonLines(source.pagesPath)){
-   const page=await checkedProtectedPage(raw),prior=protectedPrefixes.at(-1)!;
+   const page=await checkedProtectedPage(raw,source.manifest.format),prior=protectedPrefixes.at(-1)!;
    protectedPrefixes.push({page:page.page,rows:prior.rows+page.rows.length,chain:await nextPageChain(prior.chain,page.sha256),bodySha256:await hashJson({page:raw}),counts:{...prior.counts,[page.table]:prior.counts[page.table]!+page.rows.length}});
   }
   demand(textRows===source.manifest.corpusRows&&textBytes===admission.compactPlan.textBytes&&textPrefixes.length===Math.ceil(textRows/8)+1&&protectedPrefixes.length===source.manifest.pages+1&&protectedPrefixes.at(-1)?.chain===admission.protectedChainSha256&&PROTECTED_TABLE_ORDER.every(table=>protectedPrefixes.at(-1)!.counts[table]===source.manifest.tables[table].rows),'PROTECTED_D1_FULL_PREFIX');

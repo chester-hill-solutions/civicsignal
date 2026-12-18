@@ -153,19 +153,19 @@ def lost_editions(database, store, catalogue, previously_covered):
 
 
 def check_serving(database, store):
-    # The serving check resolves archived notice object paths relative to its
-    # current directory. Keep it isolated from both the image and the seed.
+    # Run from the application root so Vite resolves bare imports (zod,
+    # react-router) against its node_modules. The archive path is passed
+    # explicitly instead of being inferred from the current directory.
     workspace = WORKSPACE / "verification"
-    workspace.mkdir()
-    for name, target in {"data": WORKSPACE / "archive/data", "migrations": ROOT / "migrations", "test": ROOT / "test"}.items():
-        (workspace / name).symlink_to(target, target_is_directory=True)
+    workspace.mkdir(exist_ok=True)
     result_path = workspace / "serving-vitest.json"
     completed = run("node", str(ROOT / "node_modules/vitest/vitest.mjs"), "run", "test/endpoints.test.ts", "-t",
                     "serves archived English and French participation instructions with exact source citations",
                     "--config", str(ROOT / "vitest.config.ts"), "--reporter=json", f"--outputFile={result_path}",
-                    cwd=workspace, timeout=180, accepted=(0, 1),
+                    cwd=ROOT, timeout=180, accepted=(0, 1),
                     env={**os.environ, "CIVICSIGNAL_CONSULTATIONS_SQLITE": str(database),
-                         "CIVICSIGNAL_CONSULTATION_NOTICES_SQLITE": str(store)})
+                         "CIVICSIGNAL_CONSULTATION_NOTICES_SQLITE": str(store),
+                         "CIVICSIGNAL_CONSULTATION_NOTICE_ARCHIVE_ROOT": str(WORKSPACE / "archive")})
     if not result_path.is_file():
         raise ValueError("The authenticated serving test produced no report. " + (completed.stderr or completed.stdout)[-1500:])
     result = json.loads(result_path.read_bytes())

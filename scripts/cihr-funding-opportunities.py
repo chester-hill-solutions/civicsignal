@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 from urllib.parse import urljoin, urlsplit, parse_qs
 
 from lib.parliament_intake import archive_inventory, replay_inventory
@@ -63,8 +64,9 @@ def pem_certificate(body):
 
 
 def verify_intermediate(leaf, intermediate):
-    """The intermediate must verify the leaf: openssl accepts it as the leaf's
-    issuer only when the named issuer matches and its key signed the leaf."""
+    """The intermediate must be exactly the leaf's issuer: same DN and a valid
+    signature over the leaf by the intermediate's public key. Both checks stay:
+    a signature alone would accept any key that happens to sign the leaf."""
     with tempfile.TemporaryDirectory() as directory:
         leaf_path = Path(directory) / "leaf.pem"
         issuer_path = Path(directory) / "issuer.pem"
@@ -118,9 +120,15 @@ def completed_bundle(url):
     return _BUNDLES[host]
 
 
+# The publisher briefly refused requests (HTTP 403) on 2026-12-10; retry such
+# refusals once with a backoff, then report them like any other failure.
+TRANSIENT_HTTP = {"403", "408", "425", "429", "500", "502", "503", "504"}
+
+
 def fetch(url):
     limit = policy(url)
     bundle = None
+    retried_http = False
     for _ in range(3):
         extra = ("--cacert", str(bundle)) if bundle else ()
         result = subprocess.run(
@@ -137,6 +145,10 @@ def fetch(url):
         if result.returncode in (60, 77) and bundle is None:
             # Incomplete publisher chain: complete it with the verified pinned issuer, keeping full verification.
             bundle = completed_bundle(url)
+            continue
+        if status in TRANSIENT_HTTP and not retried_http:
+            retried_http = True
+            time.sleep(2)
             continue
         if result.returncode not in (6, 7, 28, 52, 56):
             break

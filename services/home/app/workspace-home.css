@@ -14,7 +14,7 @@
   min-inline-size: 0;
 }
 
-.workspace-home-section-header {
+.workspace-home-layout [data-slot='section-header'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -23,12 +23,13 @@
   min-block-size: 2.75rem;
 }
 
-.workspace-home-layout .workspace-home-section-header h2 {
+.workspace-home-layout .workspace-home-section-header h2,
+.workspace-home-rail [data-slot='section-header'] h2 {
   font-size: clamp(1.125rem, 1.025rem + .44vw, 1.35rem);
   line-height: 1.25;
 }
 
-.workspace-home-section-header > a,
+.workspace-home-layout [data-slot='section-header'] > a,
 .workspace-home-watch-meta > a {
   display: inline-flex;
   align-items: center;
@@ -38,7 +39,7 @@
   max-inline-size: 100%;
 }
 
-.workspace-home-section-header > a {
+.workspace-home-layout [data-slot='section-header'] > a {
   font-size: .8rem;
   font-weight: 650;
 }
@@ -129,73 +130,11 @@
   overflow-wrap: anywhere;
 }
 
-/* Coverage status states reuse the home watch-state dot + text pattern with
-   theme tokens so long EN/FR labels wrap at 320px without colour-only meaning. */
-.workspace-home-watch .watch-state {
-  flex-wrap: wrap;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.35;
-}
-
-.workspace-home-watch .watch-state::before {
-  flex: none;
-}
-
-.workspace-home-watch .watch-state[data-state='success'] {
-  color: var(--ui-success-text);
-}
-
-.workspace-home-watch .watch-state[data-state='success']::before {
-  background: var(--ui-success-text);
-}
-
-.workspace-home-watch .watch-state[data-state='gap'] {
-  color: var(--ui-destructive-text);
-}
-
-.workspace-home-watch .watch-state[data-state='gap']::before {
-  background: var(--ui-destructive-text);
-}
-
-.workspace-home-watch .watch-state[data-state='not-checked'] {
-  color: var(--ui-warning-text);
-}
-
-.workspace-home-watch .watch-state[data-state='not-checked']::before {
-  background: var(--ui-warning-text);
-}
-
-.workspace-home-watch .watch-state[data-state='not-monitored'] {
-  color: var(--muted-foreground);
-}
-
-.workspace-home-watch .watch-state[data-state='not-monitored']::before {
-  background: var(--muted-foreground);
-}
-
-.workspace-home-watch .watch-state[data-state='unknown'] {
-  color: var(--ui-warning-text);
-}
-
-.workspace-home-watch .watch-state[data-state='unknown']::before {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--ui-warning-text);
-}
-
+/* Coverage statuses use the shared StatusBadge tone treatment; keep home
+   coverage text wrapping safe for long EN/FR labels at 320px. */
 .workspace-home-watch .workspace-editorial-meta {
   min-inline-size: 0;
   overflow-wrap: anywhere;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .workspace-home-watch .watch-state,
-  .workspace-home-watch .watch-state::before {
-    transition: none;
-    animation: none;
-  }
 }
 
 /* First-run and quiet onboarding guidance shared by Inbox, Files and Briefings. */
@@ -254,4 +193,203 @@
 .workspace-onboarding a:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* The Overview live entry is a positive affordance: it only exists while the
+   API confirms a fresh live session, so it never needs an empty state. */
+.workspace-home-live {
+  display: grid;
+  gap: .15rem;
+  margin-block-end: 1rem;
+  padding: .7rem 1rem;
+  border: 1px solid var(--ui-success-text);
+  border-radius: .5rem;
+  background: color-mix(in oklab, var(--ui-success-text) 8%, var(--card));
+}
+
+.workspace-home-live h2 {
+  margin: 0;
+  color: var(--ui-success-text);
+  font-size: .8rem;
+  font-weight: 750;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.workspace-home-live-title {
+  margin: 0;
+  font-size: .95rem;
+  font-weight: 650;
+}
+
+.workspace-home-live-detail {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
+.workspace-home-live-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--primary);
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.workspace-home-live-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.workspace-home-live-loading {
+  margin: 0 0 .6rem;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.workspace-home-inbox {
+  display: grid;
+  gap: .5rem;
+  margin-block-end: 1.4rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: color-mix(in oklab, var(--muted) 35%, transparent);
+}
+
+.workspace-home-inbox-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .75rem;
+}
+
+.workspace-home-inbox-head h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.workspace-home-review { margin: 0; }
+
+.workspace-home-review button {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: .4rem 1rem;
+  border: 1px solid var(--primary);
+  border-radius: .35rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.workspace-home-review button:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--primary) 88%, black);
+}
+
+.workspace-home-review button:disabled {
+  border-color: var(--border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  cursor: progress;
+}
+
+.workspace-home-inbox a:focus-visible,
+.workspace-home-review button:focus-visible,
+.workspace-home-panel-error a:focus-visible,
+.workspace-home-brief-drafts a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.workspace-home-inbox-new,
+.workspace-home-inbox-action,
+.workspace-home-inbox-baseline {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+
+.workspace-home-inbox-baseline span,
+.workspace-home-inbox-breakdown { color: var(--muted-foreground); }
+
+.workspace-home-inbox-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .1rem .9rem;
+}
+
+.workspace-home-inbox-action a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.workspace-home-inbox-loading,
+.workspace-home-panel-loading > p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.workspace-home-panel-error > p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.workspace-home-panel-loading {
+  display: grid;
+  gap: .45rem;
+  align-content: start;
+  min-block-size: 4.8rem;
+}
+
+.workspace-home-skeleton {
+  display: block;
+  block-size: .8rem;
+  border-radius: .25rem;
+  background: color-mix(in oklab, var(--muted) 80%, transparent);
+}
+
+.workspace-home-skeleton:first-of-type { inline-size: 68%; }
+
+.workspace-home-panel-error {
+  display: grid;
+  gap: .2rem;
+  align-content: start;
+  min-block-size: 4.8rem;
+  color: var(--ui-destructive-text);
+}
+
+.workspace-home-panel-error a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--primary);
+}
+
+.workspace-home-brief-drafts {
+  margin: 0 0 .35rem;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.workspace-home-brief-drafts a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+@media (width <= 22rem) {
+  .workspace-home-inbox { padding-inline: .75rem; }
+  .workspace-home-inbox-head { align-items: start; }
+  .workspace-home-review,
+  .workspace-home-review button { inline-size: 100%; }
 }

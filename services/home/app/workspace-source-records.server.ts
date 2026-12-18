@@ -3,8 +3,9 @@ import { data, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-ro
 import { z } from 'zod';
 import { RequestInputError } from '../../../src/http';
 import { createPolicyFiles, maxEvidenceProofLength, PolicyFileError } from '../../../src/web/policy-files.server';
-import { WorkspaceAccessError } from '../../../src/web/workspace-access.server';
+import { WorkspaceAccessError, type ResolvedWorkspace } from '../../../src/web/workspace-access.server';
 import { appEnv, type AppEnv } from './env.server';
+import { resolvedWorkspace, workspaceGate } from './middleware.server';
 import { citationLabel } from './workspace-statute-citation';
 import { statuteLookupForm, workspaceStatuteLookup, type StatuteLookup } from './workspace-statute.server';
 import { readWorkspaceForm, workspaceReadError, workspaceRequest } from './workspace.server';
@@ -39,10 +40,10 @@ export type WorkspaceSourceRecordsPanel = {
  * and /sources now composes it with the saved-sources library, so both callers
  * share this reader instead of repeating the access and file checks.
  */
-export async function readWorkspaceSourceRecordsPanel({ env, database, userId, workspaceId, url }: {
-  env: AppEnv; database: D1Database; userId: string; workspaceId: string; url: URL;
+export async function readWorkspaceSourceRecordsPanel({ env, database, userId, workspaceId, url, resolved }: {
+  env: AppEnv; database: D1Database; userId: string; workspaceId: string; url: URL; resolved?: ResolvedWorkspace;
 }): Promise<WorkspaceSourceRecordsPanel> {
-  const { workspace, files } = await createPolicyFiles(database).list({ workspaceId, userId });
+  const { workspace, files } = await createPolicyFiles(database).list({ workspaceId, userId }, resolved);
   const { canWritePolicy } = workspace;
   const fileOptions = canWritePolicy ? files : [];
   const selected = getOptionalStringParam(url.searchParams, 'file');
@@ -82,16 +83,21 @@ async function lookupSources(input: LookupInput, { env, actor, headers, files, r
   return data<WorkspaceSourceRecordsResponse>({ kind: 'lookup', lookup: result, fileId, evidenceProof }, { status, headers });
 }
 
-export async function submitWorkspaceSourceRecords({ context, request, url, params }: ActionFunctionArgs) {
+export async function submitWorkspaceSourceRecords({ context, request, params }: ActionFunctionArgs) {
   const env = context.get(appEnv);
-  const { user, database, headers, access } = await workspaceRequest(env, request, url);
+  const gate = workspaceGate(context);
+  // A copy: an action runs before revalidation loaders in the same request, and
+  // the Allow header must not leak onto their responses through the shared gate.
+  const headers = new Headers(gate.headers);
+  const database = gate.database;
+  const access = gate.access;
   if (request.method !== 'POST') {
     headers.set('Allow', 'POST');
     throw new Response(null, { status: 405, headers });
   }
   const workspaceId = params.workspaceId;
   if (!workspaceId) throw new Response(null, { status: 404, headers });
-  const actor = { workspaceId, userId: user.id };
+  const actor = { workspaceId, userId: gate.userId };
   const requireWritePolicy = () => access.requireWorkspace(actor, 'write-policy');
   try {
     await requireWritePolicy();

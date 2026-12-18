@@ -7,7 +7,11 @@ import { testUtils } from 'better-auth/plugins';
 import { drizzle } from 'drizzle-orm/d1';
 import { Miniflare } from 'miniflare';
 import { describe, expect, it } from 'vitest';
-import { createAppAuth, postLoginPath, requireStaffSession, requireVerifiedBrowserSession, sessionExpiresAt } from '../src/web/auth.server';
+import {
+  consumeRateLimit, createAppAuth, createAuthInstance, postLoginPath, requireStaffSession,
+  requireVerifiedBrowserSession, sessionExpiresAt, type PasswordResetDelivery,
+} from '../src/web/auth.server';
+import { testD1 } from './helpers/d1';
 
 const setCookies = (headers: Headers): string[] =>
   (headers as Headers & { getSetCookie?: () => string[] }).getSetCookie?.()
@@ -16,6 +20,37 @@ const setCookies = (headers: Headers): string[] =>
 const origin = 'https://civic.example';
 const domain = 'staff.example';
 const protectedUrl = `${origin}/admin?pipeline=FIN-07`;
+
+/** Statements from a real migration, with comment-only lines removed for D1. */
+async function migrationStatements(file: string, keep: (statement: string) => boolean): Promise<string[]> {
+  return (await readFile(`services/home/auth-migrations/${file}`, 'utf8'))
+    .split('\n').filter(line => !line.trim().startsWith('--')).join('\n')
+    .split(';').map(statement => statement.trim()).filter(statement => statement && keep(statement));
+}
+
+async function rateLimitSchema(database: D1Database): Promise<void> {
+  const statements = await migrationStatements('0014_workspace_invitation.sql', statement => statement.includes('auth_rate_limit'));
+  await database.batch(statements.map(statement => database.prepare(statement)));
+}
+
+describe('auth rate limits', () => {
+  it('blocks over the limit and recovers in the next window without a lockout', async () => {
+    const { db, close } = testD1({ schema: `CREATE TABLE auth_rate_limit (bucket TEXT NOT NULL, key TEXT NOT NULL,
+      window_start INTEGER NOT NULL, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (bucket, key, window_start));` });
+    try {
+      const now = Date.UTC(2026, 11, 7, 12, 0, 0);
+      const rule = { bucket: 'probe', key: 'k', limit: 2, windowSeconds: 60 };
+      expect(await consumeRateLimit(db, rule, now)).toEqual({ allowed: true });
+      expect(await consumeRateLimit(db, rule, now)).toEqual({ allowed: true });
+      expect(await consumeRateLimit(db, rule, now)).toMatchObject({ allowed: false });
+      await db.prepare('INSERT INTO auth_rate_limit (bucket, key, window_start, count) VALUES (?, ?, ?, ?)')
+        .bind(rule.bucket, 'stale', Math.floor(now / 60_000) * 60_000 - 10 * 60_000, 1).run();
+      expect(await consumeRateLimit(db, rule, now)).toMatchObject({ allowed: false });
+      expect(await db.prepare('SELECT count(*) AS n FROM auth_rate_limit WHERE key = ?').bind('stale').first()).toEqual({ n: 0 });
+      expect(await consumeRateLimit(db, rule, now + 60_000)).toEqual({ allowed: true });
+    } finally { close(); }
+  });
+});
 
 describe('post-sign-in return paths', () => {
   const request = new Request(`${origin}/sign-in`);
@@ -283,6 +318,7 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('password sign-in works 
   try {
     const database = await mf.getD1Database('APP_AUTH_DB', name);
     await database.batch(AUTH_DDL.split(';').filter(statement => statement.trim()).map(statement => database.prepare(statement)));
+    await rateLimitSchema(database);
     const baseEnv = {
       APP_AUTH_DB: database,
       APP_ORIGIN: origin,
@@ -291,8 +327,9 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('password sign-in works 
       APP_GOOGLE_CLIENT_SECRET: 'local-test-client-secret',
       APP_STAFF_DOMAIN: domain,
     };
-    const form = (email: string, password: string) => new Request(`${origin}/sign-in`, {
-      method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/x-www-form-urlencoded' },
+    const form = (email: string, password: string, ip?: string) => new Request(`${origin}/sign-in`, {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/x-www-form-urlencoded', ...(ip ? { 'CF-Connecting-IP': ip } : {}) },
       body: new URLSearchParams({ intent: 'password', email, password }).toString(),
     });
     const appOff = createAppAuth(baseEnv);
@@ -331,6 +368,100 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('password sign-in works 
     const bossHeaders = await login(`boss@${domain}`);
     await expect(app.requireStaff(new Request(protectedUrl, { headers: bossHeaders }))).rejects.toMatchObject({ status: 403 });
     expect(bossId).toBeTruthy();
+
+    // The main instance itself refuses sign-up even with the flag on, and the
+    // mounted /api/auth handler never exposes the endpoint.
+    await expect(createAuthInstance({ ...baseEnv, APP_PASSWORD_AUTH: 'on' }).instance.api.signUpEmail({
+      body: { name: 'Self', email: 'self@example.org', password: 'correct-horse-test-1' },
+    })).rejects.toMatchObject({ body: expect.objectContaining({ code: 'EMAIL_PASSWORD_SIGN_UP_DISABLED' }) });
+    expect((await app.handler(new Request(`${origin}/api/auth/sign-up/email`, { method: 'POST' }))).status).toBe(404);
+
+    // Five attempts per email and IP, then 429 with Retry-After; the next window recovers.
+    for (let attempt = 0; attempt < 5; attempt += 1) await app.beginEmailSignIn(form('limited@example.org', 'wrong-password-1'));
+    const limited = await app.beginEmailSignIn(form('limited@example.org', 'wrong-password-1'));
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
+    // Another client's failures must not lock this address out: the bucket is email+IP.
+    expect((await app.beginEmailSignIn(form('limited@example.org', 'wrong-password-1', '198.51.100.9'))).status).toBe(303);
+    await database.prepare("UPDATE auth_rate_limit SET window_start = window_start - ? WHERE bucket = 'password-sign-in-email'")
+      .bind(15 * 60 * 1000).run();
+    expect((await app.beginEmailSignIn(form('limited@example.org', 'wrong-password-1'))).status).toBe(303);
+  } finally {
+    await mf.dispose();
+  }
+}, 20_000);
+
+it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('resets only credential accounts, revokes sessions, and answers generically', async () => {
+  const name = 'civicsignal-web-auth-reset-local';
+  const mf = new Miniflare({ telemetry: { enabled: false }, workers: [{ config: {
+    name,
+    compatibilityDate: '2026-10-22',
+    env: { APP_AUTH_DB: { type: 'd1', id: name, dev: { remote: false } } },
+    manifest: { mainModule: 'worker.js', modules: { 'worker.js': {
+      type: 'esm', contents: 'export default { fetch() { return new Response(null); } };',
+    } } },
+  } }] });
+
+  try {
+    const database = await mf.getD1Database('APP_AUTH_DB', name);
+    await database.batch(AUTH_DDL.split(';').filter(statement => statement.trim()).map(statement => database.prepare(statement)));
+    await rateLimitSchema(database);
+    const sent: PasswordResetDelivery[] = [];
+    const authBindings = {
+      APP_AUTH_DB: database,
+      APP_ORIGIN: origin,
+      APP_AUTH_SECRET: 'only-for-local-civicsignal-auth-test-01234',
+      APP_GOOGLE_CLIENT_ID: 'test-client.apps.googleusercontent.com',
+      APP_GOOGLE_CLIENT_SECRET: 'local-test-client-secret',
+      APP_STAFF_DOMAIN: domain,
+      APP_PASSWORD_AUTH: 'on',
+    };
+    const withoutSender = createAppAuth(authBindings);
+    const app = createAppAuth({ ...authBindings, APP_RESET_PASSWORD_SENDER: delivery => { sent.push(delivery); } });
+    const db = drizzle(database, { schema: authSchema });
+    const seed = async (email: string, provider: 'credential' | 'google') => {
+      const id = crypto.randomUUID();
+      await db.insert(authSchema.user).values({ id, name: 'Seeded', email, emailVerified: true });
+      await db.insert(authSchema.account).values({ accountId: id, providerId: provider, userId: id,
+        ...(provider === 'credential' ? { password: await hashPassword('correct-horse-test-1') } : {}) });
+      return id;
+    };
+    const previewId = await seed('preview@example.org', 'credential');
+    const googleId = await seed(`staff@${domain}`, 'google');
+    const post = () => new Request(`${origin}/reset-password`, {
+      method: 'POST', headers: { Origin: origin, 'CF-Connecting-IP': '203.0.113.7' },
+    });
+
+    // Without a delivery channel the answer is honest, and identical for every address.
+    expect(await withoutSender.requestPasswordReset(post(), 'unknown@example.org')).toEqual({ unavailable: true });
+    expect(await withoutSender.requestPasswordReset(post(), 'preview@example.org')).toEqual({ unavailable: true });
+
+    // Unknown addresses and Google-only staff get the same answer and no mail.
+    expect(await app.requestPasswordReset(post(), 'unknown@example.org')).toEqual({ sent: true });
+    expect(await app.requestPasswordReset(post(), `staff@${domain}`)).toEqual({ sent: true });
+    expect(sent).toHaveLength(0);
+
+    expect(await app.requestPasswordReset(post(), 'preview@example.org')).toEqual({ sent: true });
+    expect(sent).toHaveLength(1);
+    expect(sent[0].user.email).toBe('preview@example.org');
+
+    // A real session is revoked by the reset, and the token is single use.
+    const login = await app.beginEmailSignIn(new Request(`${origin}/sign-in`, {
+      method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ intent: 'password', email: 'preview@example.org', password: 'correct-horse-test-1' }).toString(),
+    }));
+    expect(login.status).toBe(303);
+    expect(await database.prepare('SELECT count(*) AS n FROM session WHERE user_id = ?').bind(previewId).first()).toEqual({ n: 1 });
+    expect(await app.resetPassword(post(), sent[0].token, 'new-correct-horse-2')).toEqual({ reset: true });
+    expect(await database.prepare('SELECT count(*) AS n FROM session WHERE user_id = ?').bind(previewId).first()).toEqual({ n: 0 });
+    expect(await app.resetPassword(post(), sent[0].token, 'another-horse-3')).toEqual({ invalid: true });
+
+    // Even a minted token cannot give a Google-only staff account a password.
+    await database.prepare("INSERT INTO verification(id, identifier, value, expires_at) VALUES ('v-google', 'reset-password:google-token', ?, ?)")
+      .bind(googleId, Date.now() + 60_000).run();
+    expect(await app.resetPassword(post(), 'google-token', 'staff-password-9')).toEqual({ invalid: true });
+    expect(await database.prepare("SELECT count(*) AS n FROM account WHERE user_id = ? AND provider_id = 'credential'")
+      .bind(googleId).first()).toEqual({ n: 0 });
   } finally {
     await mf.dispose();
   }

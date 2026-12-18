@@ -63,7 +63,7 @@ export default Plugin.define({
   async setup(ctx) {
     // The corpus, wired in. Per directory, per customer.
     await ctx.mcp.transform((editor) => {
-      editor.set("civicsignal", { type: "remote", url: "https://api.civicsignal/mcp" })
+      editor.set("civicsignal", { type: "remote", url: "https://civicsignal.chesterhillsolutions.ca/mcp" })
     })
 
     // Our own agent.

@@ -21,6 +21,7 @@ import { validateLabels } from '../src/eval/evaluate';
 import { QUESTIONS, UNANSWERABLE_QUESTIONS } from '../src/eval/questions';
 import { loadVectorStore, searchVectors } from '../src/eval/retrieval';
 import { ENCODER_CONTRACT, queryText } from '../src/encoder';
+import { encoderEndpoint } from './lib/public-endpoints';
 
 const KEY = process.env.JEV_KEY ?? '';
 if (!KEY) {
@@ -230,7 +231,7 @@ console.log(`  ${tokens} input tokens`);
  *
  * The same candidate set the product would use: the vector arm's top twenty.
  */
-const encoder = process.env.ENCODER_URL ?? 'https://civicsignal-encoder.chester-hill-solutions.workers.dev/embed';
+const encoder = encoderEndpoint('/embed');
 const encoderToken =
   process.env.ENCODER_TOKEN ??
   readFileSync(`${process.env.HOME}/.civicsignal/encoder-token`, 'utf8').trim();

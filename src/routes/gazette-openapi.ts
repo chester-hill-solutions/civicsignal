@@ -1,12 +1,13 @@
 import { attributionFor } from '@chester-hill-solutions/corpus';
 import { z } from 'zod';
 import { CANADA_GAZETTE } from '../corpora/policies';
+import { ErrorEnvelopeSchema } from '../http';
 import { gazetteRecordId } from '../corpora/gazette';
 import { gazetteExtraRecordId } from '../corpora/gazette-extra';
 import { sourceFeedOperation } from './source-feed-openapi';
 import {
   GAZETTE_ERROR_CODES, GAZETTE_PATHS,
-  GazetteErrorSchema, GazetteRecordSchema, GazetteSearchSchema,
+  GazetteRecordSchema, GazetteSearchSchema,
   GazetteAnyLookupResponseSchema, GazetteAnySearchResponseSchema,
   GazetteExtraCoverageSchema, GazetteExtraRecordResponseSchema,
   GazetteCorrectionRequestSchema, GazetteCorrectionResponseSchema,
@@ -47,7 +48,7 @@ function response(description: string, schema: z.ZodType, examples?: Record<stri
 
 export function gazetteOpenApi() {
   const errors = Object.fromEntries(Object.entries(GAZETTE_ERROR_CODES).map(([status, codes]) => [status,
-    response(`Request failed with ${status}.`, GazetteErrorSchema.extend({ code: z.enum(codes) }))]));
+    response(`Request failed with ${status}.`, ErrorEnvelopeSchema.extend({ code: z.enum(codes) }))]));
   const queryExamples: Record<keyof typeof GazetteSearchSchema.shape, string | number> = {
     topic: 'export control', part: 'I', language: 'en', editionType: 'regular', since: '2026-04-20', until: '2026-04-26', limit: 20,
   };

@@ -19,6 +19,7 @@ engineering choices inside them and the few decisions that remain open.
 | D9 | Spend totals | None in M1; per-chain value and basis only | Locked by brief |
 | D10 | Two seats | One chain, two watch scopes, one brief; watch view is the default home; in-app only | Locked by brief |
 | D11 | Licence enforcement | Procurement policy entry plus test before the public route ships; FIN-13/14/15 signed, FIN-16 excluded | Release task V5.6 |
+| D12 | Second organization | Accept `org:dnd` and `org:pspc` in the hosted refresh; PSPC proactive `owner_org` read from the live CSV | Recommend; implement |
 
 ## D1 — Money spine: award notices
 
@@ -255,6 +256,35 @@ would depend on convention.
 - The test fails if a public procurement response carries FIN-16, lacks attribution, or lacks a
   retrieval date.
 - The policy entry and the register change together.
+
+## D12 — Second organization: PSPC joins DND in the hosted refresh
+
+**Recommendation.** The hosted procurement refresh builds chains for
+`org:dnd` and `org:pspc`. The accepted set is explicit
+(`ACCEPTED_ORG_IDS` in services/procurement-refresh/consolidate.ts): being
+resolvable in the CROSSWALK does not enrol an organization. Published names
+are resolved through the CROSSWALK; DND keeps its legacy substring match so
+its selection is unchanged. Proactive `owner_org` codes come from the live
+CSV, never from a guess: `dnd-mdn` and `pwgsc-tpsgc` (observed 2026-12-09).
+
+**Why.** PSPC issues the largest share of CanadaBuys notices: on 2026-12-09 the
+2026-2027 exports held 1,499 PSPC tender rows of 4,623 and 3,722 PSPC award
+rows of 5,655. Many are defence files where DND is the end user, so a DND-only
+refresh under-counts the chains a DND watcher can act on. The CROSSWALK
+already carried `org:pspc`, and the M1 identity model already separates
+contracting authority from end user.
+
+**Consequences.**
+
+- PSPC-issued tenders and awards are kept even when no DND role appears;
+  chains grow accordingly.
+- `ssc-spc` (Shared Services Canada, `org:ssc`) and other portfolio entities
+  are not PSPC for this refresh; they stay out until accepted explicitly.
+- Contract history remains outside the inventory for both organizations.
+- If the proactive source fails, last-good rows and their original receipt
+  are retained and labelled; they are never re-dated as a fresh observation.
+- Public page copy is shared; organization names come from the CROSSWALK in
+  EN and FR, so no DND-specific string is added to the read model.
 
 ## Open decisions for the user / Chief of Staff
 

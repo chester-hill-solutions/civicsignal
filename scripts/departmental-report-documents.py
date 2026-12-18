@@ -955,6 +955,11 @@ class HtmlFetchError(FetchError):
     pass
 
 
+def _connection_reset(error: BaseException | None) -> bool:
+    return (isinstance(error, (ConnectionResetError, ConnectionAbortedError))
+            or "connection reset" in str(error).casefold() or "connection aborted" in str(error).casefold())
+
+
 def fetch_html(url: str) -> tuple[bytes, str, int, str]:
     """Fetch one small official HTML landing document with strict redirects and byte bounds."""
     if not committee_files.fetchable(url):
@@ -995,8 +1000,14 @@ def fetch_html(url: str) -> tuple[bytes, str, int, str]:
     except urllib.error.URLError as error:
         if isinstance(error.reason, ssl.SSLCertVerificationError):
             return fetch_html_curl(url,error.reason)
+        # Some official hosts reset urllib's client while serving curl, so the
+        # bounded curl transport is the fallback for a reset, as for TLS trust.
+        if _connection_reset(error.reason):
+            return fetch_html_curl(url,error)
         raise HtmlFetchError(str(error.reason)[:1000]) from error
     except (TimeoutError, OSError) as error:
+        if _connection_reset(error):
+            return fetch_html_curl(url,error)
         raise HtmlFetchError(str(error)[:1000]) from error
 
 

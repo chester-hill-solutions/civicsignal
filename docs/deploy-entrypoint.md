@@ -35,7 +35,26 @@ scripts/deploy-cf.sh --dry-run       # install + build + cf deploy --dry-run
 scripts/deploy-cf.sh --execute       # install + build + cf deploy
 scripts/deploy-cf.sh --execute --only home
 scripts/deploy-cf.sh --execute --migrate   # also: cf d1 migrations apply (pipeline-control DB only, before its deploy)
+scripts/deploy-cf.sh --execute --override-surface-verification '<reason>'
 ```
+
+## Deploy from main, from a commit
+
+The public host is deployed **only** through this script. Direct `cf deploy` or
+`wrangler deploy` against `civicsignal-home` (or the API worker it proxies) is
+forbidden; the two service `deploy` scripts call this entrypoint instead.
+
+Before building anything, the script refuses unless HEAD contains `origin/main`
+and the selected service directory (plus root `package.json` and `bun.lock`) is
+clean. Both conditions come from the 2026-12-09 regressions: a stale checkout
+deployed an older Home, and a temporary config was edited in place. The refusal
+names the two commits and the recovery commands; it does not build or upload.
+
+`--no-verify` is refused. Post-deploy surface verification for `home` and
+`api-worker` can only be skipped with `--override-surface-verification '<reason>'`,
+which requires a written reason and prints a loud warning.
+
+Other behaviour:
 
 - The account is named on every `cf` call (`CLOUDFLARE_ACCOUNT_ID`, defaulting
   to the account in the committed cf configs; override with `--account`).
@@ -63,22 +82,22 @@ CLOUDFLARE_ACCOUNT_ID=<account> cf d1 query 5e5fc4d7-2e83-4059-b163-69698e2b5af4
   --sql "SELECT name, value FROM pipeline_flags"
 ```
 
-## Verification status (updated 2026-12-06 follow-up)
+## Verification status (updated 2026-12-09)
 
 - Plan mode, `--only`, `--migrate` printing, and the starts_enabled guard:
   exercised locally.
 - `--dry-run --only pipeline-control`: **passes** (install + build + dry deploy).
 - `--dry-run --only api-worker`: **passes** after the lockfileVersion bun
   selection above (bindings enumerated, `--dry-run: exiting now`).
-- `--dry-run --only home`: **blocked by BOS skew, not by this script** —
-  `cf build`/`cf deploy --dry-run` fail with `no root config found at
-  services/home/.cloudflare/output/v0/config.json` after the react-router
-  vite build succeeds. Home resolves the root `@cloudflare/vite-plugin`
-  1.72.0 (emits `build/`, no BOS output) while cf beta.10 looks for a v0
-  BOS config; pipeline-control works via its local plugin 2.0.0-rc.9 (BOS
-  v1). Home needs its plugin pinned/aligned (project-level fix, deferred
-  with EM-A's home work) before its dry-run can pass. Do not improvise
-  temp-config deploys for production home.
+- `--dry-run --only home` and `--execute --only home`: **pass** (verified
+  2026-12-09 on main with the repo-pinned Bun 1.3.5). The earlier BOS skew is
+  gone: Home's own install provides `cf` 1.0.0-rc.7 and
+  `@cloudflare/vite-plugin` 2.0.0-rc.9, which emit and accept BOS v1 under
+  `services/home/.cloudflare/output/v1`. The globally installed `cf` is
+  beta.10 and expects a v0 root config, so run Home through this script (it
+  installs first) instead of a bare global `cf build`. A production Home
+  deployment on 2026-12-09 succeeded with version
+  `59375522-5165-42e0-b5cc-d5c528b8211b`.
 - `--execute --only pipeline-control` (2026-12-06, CoS-authorized shadow
   redeploy): **deployed, Version ID
   `58f0d1e9-2956-4821-9589-e8c7818a58e0`**, schedule `*/5 * * * *`

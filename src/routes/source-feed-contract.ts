@@ -64,19 +64,6 @@ export const SOURCE_FEED_ERROR_CODES = {
   503: ['AUTH_UNAVAILABLE', 'RETRIEVAL_UNAVAILABLE', 'USAGE_UNAVAILABLE'],
 } as const;
 
-export const SourceFeedErrorSchema = z.strictObject({
-  code: z.enum([...Object.values(SOURCE_FEED_ERROR_CODES).flat(), GAZETTE_FEED_WORKSPACE_MISMATCH]),
-  error: z.string(),
-  correlationId: z.string(),
-  timestamp: z.number().int().optional(),
-  retrieval: z.array(z.unknown()).max(0).optional(),
-  count: z.number().int().optional(),
-  limit: z.number().int().optional(),
-  month: z.string().optional(),
-  operationId: z.string().optional(),
-  uncertain: z.boolean().optional(),
-});
-
 export type SourceFeedRequest = z.output<typeof SourceFeedQuerySchema>;
 export type SourceFeedEvent = z.output<typeof SourceFeedEventSchema>;
 export type SourceFeedResponse = z.output<typeof SourceFeedResponseSchema>;

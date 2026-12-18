@@ -26,6 +26,15 @@ export interface VectorIndex {
   query(vector: number[], topK: number, filter?: Record<string, string>): Promise<VectorMatch[]>;
 }
 
+/**
+ * The largest top-k a Vectorize query can ask for when only indexed metadata is returned.
+ *
+ * Vectorize halves the ceiling when every metadata field is requested, so the
+ * product asks for `indexed` and lives with this cap. Every caller shares it:
+ * a candidate budget above it would be a number retrieval never spends.
+ */
+export const MAX_VECTORIZE_TOP_K = 100;
+
 /** The subset of a Vectorize binding this uses. */
 export interface VectorizeBinding {
   query(
@@ -46,11 +55,10 @@ export class VectorizeIndex implements VectorIndex {
   ): Promise<VectorMatch[]> {
     // `indexed` rather than `all`: the metadata that matters for filtering is
     // the metadata that is indexed, and asking for `all` halves the top-k
-    // ceiling — Vectorize limits it to twenty when every field is returned and
-    // a hundred when only the indexed ones are. The brief asks for twenty-five
-    // by default, so `all` would fail on the ordinary case.
+    // ceiling. The brief asks for twenty-five by default, so `all` would fail
+    // on the ordinary case.
     const result = await this.binding.query(vector, {
-      topK: Math.min(topK, 100),
+      topK: Math.min(topK, MAX_VECTORIZE_TOP_K),
       returnMetadata: 'indexed',
       ...(filter ? { filter } : {}),
     });

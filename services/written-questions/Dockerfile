@@ -23,6 +23,9 @@ COPY services/weekly-archive/runtime.py ./services/weekly-archive/runtime.py
 COPY services/institution-coverage/container/snapshot.py ./services/institution-coverage/container/snapshot.py
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/html_tree.py
 COPY services/daily-checks/*.ts ./services/daily-checks/
+# test/endpoints.test.ts imports the workspace statute lookup at module scope;
+# its closure is these three files and they import only src/ and packages.
+COPY services/home/app/workspace-statute.server.ts services/home/app/workspace-api.server.ts services/home/app/api-docs-content.ts ./services/home/app/
 COPY services/house/archive.ts services/house/publish.ts ./services/house/
 COPY test/ ./test/
 COPY migrations/ ./migrations/

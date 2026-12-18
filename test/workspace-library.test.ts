@@ -1,3 +1,4 @@
+import { splitSqlStatements } from './helpers/home-migrations';
 import { readFile } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -22,7 +23,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace sources
     for (const file of ['0001_browser_auth.sql', '0002_workspace_membership.sql', '0003_workspace_policy_files.sql',
       '0004_policy_file_evidence.sql', '0005_policy_file_watch.sql', '0006_policy_file_gazette.sql', '0007_policy_file_saved_briefs.sql']) {
       const ddl = await readFile(`services/home/auth-migrations/${file}`, 'utf8');
-      await db.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => db.prepare(statement)));
+      await db.batch(splitSqlStatements(ddl).map(statement => db.prepare(statement)));
     }
     await db.batch([
       db.prepare("INSERT INTO workspace(id,name) VALUES ('research','Research'), ('other','Other research'), ('empty','Empty')"),

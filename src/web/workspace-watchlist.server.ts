@@ -5,30 +5,21 @@ import { gazettePage } from './policy-gazette';
 import { policySetupDraftSchema } from './policy-setup';
 import { derivePolicyWatchStates, type PolicyWatchLane, type PolicyWatchState, type PolicyWatchStateKind } from './policy-watch-state';
 import { publicationPredatesWatchWindow, sameWatchScope, savedWatchCheck } from './policy-watch';
-import { createWorkspaceAccess } from './workspace-access.server';
-
+import { authorizeWorkspace, createWorkspaceAccess, type ResolvedWorkspace } from './workspace-access.server';
+import { watchUnion } from './workspace-watch-sql';
 import {
-  parseWorkspaceWatchlistFilters,
-  type CompletedWorkspaceWatchResult,
-  type Language,
-  type WatchKind,
-  type WorkspaceWatch,
-  type WorkspaceWatchCheckState,
-  type WorkspaceWatchResult,
-  type WorkspaceWatchlistFilters,
+  parseWorkspaceWatchlistFilters, workspaceWatchCheckStates,
+  type Language, type WorkspaceWatch, type WorkspaceWatchCheckState, type WorkspaceWatchResult, type WorkspaceWatchlistFilters,
 } from './workspace-watchlist';
 
 export {
-  parseWorkspaceWatchlistFilters,
-  workspaceWatchCheckStates,
-  type CompletedWorkspaceWatchResult,
-  type WorkspaceWatch,
-  type WorkspaceWatchCheckState,
-  type WorkspaceWatchResult,
-  type WorkspaceWatchlistFilters,
+  parseWorkspaceWatchlistFilters, workspaceWatchCheckStates,
+  type CompletedWorkspaceWatchResult, type WorkspaceWatch, type WorkspaceWatchCheckState,
+  type WorkspaceWatchResult, type WorkspaceWatchlistFilters,
 } from './workspace-watchlist';
 
 type WorkspaceActor = { workspaceId: string; userId: string };
+
 export type SavedWatchFileState = { file: { id: string; title: string }; states: PolicyWatchState[] };
 
 export type WorkspaceWatchRow = Pick<WorkspaceWatch, 'kind' | 'id' | 'title' | 'language' | 'followedAt' | 'sourceUrl'> & {
@@ -42,6 +33,10 @@ function matchesCheckState(result: WorkspaceWatchResult, state: WorkspaceWatchCh
 const cursorSchema = z.tuple([z.string().min(1).max(160), z.string().min(1).max(240), z.enum(['provision', 'gazette']), z.string().min(1).max(240)]);
 const pageSize = 30;
 const readable = allowedPolicyFileMember('workspace.read');
+const watchKeys = watchUnion('?1', {
+  provision: { select: "watch.file_id AS fileId, 'provision' AS kind, watch.id" },
+  gazette: { select: "watch.file_id AS fileId, 'gazette' AS kind, watch.language AS id" },
+});
 
 function parseCursor(after: string | undefined) {
   if (after === undefined) return [null, null, null, null] as const;
@@ -117,8 +112,8 @@ async function loadSetupStates(database: D1Database, actor: WorkspaceActor, file
   return { rows: rows.results, statesByFile };
 }
 
-export async function readSavedWatchStates(database: D1Database, actor: WorkspaceActor) {
-  await createWorkspaceAccess(database).requireWorkspace(actor);
+export async function readSavedWatchStates(database: D1Database, actor: WorkspaceActor, resolved?: ResolvedWorkspace) {
+  await authorizeWorkspace(createWorkspaceAccess(database), actor, resolved);
   const { rows, statesByFile } = await loadSetupStates(database, actor);
   return rows.flatMap(row => {
     const states = (statesByFile.get(row.fileId) ?? []).filter(state =>
@@ -131,11 +126,7 @@ async function readWatchRows(database: D1Database, actor: WorkspaceActor, cursor
   limit: number, filters: WorkspaceWatchlistFilters) {
   const [fileTitle, fileId, kind, id] = cursor;
   const { results } = await database.prepare(`WITH keys AS (
-      SELECT watch.file_id AS fileId, 'provision' AS kind, watch.id FROM policy_file_watch AS watch
-      WHERE watch.workspace_id = ?1
-      UNION ALL
-      SELECT watch.file_id AS fileId, 'gazette' AS kind, watch.language AS id FROM policy_file_gazette_watch AS watch
-      WHERE watch.workspace_id = ?1
+      ${watchKeys}
     ), page AS (
       SELECT file.title AS fileTitle, keys.fileId, keys.kind, keys.id
       FROM keys JOIN policy_file AS file ON file.workspace_id = ?1 AND file.id = keys.fileId
@@ -173,8 +164,9 @@ async function summarizeRows(database: D1Database, actor: WorkspaceActor, rows: 
 }
 
 export async function readWorkspaceWatchlist(database: D1Database, actor: WorkspaceActor,
-  { after, limit = pageSize, filters = {} }: { after?: string; limit?: 3 | 30; filters?: WorkspaceWatchlistFilters } = {}) {
-  const workspace = await createWorkspaceAccess(database).requireWorkspace(actor);
+  { after, limit = pageSize, filters = {} }: { after?: string; limit?: 3 | 30; filters?: WorkspaceWatchlistFilters } = {},
+  resolved?: ResolvedWorkspace) {
+  const workspace = await authorizeWorkspace(createWorkspaceAccess(database), actor, resolved);
   let cursor: readonly (string | null)[] = parseCursor(after);
   const matches: { item: WorkspaceWatch; key: string }[] = [];
   let more = true;

@@ -8,6 +8,9 @@
  * Branch` and `Direction générale de la gestion intégrée`.
  */
 
+import { z } from 'zod';
+import { ErrorEnvelopeSchema } from '../http';
+
 export const GEDS_OPENAPI_PATH = '/api/geds/openapi.json';
 
 const error = (description: string) => ({
@@ -172,6 +175,10 @@ const snapshotSchema = {
     },
   },
 };
+
+// The shared public error envelope, minus the JSON Schema dialect marker the
+// rest of this document does not carry.
+const { $schema, ...errorSchema } = z.toJSONSchema(ErrorEnvelopeSchema);
 
 const GEDS_OPENAPI_TEMPLATE = {
     openapi: '3.1.0',
@@ -618,16 +625,7 @@ const GEDS_OPENAPI_TEMPLATE = {
         },
       },
       schemas: {
-        Error: {
-          type: 'object',
-          required: ['error', 'code', 'correlationId'],
-          properties: {
-            error: { type: 'string' },
-            code: { type: 'string' },
-            correlationId: { type: 'string' },
-            timestamp: { type: 'integer' },
-          },
-        },
+        Error: errorSchema,
         Page: {
           type: 'object',
           properties: {

@@ -44,6 +44,7 @@ import { matchSourceFeed, parseSourceFeedRequest, readSourceFeed } from './route
 import { matchWrittenQuestionRoute, parseWrittenQuestionRequest, runWrittenQuestionRequest, writtenQuestionDatabase } from './routes/written-questions';
 import { WRITTEN_QUESTIONS_OPENAPI_PATH } from './routes/written-questions-contract';
 import { writtenQuestionOpenApi } from './routes/written-questions-openapi';
+import { CORE_OPENAPI_PATH, coreOpenApi } from './routes/core-openapi';
 
 import { prepareFunding, FUNDING_OPENAPI_PATH } from './routes/funding';
 import { fundingOpenApi } from './routes/funding-openapi';
@@ -52,7 +53,7 @@ import { prepareConsultations, CONSULTATIONS_OPENAPI_PATH } from './routes/consu
 import { consultationsOpenApi } from './routes/consultations-openapi';
 import { PARLIAMENT_OPENAPI_PATH, prepareParliamentCatalogue } from './routes/parliament-catalogue';
 import { parliamentCatalogueOpenApi } from './routes/parliament-catalogue-openapi';
-import { prepareParlvu } from './routes/parlvu';
+import { prepareParlvu, prepareParlvuSitting } from './routes/parlvu';
 
 import { claimBindingTelemetry } from './chat-claim-binding';
 import { prepareGeds } from './routes/geds';
@@ -72,7 +73,7 @@ export default {
       return publicResponse(request, url, env, origin, correlationId);
     }
     try {
-      if (['/', '/health', '/.well-known/civicsignal.json', '/llms.txt', AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_PATH, PIPELINE_INVENTORY_DOC, HANSARD_OPENAPI_PATH, GAZETTE_OPENAPI_PATH, BILL_OPENAPI_PATH, COMMITTEE_OPENAPI_PATH, FUNDING_OPENAPI_PATH, CONSULTATIONS_OPENAPI_PATH, DEPARTMENTAL_OPENAPI_PATH, PARLIAMENT_OPENAPI_PATH, GEDS_OPENAPI_PATH, WRITTEN_QUESTIONS_OPENAPI_PATH].includes(url.pathname)) {
+      if (['/', '/health', '/.well-known/civicsignal.json', '/llms.txt', AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_PATH, PIPELINE_INVENTORY_DOC, HANSARD_OPENAPI_PATH, GAZETTE_OPENAPI_PATH, BILL_OPENAPI_PATH, COMMITTEE_OPENAPI_PATH, FUNDING_OPENAPI_PATH, CONSULTATIONS_OPENAPI_PATH, DEPARTMENTAL_OPENAPI_PATH, PARLIAMENT_OPENAPI_PATH, GEDS_OPENAPI_PATH, WRITTEN_QUESTIONS_OPENAPI_PATH, CORE_OPENAPI_PATH].includes(url.pathname)) {
         return publicResponse(request, url, env, origin, correlationId);
       }
       if (url.pathname === '/mcp') {
@@ -88,8 +89,9 @@ export default {
         });
         return withSecurityHeaders(await handler.fetch(request));
       }
-      const preview = matchPreview(url);
-      const isApi = preview !== undefined || isRetrievalPath(url.pathname);
+      const sitting = prepareParlvuSitting(url);
+      const preview = sitting ? undefined : matchPreview(url);
+      const isApi = sitting !== undefined || preview !== undefined || isRetrievalPath(url.pathname);
       if (!isApi && url.pathname !== '/api/chat' && url.pathname !== '/api/match') {
         return errorResponse('NOT_FOUND', `No route for ${url.pathname}`, env, origin, correlationId, 404);
       }
@@ -97,6 +99,13 @@ export default {
       const identity = await authenticateRequest(env, request);
       assertWorkspaceHeaderMatches(request, identity.actor.workspaceId);
       const waitUntil = (task: Promise<unknown>) => ctx.waitUntil(task);
+      if (sitting) {
+        // Conditional and long-poll reads are cache probes, not retrieval:
+        // metering them per poll would charge a viewer for waiting. Auth is
+        // still required and the route never runs ASR.
+        const response = await sitting(env, request);
+        return withSecurityHeaders(response);
+      }
       if (preview) {
         const work = preview(env, identity.actor.workspaceId);
         const body = await runBillableRetrieval(env, identity, work, { waitUntil });
@@ -118,14 +127,14 @@ export default {
         const index = new VectorizeIndex(env.VECTORIZE);
         const matches = await runBillableRetrieval(env, identity,
           async () => readPublishedStatutes(env, await loadD1CorpusPublication(env.CIVIC_DB),
-            () => index.query(parsed.vector, parsed.topK ?? 10)), { waitUntil });
+            () => index.query(parsed.vector, parsed.topK ?? 10, parsed.language ? { language: parsed.language } : undefined)), { waitUntil });
         body = { matches, count: matches.length, corpus: parsed.corpus ?? 'statutes-canada' };
       } else if (url.pathname === '/api/changes') {
         assertRequestedWorkspace(url, identity.actor.workspaceId);
         const query = parseChangesQuery(url);
         body = await runBillableRetrieval(env, identity, async () => {
           const publication = await loadD1CorpusPublication(env.CIVIC_DB);
-          return readPublishedStatutes(env, publication, () => readStatuteChanges(query, corpusContext(env, publication)));
+          return readPublishedStatutes(env, publication, () => readStatuteChanges(query, changesContext(env, publication)));
         }, { waitUntil });
       } else {
         const query = parseRetrievalQuery(url, identity.actor.workspaceId);
@@ -206,7 +215,9 @@ function matchPreview(url: URL): ((env: Env, workspaceId: string) => () => Promi
   if (brief) return brief;
   const source = matchSourceFeed(url.pathname);
   if (source) return (env, workspaceId) => {
-    const queryUrl = source === 'gazette' ? queryForRequestedWorkspace(url, workspaceId) : url;
+    // `workspace` is a scope assertion on every change feed, not a filter:
+    // assert it (403 on mismatch, before usage) and drop it before parsing.
+    const queryUrl = queryForRequestedWorkspace(url, workspaceId);
     const db = source === 'gazette' ? gazetteDatabase(env) : hansardDatabase(env);
     const query = parseSourceFeedRequest(source, queryUrl);
     return () => readSourceFeed(db, { source, query });
@@ -245,27 +256,46 @@ function publicResponse(request: Request, url: URL, env: Env, origin: string | n
 async function publicGet(url: URL, env: Env, origin: string | null, correlationId: string): Promise<Response> {
   switch (url.pathname) {
     case '/': return agentLandingResponse(correlationId, await deploymentCapabilities(env, url.origin));
-    case '/health': return jsonResponse({ ok: true, product: env.PRODUCT_NAME ?? 'CivicSignal' }, env, origin, correlationId);
+    case '/health': {
+      const health = jsonResponse({ ok: true, product: env.PRODUCT_NAME ?? 'CivicSignal' }, env, origin, correlationId);
+      health.headers.set('Cache-Control', 'no-store');
+      return health;
+    }
     case '/.well-known/civicsignal.json': return capabilitiesResponse(env, url.origin, correlationId);
     case AGENT_GUIDE:
     case AUTH_GUIDE:
       return new Response(agentGuide(url.pathname, url.origin), {
         headers: { 'content-type': 'text/markdown; charset=UTF-8', ...corsHeaders(env, origin, correlationId) },
       });
-    case GEDS_OPENAPI_PATH: return jsonResponse(buildGedsOpenApi(url.origin, env.PRODUCT_NAME), env, origin, correlationId);
-    case FUNDING_OPENAPI_PATH: return jsonResponse(fundingOpenApi(), env, origin, correlationId);
-    case DEPARTMENTAL_OPENAPI_PATH: return jsonResponse(departmentalOpenApi(), env, origin, correlationId);
-    case CONSULTATIONS_OPENAPI_PATH: return jsonResponse(consultationsOpenApi(), env, origin, correlationId);
-    case PARLIAMENT_OPENAPI_PATH: return jsonResponse(parliamentCatalogueOpenApi(), env, origin, correlationId);
-    case BILL_OPENAPI_PATH: return jsonResponse(billTraceOpenApi(), env, origin, correlationId);
-    case COMMITTEE_OPENAPI_PATH: return jsonResponse(committeeStudyOpenApi(), env, origin, correlationId);
-    case HANSARD_OPENAPI_PATH: return jsonResponse(hansardOpenApi(), env, origin, correlationId);
-    case GAZETTE_OPENAPI_PATH: return jsonResponse(gazetteOpenApi(), env, origin, correlationId);
-    case WRITTEN_QUESTIONS_OPENAPI_PATH: return jsonResponse(writtenQuestionOpenApi(), env, origin, correlationId);
+    case GEDS_OPENAPI_PATH: return publicDocumentResponse(buildGedsOpenApi(url.origin, env.PRODUCT_NAME), env, origin, correlationId);
+    case FUNDING_OPENAPI_PATH: return publicDocumentResponse(fundingOpenApi(), env, origin, correlationId);
+    case DEPARTMENTAL_OPENAPI_PATH: return publicDocumentResponse(departmentalOpenApi(), env, origin, correlationId);
+    case CONSULTATIONS_OPENAPI_PATH: return publicDocumentResponse(consultationsOpenApi(), env, origin, correlationId);
+    case PARLIAMENT_OPENAPI_PATH: return publicDocumentResponse(parliamentCatalogueOpenApi(), env, origin, correlationId);
+    case BILL_OPENAPI_PATH: return publicDocumentResponse(billTraceOpenApi(), env, origin, correlationId);
+    case COMMITTEE_OPENAPI_PATH: return publicDocumentResponse(committeeStudyOpenApi(), env, origin, correlationId);
+    case HANSARD_OPENAPI_PATH: return publicDocumentResponse(hansardOpenApi(), env, origin, correlationId);
+    case GAZETTE_OPENAPI_PATH: return publicDocumentResponse(gazetteOpenApi(), env, origin, correlationId);
+    case WRITTEN_QUESTIONS_OPENAPI_PATH: return publicDocumentResponse(writtenQuestionOpenApi(), env, origin, correlationId);
+    case CORE_OPENAPI_PATH: return publicDocumentResponse(coreOpenApi(url.origin), env, origin, correlationId);
     default: return new Response(llmsTxt(await deploymentCapabilities(env, url.origin)), {
-      headers: { 'content-type': 'text/plain; charset=UTF-8', ...corsHeaders(env, origin, correlationId) },
+      headers: {
+        'content-type': 'text/plain; charset=UTF-8',
+        'Cache-Control': 'public, max-age=300',
+        ...corsHeaders(env, origin, correlationId),
+      },
     });
   }
+}
+
+/**
+ * A public JSON document: the shared JSON response plus the short public cache
+ * every OpenAPI document uses. /health is the exception and stays no-store.
+ */
+function publicDocumentResponse(body: unknown, env: Env, origin: string | null, correlationId: string): Response {
+  const response = jsonResponse(body, env, origin, correlationId);
+  response.headers.set('Cache-Control', 'public, max-age=300');
+  return response;
 }
 
 function corpusContext(env: Env, publication: D1CorpusPublication, onRetrieval?: (observation: RetrievalObservation) => void, fresh = false): CorpusContext {
@@ -300,6 +330,20 @@ function corpusContext(env: Env, publication: D1CorpusPublication, onRetrieval?:
         await civicCache.put(cacheKey(key), JSON.stringify(value), { expirationTtl: ttlSeconds });
       },
     } } : {}),
+  };
+}
+
+/**
+ * The change feed reads D1 rows and publication metadata only: no provision
+ * text, vector, embedder or cache. Building the full corpus context would
+ * demand R2 text bindings the feed never reads.
+ */
+function changesContext(env: Env, publication: D1CorpusPublication): CorpusContext {
+  return {
+    db: env.CIVIC_DB,
+    fetch,
+    now: () => new Date(),
+    corpusAvailability: publication.availability,
   };
 }
 

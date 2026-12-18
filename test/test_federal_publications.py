@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from unittest import mock
 from xml.sax.saxutils import escape
 import zipfile
 
@@ -63,6 +64,33 @@ def inventory_file(path: Path):
         db.execute("INSERT INTO catalogue_observations VALUES(?,?,?,?,?,?)", ("publications", "entry_url", "2026-11-25T00:00:00Z",
             "fixture", f"https://open.canada.ca/data/api/action/package_show?id={publications.DATASET_ID}",
             json.dumps({"kind": "dataset-resources", "resources": resources})))
+
+
+class TransferRetry(unittest.TestCase):
+    def test_retries_a_transient_reset_and_cleans_the_partial_archive(self):
+        calls, cleaned = [], []
+
+        def operation():
+            calls.append(1)
+            if len(calls) < publications.TRANSIENT_TRANSFER_ATTEMPTS:
+                raise ConnectionResetError(104, "Connection reset by peer")
+            return "archive"
+
+        with mock.patch.object(publications.time, "sleep"):
+            self.assertEqual(publications._retry_transfer(operation, cleanup=lambda: cleaned.append(1)), "archive")
+        self.assertEqual(len(calls), publications.TRANSIENT_TRANSFER_ATTEMPTS)
+        self.assertEqual(len(cleaned), publications.TRANSIENT_TRANSFER_ATTEMPTS - 1)
+
+    def test_does_not_retry_a_deterministic_validation_error(self):
+        calls = []
+
+        def operation():
+            calls.append(1)
+            raise ValueError("malformed MARC export")
+
+        with self.assertRaisesRegex(ValueError, "malformed MARC"):
+            publications._retry_transfer(operation)
+        self.assertEqual(len(calls), 1)
 
 
 class FederalPublications(unittest.TestCase):

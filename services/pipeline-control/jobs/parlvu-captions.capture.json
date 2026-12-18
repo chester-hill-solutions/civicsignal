@@ -1,0 +1,29 @@
+{
+  "id": "parlvu-captions.capture",
+  "family": "parlvu-captions",
+  "collection": "capture",
+  "title": "ParlVU caption capture (sitting-window poll)",
+  "owner": "parlvu-captions",
+  "target": {
+    "service": "civicsignal-stage-parlvu-captions",
+    "binding": "CAPTURE",
+    "workflow": "civicsignal-stage-parlvu-captions",
+    "class": "CaptionCapture"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "*/5 12-23 * * 1-5",
+      "*/5 0-1 * * 2-6"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 60
+  },
+  "instance": "parlvu-captions-{scheduledTime}",
+  "receiptKey": "weekly/parlvu-captions/runs/{instanceId}.json",
+  "retention": "Owner-written: caption runs in civicsignal-stage-parlvu-captions D1 and VTT objects in civicsignal-corpus, keyed by event (<date>-<event>-<track>-<bucket>). This schema cannot express an event-keyed identity, so the ledger only observes the trigger; identity is unverified (schema decision pending)."
+}

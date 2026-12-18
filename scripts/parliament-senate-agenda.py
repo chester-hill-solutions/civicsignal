@@ -171,6 +171,8 @@ def parse_orders(content, language, issue):
     groups = []
     categories = {}
     orders = {}
+    occurrences = {}
+    collisions = []
     in_orders = False
     group = heading = category = current = future = None
     for node in content.walk():
@@ -212,8 +214,15 @@ def parse_orders(content, language, issue):
                 current = None
             elif marker is not None:
                 number = order_number(marker, url)
-                # Publisher item numbers are scoped to a group and category in each issue.
-                key = f"orders:{category_key}:{number}"
+                # Publisher item numbers are scoped to a group and category in each issue,
+                # but they are not unique: an inserted item can reuse a number. Keep every
+                # item and disambiguate by occurrence instead of dropping content.
+                scope = f"orders:{category_key}:{number}"
+                occurrences[scope] = occurrences.get(scope, 0) + 1
+                key = scope if occurrences[scope] == 1 else f"{scope}#{occurrences[scope]}"
+                if occurrences[scope] > 1:
+                    collisions.append({"key": key, "number": number, "occurrence": occurrences[scope],
+                                       "category": category_key})
                 if key in orders or categories[category_key] == "empty":
                     raise ValueError(f"Conflicting Senate order item {key} at {url}")
                 current = {"key": key, "business": group, "category": category, "heading": heading,
@@ -241,7 +250,7 @@ def parse_orders(content, language, issue):
     for order in orders.values():
         if "bills-" in order["category"]:
             order["billNumbers"] = sorted({number.upper() for number in BILL_NUMBER[language].findall(" ".join(order["paragraphs"]))})
-    return categories, list(orders.values())
+    return categories, list(orders.values()), collisions
 
 
 def parse_items(content, language, url):
@@ -298,10 +307,10 @@ def parse_issue(body, session, issue, language):
     if len(pdf_urls) != 1 or next(iter(pdf_urls)).lower() != BASE + expected_pdf:
         raise ValueError(f"Incorrect bilingual Senate agenda PDF at {issue['url']}")
     items = parse_items(content, language, issue["url"])
-    categories, orders = parse_orders(content, language, issue)
+    categories, orders, collisions = parse_orders(content, language, issue)
     return {**issue, "key": str(issue["issue"]), "language": language, "title": title,
             "indexUrl": index_url(session, language), "pdfUrl": next(iter(pdf_urls)), "items": list(items.values()),
-            "orderCategories": categories, "orders": orders}
+            "orderCategories": categories, "orders": orders, "orderNumberCollisions": collisions}
 
 
 def order_identity(edition):

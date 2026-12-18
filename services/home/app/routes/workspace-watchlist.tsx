@@ -3,40 +3,45 @@ import { ExternalLink } from 'lucide-react';
 import { data, Form, Link } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles } from '../../../../src/web/policy-files.server';
-import { readWorkspaceWatchlist } from '../../../../src/web/workspace-watchlist.server';
 import { parseWorkspaceWatchlistFilters, workspaceWatchCheckStates, type WorkspaceWatch, type WorkspaceWatchlistFilters } from '../../../../src/web/workspace-watchlist';
+import { readWorkspaceWatchlist } from '../../../../src/web/workspace-watchlist.server';
 import { Button } from '../../components/ui/button';
 import { NativeSelect } from '../../components/ui/native-select';
+import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { appEnv } from '../env.server';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { workspaceStatuteRequest } from '../workspace-statute.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileHref, policyGazetteHref, policyWatchHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-copy';
-import { workspaceGate } from '../middleware.server';
+import { policyFileHref, policyGazetteHref, policyWatchHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-paths';
+import { WatchStateBadge } from '../watch-presentation';
+import { watchTime } from '../watch-state-copy';
 import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
-import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import { workspaceReadError } from '../workspace.server';
+import { resolvedWorkspace, workspaceGate } from '../middleware.server';
 import type { Route } from './+types/workspace-watchlist';
 
 type Language = keyof typeof workspaceWatchCopy;
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, url }: Route.LoaderArgs) {
   const env = context.get(appEnv);
-  const { user, database, headers } = await workspaceRequest(env, request, url);
+  const gate = workspaceGate(context);
+  const { userId, workspaceId, database, headers } = gate;
+  const resolved = resolvedWorkspace(gate);
   const after = url.searchParams.get('after') ?? undefined;
   const filters = parseWorkspaceWatchlistFilters(url.searchParams);
   try {
-    const actor = { userId: user.id, workspaceId: params.workspaceId };
-    const gazetteAvailable = Boolean(await workspaceGazetteRequest(env, workspaceGate(context)));
-    const statuteAvailable = Boolean(await workspaceStatuteRequest(env, params.workspaceId));
-    const result = await readWorkspaceWatchlist(database, actor, { after, filters });
+    const actor = { userId, workspaceId };
+    const gazetteAvailable = Boolean(await workspaceGazetteRequest(env, gate));
+    const statuteAvailable = Boolean(await workspaceStatuteRequest(env, workspaceId));
+    const result = await readWorkspaceWatchlist(database, actor, { after, filters }, resolved);
     // The state filter above matched the stored state. When a capability is
     // unavailable the displayed state is still downgraded, as before.
     const items = result.items.map(item => {
       const canCheck = item.kind === 'provision' ? statuteAvailable : gazetteAvailable;
       return !canCheck && item.state === 'watching' ? { ...item, state: 'saved-not-watching' as const } : item;
     });
-    const files = (await createPolicyFiles(database).list(actor)).files;
+    const files = (await createPolicyFiles(database).list(actor, resolved)).files;
     return data({ ...result, items, files, after, filters, gazetteAvailable, statuteAvailable }, { headers });
   } catch (error) {
     if (error instanceof RequestInputError) throw new Response(null, { status: error.status, headers });
@@ -59,14 +64,6 @@ function watchlistHref(path: string, language: Language, filters: WorkspaceWatch
   if (after) params.set('after', after);
   const query = params.toString();
   return query ? `${path}?${query}` : path;
-}
-
-function formatTime(value: string | number, language: Language) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
-    dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
-  }).format(date);
 }
 
 function WatchlistFilters({ path, language, filters, files }: {
@@ -112,14 +109,14 @@ function WatchlistRow({ entry, language, workspaceId, canCheck }: {
   const id = useId();
   const fileHref = policyFileHref(workspaceId, entry.file.id);
   const detailHref = entry.kind === 'provision' ? policyWatchHref(workspaceId, entry.file.id) : policyGazetteHref(workspaceId, entry.file.id);
-  const stateLabel = entry.state === 'not-watching-exclusions' ? t.excluded : t.states[entry.state];
   const checkedAt = 'checkedAt' in entry.result ? entry.result.checkedAt : null;
-  const checked = checkedAt ? formatTime(checkedAt, language) : null;
-  const followed = entry.followedAt === null ? null : formatTime(entry.followedAt, language);
+  const checked = checkedAt ? watchTime(checkedAt, language) : null;
+  const followed = entry.followedAt === null ? null : watchTime(entry.followedAt, language);
   return <TableRow>
     <TableCell data-label={t.columns.term}>
       <div className="workspace-watchlist-term">
         <Link to={localeHref(detailHref, language)} id={`${id}-watch`} lang={entry.language}
+          className="workspace-watchlist-ellipsis" title={entry.title}
           aria-labelledby={`${id}-watch ${id}-file`}>{entry.title}</Link>
         <span className="workspace-watchlist-meta">
           {entry.sourceUrl
@@ -130,11 +127,12 @@ function WatchlistRow({ entry, language, workspaceId, canCheck }: {
       </div>
     </TableCell>
     <TableCell data-label={t.columns.file}>
-      <Link id={`${id}-file`} to={localeHref(fileHref, language)}>{entry.file.title}</Link>
+      <Link id={`${id}-file`} to={localeHref(fileHref, language)} className="workspace-watchlist-ellipsis"
+        title={entry.file.title}>{entry.file.title}</Link>
     </TableCell>
     <TableCell data-label={t.columns.type}>{t[entry.kind]}</TableCell>
     <TableCell data-label={t.columns.language}>{t[entry.language]}</TableCell>
-    <TableCell data-label={t.columns.state}><span className="watch-state" data-state={entry.state}>{stateLabel}</span></TableCell>
+    <TableCell data-label={t.columns.state}><WatchStateBadge state={entry.state} language={language} /></TableCell>
     <TableCell data-label={t.columns.checked}>
       {checkedAt && checked
         ? <time dateTime={checkedAt}>{checked}</time>
@@ -181,11 +179,9 @@ export default function WorkspaceWatchlist({ loaderData: { workspace, items, fil
           entry={entry} language={language} workspaceId={workspace.id}
           canCheck={entry.kind === 'provision' ? statuteAvailable : gazetteAvailable} />)}
       </TableBody>
-    </Table></div> : <div className="workspace-surface-empty">
-      <p>{filtered ? t.emptyFiltered : after ? t.emptyPage : t.empty}</p>
-      {filtered ? <Link to={localeHref(path, language)}>{t.reset}</Link>
-        : <Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.files}</Link>}
-    </div>}
+    </Table></div> : <WorkspaceEmpty title={filtered ? t.emptyFiltered : after ? t.emptyPage : t.empty}
+      action={filtered ? <Link to={localeHref(path, language)}>{t.reset}</Link>
+        : <Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.files}</Link>} />}
     {workspace.canWritePolicy && <section className="workspace-section" aria-labelledby="watch-add-title">
       <h2 id="watch-add-title">{t.addTitle}</h2>
       <p className="muted">{t.addDescription}</p>
@@ -199,8 +195,8 @@ export default function WorkspaceWatchlist({ loaderData: { workspace, items, fil
             <Link to={localeHref(policyGazetteHref(workspace.id, file.id), language)}>{t.addGazette}</Link>
           </div>
         </li>)}
-      </ul> : <p className="workspace-surface-empty">{t.addNoFiles}{' '}
-        <Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.createFile}</Link></p>}
+      </ul> : <WorkspaceEmpty title={t.addNoFiles}
+        action={<Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.createFile}</Link>} />}
     </section>}
     {(after || next) && <nav className="workspace-surface-controls" aria-label={t.pages}>
       {after && <Link to={watchlistHref(path, language, filters)}>{t.first}</Link>}

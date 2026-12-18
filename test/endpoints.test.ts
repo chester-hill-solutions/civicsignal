@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -20,17 +22,26 @@ import { checkCommittees, checkConsultations, checkRecommendations } from '../se
 import { verifyCombined, type CombinedEnv } from '../services/daily-checks/combined';
 import { ApiKeyUsageDO, DurableObjectUsageLedger } from '@chester-hill-solutions/api-billing/durable-object';
 import worker from '../src/index';
+import rawQuestions from '../src/eval/data/v1-questions.json';
+import { validateV1Dataset } from '../src/eval/v1';
+import { collectObservations, requestRetrieval, type HttpTarget, type TargetProvenance } from '../src/eval/v1-target';
+import { observedCalibration } from '../src/eval/v1-observed';
+import { VECTOR_FLOOR } from '../src/corpora/adapters';
+import { retrievalPolicyVersion } from '../src/corpora/retrieval-observation';
+import { ENCODER_CONTRACT } from '../src/encoder';
 import type { Capabilities } from '../src/routes/capabilities';
 import type { Env } from '../src/types';
 import { testD1 } from './helpers/d1';
 import { acquiredParliamentInventory, acquiredWrittenCoverage, archivedSenateVote } from './helpers/parliament-archives';
+import { ErrorEnvelopeSchema } from '../src/http';
+import { HYDAT_ENDPOINTS } from '../src/routes/hydat-contract';
 import { prepareWorkspaceKey } from '../src/key-operations';
 import { workspaceStatuteLookup } from '../services/home/app/workspace-statute.server';
 import { COMPACT_CORPUS_SCHEMA, COMPACT_STATUTE_COLUMNS, INSERT_COMPACT_STATUTE_SQL, applyCompactRestorePage, compactPageDigest } from '../src/corpora/compact-restore';
 import { prepareProvisionText, rowFingerprintWithText, textReferenceBindings, UPSERT_TEXT_REFERENCE_SQL, writeImmutableProvisionText } from '../src/corpora/text-store';
 import { memoryTextBucket } from './helpers/text-bucket';
 import { hansardSpeechId, hansardPolicy, type HansardChamber, type HansardLanguage } from '../src/corpora/hansard';
-import { HANSARD_OPENAPI_PATH, HANSARD_PATHS, HansardErrorSchema, HansardLookupResponseSchema, HansardSearchResponseSchema } from '../src/routes/hansard-contract';
+import { HANSARD_OPENAPI_PATH, HANSARD_PATHS, HansardLookupResponseSchema, HansardSearchResponseSchema } from '../src/routes/hansard-contract';
 import { hansardOpenApi } from '../src/routes/hansard-openapi';
 import { GAZETTE_OPENAPI_PATH, GazetteExtraLookupResponseSchema, GazetteExtraSearchResponseSchema,
   GazetteLookupResponseSchema, GazetteSearchResponseSchema, GazetteSupplementLookupResponseSchema,
@@ -45,7 +56,7 @@ import { replayBillTrace } from '../scripts/lib/bill-trace-store';
 import { BILL_BRIEF_PATH, BILL_OPENAPI_PATH } from '../src/routes/bill-trace';
 import { billTraceOpenApi } from '../src/routes/bill-trace-openapi';
 import { COMMITTEE_STUDY_BRIEF_PATH } from '../src/routes/committee-study';
-import { SourceFeedErrorSchema, SourceFeedResponseSchema } from '../src/routes/source-feed-contract';
+import { SourceFeedResponseSchema } from '../src/routes/source-feed-contract';
 import { normalizeForSearch } from '../src/text';
 import { readHansardWeekFiles } from '../scripts/lib/hansard-week';
 import {
@@ -847,15 +858,15 @@ describe('Hansard preview HTTP contract', () => {
     const base = HANSARD_PATHS.house;
     const disabled = await fixture.send(`${base}?topic=railway&language=en`);
     expect(disabled.status).toBe(501);
-    expect(HansardErrorSchema.parse(await disabled.json()).code).toBe('UNSUPPORTED_COVERAGE');
+    expect(ErrorEnvelopeSchema.parse(await disabled.json()).code).toBe('UNSUPPORTED_COVERAGE');
     fixture.env.HANSARD_PREVIEW = 'on';
 
     const unavailable = await fixture.send(`${base}?topic=railway&language=fr`);
     expect(unavailable.status).toBe(503);
-    expect(HansardErrorSchema.parse(await unavailable.json()).code).toBe('RETRIEVAL_UNAVAILABLE');
+    expect(ErrorEnvelopeSchema.parse(await unavailable.json()).code).toBe('RETRIEVAL_UNAVAILABLE');
     const unknownSpeech = await fixture.send(`${base}/hansard:en:45-1-109:missing`);
     expect(unknownSpeech.status).toBe(404);
-    expect(HansardErrorSchema.parse(await unknownSpeech.json()).code).toBe('NOT_FOUND');
+    expect(ErrorEnvelopeSchema.parse(await unknownSpeech.json()).code).toBe('NOT_FOUND');
     expect(await fixture.count()).toBe(0);
 
     const empty = await fixture.send(`${base}?topic=missing&language=en`);
@@ -872,10 +883,10 @@ describe('Hansard preview HTTP contract', () => {
     const denied = await fixture.send(valid, {}, false);
     expect(denied.status).toBe(401);
     expect(denied.headers.get('WWW-Authenticate')).toContain('Bearer');
-    expect(HansardErrorSchema.parse(await denied.json()).code).toBe('KEY_REQUIRED');
+    expect(ErrorEnvelopeSchema.parse(await denied.json()).code).toBe('KEY_REQUIRED');
     const method = await fixture.send(valid, { method: 'POST' });
     expect(method.status).toBe(405);
-    expect(HansardErrorSchema.parse(await method.json()).code).toBe('METHOD_NOT_ALLOWED');
+    expect(ErrorEnvelopeSchema.parse(await method.json()).code).toBe('METHOD_NOT_ALLOWED');
 
     for (const path of [
       `${base}?topic=rail`, `${base}?topic=+&language=en`, `${base}?topic=rail&language=de`,
@@ -885,7 +896,7 @@ describe('Hansard preview HTTP contract', () => {
     ]) {
       const response = await fixture.send(path);
       expect(response.status, path).toBe(400);
-      expect(HansardErrorSchema.parse(await response.json()).code).toBe('INVALID_ARGUMENT');
+      expect(ErrorEnvelopeSchema.parse(await response.json()).code).toBe('INVALID_ARGUMENT');
     }
     expect(await fixture.count()).toBe(0);
   });
@@ -898,7 +909,7 @@ describe('Hansard preview HTTP contract', () => {
     expect((await fixture.send(path)).status).toBe(200);
     const refused = await fixture.send(path);
     expect(refused.status).toBe(429);
-    expect(HansardErrorSchema.parse(await refused.json())).toMatchObject({ code: 'FUSE_EXCEEDED', count: 1 });
+    expect(ErrorEnvelopeSchema.parse(await refused.json())).toMatchObject({ code: 'FUSE_EXCEEDED', count: 1 });
     expect(await fixture.count()).toBe(1);
   });
 
@@ -1479,7 +1490,7 @@ describe('source change feeds through authenticated Worker routes', () => {
   ] as const;
 
   it.each(sources)('resumes the $source watch when a corrected edition loses its original term', async (source) => {
-    const fixture = await setup(3);
+    const fixture = await setup(source.source === 'gazette' ? 3 : 4);
     const query = new URLSearchParams({ language: 'en', topic: source.topic, limit: '1' });
     const path = source.path + '?' + query;
     expect((await fixture.send(path, {}, false)).status).toBe(401);
@@ -1510,14 +1521,14 @@ describe('source change feeds through authenticated Worker routes', () => {
       expect(await publishedEditions(fixture, 'canada-gazette')).toHaveLength(4);
       const mismatch = await fixture.send(path + '&workspace=another-workspace');
       expect(mismatch.status).toBe(403);
-      expect(SourceFeedErrorSchema.parse(await mismatch.json())).toMatchObject({ code: 'WORKSPACE_MISMATCH' });
+      expect(ErrorEnvelopeSchema.parse(await mismatch.json())).toMatchObject({ code: 'WORKSPACE_MISMATCH' });
       expect((await fixture.send(scopedPath + '&workspace=customer_kept')).status).toBe(400);
       expect((await fixture.send(path + '&workspace=')).status).toBe(400);
       expect((await fixture.send(`${path}&workspace=${'x'.repeat(161)}`)).status).toBe(400);
     } else {
-      expect((await fixture.send(path + '&workspace=customer_kept')).status).toBe(400);
+      expect((await fixture.send(path + '&workspace=customer_kept')).status).toBe(200);
     }
-    expect(fixture.names).toEqual([]);
+    expect([...new Set(fixture.names)]).toEqual(source.source === 'gazette' ? [] : ['customer:customer_kept']);
     const poll = async (cursor?: string, url = scopedPath) => {
       const response = await fixture.send(url + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
       expect(response.status).toBe(200);
@@ -1537,7 +1548,7 @@ describe('source change feeds through authenticated Worker routes', () => {
     replay();
     expect(await poll(corrected.nextCursor, path)).toMatchObject({ events: [], hasMore: false, nextCursor: corrected.nextCursor });
     expect((await fixture.send(path)).status).toBe(429);
-    expect(await fixture.count()).toBe(3);
+    expect(await fixture.count()).toBe(source.source === 'gazette' ? 3 : 4);
   }, 30_000);
 });
 
@@ -1581,10 +1592,12 @@ describe('HTTP and MCP access and metering', () => {
     const response = await fixture.send('/api/statutes?language=fr&topic=' + encodeURIComponent(topic));
     expect(vector.mock.calls).toMatchObject([[expect.any(Array), { topK: 20, filter: { language: 'fr' } }]]);
     const body = await response.json() as { retrieval: unknown; items: { id: string }[] };
-    expect(response.status).toBe(outcome === 'invalid' ? 502 : 200);
+    // A supported decision with an invented quote is refused, not a provider failure.
+    expect(response.status).toBe(200);
     const supported = outcome === 'supported' || outcome === 'recovered';
     const retried = outcome === 'recovered' || outcome === 'invalid';
-    expect(body.retrieval).toMatchObject([{ mode: 'hybrid', decision: supported ? 'answer' : outcome === 'invalid' ? 'error' : 'refuse' }]);
+    expect(body.retrieval).toMatchObject([{ mode: 'hybrid', decision: supported ? 'answer' : 'refuse' }]);
+    if (outcome === 'invalid') expect(body.retrieval).toMatchObject([{ hybrid: { scope: 'insufficient', evidenceUnverified: true } }]);
     expect(evidenceCalls).toBe(outcome === 'outside' || outcome === 'clarify' ? 0 : 1 + Number(retried));
     expect(provider).toHaveBeenCalledTimes(1 + evidenceCalls);
     if (supported) {
@@ -1596,7 +1609,9 @@ describe('HTTP and MCP access and metering', () => {
     }
     if (outcome === 'outside') expect(body.items).toEqual([]);
     if (outcome === 'clarify') expect(body.retrieval).toMatchObject([{ hybrid: { scope: 'clarify', evidence: false } }]);
-    if (outcome === 'invalid') expect(await fixture.count()).toBe(1);
+    // A refused retrieval is a completed request and is metered like any other refusal;
+    // the old 502 was not. One unit each for the exact lookup and the hybrid search.
+    if (outcome === 'invalid') expect(await fixture.count()).toBe(2);
   });
 
   it.each([
@@ -1665,8 +1680,9 @@ describe('HTTP and MCP access and metering', () => {
   it.each([
     { name: 'a spent decision budget', arrival: 4999.5, status: 200, evidenceCalls: 1, items: [] as string[],
       retrieval: { mode: 'hybrid', fallback: false, decision: 'refuse', hybrid: { evidence: true, evidenceFailure: 'timeout', scope: 'insufficient' } } },
-    { name: 'an unmatched quote with retry budget', arrival: 0, status: 502, evidenceCalls: 2, items: [] as string[],
-      retrieval: { mode: 'hybrid', decision: 'error', hybrid: { evidence: true, evidenceRetry: true } } },
+    // An unmatched quote after the retry is an unverifiable answer, refused with a reason, not a provider failure.
+    { name: 'an unmatched quote with retry budget', arrival: 0, status: 200, evidenceCalls: 2, items: [] as string[],
+      retrieval: { mode: 'hybrid', decision: 'refuse', hybrid: { evidence: true, evidenceRetry: true, evidenceUnverified: true, scope: 'insufficient' } } },
   ] as const)('separates evidence budget exhaustion from provider failure ($name)', async (scenario) => {
     const fixture = await setup();
     const revision = 'f'.repeat(40);
@@ -1756,7 +1772,9 @@ describe('HTTP and MCP access and metering', () => {
     expect(match.status).toBe(503);
     const capabilities = await fixture.send('/.well-known/civicsignal.json', {}, false);
     const capabilityBody = await capabilities.text();
-    expect(JSON.parse(capabilityBody)).toMatchObject({ endpoints: [], mcp: { tools: [{ name: 'list_publication_pipelines' }] } });
+    const capability = JSON.parse(capabilityBody) as { endpoints: { path: string }[] };
+    expect(capability.endpoints.map((endpoint) => endpoint.path)).toEqual(HYDAT_ENDPOINTS.map((endpoint) => endpoint.path));
+    expect(capability).toMatchObject({ mcp: { tools: [{ name: 'list_publication_pipelines' }] } });
     for (const path of ['/api/workspace/feed', '/api/workspace/related', '/api/workspace/record'])
       expect(capabilityBody).not.toContain(path);
     expect(await (await fixture.rpc('tools/list')).text()).not.toContain('cite_provision');
@@ -2221,6 +2239,18 @@ describe('HTTP and MCP access and metering', () => {
     expect(await failed.text()).not.toContain('private upstream details');
     expect(await fixture.count()).toBe(1);
   });
+  it('passes an explicit match language to the vector index and no filter when absent', async () => {
+    const fixture = await setup();
+    const filters: (Record<string, string> | undefined)[] = [];
+    fixture.env.VECTORIZE = { async query(_vector: number[], options: { filter?: Record<string, string> }) {
+      filters.push(options.filter);
+      return { matches: [{ id: 'acts-en-one', score: 0.9 }] };
+    } };
+    const vector = Array.from({ length: 768 }, (_, at) => at ? 0 : 1);
+    expect((await fixture.send('/api/match', { method: 'POST', body: JSON.stringify({ vector }) })).status).toBe(200);
+    expect((await fixture.send('/api/match', { method: 'POST', body: JSON.stringify({ vector, language: 'fr' }) })).status).toBe(200);
+    expect(filters).toEqual([undefined, { language: 'fr' }]);
+  });
   it('serves exact HTTP citations without an encoder and rejects unsupported coverage without billing', async () => {
     const fixture = await setup();
     const response = await fixture.send('/api/statutes?act=Test+Act&section=1&language=en');
@@ -2481,6 +2511,18 @@ describe('HTTP and MCP access and metering', () => {
     fixture.sqlite.exec('DELETE FROM corpus_state');
     expect((await fixture.send('/api/changes')).status).toBe(503);
     expect((await fixture.send('/api/brief?act=Test+Act&section=1')).status).toBe(503);
+    expect(await fixture.count()).toBe(1);
+  });
+  it('serves the change feed without provision-text storage', async () => {
+    const fixture = await setup();
+    fixture.env.CORPUS_TEXT_MODE = 'r2';
+    // The feed selects D1 metadata only, so R2 provision text is not required...
+    expect((await fixture.send('/api/changes?limit=1')).status).toBe(200);
+    expect(await fixture.count()).toBe(1);
+    // ...while a provision read in the same deployment still refuses without it.
+    const statutes = await fixture.send('/api/statutes?act=Test+Act&section=1');
+    expect(statutes.status).toBe(503);
+    expect(await statutes.json()).toMatchObject({ code: 'RETRIEVAL_UNAVAILABLE' });
     expect(await fixture.count()).toBe(1);
   });
   it('serves restored compact metadata through strict R2 and retains binding rollback and usage history', async () => {
@@ -3525,5 +3567,166 @@ describe('departmental publications through the Worker', () => {
       reason: 'fixture alternate extraction gap',
     }));
     expect((await fixture.send(path + '?query=test&language=en&cursor=' + 'a'.repeat(64) + '.1')).status).toBe(400);
+  });
+});
+describe('calibration collector through the metered Worker serving path', () => {
+  const dataset = validateV1Dataset(rawQuestions);
+  const questions = dataset.questions.filter((question) => question.split === 'calibration');
+  type Fixture = Awaited<ReturnType<typeof setup>>;
+
+  // The calibration labels were verified at the dataset revision, so publish the
+  // fixture corpus under that revision and seed one gold row per answerable question.
+  function seedCalibrationCorpus(fixture: Fixture) {
+    fixture.sqlite.prepare("UPDATE corpus_state SET commit_sha = ?, parser_version = ? WHERE corpus_id = 'statutes-canada'")
+      .run(dataset.revision, 'statutes-v2');
+    const insert = fixture.sqlite.prepare(`INSERT INTO statute_sections
+      (id, corpus_id, act, citation, section, status, heading, text, source_url, jurisdiction, in_force, language)
+      VALUES (?, 'statutes-canada', ?, ?, ?, 'in-force', 'Fixture provision', ?, ?, 'CA', 1, ?)`);
+    for (const question of questions) {
+      if (!question.gold) continue;
+      insert.run(question.gold.rowIds[0]!, question.gold.act, question.gold.act, question.gold.section,
+        question.provenance.evidence, question.provenance.sourceUrl ?? 'https://example.test/fixture', question.language);
+    }
+  }
+
+  // Deterministic per-question fakes: the embedded vector carries the question's
+  // position, so the encoder and the index always agree without shared state.
+  function configureDeterministicModels(fixture: Fixture) {
+    const positions = new Map(questions.map((question, position) => [question.question.trim(), position]));
+    fixture.env.ENCODER_TOKEN = 'fixture-encoder-token';
+    fixture.env.ENCODER_SERVICE = { async fetch(request: Request) {
+      const body = await request.json() as { texts?: string[] };
+      const position = positions.get(body.texts?.[0]?.trim() ?? '');
+      if (position === undefined) throw new Error('Unknown fixture question');
+      return Response.json({ vectors: [Array.from({ length: ENCODER_CONTRACT.dimensions },
+        (_, dimension) => dimension === 0 ? position + 1 : 0)] });
+    } };
+    fixture.env.VECTORIZE = { async query(vector, options) {
+      const question = questions[vector[0]! - 1]!;
+      expect(options.filter).toEqual({ language: question.language });
+      return { matches: [{ id: question.gold?.rowIds[0] ?? 'irrelevant-row', score: question.answerable ? 0.9 : 0.4 }] };
+    } };
+  }
+
+  // Bridge real HTTP to the same in-process Worker the fixture calls, including
+  // its waitUntil queue, and close the server in a finally block.
+  async function withWorkerServer(fixture: Fixture, run: (baseUrl: string) => Promise<void>) {
+    const server = createServer(async (request, response) => {
+      const headers = new Headers();
+      for (const [name, value] of Object.entries(request.headers)) if (typeof value === 'string') headers.set(name, value);
+      const tasks: Promise<unknown>[] = [];
+      const ctx = { waitUntil(task: Promise<unknown>) { tasks.push(task); }, passThroughOnException() {}, props: {} } as ExecutionContext;
+      const result = await worker.fetch(new Request('https://example.test' + (request.url ?? '/'), { method: request.method, headers }), fixture.env, ctx);
+      await Promise.all(tasks);
+      response.writeHead(result.status, Object.fromEntries(result.headers));
+      response.end(await result.text());
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    try {
+      const address = server.address();
+      if (!address || typeof address === 'string') throw new Error('No fixture server address');
+      await run(`http://127.0.0.1:${address.port}`);
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  }
+
+  const target = (baseUrl: string, overrides: Partial<HttpTarget> = {}): HttpTarget =>
+    ({ baseUrl, route: '/api/brief', limit: 10, timeoutMs: 5_000, fresh: true, ...overrides });
+
+  it('collects all 20 calibration observations and meters each served request exactly once', async () => {
+    const fixture = await setup(20);
+    seedCalibrationCorpus(fixture);
+    configureDeterministicModels(fixture);
+    await withWorkerServer(fixture, async (baseUrl) => {
+      // Rejected requests never reach the metered work.
+      expect(await requestRetrieval(target(baseUrl), questions[0]!)).toMatchObject(
+        { status: 401, outcome: 'http-error', errorCode: 'KEY_REQUIRED', items: [] });
+      expect(await requestRetrieval(target(baseUrl, { key: fixture.key.rawKey, limit: 0 }), questions[0]!)).toMatchObject(
+        { status: 400, outcome: 'http-error', errorCode: 'INVALID_ARGUMENT', items: [] });
+      expect(await fixture.count()).toBe(0);
+
+      const collected = await collectObservations(questions, 2, (question) =>
+        requestRetrieval(target(baseUrl, { key: fixture.key.rawKey }), question));
+
+      const observed = new Map(collected.observations.map((observation) => [observation.id, observation]));
+      expect(observed.size).toBe(questions.length);
+      for (const question of questions) {
+        const observation = observed.get(question.id);
+        if (!observation) throw new Error(`Missing observation for ${question.id}`);
+        expect(observation.outcome, JSON.stringify(observation)).toBe('ok');
+        expect(observation.status).toBe(200);
+        expect(observation.correlationId).toMatch(/^req_/);
+        expect(observation.retrieval).toHaveLength(1);
+        const trace = observation.retrieval![0]!;
+        expect(trace).toMatchObject({
+          corpusId: 'statutes-canada', backend: 'vectorize',
+          policy: `vectorize:${retrievalPolicyVersion('vectorize')}`,
+          mode: 'vector-floor', languageFilter: question.language,
+          scoreSource: 'computed', vectorFloor: VECTOR_FLOOR, cache: 'bypass',
+          providers: { encoder: 'ok', vector: 'ok' },
+        });
+        if (question.answerable) {
+          expect(trace.decision).toBe('answer');
+          expect(trace.providers.rows).toBe('ok');
+          expect(observation.items).toEqual([{ id: question.gold!.rowIds[0], language: question.language }]);
+        } else {
+          // The Worker refuses below the vector floor; the refusal is still a
+          // served 200 that bills one unit.
+          expect(trace).toMatchObject({ decision: 'refuse', preRefusalTopScore: 0.4, resultCount: 0 });
+          expect(trace.providers.rows).toBe('not-called');
+          expect(observation.items).toEqual([]);
+        }
+      }
+      const served = collected.observations.filter((observation) => observation.outcome === 'ok');
+      expect(served).toHaveLength(20);
+      expect(collected.observations.filter((observation) => observation.items.length === 0)).toHaveLength(8);
+      expect(await fixture.count()).toBe(served.length);
+
+      const provenance: TargetProvenance = {
+        backend: 'vectorize', environment: 'local-fixture', deployment: 'in-process-worker-fixture',
+        corpusRevision: dataset.revision, parserVersion: 'statutes-v2',
+        corpusAsOf: '2026-10-22', corpusLastRunAt: '2026-10-22T00:00:00Z',
+        upstream: { revision: dataset.revision, committedAt: '2026-10-20T00:00:00Z', observedAt: '2026-10-22T00:00:00Z' },
+        encoderModel: ENCODER_CONTRACT.model, encoderArtifact: ENCODER_CONTRACT.artefact,
+        encoderDimensions: ENCODER_CONTRACT.dimensions,
+        retrievalPolicy: `vectorize:${retrievalPolicyVersion('vectorize')}`, reranker: 'disabled',
+        evidence: { source: 'in-process Worker fixture', observedAt: '2026-10-22T00:00:00Z',
+          note: 'Synthetic vectors and scores; no production accuracy or performance claim' },
+      };
+      const calibration = observedCalibration(dataset.questions, collected.observations, provenance);
+      expect(calibration.rejected, JSON.stringify(calibration.rejected)).toEqual([]);
+      expect(calibration.ready).toBe(true);
+      expect(calibration.acceptedScores).toBe(20);
+      // The retired Postgres test compared against its 0.81 cosine floor. The
+      // Worker serves through Vectorize, whose floor is VECTOR_FLOOR; the same
+      // eight unanswerable questions sit below it.
+      expect(calibration.observations.filter((observation) => observation.bestScore < VECTOR_FLOOR)).toHaveLength(8);
+      expect(JSON.stringify(collected.observations)).not.toContain(fixture.key.rawKey);
+    });
+  });
+
+  it('returns 429 once the free fuse is exhausted and consumes no further unit', async () => {
+    // setup's workspace fuse_limit is the enforced FREE_FUSE_LIMIT equivalent.
+    const fixture = await setup(5);
+    seedCalibrationCorpus(fixture);
+    configureDeterministicModels(fixture);
+    await withWorkerServer(fixture, async (baseUrl) => {
+      const http = target(baseUrl, { key: fixture.key.rawKey });
+      const collected = await collectObservations(questions, 2, (question) => requestRetrieval(http, question));
+      const served = collected.observations.filter((observation) => observation.outcome === 'ok');
+      const refused = collected.observations.filter((observation) => observation.status === 429);
+      expect(served).toHaveLength(5);
+      expect(refused).toHaveLength(15);
+      expect(new Set(refused.map((observation) => observation.errorCode))).toEqual(new Set(['FUSE_EXCEEDED']));
+      expect(await fixture.count()).toBe(served.length);
+      // The fuse is checked before the work and again at the atomic consume, so
+      // another request is refused without moving the counter.
+      expect(await requestRetrieval(http, questions[0]!)).toMatchObject(
+        { status: 429, outcome: 'http-error', errorCode: 'FUSE_EXCEEDED' });
+      expect(await fixture.count()).toBe(served.length);
+    });
   });
 });

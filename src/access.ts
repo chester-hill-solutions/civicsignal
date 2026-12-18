@@ -2,7 +2,6 @@ import { asCapabilityId, requireActorCapability, type ApiKeyAuthorizationActor }
 import { verifyApiKey } from '@chester-hill-solutions/auth-d1';
 import type { MeteredCustomer } from '@chester-hill-solutions/api-billing';
 import { drizzle } from 'drizzle-orm/d1';
-import { eq } from 'drizzle-orm';
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { isExpiredTemporaryKey } from './temporary-keys';
 import type { Env } from './types';
@@ -19,6 +18,16 @@ export const workspaceBilling = sqliteTable('civic_workspace_billing', {
   enabled: integer('enabled', { mode: 'boolean' }).notNull(),
 });
 
+/** Columns of the joined key/billing read; a missing billing row leaves them null. */
+type KeyBillingRow = {
+  plan: 'free' | 'metered' | 'enterprise' | null;
+  fuse_limit: number | null;
+  fuse_soft_warn: number | null;
+  stripe_customer_id: string | null;
+  enabled: number | null;
+  expires_at: number | null;
+};
+
 export interface RetrievalIdentity {
   actor: ApiKeyAuthorizationActor;
   customer: MeteredCustomer;
@@ -31,12 +40,28 @@ export class AccessError extends Error {
   }
 }
 
+/** The two 401 messages in French; every other error (403, 503, …) stays English. */
+const AUTH_401_FR = {
+  KEY_REQUIRED: 'Une clé API Bearer est requise.',
+  KEY_INVALID: 'La clé API est invalide, expirée ou révoquée.',
+} as const;
+
+/**
+ * The only localized API error text. Accept-Language decides French for fr or
+ * fr-*; anything else keeps the English message. `code`, correlationId and
+ * timestamp are untouched because only the message changes.
+ */
+function authErrorMessage(request: Request, code: keyof typeof AUTH_401_FR, english: string): string {
+  const accepted = request.headers.get('Accept-Language')?.split(',')[0]?.trim().split(';')[0]?.trim().toLowerCase() ?? '';
+  return accepted === 'fr' || accepted.startsWith('fr-') ? AUTH_401_FR[code] : english;
+}
+
 export async function authenticateRequest(env: Env, request: Request): Promise<RetrievalIdentity> {
   const authorization = request.headers.get('Authorization');
-  if (!authorization) throw new AccessError('KEY_REQUIRED', 'A Bearer API key is required.', 401);
+  if (!authorization) throw new AccessError('KEY_REQUIRED', authErrorMessage(request, 'KEY_REQUIRED', 'A Bearer API key is required.'), 401);
   const secret = /^Bearer\s+(\S+)$/i.exec(authorization)?.[1];
-  if (!secret) throw new AccessError('KEY_INVALID', 'The authorization header is invalid.', 401);
-  if (isExpiredTemporaryKey(secret)) throw new AccessError('KEY_INVALID', 'The temporary key has expired or is invalid.', 401);
+  if (!secret) throw new AccessError('KEY_INVALID', authErrorMessage(request, 'KEY_INVALID', 'The authorization header is invalid.'), 401);
+  if (isExpiredTemporaryKey(secret)) throw new AccessError('KEY_INVALID', authErrorMessage(request, 'KEY_INVALID', 'The temporary key has expired or is invalid.'), 401);
   if (secret.startsWith('pk_')) {
     throw new AccessError('WRONG_KEY_KIND', 'A public browser key cannot authorize this route.', 403);
   }
@@ -47,27 +72,40 @@ export async function authenticateRequest(env: Env, request: Request): Promise<R
   const actor = await verifyApiKey(db, secret).catch(() => {
     throw new AccessError('AUTH_UNAVAILABLE', 'Authorization is unavailable.', 503);
   });
-  if (!actor) throw new AccessError('KEY_INVALID', 'The API key is unknown or revoked.', 401);
+  if (!actor) throw new AccessError('KEY_INVALID', authErrorMessage(request, 'KEY_INVALID', 'The API key is unknown or revoked.'), 401);
   try {
     requireActorCapability(actor, RETRIEVE_CAPABILITY);
   } catch {
     throw new AccessError('CAPABILITY_REQUIRED', 'The key does not permit corpus retrieval.', 403);
   }
-  const [profile] = await db.select().from(workspaceBilling)
-    .where(eq(workspaceBilling.workspaceId, actor.workspaceId)).limit(1).catch(() => {
+  // One joined read on the verified key row and its billing profile: the
+  // expiry check costs no extra round trip.
+  const row = await authDb.prepare(`SELECT b.plan, b.fuse_limit, b.fuse_soft_warn,
+      b.stripe_customer_id, b.enabled, k.expires_at
+    FROM workspace_api_key k
+    LEFT JOIN civic_workspace_billing b ON b.workspace_id = k.workspace_id
+    WHERE k.id = ? AND k.workspace_id = ?`)
+    .bind(actor.keyId, actor.workspaceId).first<KeyBillingRow>().catch(() => {
       throw new AccessError('AUTH_UNAVAILABLE', 'Authorization is unavailable.', 503);
     });
-  if (!profile || !profile.enabled) {
+  // The key vanished between verification and this read.
+  if (!row) throw new AccessError('KEY_INVALID', authErrorMessage(request, 'KEY_INVALID', 'The API key is unknown or revoked.'), 401);
+  if (row.plan === null || row.enabled === null || !row.enabled) {
     throw new AccessError('WORKSPACE_DISABLED', 'The workspace is unavailable.', 403);
+  }
+  // A recorded expiry is enforced even when the hash verified. Same answer as
+  // a revoked key, so the response does not distinguish the states.
+  if (row.expires_at !== null && row.expires_at <= Date.now()) {
+    throw new AccessError('KEY_INVALID', authErrorMessage(request, 'KEY_INVALID', 'The API key is unknown or revoked.'), 401);
   }
   return {
     actor,
     customer: {
       id: actor.workspaceId,
-      plan: profile.plan,
-      fuseLimit: profile.fuseLimit,
-      fuseSoftWarn: profile.fuseSoftWarn,
-      stripeCustomerId: profile.stripeCustomerId ?? undefined,
+      plan: row.plan,
+      fuseLimit: row.fuse_limit ?? 0,
+      fuseSoftWarn: Boolean(row.fuse_soft_warn),
+      stripeCustomerId: row.stripe_customer_id ?? undefined,
     },
   };
 }

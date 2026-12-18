@@ -26,8 +26,8 @@ describe('saved brief share runtime defaults adapter', () => {
   });
 
   it('keeps the existing internal and external capability checks and core lifetime guard', () => {
-    expect(route).toContain("access.hasCapability({ workspaceId: workspace.id, userId: user.id }, 'workspace.brief.publish.internal')");
-    expect(route).toContain("access.hasCapability({ workspaceId: workspace.id, userId: user.id }, 'workspace.brief.publish.external')");
+    expect(route).toContain("access.hasCapability({ workspaceId: workspace.id, userId }, 'workspace.brief.publish.internal')");
+    expect(route).toContain("access.hasCapability({ workspaceId: workspace.id, userId }, 'workspace.brief.publish.external')");
     expect(route).toContain('const canPublish = canPublishInternal || canPublishExternal');
     expect(core).toContain("'workspace.brief.publish.external' : 'workspace.brief.publish.internal'");
     expect(core).toContain('const fixedLifetimes = new Set([7, 30])');

@@ -4,9 +4,10 @@ import { createPolicyFiles } from '../../../../src/web/policy-files.server';
 import { createPolicySetups } from '../../../../src/web/policy-setup.server';
 import { buttonVariants } from '../../components/ui/button';
 import { featureMiddleware, featureState, requireFeature, workspaceGate } from '../middleware.server';
+import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
 import { setupCopy } from '../policy-setup-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileHref, policySetupHref, workspaceFilesHref } from '../workspace-copy';
+import { policyFileHref, policySetupHref, workspaceFilesHref } from '../workspace-paths';
 import { WorkspaceOnboardingNotice } from '../workspace-onboarding';
 import { discardWorkspacePolicySetupDraft } from '../workspace-draft-discard.server';
 import { workspaceReadError } from '../workspace.server';
@@ -130,11 +131,16 @@ export default function WorkspaceFiles({ loaderData }: Route.ComponentProps) {
     </header>
     {workspace.canWritePolicy && drafts.map(draft => <DraftRow key={draft.id} draft={draft} language={language}
       workspaceId={workspace.id} destination={localeHref(path, language)} />)}
-    {files.length ? <ul className="workspace-editorial-list">{files.map(file => <li className="workspace-editorial-row" key={file.id}>
-      <Link className="workspace-editorial-title workspace-file-list-link" to={localeHref(policyFileHref(workspace.id, file.id), language)}>
-        {file.title}<ArrowRight aria-hidden="true" size={16} />
-      </Link>
-    </li>)}</ul> : <WorkspaceOnboardingNotice kind="files-empty" language={language}
-      workspaceId={workspace.id} canWrite={workspace.canWritePolicy} />}
+    <div className={workspace.canWritePolicy ? 'workspace-files-layout' : undefined}>
+      {files.length ? <ul className="workspace-editorial-list">{files.map(file => <li className="workspace-editorial-row" key={file.id}>
+        <Link className="workspace-editorial-title workspace-file-list-link" to={localeHref(policyFileHref(workspace.id, file.id), language)}>
+          {file.title}<ArrowRight aria-hidden="true" size={16} />
+        </Link>
+      </li>)}</ul> : <>
+        <WorkspaceEmpty title={t.empty} />
+        <WorkspaceOnboardingNotice kind="files-empty" language={language}
+          workspaceId={workspace.id} canWrite={workspace.canWritePolicy} />
+      </>}
+    </div>
   </section>;
 }

@@ -6,8 +6,9 @@ import type { PolicySourceEvidenceInput } from './policy-evidence.server';
 import { createPolicyFileStructuralLinks, type PolicyFileStructuralLink, type StructuralLinkTargetType } from './policy-file-links.server';
 import { createPolicyGazette } from './policy-gazette.server';
 import { createPolicySetups } from './policy-setup.server';
-import { buildFeedWeekChange, defaultFeedCoverage, latestFeedDateISO, normalizeFeedRecordDates, relevanceFor, upcomingRecordKeys, feedResponseSchema, feedObservationSchema, type FeedObservation, type FeedCoverage, type FeedMatchReason, type FeedMeta, type FeedRecord, type FeedWeekChange } from './policy-file-feed';
 import { detectLanguage } from '../language';
+import type { ResolvedWorkspace } from './workspace-access.server';
+import { buildFeedWeekChange, defaultFeedCoverage, latestFeedDateISO, normalizeFeedRecordDates, relevanceFor, upcomingRecordKeys, feedResponseSchema, feedObservationSchema, type FeedObservation, type FeedCoverage, type FeedMatchReason, type FeedMeta, type FeedRecord, type FeedWeekChange } from './policy-file-feed';
 import type { GazetteReference } from './policy-gazette';
 import type { SavedGazetteReference } from './policy-gazette.server';
 import type { WatchedProvision } from './policy-watch';
@@ -351,6 +352,7 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   evidenceSecret?: string;
   /** Server-resolved current criteria revision; overrides a stale setup snapshot. */
   criteria?: PolicyCriteria;
+  resolved?: ResolvedWorkspace;
 } = {}): Promise<{
   rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
   comingUpKeys: string[]; dismissals: PolicyFileFeedDismissal[]; dismissedRecordKeys: string[]; checkedAt: string | null;
@@ -363,11 +365,11 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   const dismissals = createPolicyFileDismissals(database);
   const structuralLinks = createPolicyFileStructuralLinks(database);
   const [record, setup, references, gazetteFile, watchResult, flagRows, dismissalRows, linkRows, reviewedAt] = await Promise.all([
-    files.read(actor),
-    createPolicySetups(database).readFileSetup(actor),
+    files.read(actor, undefined, options.resolved),
+    createPolicySetups(database).readFileSetup(actor, options.resolved),
     gazette.references(actor),
-    gazette.read(actor),
-    files.readWatches(actor),
+    gazette.read(actor, options.resolved),
+    files.readWatches(actor, options.resolved),
     // Flags are additive; a missing migration must not take the feed down.
     flags.list(actor).catch(() => []),
     dismissals.list(actor).catch(() => []),

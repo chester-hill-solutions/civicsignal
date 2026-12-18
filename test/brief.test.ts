@@ -152,6 +152,43 @@ describe('brief assembly', () => {
     expect(brief.legislation).toHaveLength(1);
   });
 
+  it('include filters corpora', async () => {
+    const brief = await buildBrief({ topic: 'housing', include: ['statutes-canada'] }, ctx, corpora);
+    expect(brief.legislation).toHaveLength(1);
+    expect(brief.debate).toHaveLength(0);
+    expect(brief.news).toHaveLength(0);
+    expect(brief.coverage.find((c) => c.corpusId === 'hansard-federal')?.status).toBe('excluded');
+  });
+
+  it('exclude filters sections', async () => {
+    const brief = await buildBrief({ topic: 'housing', exclude: ['debate'] }, ctx, corpora);
+    expect(brief.debate).toHaveLength(0);
+    expect(brief.legislation).toHaveLength(1);
+    expect(brief.coverage.find((c) => c.corpusId === 'hansard-federal')?.status).toBe('excluded');
+  });
+
+  it('excludeCorpora filters corpora', async () => {
+    const brief = await buildBrief({ topic: 'housing', excludeCorpora: ['statutes-canada'] }, ctx, corpora);
+    expect(brief.legislation).toHaveLength(0);
+    expect(brief.debate).toHaveLength(1);
+    expect(brief.coverage.find((c) => c.corpusId === 'statutes-canada')?.status).toBe('excluded');
+  });
+
+  it('excludeSections filters sections', async () => {
+    const brief = await buildBrief({ topic: 'housing', excludeSections: ['legislation'] }, ctx, corpora);
+    expect(brief.legislation).toHaveLength(0);
+    expect(brief.debate).toHaveLength(1);
+    expect(brief.coverage.find((c) => c.corpusId === 'statutes-canada')?.status).toBe('excluded');
+  });
+
+  it('includeCorpora is the explicit alias of include', async () => {
+    const legacy = await buildBrief({ topic: 'housing', include: ['statutes-canada'] }, ctx, corpora);
+    const explicit = await buildBrief({ topic: 'housing', includeCorpora: ['statutes-canada'] }, ctx, corpora);
+    expect(explicit.legislation).toHaveLength(legacy.legislation.length);
+    expect(explicit.debate).toHaveLength(legacy.debate.length);
+    expect(explicit.news).toHaveLength(legacy.news.length);
+  });
+
   it('places a cited provision first, ahead of the search ranking', async () => {
     const statute: Corpus = {
       id: 'statutes-canada',

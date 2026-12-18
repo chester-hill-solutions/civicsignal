@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import type { previewPolicySetup } from '../../../src/web/policy-setup-preview';
 import { setupCopy, type SetupLanguage } from './policy-setup-copy';
 import { localeHref } from './root';
-import { policyFileHref } from './workspace-copy';
+import { policyFileHref } from './workspace-paths';
 
 type Preview = ReturnType<typeof previewPolicySetup>;
 

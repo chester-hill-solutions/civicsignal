@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Form, Link, useFetcher, useLocation, useSearchParams } from 'react-router';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { Form, useFetcher, useLocation, useSearchParams } from 'react-router';
 import { feedAttributionFor, readFeedFilters, relevanceFor, type FeedCoverage, type FeedObservation, type FeedRecord, type FeedSource, type FeedFlag, type FeedWeekChange } from '../../../src/web/policy-file-feed';
-import { Button, buttonVariants } from '../components/ui/button';
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../components/ui/empty';
+import { Button } from '../components/ui/button';
+import { SectionHeader } from '../components/ui/section-header';
+import { WorkspaceEmpty } from '../components/ui/workspace-empty';
 import { copy, formatDate, deadlineLineFor, readerDeadlineFor, observationLine, languageCoveragePrompt, weekChangeCopyFor, weekChangeStatusSegment, weekChangeVisible, type WeekChangeStripView } from './policy-file-feed-copy';
 import { normalizeForSearch } from '../../../src/text';
 import { safeHttpsSourceUrl, type ReaderRecord } from '../../../src/web/policy-reader';
@@ -83,28 +84,6 @@ function subtypeLabel(value: string, language: Language) {
 
 function normalize(value: string) {
   return value.normalize('NFKD').replace(/[\u0300-\u036f]/gu, '').toLowerCase();
-}
-
-/** Open a details block by id and put focus on its summary; false when it is not on the page. */
-function openDetails(id: string) {
-  const details = document.getElementById(id);
-  if (!(details instanceof HTMLDetailsElement)) return false;
-  details.open = true;
-  details.scrollIntoView({ block: 'start' });
-  details.querySelector('summary')?.focus();
-  return true;
-}
-
-function openProvisionFinder() {
-  const details = document.getElementById('evidence-finder');
-  if (!(details instanceof HTMLDetailsElement)) return;
-  details.open = true;
-  details.scrollIntoView({ block: 'start' });
-  details.querySelector<HTMLInputElement>('input')?.focus();
-}
-
-function requestNoteForm() {
-  window.dispatchEvent(new Event('civicsignal:note-focus'));
 }
 
 function hansardMeta(record: FeedRecord, language: Language) {
@@ -431,7 +410,7 @@ function SemanticStatus({ response, language, empty, unavailable, saveHint }: {
     {response?.state === 'unavailable' && <p className="muted" role="alert">{unavailable}</p>}
     {resultsEmpty && (coverageUnavailable
       ? <p className="muted" role="alert">{unavailable}</p>
-      : <p className="workspace-surface-empty">{empty}</p>)}
+      : <WorkspaceEmpty title={empty} />)}
     {coverageSummary && <p className="muted">{coverageSummary}</p>}
     {hasResults && <p className="muted">{saveHint}</p>}
   </>;
@@ -478,9 +457,13 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
       {results.map(result => {
         const record = recordFor(result);
         return <li key={result.recordKey}>
-          <button type="button" className="feed-row-open" onClick={event => open(record, event.currentTarget)}>
-            <strong lang={result.language}>{result.title}</strong>
-          </button>
+          {readerEnabled
+            ? <button type="button" className="feed-row-open" onClick={event => open(record, event.currentTarget)}>
+              <strong lang={result.language}>{result.title}</strong>
+            </button>
+            : result.citationUrl
+              ? <a href={result.citationUrl} target="_blank" rel="noopener noreferrer"><strong lang={result.language}>{result.title}</strong></a>
+              : <strong lang={result.language}>{result.title}</strong>}
           <p className="muted">{sourceLabels[language][result.source]} · {result.kind}
             {result.date ? ' · ' + result.date : ''} · {result.method === 'lexical' ? t.termMatch
               : result.score === null ? result.label : t.relatedScore(result.score)}</p>
@@ -511,17 +494,28 @@ function weekChangeStripVisible(feed: FeedData) {
   return weekChangeVisible(feed.hasCriteria, feed.observation?.outcome);
 }
 
+// The counts region mounts only when it announces something: the #226
+// convention removes idle live regions instead of leaving them empty.
+function FeedStatusRegion({ counts, week, total }: { counts: string; week: string; total: number }) {
+  if (total === 0 && !week) return null;
+  return <p className="sr-only" role="status" aria-live="polite">{counts}{week}</p>;
+}
+
 export function WeekChangeStripView({ view, language, reviewFailed, children }: {
   view: WeekChangeStripView; language: Language; reviewFailed: boolean;
   children?: ReactNode;
 }) {
   const t = copy[language];
+  // No extra keyboard stop: the note is a tooltip plus an sr-only description
+  // referenced from the status line.
+  const noteId = useId();
+  const help = [view.note, view.undated].filter(Boolean).join(' ');
   return <div className="feed-week-change">
-    <p className="feed-week-change-text">{view.text}</p>
+    <p className="feed-week-change-text" title={help || undefined}
+      aria-describedby={help ? noteId : undefined}>{view.text}</p>
+    {help && <span id={noteId} className="sr-only">{help}</span>}
     {view.showReviewed && children}
     {reviewFailed && <p role="alert" className="workspace-field-error">{t.reviewError}</p>}
-    {view.note && <p className="muted feed-week-change-note">{view.note}</p>}
-    {view.undated && <p className="muted feed-week-change-note">{view.undated}</p>}
   </div>;
 }
 
@@ -534,7 +528,7 @@ export function WeekChangeStrip({ change, language }: { change: FeedWeekChange; 
     reviewFailed={review.data?.state === 'unavailable'}>
     <review.Form method="post">
       <input type="hidden" name="intent" value="review-file" />
-      <Button type="submit" size="touch" pending={review.state !== 'idle'} pendingLabel={t.reviewed}>{t.reviewed}</Button>
+      <Button type="submit" variant="outline" size="touch" pending={review.state !== 'idle'} pendingLabel={t.reviewed}>{t.reviewed}</Button>
     </review.Form>
   </WeekChangeStripView>;
 }
@@ -544,35 +538,28 @@ function BriefHint({ canWrite, briefReady, language }: { canWrite: boolean; brie
   return <p className="muted">{copy[language].briefHint}</p>;
 }
 
-function NewFileEmpty({ language, canWrite, lookupAvailable, setupHref, briefReady }: {
-  language: Language; canWrite: boolean; lookupAvailable: boolean; setupHref: string; briefReady: boolean;
+function NewFileEmpty({ language, canWrite, briefReady }: {
+  language: Language; canWrite: boolean; briefReady: boolean;
 }) {
   const t = copy[language];
-  return <div className="policy-file-empty">
-  <Empty>
-    <EmptyHeader>
-      <EmptyTitle>{t.newFileTitle}</EmptyTitle>
-      <EmptyDescription>{t.newFileDescription}</EmptyDescription>
-    </EmptyHeader>
-    <ol className="policy-setup-progress" aria-label={t.setupSteps}>
-      <li aria-current="step">{t.stepWatch}</li>
-      <li>{t.stepEvidence}</li>
-      <li>{t.stepBrief}</li>
-    </ol>
-    <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
-    {canWrite ? <div className="policy-file-empty-actions">
-      <Link to={setupHref} data-slot="button" className={buttonVariants({ size: 'touch' })}>{t.setWatchTerms}</Link>
-      {lookupAvailable && <Button type="button" size="touch" variant="outline" onPress={openProvisionFinder}>{t.findProvision}</Button>}
-      <Button type="button" size="touch" variant="outline" onPress={requestNoteForm}>{t.writeNote}</Button>
-    </div> : <p className="muted">{t.ownerNeedsTerms}</p>}
-  </Empty>
-  </div>;
+  // No actions here: the header owns the one primary action for this state.
+  return <WorkspaceEmpty title={t.newFileTitle} description={t.newFileDescription}
+    action={<>
+      <ol className="policy-setup-progress" aria-label={t.setupSteps}>
+        <li aria-current="step">{t.stepWatch}</li>
+        <li>{t.stepEvidence}</li>
+        <li>{t.stepBrief}</li>
+      </ol>
+      <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
+      {!canWrite && <p className="muted">{t.ownerNeedsTerms}</p>}
+    </>} />;
 }
 
-export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, setupHref, canWrite, canBrief, lookupAvailable, briefReady }: {
+export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, settingsHref: configuredSettingsHref, setupHref, canWrite, canBrief, briefReady }: {
   feed: FeedData; criteria: Criteria; language: Language; flagsEnabled: boolean; readerEnabled: boolean;
-  setupHref: string; canWrite: boolean; canBrief: boolean; lookupAvailable: boolean; briefReady: boolean;
+  settingsHref?: string; setupHref?: string; canWrite: boolean; canBrief: boolean; briefReady: boolean;
 }) {
+  const settingsHref = configuredSettingsHref ?? setupHref ?? '';
   const t = copy[language];
   const { pathname, search } = useLocation();
   const actionPath = feedActionPath(pathname, search);
@@ -610,8 +597,9 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const passing = classified.filter(item => !item.dismissal && item.relevance === 'passing');
   const dismissed = classified.filter((item): item is typeof item & { dismissal: Dismissal } => Boolean(item.dismissal));
   const covered = feed.coverage.some(item => item.state === 'covered' || item.state === 'partial');
+  const checkedSources = feed.coverage.filter(item => item.state === 'covered' || item.state === 'partial').length;
   const unavailableNote = feed.coverage.find(item => item.state === 'not-covered' || item.state === 'unavailable')?.note;
-  const onAdjustTerms = () => { if (!openDetails('file-settings-watch')) window.location.assign(setupHref); };
+  const onAdjustTerms = () => { window.location.assign(settingsHref); };
 
   const setFilter = (key: keyof typeof filters, value: string | boolean) => {
     const next = new URLSearchParams(params);
@@ -644,18 +632,19 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   return <section className="workspace-section policy-file-feed" aria-labelledby="policy-file-feed-title">
     <header className="policy-file-feed-head">
       <div>
-        <h2 id="policy-file-feed-title">{t.heading}</h2>
+        <h2 id="policy-file-feed-title">{t.heading} <span className="feed-count-badge">{visible.length}</span></h2>
         <p className="muted">{observationLine(feed.observation, language, visible.length)}</p>
         {missingLanguage && <div>
           <p className="muted">{missingLanguage.status}</p>
           {canWrite && <Button type="button" size="touch" variant="outline" onPress={onAdjustTerms}>{missingLanguage.action}</Button>}
         </div>}
       </div>
-      <span className="policy-file-feed-count">{visible.length}</span>
-      <p className="sr-only" role="status" aria-live="polite">{t.status(likelyAll.length, passing.length, dismissed.length)}{weekChangeVisible(feed.hasCriteria, feed.observation?.outcome)
-        ? weekChangeStatusSegment(feed.weekChange, language) : ''}</p>
+      <FeedStatusRegion counts={t.status(likelyAll.length, passing.length, dismissed.length)}
+        week={weekChangeVisible(feed.hasCriteria, feed.observation?.outcome)
+          ? weekChangeStatusSegment(feed.weekChange, language) : ''}
+        total={likelyAll.length + passing.length + dismissed.length} />
     </header>
-    {!feed.hasCriteria ? <NewFileEmpty language={language} canWrite={canWrite} lookupAvailable={lookupAvailable} setupHref={setupHref} briefReady={briefReady} />
+    {!feed.hasCriteria ? <NewFileEmpty language={language} canWrite={canWrite} briefReady={briefReady} />
       : <>
     <div className="feed-filter-bar">
       <label className="sr-only" htmlFor="feed-type">{t.allTypes}</label>
@@ -679,30 +668,30 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
             onChange={event => setFilter('to', event.currentTarget.value)} /></label>
           <label className="feed-inline-check"><input type="checkbox" checked={filters.includeExcluded} onChange={event => setFilter('includeExcluded', event.currentTarget.checked)} />{t.include}</label>
           {feed.hiddenExclusionCount > 0 && <span className="muted">{t.hidden(feed.hiddenExclusionCount)}</span>}
+          {coverageSummary && <div className="feed-coverage">
+            <p className="feed-coverage-summary">{coverageSummary}</p>
+            <ul aria-label={t.coverageList}>
+              {feed.coverage.map(item => <li key={item.source} data-state={item.state}>
+                <span>{sourceLabels[language][item.source]}</span><span>{coverageLabels[language][item.state]}</span>
+                {item.note && <span className="muted">{item.note}</span>}
+              </li>)}
+            </ul>
+          </div>}
         </div>
       </details>
     </div>
-    {coverageSummary && <details className="feed-coverage">
-      <summary aria-label={`${t.coverageSummary}: ${coverageSummary}`}><span className="feed-coverage-full">{coverageSummary}</span></summary>
-      <ul aria-label={t.coverageList}>
-        {feed.coverage.map(item => <li key={item.source} data-state={item.state}>
-          <span>{sourceLabels[language][item.source]}</span><span>{coverageLabels[language][item.state]}</span>
-          {item.note && <span className="muted">{item.note}</span>}
-        </li>)}
-      </ul>
-    </details>}
     {weekChangeStripVisible(feed) && <WeekChangeStrip change={feed.weekChange} language={language} />}
     {visible.length === 0 ? <div className="feed-relevance-empty">
-        <p className="workspace-surface-empty">{filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all'
-          ? t.filtersOnly : t.previewEmpty}</p>
+        <WorkspaceEmpty title={filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all'
+          ? t.filtersOnly : covered ? (feed.checkedAt ? t.nothingNew(checkedSources, formatDate(feed.checkedAt, language)) : t.noMatches(range)) : t.notChecked} />
         {!covered && unavailableNote && <p className="muted">{unavailableNote}</p>}
         <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
         <div className="feed-empty-actions"><button type="button" className="feed-show-all" onClick={onAdjustTerms}>{t.adjustTerms}</button></div>
       </div>
         : <FeedResults likely={likely} likelyAll={likelyAll} passing={passing} dismissed={dismissed} visible={visible}
           showAllLikely={showAllLikely} onShowAll={() => setShowAllLikely(true)} criteria={criteria} language={language}
-          readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader} onAdjustTerms={onAdjustTerms}
-          canWrite={canWrite} canBrief={canBrief} action={actionPath} />}
+          readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} readerEnabled={readerEnabled}
+          onOpen={openReader} onAdjustTerms={onAdjustTerms} canWrite={canWrite} canBrief={canBrief} action={actionPath} />}
     <SemanticRelated criteria={criteria} language={language} readerEnabled={readerEnabled} />
       </>}
     <PolicyReaderSheet open={Boolean(reader) || readerUnavailable} record={reader} onClose={closeReader} returnFocus={returnFocus}
@@ -713,18 +702,19 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
 }
 
 function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLikely, onShowAll, criteria, language,
-  readerKey, flagsEnabled, range, onOpen, onAdjustTerms, canWrite, canBrief, action }: {
+  readerKey, flagsEnabled, range, readerEnabled, onOpen, onAdjustTerms, canWrite, canBrief, action }: {
   likely: FeedRecord[]; likelyAll: FeedRecord[];
   passing: Array<{ record: FeedRecord; term: string; dismissal?: Dismissal; relevance: 'likely' | 'passing' }>;
   dismissed: Array<{ record: FeedRecord; term: string; dismissal: Dismissal; relevance: 'likely' | 'passing' }>;
   visible: FeedRecord[]; showAllLikely: boolean; onShowAll: () => void; criteria: Criteria; language: Language;
-  readerKey: string | null; flagsEnabled: boolean; range: string; onOpen: (record: FeedRecord, element: HTMLButtonElement) => void;
-  onAdjustTerms: () => void; canWrite: boolean; canBrief: boolean; action: string;
+  readerKey: string | null; flagsEnabled: boolean; range: string; readerEnabled: boolean;
+  onOpen: (record: FeedRecord, element: HTMLButtonElement) => void; onAdjustTerms: () => void;
+  canWrite: boolean; canBrief: boolean; action: string;
 }) {
   const t = copy[language];
   return <>
     {likelyAll.length === 0 && <div className="feed-relevance-empty">
-      <p className="workspace-surface-empty">{t.noRelevant(visible.length, range)}</p>
+      <WorkspaceEmpty title={t.noRelevant(visible.length, range)} />
       <div className="feed-empty-actions">
         {passing.length > 0 && <a href="#feed-passing" onClick={() => {
           const details = document.getElementById('feed-passing');
@@ -734,13 +724,11 @@ function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLi
       </div>
     </div>}
     {likely.length > 0 && <section className="feed-group" aria-labelledby="feed-group-likely">
-      <div className="feed-group-head">
-        <h3 id="feed-group-likely">{t.likely}</h3>
-        <span>{likelyAll.length}</span>
-      </div>
+      <SectionHeader id="feed-group-likely" title={t.likely} level="h3"
+        count={<span className="feed-count-badge">{likelyAll.length}</span>} />
       <ul>{likely.map(record => <FeedRow key={`likely-${record.recordKey}`} record={record} criteria={criteria}
         language={language} selected={readerKey === record.recordKey} flagsEnabled={flagsEnabled}
-        term={recordTerm(record, criteria, language)} relevance="likely" canWrite={canWrite} canBrief={canBrief} action={action}
+        term={recordTerm(record, criteria, language)} relevance="likely" readerEnabled={readerEnabled} canWrite={canWrite} canBrief={canBrief} action={action}
         onOpen={element => onOpen(record, element)} />)}</ul>
       {likelyAll.length > likely.length && <button type="button" className="feed-show-all" onClick={onShowAll}>
         {t.showAll(likelyAll.length)}
@@ -748,22 +736,22 @@ function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLi
     </section>}
     {passing.length > 0 && <p className="feed-passing-note">{t.mentions(visible.length, likelyAll.length)}</p>}
     {passing.length > 0 && <details className="feed-passing" id="feed-passing">
-      <summary>{t.passing} · {passing.length}</summary>
+      <summary>{t.passing} <span className="feed-count-badge">{passing.length}</span></summary>
       <p className="feed-passing-note">{t.passingRule}</p>
       <ul>{passing.map(item => <FeedRow key={`passing-${item.record.recordKey}`} record={item.record} criteria={criteria}
         language={language} selected={readerKey === item.record.recordKey} flagsEnabled={flagsEnabled}
-        term={item.term} relevance="passing" canWrite={canWrite} canBrief={canBrief} action={action} onOpen={element => onOpen(item.record, element)} />)}</ul>
+        term={item.term} relevance="passing" readerEnabled={readerEnabled} canWrite={canWrite} canBrief={canBrief} action={action} onOpen={element => onOpen(item.record, element)} />)}</ul>
     </details>}
     {dismissed.length > 0 && <details className="feed-dismissed">
-      <summary>{t.dismissed} · {dismissed.length}</summary>
+      <summary>{t.dismissed} <span className="feed-count-badge">{dismissed.length}</span></summary>
       <ul>{dismissed.map(item => <DismissedRow key={`dismissed-${item.record.recordKey}`} record={item.record}
         dismissal={item.dismissal} term={item.term} language={language} canWrite={canWrite} canBrief={canBrief} action={action} />)}</ul>
     </details>}
     <details className="feed-all">
-      <summary>{t.allMatchesAudit} · {visible.length}</summary>
+      <summary>{t.allMatchesAudit} <span className="feed-count-badge">{visible.length}</span></summary>
       <ul>{visible.map(record => <FeedRow key={`all-${record.recordKey}`} record={record} criteria={criteria}
         language={language} selected={readerKey === record.recordKey} flagsEnabled={flagsEnabled}
-        term={recordTerm(record, criteria, language)} canWrite={canWrite} canBrief={canBrief} action={action}
+        term={recordTerm(record, criteria, language)} readerEnabled={readerEnabled} canWrite={canWrite} canBrief={canBrief} action={action}
         onOpen={element => onOpen(record, element)} />)}</ul>
     </details>
   </>;
@@ -793,9 +781,9 @@ function DismissedRow({ record, dismissal, term, language, canWrite, canBrief, a
   </li>;
 }
 
-function FeedRow({ record, criteria, language, selected, flagsEnabled, term, relevance, canWrite, canBrief, action, onOpen }: {
+function FeedRow({ record, criteria, language, selected, flagsEnabled, term, relevance, readerEnabled, canWrite, canBrief, action, onOpen }: {
   record: FeedRecord; criteria: Criteria; language: Language; selected: boolean; flagsEnabled: boolean;
-  term: string; relevance?: 'likely' | 'passing'; canWrite: boolean; canBrief: boolean; action: string;
+  term: string; relevance?: 'likely' | 'passing'; readerEnabled: boolean; canWrite: boolean; canBrief: boolean; action: string;
   onOpen: (element: HTMLButtonElement) => void;
 }) {
   const t = copy[language];
@@ -807,16 +795,21 @@ function FeedRow({ record, criteria, language, selected, flagsEnabled, term, rel
   const flagged = record.flags.length > 0;
   const tag = relevance === 'passing' ? (record.matchReasons.includes('term') ? t.tagTermOnly : t.tagOneMention) : null;
   const evidenceActions = editableFeedEvidenceActions(record, canWrite, action, canBrief);
+  const headline = <>
+    <span className="feed-row-title" lang={record.meta.language}>{record.title}</span>
+    <span className="feed-row-meta">
+      <span className="feed-meta-full">{metaParts(segments)}</span>
+      <span className="feed-meta-short">{metaParts(mobileSegments)}</span>
+    </span>
+  </>;
   return <li className="feed-row" data-selected={selected || undefined} data-flagged={flagged || undefined}>
     {flagged && <span className="feed-flag-dot" aria-hidden="true" />}
     <div className="feed-row-main">
-      <button type="button" className="feed-row-open" onClick={event => onOpen(event.currentTarget)}>
-        <span className="feed-row-title" lang={record.meta.language}>{record.title}</span>
-        <span className="feed-row-meta">
-          <span className="feed-meta-full">{metaParts(segments)}</span>
-          <span className="feed-meta-short">{metaParts(mobileSegments)}</span>
-        </span>
-      </button>
+      {readerEnabled
+        ? <button type="button" className="feed-row-open" onClick={event => onOpen(event.currentTarget)}>{headline}</button>
+        : record.meta.officialUrl
+          ? <a className="feed-row-open" href={record.meta.officialUrl} target="_blank" rel="noopener noreferrer">{headline}</a>
+          : <div className="feed-row-open">{headline}</div>}
       {relevance === 'passing' ? <details className="feed-passing-why">
         <summary>{tag}</summary>
         <p>{t.passingWhy}</p>

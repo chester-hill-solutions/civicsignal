@@ -6,6 +6,7 @@ import sqlite3
 import tempfile
 import unittest
 from unittest import mock
+import urllib.error
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/departmental-report-documents.py"
@@ -15,6 +16,16 @@ SPEC.loader.exec_module(MODULE)
 
 
 class DepartmentalReportDocumentsTests(unittest.TestCase):
+    def test_html_fetch_falls_back_to_curl_on_a_connection_reset(self):
+        url = "https://agriculture.canada.ca/en/department/transparency/departmental-plan/2020-2021"
+        served = (b"<html><body>plan</body></html>", url, 200, "text/html")
+        reset = urllib.error.URLError(ConnectionResetError(54, "Connection reset by peer"))
+        with mock.patch.object(MODULE.urllib.request, "build_opener",
+                               return_value=mock.Mock(open=mock.Mock(side_effect=reset))), \
+             mock.patch.object(MODULE, "fetch_html_curl", return_value=served) as curl:
+            self.assertEqual(MODULE.fetch_html(url), served)
+        curl.assert_called_once()
+
     def test_candidate_filter_uses_only_explicit_direct_pdf_links(self):
         report = {"issuerPages": [{"family": "departmental-plans", "language": "en",
             "issuer_label": "Example Department", "issuer_key": "example",

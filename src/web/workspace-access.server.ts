@@ -1,18 +1,27 @@
 import { canAccessWorkspaceFeature, getWorkspaceMemberRoleId, getWorkspacesForUser } from '@chester-hill-solutions/auth-d1';
 import { EmailSchema } from '@chester-hill-solutions/validation';
 import { drizzle } from 'drizzle-orm/d1';
-import { type WorkspaceCapability, type WorkspaceRole } from './workspace-role-policy';
+import { assignableWorkspaceRoles, workspaceRoles, type WorkspaceCapability, type WorkspaceRole } from './workspace-role-policy';
 
 export type WorkspaceSummary = { id: string; name: string; role: WorkspaceRole };
 export type WorkspaceMember = { membershipId: string; userId: string; name: string; email: string; role: WorkspaceRole };
 
 type WorkspaceActor = { userId: string; workspaceId: string };
+type WorkspacePermission = keyof typeof featureIds;
+
+/**
+ * A workspace the request middleware already authorized, in the exact shape
+ * requireWorkspace returns. Readers accept it as an optional last argument so a
+ * route that resolved the gate once does not query membership again.
+ */
+export type ResolvedWorkspace = {
+  id: string; name: string; role: WorkspaceRole; canManageMembers: boolean; canWritePolicy: boolean;
+};
 const featureIds = {
   read: 'workspace.read',
   'write-policy': 'workspace.policy.write',
   'manage-members': 'workspace.members.manage',
 } as const satisfies Record<string, WorkspaceCapability>;
-type WorkspacePermission = keyof typeof featureIds;
 
 const errorStatus = {
   forbidden: 403, 'not-found': 404, 'invalid-email': 400, 'invalid-role': 400,
@@ -31,6 +40,18 @@ export class WorkspaceAccessError extends Error {
 
 function supportedRole<T extends { role: string | null }>(row: T): row is T & { role: WorkspaceRole } {
   return typeof row.role === 'string' && row.role.length > 0;
+}
+
+function subordinateRole(role: string, managerRole: WorkspaceRole): WorkspaceRole {
+  const supported = workspaceRoles.find(value => value === role);
+  if (!supported) throw new WorkspaceAccessError('invalid-role');
+  if (!assignableWorkspaceRoles(managerRole).includes(supported)) throw new WorkspaceAccessError('forbidden');
+  return supported;
+}
+
+/** Rank check shared with the invitation path: a manager acts only on a strictly lower role. */
+export function requireSubordinateRole(role: string, managerRole: WorkspaceRole): WorkspaceRole {
+  return subordinateRole(role, managerRole);
 }
 
 function permissionAllowed(roleExpression: string, workspaceExpression: string, featureExpression: string) {
@@ -86,7 +107,7 @@ export function createWorkspaceAccess(binding: D1Database) {
   async function workspaceMemberships(userId: string): Promise<WorkspaceSummary[]> {
     const rows = await readDatabase(getWorkspacesForUser(db, userId));
     return rows.map(row => ({ id: row.id, name: row.name ?? row.id, role: row.roleId }))
-      .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+      .filter(supportedRole).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   }
 
   async function listWorkspaces(userId: string): Promise<WorkspaceSummary[]> {
@@ -117,8 +138,9 @@ export function createWorkspaceAccess(binding: D1Database) {
     return allowed(actor, featureId);
   }
 
-  async function listMembers(actor: WorkspaceActor): Promise<WorkspaceMember[]> {
-    await requireWorkspace(actor, 'manage-members');
+  async function listMembers(actor: WorkspaceActor, resolved?: ResolvedWorkspace): Promise<WorkspaceMember[]> {
+    if (resolved) checkResolvedWorkspace(resolved, actor, 'manage-members');
+    else await requireWorkspace(actor, 'manage-members');
     const { results } = await readDatabase(binding.prepare(`${actingManager}
       SELECT member.id AS membershipId, member.user_id AS userId, account.name, account.email, member.role_id AS role
       FROM manager CROSS JOIN workspace_member AS member
@@ -226,4 +248,24 @@ export function createWorkspaceAccess(binding: D1Database) {
 
   return { listWorkspaces, requireWorkspace, requireCapability, hasCapability, listMembers,
     addMember, changeMemberRole, removeMember };
+}
+
+/** Keep requireWorkspace's permission gate and workspace identity without its queries. */
+function checkResolvedWorkspace(resolved: ResolvedWorkspace, actor: WorkspaceActor, permission: WorkspacePermission) {
+  if (resolved.id !== actor.workspaceId) throw new WorkspaceAccessError('not-found');
+  if (permission === 'manage-members' && !resolved.canManageMembers) throw new WorkspaceAccessError('forbidden');
+  if (permission === 'write-policy' && !resolved.canWritePolicy) throw new WorkspaceAccessError('forbidden');
+  return resolved;
+}
+
+/**
+ * The workspace for an actor: the request's already-resolved gate when the
+ * caller has one, otherwise a fresh requireWorkspace. The per-statement SQL
+ * predicates stay the in-query authorization either way; this only skips the
+ * JavaScript pre-check.
+ */
+export async function authorizeWorkspace(access: ReturnType<typeof createWorkspaceAccess>,
+  actor: WorkspaceActor, resolved?: ResolvedWorkspace, permission: WorkspacePermission = 'read'): Promise<ResolvedWorkspace> {
+  if (!resolved) return access.requireWorkspace(actor, permission);
+  return checkResolvedWorkspace(resolved, actor, permission);
 }

@@ -7,7 +7,7 @@ import { loadPolicyFileShareView } from '../services/home/app/policy-file-share-
 import type { AppEnv } from '../services/home/app/env.server';
 
 const routeMocks = vi.hoisted(() => ({
-  workspaceApiRequest: vi.fn(),
+  workspaceApiRequestResolved: vi.fn(),
   readPolicyFileFeed: vi.fn(async (_database: unknown, _actor: unknown, options?: {
     committeeRequest?: (path: string, query: Record<string, string | number>) => Promise<Response>;
   }) => {
@@ -16,7 +16,7 @@ const routeMocks = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock('../services/home/app/workspace-api.server', () => ({ workspaceApiRequest: routeMocks.workspaceApiRequest }));
+vi.mock('../services/home/app/workspace-api.server', () => ({ workspaceApiRequestResolved: routeMocks.workspaceApiRequestResolved }));
 vi.mock('../src/web/policy-file-feed.server', () => ({ readPolicyFileFeed: routeMocks.readPolicyFileFeed }));
 
 const owner = { workspaceId: 'shares', userId: 'owner', fileId: 'file' };
@@ -33,7 +33,7 @@ async function loadShare(database: D1Database, token: string, env: AppEnv) {
 
 function prepareRouteMocks() {
   const apiFetch = vi.fn(async () => new Response(null, { status: 503 }));
-  routeMocks.workspaceApiRequest.mockReset().mockReturnValue(apiFetch);
+  routeMocks.workspaceApiRequestResolved.mockReset().mockReturnValue(apiFetch);
   routeMocks.readPolicyFileFeed.mockClear();
   return apiFetch;
 }
@@ -136,7 +136,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('member-only polic
 
       expect(result).toEqual({ view: 'feature-disabled' });
       expect(routeMocks.readPolicyFileFeed).not.toHaveBeenCalled();
-      expect(routeMocks.workspaceApiRequest).not.toHaveBeenCalled();
+      expect(routeMocks.workspaceApiRequestResolved).not.toHaveBeenCalled();
       expect(apiFetch).not.toHaveBeenCalled();
       const access = await db.prepare('SELECT count(*) AS count FROM policy_file_share_access WHERE share_id = ?')
         .bind(created.id).first<{ count: number }>();
@@ -162,7 +162,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('member-only polic
     expect(result.evidence).toEqual([expect.objectContaining({ excerpt: 'private evidence payload' })]);
     expect(routeMocks.readPolicyFileFeed).toHaveBeenCalledOnce();
     expect(routeMocks.readPolicyFileFeed.mock.calls[0]?.[2]?.committeeRequest).toBeUndefined();
-    expect(routeMocks.workspaceApiRequest).not.toHaveBeenCalled();
+    expect(routeMocks.workspaceApiRequestResolved).not.toHaveBeenCalled();
     expect(apiFetch).not.toHaveBeenCalled();
     const access = await db.prepare('SELECT count(*) AS count FROM policy_file_share_access WHERE share_id = ?')
       .bind(created.id).first<{ count: number }>();
@@ -180,7 +180,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('member-only polic
     expect(result.file).toEqual({ id: 'file', title: 'Cosmetics' });
     expect(result.notes).toEqual([expect.objectContaining({ body: 'private note payload' })]);
     expect(result.evidence).toEqual([expect.objectContaining({ excerpt: 'private evidence payload' })]);
-    expect(routeMocks.workspaceApiRequest).toHaveBeenCalledOnce();
+    expect(routeMocks.workspaceApiRequestResolved).toHaveBeenCalledOnce();
     expect(apiFetch).toHaveBeenCalledOnce();
     const access = await db.prepare('SELECT count(*) AS count FROM policy_file_share_access WHERE share_id = ?')
       .bind(created.id).first<{ count: number }>();
@@ -221,7 +221,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('member-only polic
 
       expect(result).toEqual({ view: 'unavailable' });
       expect(routeMocks.readPolicyFileFeed).not.toHaveBeenCalled();
-      expect(routeMocks.workspaceApiRequest).not.toHaveBeenCalled();
+      expect(routeMocks.workspaceApiRequestResolved).not.toHaveBeenCalled();
       expect(apiFetch).not.toHaveBeenCalled();
       const access = await db.prepare('SELECT count(*) AS count FROM policy_file_share_access WHERE share_id = ?')
         .bind(created.id).first<{ count: number }>();
@@ -244,7 +244,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('member-only polic
 
     expect(result).toEqual({ view: 'unavailable' });
     expect(routeMocks.readPolicyFileFeed).not.toHaveBeenCalled();
-    expect(routeMocks.workspaceApiRequest).not.toHaveBeenCalled();
+    expect(routeMocks.workspaceApiRequestResolved).not.toHaveBeenCalled();
     expect(apiFetch).not.toHaveBeenCalled();
   });
 

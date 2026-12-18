@@ -1,6 +1,10 @@
+import { z } from 'zod';
 import type { Env } from './types';
 import type { RetrievalObservation } from './corpora/retrieval-observation';
-import { isByokProvider, isGenerationValidationCode, type GenerationFailure } from './byok';
+import {
+  GENERATION_VALIDATION_CODES, isByokProvider, isGenerationValidationCode, PROVIDERS,
+  type ByokProvider, type GenerationFailure,
+} from './byok';
 import { securityHeaders } from './security-headers';
 
 export { securityHeaders } from './security-headers';
@@ -117,6 +121,45 @@ export function jsonResponse(
   });
 }
 
+/** Every bounded failure phase a provider exchange can report. */
+const GENERATION_PHASES: readonly GenerationFailure['phase'][] = [
+  'request-serialization', 'transport', 'upstream-http', 'response-body',
+  'response-parse', 'timeout', 'cancelled', 'response-validation',
+];
+/** The accepted provider names, taken from the runtime registry so they cannot drift. */
+const GENERATION_PROVIDERS = Object.keys(PROVIDERS) as ByokProvider[];
+
+/**
+ * The public error body: one envelope for route errors and billing denials.
+ *
+ * Route errors always carry a timestamp. Billing denials are answered before a
+ * route runs: they carry no timestamp and add the usage fields only when a fuse
+ * or ledger outcome provides them. The OpenAPI emitters narrow `code` per
+ * route family by extending this schema.
+ */
+export const ErrorEnvelopeSchema = z.strictObject({
+  error: z.string(),
+  code: z.string(),
+  correlationId: z.string(),
+  timestamp: z.number().int().optional()
+    .describe('Always present on route errors; absent on billing denials.'),
+  retrieval: z.array(z.unknown()).optional()
+    .describe('Bounded retrieval observations, when the request reached retrieval.'),
+  generation: z.strictObject({
+    provider: z.enum(GENERATION_PROVIDERS),
+    phase: z.enum(GENERATION_PHASES),
+    upstreamStatus: z.number().int().min(100).max(599).optional(),
+    validationCode: z.enum(GENERATION_VALIDATION_CODES).optional()
+      .describe('Present only when phase is response-validation.'),
+  }).optional().describe('Safe BYOK generation failure details.'),
+  count: z.number().int().optional().describe('Billing denial only: units counted in the billing month.'),
+  limit: z.number().int().optional().describe('Billing denial only: the enforced monthly allowance.'),
+  month: z.string().optional().describe('Billing denial only: the UTC billing month, YYYY-MM.'),
+  operationId: z.string().optional().describe('Billing denial only: retain it to reconcile usage.'),
+  uncertain: z.boolean().optional().describe('Billing denial only: a unit may already have been committed.'),
+});
+export type ErrorEnvelope = z.output<typeof ErrorEnvelopeSchema>;
+
 export function errorResponse(
   code: string,
   message: string,
@@ -128,9 +171,7 @@ export function errorResponse(
   generation?: GenerationFailure,
 ): Response {
   // Copy only the bounded public contract, never Error fields or provider data.
-  const phases: readonly GenerationFailure['phase'][] = ['request-serialization','transport','upstream-http','response-body',
-    'response-parse','timeout','cancelled','response-validation'];
-  const safeGeneration = generation && isByokProvider(generation.provider) && phases.includes(generation.phase)
+  const safeGeneration = generation && isByokProvider(generation.provider) && GENERATION_PHASES.includes(generation.phase)
     ? { generation: { provider: generation.provider, phase: generation.phase,
       ...(typeof generation.upstreamStatus === 'number' && Number.isInteger(generation.upstreamStatus) &&
         generation.upstreamStatus >= 100 && generation.upstreamStatus <= 599 ? { upstreamStatus: generation.upstreamStatus } : {}),

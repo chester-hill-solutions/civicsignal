@@ -38,7 +38,7 @@ describe('M17 workspace inbox home UI contract', () => {
     expect(homeSource).toContain("title: 'Inbox'");
     expect(homeSource).toContain("title: 'Boîte de réception'");
     expect(homeSource).toContain('unreadEmpty:');
-    expect(homeSource).toContain('<p className="workspace-surface-empty">{t.unreadEmpty}</p>');
+    expect(homeSource).toContain('<WorkspaceEmpty title={t.unreadEmpty} />');
     expect(homeSource).toContain('inbox.items.length > 0');
     expect(homeSource).toContain('coverageNone:');
     expect(homeSource).toContain('coveragePreviewIncomplete:');
@@ -122,19 +122,12 @@ describe('M17 workspace inbox home UI contract', () => {
     expect(homeSource).not.toContain('#create-policy-file');
   });
 
-  it('styles every home coverage watch-state with scoped theme tokens, dot, wrapping and reduced motion', () => {
-    for (const state of ['success', 'gap', 'not-checked', 'not-monitored', 'unknown']) {
-      expect(homeCss).toContain(`.workspace-home-watch .watch-state[data-state='${state}']`);
-      expect(homeCss).toContain(`.workspace-home-watch .watch-state[data-state='${state}']::before`);
-    }
-    expect(homeCss).toContain('var(--ui-success-text)');
-    expect(homeCss).toContain('var(--ui-destructive-text)');
-    expect(homeCss).toContain('var(--ui-warning-text)');
-    expect(homeCss).toContain('var(--muted-foreground)');
-    expect(homeCss).toContain('prefers-reduced-motion');
-    expect(homeCss).toContain('flex-wrap: wrap');
+  it('maps every home coverage state to a shared StatusBadge tone with safe wrapping', () => {
+    expect(homeSource).toContain("const coverageTone = { success: 'ok', gap: 'danger', 'not-checked': 'warn', 'not-monitored': 'muted', unknown: 'warn' } as const;");
+    expect(homeSource).toContain('<StatusBadge tone={coverageTone[coverage.state]}>{t.coverageStates[coverage.state]}</StatusBadge>');
+    expect(homeSource).not.toContain('className="watch-state"');
+    expect(homeCss).not.toContain('.workspace-home-watch .watch-state');
     expect(homeCss).toContain('overflow-wrap: anywhere');
-    expect(homeSource).toContain('<span className="watch-state" data-state={coverage.state}>{t.coverageStates[coverage.state]}</span>');
   });
 
   it('keeps inbox and coverage primary and labels retained secondary sections without hiding counts or warnings', () => {

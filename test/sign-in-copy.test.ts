@@ -21,6 +21,10 @@ describe('sign-in surface classifier', () => {
       expect(signInSurface(target)).toBe('generic');
     });
 
+  it.each(['/accept-invite?token=abc', '/reset-password?token=abc'])('treats the member auth page %s as a workspace surface', target => {
+    expect(signInSurface(target)).toBe('workspace');
+  });
+
   it('does not match a workspace-looking prefix inside another segment', () => {
     expect(signInSurface('/workspaces-archive')).toBe('generic');
     expect(signInSurface('/administration')).toBe('generic');
@@ -66,6 +70,17 @@ describe('sign-in copy', () => {
     expect(copy.passwordLead).toContain('preview account');
     expect(copy.passwordCta).toBe('Sign in with email');
     expect(copy.participantPending).toBeNull();
+  });
+
+  it('offers a forgot-password link only when password auth is on', () => {
+    expect(signInCopy({ french: false, surface: 'workspace', passwordAuth: false }).forgotPassword).toBeNull();
+    expect(signInCopy({ french: false, surface: 'workspace', passwordAuth: true }).forgotPassword).toBe('Forgot password?');
+    expect(signInCopy({ french: true, surface: 'workspace', passwordAuth: true }).forgotPassword).toBe('Mot de passe oublié ?');
+  });
+
+  it('localizes the rate-limit message', () => {
+    expect(signInCopy({ french: false, surface: 'workspace', passwordAuth: true }).rateLimited(3)).toContain('3 minutes');
+    expect(signInCopy({ french: true, surface: 'workspace', passwordAuth: true }).rateLimited(3)).toContain('3 minutes');
   });
 
   it('keeps the staff copy honest in French', () => {

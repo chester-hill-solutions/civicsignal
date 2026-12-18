@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router';
+import { data, Link, useActionData, useSearchParams } from 'react-router';
 import { getOptionalStringParam } from '@chester-hill-solutions/search-params';
 import { createAppAuth } from '../../../../src/web/auth.server';
 import { Button } from '../../components/ui/button';
@@ -21,8 +21,12 @@ export async function action({ request, context, url }: Route.ActionArgs) {
   const appAuth = createAppAuth(context.get(appEnv));
   const redirectTo = getOptionalStringParam(url.searchParams, 'continue', { trim: false });
   const form = await request.clone().formData().catch(() => null);
-  if (form?.get('intent') === 'password') return appAuth.beginEmailSignIn(request, redirectTo);
-  return appAuth.beginSignIn(request, redirectTo);
+  const response = form?.get('intent') === 'password'
+    ? await appAuth.beginEmailSignIn(request, redirectTo)
+    : await appAuth.beginSignIn(request, redirectTo);
+  if (response.status !== 429) return response;
+  const retryAfter = Number(response.headers.get('Retry-After')) || 60;
+  return data({ rateLimited: true, retryAfter }, { status: 429, headers: response.headers });
 }
 
 export function meta({ location }: Route.MetaArgs) {
@@ -34,6 +38,7 @@ export function meta({ location }: Route.MetaArgs) {
 
 export default function SignIn({ loaderData }: Route.ComponentProps) {
   const [search] = useSearchParams();
+  const actionData = useActionData<typeof action>();
   const french = languageFromParams(search) === 'fr';
   const continueTo = getOptionalStringParam(search, 'continue', { trim: false });
   const notNowHref = procurementGateReturnTarget(continueTo);
@@ -44,6 +49,7 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
         <h1 id="sign-in-heading">{copy.heading}</h1>
         <p>{copy.lead}</p>
         {search.has('error') && <p role="alert">{copy.error}</p>}
+        {actionData?.rateLimited && <p role="alert">{copy.rateLimited(Math.max(1, Math.ceil(actionData.retryAfter / 60)))}</p>}
         <form method="post"><Button type="submit" size="touch">{copy.googleCta}</Button></form>
         {loaderData.passwordAuth && <>
           <p>{copy.passwordLead}</p>
@@ -53,6 +59,7 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
             <label>{copy.passwordLabel}<Input type="password" name="password" autoComplete="current-password" required size="touch" /></label>
             <Button type="submit" size="touch">{copy.passwordCta}</Button>
           </form>
+          {copy.forgotPassword && <p><Link to={`/reset-password${french ? '?lang=fr' : ''}`}>{copy.forgotPassword}</Link></p>}
         </>}
         {copy.participantPending && <p>{copy.participantPending}</p>}
         {notNowHref && <p><a href={notNowHref}>{copy.declineCta}</a></p>}

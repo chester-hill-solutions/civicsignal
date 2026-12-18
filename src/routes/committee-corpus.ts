@@ -546,7 +546,9 @@ async function listCommitteeRecords(context: OperationContext) {
   if (route.id) {
     const committee = await db.prepare("SELECT id FROM cc_records WHERE session = ? AND id = ? AND kind = 'committee' LIMIT 1")
       .bind(route.session, route.id).first<{ id: string }>();
-    if (!committee) return { state: 'not-found', session: route.session, committeeId: route.id };
+    if (!committee) {
+      throw new AccessError('NOT_FOUND', `No committee ${route.id} in session ${route.session ?? ''}.`, 404);
+    }
     filters.push('committee_id = ?');
     values.push(route.id);
   }

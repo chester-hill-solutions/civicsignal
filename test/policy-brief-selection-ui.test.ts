@@ -176,7 +176,7 @@ describe('policy brief selection defaults', () => {
   it('keeps the Prepare brief path visible and explains empty selection in both languages', () => {
     const route = readFileSync(new URL('../services/home/app/routes/policy-brief.tsx', import.meta.url), 'utf8');
 
-    expect(route).toContain('<h1 id="brief-title">{revision ? t.revisionHeading : t.heading}</h1>');
+    expect(route).toContain('<h2 id="brief-title" className="policy-file-page-title">{revision ? t.revisionHeading : t.heading}</h2>');
     expect(route).toContain('<a className="policy-add-evidence" href="#brief-preview">{t.preview}</a>');
     expect(route).toContain('Save to file alone never selects an item.');
     expect(route).toContain('« Enregistrer dans le dossier » ne sélectionne jamais un élément.');

@@ -79,9 +79,14 @@ def fetch_url(url):
         detail = response.stderr.decode("utf-8", errors="replace").strip().splitlines()
         parts = detail[-1].split() if detail else []
         status, media_type, effective = (parts + [""] * 3)[:3]
-        if response.returncode or status != "200" or effective != url or media_type.partition(";")[0].lower() not in {
+        kind = media_type.partition(";")[0].lower()
+        if response.returncode or status != "200" or effective != url or kind not in {
                 media, "application/octet-stream"} or not 0 < len(response.stdout) <= limit:
-            raise OSError("Unexpected status, redirect, content type, or source size")
+            # Name the observed values: a generic message cost a live probe to diagnose once.
+            raise OSError(
+                f"Unexpected CanadaBuys response: curl exit {response.returncode}, status {status or 'none'}, "
+                f"content type {kind or 'none'}, effective URL {'unchanged' if effective == url else effective}, "
+                f"{len(response.stdout)} bytes (limit {limit})")
         return response.stdout
     except (OSError, subprocess.TimeoutExpired) as error:
         raise OSError(f"Could not acquire CanadaBuys source {url}: {error}") from error

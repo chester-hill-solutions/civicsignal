@@ -227,8 +227,7 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
   const latestChange = view.changes[0];
   const coverageCite = view.coverage.sources.find(source => source.citation)?.citation ?? null;
 
-  return <>
-    <main className="proc-record" id="main-content" lang={view.lang}>
+  return <div className="proc-record" lang={view.lang}>
     <div className="proc-meta">
       <a className="proc-back" href={view.backHref}>← {copy.backToProcurement}</a>
       <div className="proc-meta-right">
@@ -502,7 +501,6 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
         <p>{copy.publicRecord}. {view.citations.length} {copy.citations.toLowerCase()}.</p>
       </footer>
     </div>
-    </main>
     <EvidenceDrawer
       open={selectedEvidence !== null}
       evidence={selectedEvidence}
@@ -511,5 +509,5 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
       onClose={() => setEvidenceIndex(null)}
       returnFocus={returnFocusRef.current}
     />
-  </>;
+  </div>;
 }

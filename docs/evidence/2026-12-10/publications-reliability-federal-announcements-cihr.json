@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-10",
+  "account": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+  "originMain": "d4b05f1",
+  "occurrence": 1796913000000,
+  "occurrenceUtc": "2026-12-10T14:30:00Z",
+  "method": "Reproduced each collector's exact curl request, then varied cache headers, user-agent, accept and conditional headers. Restored the last complete workspace from private R2 to compare the publisher's prior values. Re-ran scripts/verify-publication-occurrence.py with the sweep's 600s timeout.",
+  "federal-announcements": {
+    "receiptStatus": "degraded",
+    "receiptReason": "verify: Canada.ca returned an older federal announcements feed: health-en",
+    "exactRequest": "curl --disable --silent --show-error --globoff --proto =https --connect-timeout 5 --max-time 15 --max-filesize 2097152 --fail --write-out '%{stderr}\\n%{http_code} %{content_type}' 'https://api.io.canada.ca/io-server/gc/news/en/v2?atomtitle=Health+Canada&dept=departmentofhealth&format=atom&orderBy=desc&pick=50&sort=publishedDate'",
+    "reproduced": {
+      "httpStatus": "200 application/xml; charset=utf-8",
+      "bytes": 42168,
+      "feedUpdatedAt": "2026-12-04T10:20:12-05:00",
+      "newestEntryUpdatedAt": "2026-12-04T10:20:00-05:00",
+      "entryCount": 50,
+      "responseHeaders": "ETag W/\"a4b8-7f64znztieAwlJbMbGw2h8JydhY\"; Date Thu, 10 Dec 2026 20:19:32 GMT; no Cache-Control, Expires or Age"
+    },
+    "priorCompleteWorkspace": {
+      "occurrence": 1796740200000,
+      "manifestSha256": "c3d5be404e379ad2b25119527c8fe18e482a9fab35c5d6c784d50fe6aa738bed",
+      "feedUpdatedAt": "2026-12-04T15:43:49-05:00",
+      "newestEntry": {"title": "Improving access to treatments for drug-resistant infections in Canada", "updatedAt": "2026-12-04T15:43:00-05:00"}
+    },
+    "missingEntry": {
+      "title": "Improving access to treatments for drug-resistant infections in Canada",
+      "occurrencesInCurrentFeed": 0,
+      "originalUrl": "https://www.canada.ca/en/health-canada/news/2026/12/improving-access-to-treatments-for-drug-resistant-infections-in-canada.html",
+      "originalUrlNow": "301 to https://www.canada.ca/en/public-health/news/2026/12/improving-access-to-treatments-for-drug-resistant-infections-in-canada.html (HTTP 200 after following)"
+    },
+    "variations": [
+      {"request": "exact request, five repetitions", "result": "200, feed updated 2026-12-04T10:20:12-05:00 every time"},
+      {"request": "Cache-Control: no-cache + Pragma: no-cache", "result": "200, same feed updated"},
+      {"request": "honest user-agent CivicSignal/0.1 (+https://civicsignal.chesterhillsolutions.ca)", "result": "200, same feed updated"},
+      {"request": "Accept: application/atom+xml,application/xml;q=0.9,*/*;q=0.8", "result": "200, same feed updated"},
+      {"request": "If-None-Match: W/\"a4b8-7f64znztieAwlJbMbGw2h8JydhY\"", "result": "200 (no 304)"},
+      {"request": "same parameters reordered", "result": "200, same 50-entry set (only the self link differs)"}
+    ],
+    "classification": "publisher serves an older feed (a): the newest Health Canada entry disappeared from the feed after its original page moved from the health-canada to the public-health newsroom",
+    "ourCacheInvolved": false,
+    "userAgentInvolved": false,
+    "codeChange": "none; the verify check comparing feed updatedAt with the last complete workspace is unchanged and the older feed is not accepted",
+    "rerun": {
+      "command": "CLOUDFLARE_ACCOUNT_ID=ad5ec479b9a421faa2ed06c3d1c2b23a python3 -B scripts/verify-publication-occurrence.py federal-announcements 1796913000000",
+      "status": "degraded",
+      "reason": "verify: Canada.ca returned an older federal announcements feed: health-en"
+    },
+    "unblockedBy": "The publisher restoring a Health Canada feed whose updatedAt is at least 2026-12-04T15:43:49-05:00 (last complete) or publishing a newer entry; nothing on our side."
+  },
+  "cihr-funding-opportunities": {
+    "receiptStatus": "degraded",
+    "receiptReason": "acquire: -B exited 2: usage: cihr-funding-opportunities.py [-h]\n                                     (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\n                                     [--historical]\ncihr-funding-opportunities.py: error: CIHR source unavailable or invalid: https://cihr-irsc.gc.ca/e/51605.html (HTTP 403, curl: (22) The requested URL returned error: 403)",
+    "exactRequest": "curl --disable --silent --show-error --globoff --proto =https --connect-timeout 8 --max-time 24 --max-filesize 3145728 --fail --write-out '%{stderr}\\n%{http_code} %{content_type}' 'https://cihr-irsc.gc.ca/e/51605.html'",
+    "reproducedAt": "2026-12-10T20:20:09Z",
+    "reproduced": {
+      "httpStatus": "200 text/html; charset=UTF-8",
+      "bytes": 17935,
+      "lastModified": "2026-12-10T18:04:20Z",
+      "etag": "\"460f-6624b679b96dc\"",
+      "exactRequestRuns": "5/5 HTTP 200"
+    },
+    "variations": [
+      {"request": "exact request", "result": "200 text/html (5/5)"},
+      {"request": "honest user-agent CivicSignal/0.1 (+https://civicsignal.chesterhillsolutions.ca)", "result": "200"},
+      {"request": "browser-like Accept header", "result": "200"},
+      {"request": "honest user-agent + browser Accept", "result": "200"},
+      {"request": "Cache-Control: no-cache + Pragma: no-cache", "result": "200"},
+      {"request": "If-None-Match: \"460f-6624b679b96dc\"", "result": "304"},
+      {"request": "If-Modified-Since: Wed, 09 Dec 2026 00:00:00 GMT", "result": "200"},
+      {"request": "French edition https://cihr-irsc.gc.ca/f/51605.html", "result": "200"}
+    ],
+    "liveCollector": {
+      "command": "python3 -B scripts/cihr-funding-opportunities.py --output /tmp/cihr-live/archive.json",
+      "exit": 0,
+      "coverage": {"previewNotices": 2, "pairedNotices": 4, "currentOpportunities": 19, "sampledNoticeDetails": 24, "complete": true}
+    },
+    "classification": "transient publisher refusal (d); HTTP 403 is not a TLS failure (curl exit 22, not 60/77), no user-agent refusal was reproduced, and no cache serves an old page",
+    "ourCacheInvolved": false,
+    "userAgentInvolved": false,
+    "tlsPinInvolved": false,
+    "codeChange": "one bounded retry with a 2s backoff for HTTP 403/408/425/429/500/502/503/504 in scripts/cihr-funding-opportunities.py fetch(), with three tests. The pinned Entrust intermediate path and full certificate verification are unchanged.",
+    "commit": "ad0d8f78476b2e6e3b39b084652dd17fe97c8e07",
+    "deploy": {
+      "worker": "civicsignal-stage-publications",
+      "applicationId": "a03becdc-8a37-4348-970f-25cbb8af1aaa",
+      "versionId": "13b8c6f6-a5cf-4bd9-a324-1093a77eee30",
+      "deploymentId": "f4e86529-d41d-4582-842d-2c90b79aa1a6",
+      "deployedAt": "2026-12-10T20:40:22Z",
+      "previousVersionId": "e4514dbf-4ce5-42e8-bb48-5f8d27f8c4db",
+      "containerImage": "sha256:cfb97957185d41f47abfde918f1cb594bf2fe2d45b5f481386338eef2bfbed88",
+      "command": "bun 1.3.5 (pinned) + wrangler deploy --config services/publications/wrangler.jsonc",
+      "triggers": "9 schedules unchanged; workflow civicsignal-stage-publications"
+    },
+    "tests": {
+      "python3 -B test/test_cihr_funding_opportunities.py": "12 tests OK",
+      "python3 -B -m unittest discover -s test -p test_p1_publication_source_controls.py": "5 tests OK",
+      "bun run typecheck": "exit 0",
+      "bun run check:lint-ratchet": "Ratchet Strap verified 14 rules across 1021 files",
+      "bun run check:publications-collections": "77 collections verified"
+    },
+    "rerun": {
+      "command": "CLOUDFLARE_ACCOUNT_ID=ad5ec479b9a421faa2ed06c3d1c2b23a python3 -B scripts/verify-publication-occurrence.py cihr-funding-opportunities 1796913000000",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: cihr-funding-opportunities.py [-h]\n                                     (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\n                                     [--historical]\ncihr-funding-opportunities.py: error: CIHR source unavailable or invalid: https://cihr-irsc.gc.ca/e/51605.html (HTTP 403, curl: (22) The requested URL returned error: 403)"
+    },
+    "unblockedBy": "A new occurrence attempt: the dated receipt is immutable. The publisher answered 200 for the full collector run at 20:20Z and the deployed retry absorbs one transient refusal, so the next scheduled occurrence should complete while the publisher stays healthy."
+  }
+}

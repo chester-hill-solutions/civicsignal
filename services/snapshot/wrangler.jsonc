@@ -10,5 +10,6 @@
   "workflows": [{ "binding": "SNAPSHOT", "name": "civicsignal-snapshot", "class_name": "CorpusSnapshot" }],
   "r2_buckets": [{ "binding": "CORPUS", "bucket_name": "civicsignal-corpus" }],
   "triggers": { "crons": ["13 10 * * *"] },
-  "workers_dev": false
+  "workers_dev": false,
+  "preview_urls": false
 }

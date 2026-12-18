@@ -1,3 +1,4 @@
+import { splitSqlStatements } from './helpers/home-migrations';
 import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -11,12 +12,6 @@ const teammateId = 'policy-file-history-teammate';
 const fileId = 'policy-file-history-file';
 const ruleRevisionOne = '00000000-0000-4000-8000-000000000001';
 const ruleRevisionTwo = '00000000-0000-4000-8000-000000000002';
-
-function migrationStatements(sql: string): string[] {
-  return sql.split(/;\s*(?=(?:CREATE|INSERT|UPDATE|DELETE|ALTER|DROP|PRAGMA)\b)/iu)
-    .map(statement => statement.trim())
-    .filter(Boolean);
-}
 
 function event(nativeId: string): PolicyFileEventInput {
   return {
@@ -56,7 +51,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('policy-file histo
     database = await worker.getD1Database('DB', name);
     for (const migration of (await readdir('services/home/auth-migrations')).filter(path => path.endsWith('.sql')).sort()) {
       const sql = await readFile(`services/home/auth-migrations/${migration}`, 'utf8');
-      await database.batch(migrationStatements(sql).map(statement => database.prepare(statement)));
+      await database.batch(splitSqlStatements(sql).map(statement => database.prepare(statement)));
     }
     await database.batch([
       database.prepare('INSERT INTO workspace(id,name) VALUES (?1,?2)').bind(workspaceId, 'History route fixture'),

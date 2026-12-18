@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRequire } from 'node:module';
+import type { DatabaseSync as SqliteDatabase, StatementSync } from 'node:sqlite';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildProcurementChains, toChainPage, type ChainInput, type OrganizationIdentity, type OrganizationResolver } from '../src/procurement/chain';
 import {
   emitPublicChainPage, projectPublicChainPage, readPublicProcurementChain,
@@ -8,11 +10,13 @@ import {
 import { toProcurementRecordView } from '../src/procurement/record-view';
 import { readProcurementChainTool } from '../src/mcp/procurement';
 import { loadProcurementRecord, procurementRecordResponse } from '../services/home/app/routes/procurement-record.server';
+import { loadProcurementEntry } from '../services/home/app/routes/procurement-entry.server';
+import type { ProcurementOrganizationChoice } from '../src/procurement/workspace';
 import { normalizeForSearch } from '../src/text';
 import { testD1 } from './helpers/d1';
 import {
-  readProcurementMaterialization, writeChain, writeProcurementMaterialization,
-  type ProcurementDatabase, type ProcurementMaterializationPointer,
+  PROCUREMENT_SCHEMA_SQL, readProcurementMaterialization, writeChain, writeProcurementMaterialization,
+  type ProcurementDatabase, type ProcurementMaterializationPointer, type ProcurementSqlValue, type ProcurementStatement,
 } from '../src/procurement/store';
 
 const { readPage, readStorePage } = vi.hoisted(() => ({ readPage: vi.fn(), readStorePage: vi.fn() }));
@@ -21,6 +25,22 @@ vi.mock('../src/procurement/store', async importOriginal => {
   readStorePage.mockImplementation(actual.readChainPage);
   return { ...actual, readChainPage: readPage };
 });
+
+const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: typeof SqliteDatabase };
+
+class SqliteStatement implements ProcurementStatement {
+  constructor(private readonly statement: StatementSync, private readonly values: ProcurementSqlValue[] = []) {}
+  bind(...values: ProcurementSqlValue[]) { return new SqliteStatement(this.statement, values); }
+  async first<T = Record<string, unknown>>() { return (this.statement.get(...this.values) ?? null) as T | null; }
+  async all<T = Record<string, unknown>>() { return { results: this.statement.all(...this.values) as T[] }; }
+  async run() { const result = this.statement.run(...this.values); return { meta: { changes: Number(result.changes) } }; }
+}
+
+class SqliteAdapter implements ProcurementDatabase {
+  constructor(private readonly db: SqliteDatabase) {}
+  prepare(sql: string) { return new SqliteStatement(this.db.prepare(sql)); }
+  exec(sql: string) { this.db.exec(sql); }
+}
 
 const FIXTURE = new URL('./fixtures/procurement/dnd-chain-input.json', import.meta.url);
 
@@ -418,5 +438,96 @@ describe('public procurement route', () => {
     const privateChain = await readPublicProcurementChain({} as never, 'pchain:s5463484');
     expect(privateChain?.page.contractHistory.proactive).toHaveLength(0);
     expect(chains.find(item => item.chainId === 'pchain:s5463484')?.contractHistory.proactive.length).toBeGreaterThan(0);
+  });
+});
+
+describe('public procurement front door', () => {
+  let sqlite: SqliteDatabase;
+  let db: ProcurementDatabase;
+  beforeEach(async () => {
+    sqlite = new DatabaseSync(':memory:');
+    sqlite.exec(PROCUREMENT_SCHEMA_SQL);
+    db = new SqliteAdapter(sqlite);
+    const generationId = 'front-door-generation';
+    for (const chain of chains) await writeChain(db, chain, generationId);
+    const pointer: ProcurementMaterializationPointer = {
+      generation: 1, generationId, asOf: '2026-12-04T23:59:59Z', archiveSha256: 'a'.repeat(64),
+      archiveObservedAt: '2026-12-04T23:59:59Z', chainCount: chains.length,
+      tenderCount: chains.reduce((count, chain) => count + chain.editions.length, 0),
+      awardCount: chains.reduce((count, chain) => count + chain.awards.length, 0),
+      proactiveCount: chains.reduce((count, chain) => count + chain.contractHistory.proactive.length, 0),
+      completedAt: '2026-12-04T23:59:59Z',
+    };
+    await writeProcurementMaterialization(db, pointer, null);
+    readPage.mockImplementation((database: unknown, chainId: string) =>
+      readStorePage(database as ProcurementDatabase, chainId));
+  });
+  afterEach(() => sqlite.close());
+
+  const call = (search: string, deps?: Parameters<typeof loadProcurementEntry>[1]) => loadProcurementEntry({
+    context: context(db),
+    request: new Request('https://civicsignal.test/procurement' + search),
+    url: new URL('https://civicsignal.test/procurement' + search),
+  }, deps);
+
+  it('serves the public record list for a bare request, in the active order', async () => {
+    const data = await call('');
+    expect(data.kind).toBe('list');
+    expect(data.lang).toBe('en');
+    expect(data.sort).toBe('active');
+    expect(data.organization).toBeNull();
+    expect(data.query).toBe('');
+    expect(data.lookup).toEqual({ query: '', notFound: false });
+    expect(data.total).toBe(chains.length);
+    expect(data.items).toHaveLength(chains.length);
+    expect(data.nextOffset).toBeNull();
+  });
+
+  it('keeps the solicitation lookup as a utility: redirect when found, report when not', async () => {
+    const chain = chains.find(item => item.solicitationNumber);
+    if (!chain?.solicitationNumber) throw new Error('Missing solicitation fixture');
+    const found = await call('?solicitation=' + encodeURIComponent(chain.solicitationNumber)).catch((error: unknown) => error);
+    expect(found).toBeInstanceOf(Response);
+    expect((found as Response).status).toBe(302);
+    expect((found as Response).headers.get('Location')).toBe('/en/record/' + encodeURIComponent(chain.chainId));
+
+    const missing = await call('?solicitation=NOT-A-NUMBER');
+    expect(missing.lookup).toEqual({ query: 'NOT-A-NUMBER', notFound: true });
+    // The utility no longer replaces the front door: the list is still there.
+    expect(missing.items).toHaveLength(chains.length);
+
+    const french = await call('?lang=fr&solicitation=NOT-A-NUMBER');
+    expect(french.lang).toBe('fr');
+    expect(french.lookup.notFound).toBe(true);
+  });
+
+  it('filters by organization and honours the sort param', async () => {
+    const pspc = await call('?organization=org%3Apspc&sort=closing');
+    expect(pspc.organization).toBe('org:pspc');
+    expect(pspc.sort).toBe('closing');
+    expect(pspc.items.every(item => item.organizations.some(org => org.id === 'org:pspc'))).toBe(true);
+    const dates = pspc.items.map(item => item.closingAt ?? '9999');
+    expect([...dates].sort()).toEqual(dates);
+
+    const fallback = await call('?sort=not-a-sort');
+    expect(fallback.sort).toBe('active');
+  });
+
+  it('first paint: returns the record list before the deferred organization query settles', async () => {
+    let release: (value: ProcurementOrganizationChoice[]) => void = () => {};
+    const organizations = new Promise<ProcurementOrganizationChoice[]>(resolve => { release = resolve; });
+    const data = await call('', { listOrganizations: () => organizations });
+    // Critical data is already there ...
+    expect(data.items).toHaveLength(chains.length);
+    expect(data.total).toBe(chains.length);
+    // ... and the secondary read is still a pending promise, not awaited.
+    expect(data.deferred.organizations).toBe(organizations);
+    let settled = false;
+    void organizations.then(() => { settled = true; });
+    await Promise.resolve();
+    expect(settled).toBe(false);
+    const choices: ProcurementOrganizationChoice[] = [{ id: 'org:pspc', nameEn: 'PSPC', nameFr: null, chainCount: 1 }];
+    release(choices);
+    await expect(data.deferred.organizations).resolves.toEqual(choices);
   });
 });

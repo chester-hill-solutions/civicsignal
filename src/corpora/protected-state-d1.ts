@@ -2,9 +2,9 @@
 import {checkedTarget,hashJson,nextPageChain} from '../../services/restore/protocol';
 import {COMPACT_STATUTE_COLUMNS,verifyCompactRestorePage,type CompactRestorePage} from './compact-restore';
 import {auditProvisionTextPage,type TextObjectReader,type TextParityCheckpoint} from './text-store';
-import {PROTECTED_TABLE_COLUMNS as columns,PROTECTED_TABLE_ORDER as tables,PROTECTED_HISTORY_TABLES as history,
+import {protectedTableColumns,PROTECTED_TABLE_COLUMNS as columns,PROTECTED_TABLE_ORDER as tables,PROTECTED_HISTORY_TABLES as history,
   checkedProtectedPage,checkedProtectedRow,protectedRowValues,ProtectedStateError,
-  type ProtectedManifest,type ProtectedPage,type ProtectedScalar,type ProtectedTable} from './protected-state-format';
+  type ProtectedFormat,type ProtectedManifest,type ProtectedPage,type ProtectedScalar,type ProtectedTable} from './protected-state-format';
 import {checkedProtectedD1Admission,compareProtectedD1Keys,protectedD1Assert as demand,sameProtectedValue as same,ZERO_PROTECTED_CHAIN,
   type ProtectedD1Admission,type ProtectedD1Identity} from './protected-state-d1-admission';
 import {checkProtectedD1Schema,PROTECTED_D1_AUTH_SCHEMA,PROTECTED_D1_JOURNAL_SCHEMA,fixedSchemaStatements} from './protected-state-d1-schema';
@@ -133,27 +133,27 @@ function nextCursor(current:Cursor,page:ProtectedPage):Cursor {const index=table
  for(const row of page.rows){const key=row[0];demand(previous===null||compareProtectedD1Keys(key,previous)>0,'PROTECTED_D1_KEY_ORDER');previous=key;}
  return {...current,page:page.page,table:index,key:previous,counts:{...current.counts,[page.table]:current.counts[page.table]+page.rows.length}};
 }
-async function verifyPageRows(db:D1Database,page:ProtectedPage){for(const row of page.rows){const found=(await db.prepare(`SELECT ${columns[page.table].join(',')} FROM ${page.table} WHERE ${columns[page.table][0]}=?`).bind(row[0]).all<Record<string,unknown>>()).results;demand(found.length===1&&same(protectedRowValues(page.table,found[0]),row),'PROTECTED_D1_REPLAY_ROW');}}
+async function verifyPageRows(db:D1Database,page:ProtectedPage,format:ProtectedFormat){const wanted=protectedTableColumns(format)[page.table];for(const row of page.rows){const found=(await db.prepare(`SELECT ${wanted.join(',')} FROM ${page.table} WHERE ${wanted[0]}=?`).bind(row[0]).all<Record<string,unknown>>()).results;demand(found.length===1&&same(protectedRowValues(page.table,found[0],format),row),'PROTECTED_D1_REPLAY_ROW');}}
 async function receipt(db:D1Database,page:ProtectedPage){const row=await db.prepare('SELECT sha256 FROM protected_state_pages WHERE page=?').bind(page.page).first<{sha256:string}>();demand(row?.sha256===page.sha256,'PROTECTED_D1_PAGE_RECEIPT');}
-async function boundedPage(raw:unknown){demand(new TextEncoder().encode(JSON.stringify(raw)).byteLength<=64*1024,'PROTECTED_D1_PAGE_BOUNDS');return checkedProtectedPage(structuredClone(raw));}
+async function boundedPage(raw:unknown,format:ProtectedFormat){demand(new TextEncoder().encode(JSON.stringify(raw)).byteLength<=64*1024,'PROTECTED_D1_PAGE_BOUNDS');return checkedProtectedPage(structuredClone(raw),format);}
 function allExpected(cursor:Cursor,m:ProtectedManifest){return tables.every(t=>cursor.counts[t]===m.tables[t].rows);}
 export async function applyProtectedD1Page(db:D1Database,raw:unknown,identity:ProtectedD1Identity){return safe(async()=>{
- const page=await boundedPage(raw),l=await load(db,identity);await preimage(db,l);
- if(page.page<=l.state.load.page){await receipt(db,page);await verifyPageRows(db,page);return {...result(l.state,l.session.version),skipped:true};}
+ const l=await load(db,identity),page=await boundedPage(raw,l.manifest.format);await preimage(db,l);
+ if(page.page<=l.state.load.page){await receipt(db,page);await verifyPageRows(db,page,l.manifest.format);return {...result(l.state,l.session.version),skipped:true};}
  demand(l.state.phase==='loading','PROTECTED_D1_PHASE');const next=structuredClone(l.state);next.load=nextCursor(l.state.load,page);next.load.chain=await nextPageChain(l.state.load.chain,page.sha256);
  demand(next.load.counts[page.table]<=l.manifest.tables[page.table].rows,'PROTECTED_D1_TABLE_COUNT');const statements:D1PreparedStatement[]=[];
  if(page.table==='corpus_state'){demand(page.rows.length===1&&l.state.load.counts.corpus_state===0,'PROTECTED_D1_PUBLICATION_PAGE');statements.push(db.prepare("DELETE FROM corpus_state WHERE corpus_id='statutes-canada'"));next.publication=checkedProtectedRow('corpus_state',page.rows[0]);}
  for(const row of page.rows){if(page.table==='sqlite_sequence'){
   const name=row[0] as typeof history[number],saved=Number(row[1]);demand(l.admission.sequences[name]===saved&&(next.sequences[name]===null||Number(next.sequences[name])<=saved),'PROTECTED_D1_SEQUENCE');
   statements.push(db.prepare(next.sequences[name]===null?'INSERT INTO sqlite_sequence(name,seq) VALUES(?,?)':'UPDATE sqlite_sequence SET seq=? WHERE name=?').bind(...(next.sequences[name]===null?[name,saved]:[saved,name])));next.sequences[name]=saved;
- }else{statements.push(db.prepare(`INSERT INTO ${page.table}(${columns[page.table].join(',')}) VALUES(${columns[page.table].map(()=>'?').join(',')})`).bind(...row));if((history as readonly string[]).includes(page.table)){const name=page.table as typeof history[number];next.sequences[name]=Math.max(next.sequences[name]??0,Number(row[0]));}}
+ }else{const wanted=protectedTableColumns(l.manifest.format)[page.table];statements.push(db.prepare(`INSERT INTO ${page.table}(${wanted.join(',')}) VALUES(${wanted.map(()=>'?').join(',')})`).bind(...row));if((history as readonly string[]).includes(page.table)){const name=page.table as typeof history[number];next.sequences[name]=Math.max(next.sequences[name]??0,Number(row[0]));}}
  }
  if(page.page===l.manifest.pages){demand(next.load.chain===l.admission.protectedChainSha256&&allExpected(next.load,l.manifest)&&same(next.sequences,l.admission.sequences),'PROTECTED_D1_LOAD_COMPLETE');next.phase='checking-protected';}
  statements.push(db.prepare('INSERT INTO protected_state_pages(page,sha256) VALUES(?,?)').bind(page.page,page.sha256));
  return {...await advance(db,l,next,statements),skipped:false};
  });}
 export async function verifyProtectedD1Page(db:D1Database,raw:unknown,identity:ProtectedD1Identity){return safe(async()=>{
- const page=await boundedPage(raw),l=await load(db,identity);await preimage(db,l);await receipt(db,page);await verifyPageRows(db,page);
+ const l=await load(db,identity),page=await boundedPage(raw,l.manifest.format);await preimage(db,l);await receipt(db,page);await verifyPageRows(db,page,l.manifest.format);
  if(page.page<=l.state.verify.page)return {...result(l.state,l.session.version),skipped:true};demand(l.state.phase==='checking-protected','PROTECTED_D1_PHASE');
  const next=structuredClone(l.state);next.verify=nextCursor(l.state.verify,page);next.verify.chain=await nextPageChain(l.state.verify.chain,page.sha256);
  if(page.page===l.manifest.pages){demand(next.verify.chain===l.admission.protectedChainSha256&&allExpected(next.verify,l.manifest),'PROTECTED_D1_VERIFY_COMPLETE');next.phase='checking-corpus-final';next.compact=compact();}

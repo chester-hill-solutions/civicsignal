@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { statutesCorpus, VECTOR_FLOOR } from '../src/corpora/adapters';
+import { JEV_RERANKER_CONTRACT, statutesCorpus, VECTOR_FLOOR } from '../src/corpora/adapters';
+import { CANDIDATE_COUNT } from '../src/jev';
+import { MAX_VECTORIZE_TOP_K, VectorizeIndex } from '../src/vector-index';
 import { postgresStatutesCorpus, POSTGRES_VECTOR_FLOOR } from '../src/corpora/postgres-adapters';
 import type { CorpusContext } from '../src/corpora/types';
 
@@ -48,7 +50,7 @@ describe.each([
     const fixture = context(0.99, { jev: { key: 'test' } });
     expect(await corpus.retrieve({ topic: 'provincial tenancy rights' }, fixture.ctx)).toEqual([]);
     expect(send).toHaveBeenCalledTimes(1);
-    expect(fixture.nearest[0]?.count).toBe(250);
+    expect(fixture.nearest[0]?.count).toBe(CANDIDATE_COUNT);
     expect(fixture.queries.every((sql) => !sql.includes('LIKE'))).toBe(true);
   });
 
@@ -74,6 +76,28 @@ describe.each([
     expect(send).toHaveBeenCalledTimes(1);
     expect(fixture.embedded).toHaveLength(1);
     expect(fixture.nearest).toHaveLength(1);
+  });
+});
+
+describe('the candidate budget', () => {
+  it('never asks for more candidates than the vector index can return', () => {
+    expect(CANDIDATE_COUNT).toBeLessThanOrEqual(MAX_VECTORIZE_TOP_K);
+  });
+
+  it('advertises the budget that retrieval actually requests', () => {
+    expect(JEV_RERANKER_CONTRACT.candidates).toBe(CANDIDATE_COUNT);
+  });
+
+  it('clamps a Vectorize query to the index ceiling', async () => {
+    const asked: number[] = [];
+    const index = new VectorizeIndex({
+      async query(_vector, options) {
+        asked.push(options.topK);
+        return { matches: [] };
+      },
+    });
+    await index.query([0.1], CANDIDATE_COUNT);
+    expect(asked).toEqual([MAX_VECTORIZE_TOP_K]);
   });
 });
 

@@ -12,10 +12,23 @@ export function policyMap(): Map<string, CorpusPolicy> {
 }
 
 export interface BriefRequest extends CorpusQuery {
-  /** Restrict the brief to specific corpora. */
+  /**
+   * Restrict the brief to specific corpora, by corpus id.
+   *
+   * Kept for callers that already send it; `includeCorpora` is the same filter
+   * under a name that says what it matches. `include` and `exclude` are not a
+   * pair: `include` names corpora and `exclude` names sections, so each has an
+   * explicit alias rather than a shared shape.
+   */
   include?: string[];
-  /** Sections to omit. */
+  /** Alias of `include`. */
+  includeCorpora?: string[];
+  /** Sections to omit, by section key (`news`, `debate`, `legislation`, `bills`). */
   exclude?: string[];
+  /** Alias of `exclude`. */
+  excludeSections?: string[];
+  /** Omit these corpora, by corpus id. */
+  excludeCorpora?: string[];
   /** How the question is framed geographically. */
   scope?: Scope;
   /**
@@ -103,6 +116,25 @@ export interface BriefResponse {
 
 const statutesCorpusId = statutesCorpus.id;
 
+/**
+ * The one filter shape a brief request describes.
+ *
+ * `include` matches corpus ids and `exclude` matches section keys, which the
+ * names do not say. The aliases are folded here so the assembly reads one set
+ * per filter rather than deciding the semantics at the match site.
+ */
+export function briefFilters(request: Pick<BriefRequest, 'include' | 'includeCorpora' | 'exclude' | 'excludeSections' | 'excludeCorpora'>): {
+  corpora: Set<string>;
+  sections: Set<string>;
+  excludedCorpora: Set<string>;
+} {
+  return {
+    corpora: new Set([...(request.include ?? []), ...(request.includeCorpora ?? [])]),
+    sections: new Set([...(request.exclude ?? []), ...(request.excludeSections ?? [])]),
+    excludedCorpora: new Set(request.excludeCorpora ?? []),
+  };
+}
+
 const SENTIMENT_NOTE =
   'Tone is GDELT\'s document-tone metric for the matching window, averaged by day. It is a measure of tone in coverage, not of public opinion.';
 
@@ -156,8 +188,12 @@ export async function buildBrief(
     limit: request.limit,
   };
 
-  const wanted = new Set(request.include ?? []);
-  const excluded = new Set(request.exclude ?? []);
+  // One filter, after the aliases are folded: `include`/`exclude` are the
+  // legacy names for the same two sets, so there is exactly one matching path.
+  const filters = briefFilters(request);
+  const wanted = filters.corpora;
+  const excluded = filters.sections;
+  const omitted = filters.excludedCorpora;
   const policies = policyMap();
   const byId = new Map(corpora.map((c) => [c.id, c]));
 
@@ -175,7 +211,7 @@ export async function buildBrief(
         status: 'unavailable', reason: 'No retrieval adapter is enabled for this corpus.',
       };
       coverageByCorpus.set(corpusId, coverage);
-      if (excluded.has(section.key) || (wanted.size > 0 && !wanted.has(corpusId))) {
+      if (excluded.has(section.key) || omitted.has(corpusId) || (wanted.size > 0 && !wanted.has(corpusId))) {
         coverage.status = 'excluded';
         coverage.reason = 'Excluded by this request.';
         continue;
@@ -251,6 +287,39 @@ export async function buildBrief(
   };
 }
 
+/** A citation resolved against the rows the corpus returned for its section. */
+export interface CitedProvision {
+  /** Every row matching the requested section, the resolved row first. */
+  items: CorpusItem[];
+  /** The row the citation resolves to, or null when nothing matches. */
+  selected: CorpusItem | null;
+}
+
+/**
+ * Resolve the provision a citation names, preferring the in-force copy.
+ *
+ * A citation is a key, not a similarity, so the section label is matched after
+ * normalization rather than by search rank. An amending instrument can hold
+ * several provisions with the same label, so the live one wins over a repealed
+ * one when both are present.
+ *
+ * This is the one place the selection and the policy mapping happen: the brief's
+ * citation block and the MCP cite_provision tool both resolve through it.
+ */
+export function resolveCitedProvision(
+  raw: readonly RawCorpusItem[],
+  policy: CorpusPolicy,
+  section: string,
+): CitedProvision {
+  const requestedSection = normalizeProvisionSection(section);
+  const candidates = raw.filter((r) =>
+    normalizeProvisionSection(String(r.extra?.['section'] ?? '')) === requestedSection);
+  const match = candidates.find((r) => r.extra?.['inForce'] === true) ?? candidates[0];
+  const ordered = match ? [match, ...candidates.filter((r) => r !== match)] : candidates;
+  const items = ordered.map((r) => emitCorpusItem(policy, r));
+  return { items, selected: items[0] ?? null };
+}
+
 /**
  * Resolve the provision a citation names, preferring the in-force copy, and put it
  * first in the legislation section.
@@ -271,16 +340,9 @@ function placeCitedProvision(
   const statutePolicy = data.policies.get(statutesCorpusId);
   const statuteCorpus = data.corpora.get(statutesCorpusId);
   const raw = data.rawByCorpus.get(statutesCorpusId);
-  let item: CorpusItem | null = null;
-  if (statuteCorpus && statutePolicy && raw) {
-    const requestedSection = normalizeProvisionSection(request.citation.section);
-    const candidates = raw.filter((r) =>
-      normalizeProvisionSection(String(r.extra?.['section'] ?? '')) === requestedSection);
-    // An amending instrument can hold several provisions with the same label, so
-    // the live one wins over a repealed one when both are present.
-    const match = candidates.find((r) => r.extra?.['inForce'] === true) ?? candidates[0];
-    if (match) item = emitCorpusItem(statutePolicy, match);
-  }
+  const item = statuteCorpus && statutePolicy && raw
+    ? resolveCitedProvision(raw, statutePolicy, request.citation.section).selected
+    : null;
   if (item) {
     const cited = item;
     data.sectionItems['legislation'] = [

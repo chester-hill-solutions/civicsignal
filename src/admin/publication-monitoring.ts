@@ -1,4 +1,4 @@
-import { publicationMonitoring, scheduledCollections } from '../../services/publications/collections.generated';
+import { controlPlaneSchedules, publicationMonitoring, scheduledCollections } from '../../services/publications/collections.generated';
 import inventory from '../routes/pipeline-inventory.json';
 
 type Language = 'en' | 'fr';
@@ -79,8 +79,12 @@ function parseSlot(cron: string): Slot | null {
 
 function configuredSlots(collection: string) {
   const slots: Slot[] = [];
-  for (const [cron, collections] of Object.entries(scheduledCollections)) {
-    if (!collections.some(name => name === collection)) continue;
+  // A control-plane-owned collection is no longer in the runner's batches,
+  // but its calendar is still declared and Admin still expects the slot.
+  const crons = new Set([...Object.keys(scheduledCollections), ...Object.keys(controlPlaneSchedules)]);
+  for (const cron of crons) {
+    const members = [...(scheduledCollections[cron] ?? []), ...(controlPlaneSchedules[cron] ?? [])];
+    if (!members.some(name => name === collection)) continue;
     const slot = parseSlot(cron);
     if (!slot) return [];
     slots.push(slot);

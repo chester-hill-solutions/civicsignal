@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "family": "DAT-05",
+  "pipeline": "federal-hydrometric-data",
+  "scope": "HYDAT hosted bulk lane hardening: silent-revision detection, zip retention policy, licence register",
+  "conclusion": "An unchanged HYDAT release id is no longer trusted blindly: the probe HEADs the release URL, compares content-length/ETag/Last-Modified with the identity recorded at retain time, and reads the zip central directory over a byte range to compare the member's declared size and CRC-32. A mismatch re-captures the release under the same id with a compare-and-swap and activates it as a new revision; the old revision stays active through a failed re-ingest. The zip chunks (17.7% of retained bytes) are pruned after activation once the member replays to its recorded SHA-256. HYDAT-derived serving terms are now recorded in the licence register.",
+  "code": {
+    "commit": "ae32351",
+    "subject": "fix(DAT-05): confirm an unchanged release, replace a silent revision, prune verified zip chunks",
+    "files": [
+      "services/dat-05/release.ts",
+      "services/dat-05/archive.ts",
+      "services/dat-05/zip.ts",
+      "services/dat-05/worker.ts",
+      "test/dat-05-retain.test.ts",
+      "test/dat-05-serving.test.ts",
+      "test/helpers/hydat-fixture.ts",
+      "docs/LICENCE-REGISTER.md"
+    ]
+  },
+  "deployment": {
+    "worker": "civicsignal-stage-dat-05",
+    "workerVersionId": "ad139b74-92b2-4210-a03f-55558f734a61",
+    "previousWorkerVersionId": "5ed56d88-baba-461a-a894-9b3f7cb23600",
+    "workflow": "civicsignal-stage-dat-05",
+    "workflowClass": "Dat05Refresh",
+    "cron": "0 4 * * MON",
+    "d1": { "name": "civicsignal-stage-dat-05", "id": "6fd86832-0e8d-4c67-bdca-e983a0e68977" },
+    "r2": { "bucket": "civicsignal-stage-dat-05" },
+    "accountId": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+    "deployNote": "Deployed with the documented wrangler path (`wrangler deploy --config services/dat-05/wrangler.jsonc`) because cf deploy is blocked for this service by Build Output Specification v0/v1 skew. No D1 migration was needed: the schema already holds revision-tagged rows and the change is code only."
+  },
+  "occurrence": {
+    "instanceId": "dat-05-1796785740000",
+    "trigger": "api",
+    "observedAt": "2026-12-09T03:09:00.000Z",
+    "status": "complete",
+    "duration": "3 minutes",
+    "receiptKey": "dat-05/runs/dat-05-1796785740000.json",
+    "probe": {
+      "releaseId": "20261019",
+      "retained": "20261019",
+      "changed": false,
+      "confirmed": true,
+      "forced": true,
+      "source": {
+        "contentLength": 279999388,
+        "etag": "\"10b0739c-65ef9449c766a\"",
+        "lastModified": "Thu, 29 Oct 2026 11:49:11 GMT",
+        "memberCrc32": 255313260
+      }
+    },
+    "retain": { "status": "unchanged", "replaced": false, "zipBytes": 279999388, "memberBytes": 1302107136 },
+    "ingested": {
+      "stations": { "rows": 8057, "stations": 8057 },
+      "flow": { "rows": 1784491, "stations": 6479, "years": 172129, "days": 53157108 },
+      "level": { "rows": 845942, "stations": 3743, "years": 81509, "days": 23587605 }
+    },
+    "activated": { "revision": "20261019-a2c84de25818", "active": true, "pruned": [] },
+    "zipPruned": {
+      "zipObjects": 17,
+      "zipBytes": 279999388,
+      "memberSha256": "a2c84de258187fb91645beea56b954c4b7bd363786660c21bf48b78cb7ec315a",
+      "prunedAt": "2026-12-09T03:12:22.520Z"
+    },
+    "serving": {
+      "stationLookup": "GET /stations/05JA004 answered (PINTO CREEK NEAR WOODROW, SK, 20 flow years)",
+      "dailySeries": "GET /stations/05JA004/daily?series=flow&year=1994 answered 260 days, 1994-03-01 to 1994-11-15"
+    }
+  },
+  "retention": {
+    "policy": "Keep the latest two dated releases as member packages. After a release is activated and its member replays to the recorded SHA-256, prune its zip chunks. The manifest keeps the zip size, SHA-256, chunk count and source identity.",
+    "zipShareBefore": "279,999,388 of 1,582,106,524 per release (17.7%)",
+    "perReleaseAfter": "1,302,107,136 member chunks plus manifests",
+    "twoReleaseProjectionAfter": "~2,604,214,272 bytes (2.43 GiB)",
+    "savedAtTwoReleases": "559,998,776 bytes (534 MiB)",
+    "guaranteeGivenUp": "Byte-for-byte restore of the publisher's original zip from our storage. The verified SQLite member (the served artifact) still restores exactly, and the zip can be re-downloaded and checked against the recorded SHA-256.",
+    "r2ObjectsAfter": 84
+  },
+  "licence": {
+    "register": "docs/LICENCE-REGISTER.md#hydrometric-archive-hydat",
+    "readOn": "2026-12-09",
+    "sources": [
+      { "name": "Open Government Portal - Historical Hydrometric Data", "url": "https://open.canada.ca/data/en/dataset/1ee9e14d-0814-5201-a3be-705809d8ee0e", "terms": "Open Government Licence - Canada" },
+      { "name": "HYDAT publisher directory", "url": "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/", "terms": "listed as the SQL resource of the OGL dataset" },
+      { "name": "ECCC Data Services End-use Licence v2.1.1", "url": "https://eccc-msc.github.io/open-data/licence/readme_en", "terms": "commercial use and redistribution with attribution" },
+      { "name": "Water Office hydrometric disclaimer", "url": "https://wateroffice.ec.gc.ca/disclaimer_info_e.html", "terms": "byline required; raw information may not be bundled and resold; value-added may be charged" }
+    ],
+    "recorded": "Attribution: 'Data Source: Environment and Climate Change Canada' plus an OGL link. Redistribution: derived values permitted; raw database resale not asserted. Derivative work: adaptation permitted by the OGL and contemplated by the Water Office as value-added.",
+    "recommendation": "A future serving route may expose per-station metadata and a year-scoped daily series with attribution and an official-source link, and must not emit the retained zip, the SQLite member, or a bulk export. A raw-data or bulk route needs ECCC written permission and a D-08 sign-off."
+  },
+  "tests": {
+    "files": ["test/dat-05-retain.test.ts", "test/dat-05-serving.test.ts"],
+    "passed": 11,
+    "commands": [
+      "vitest run test/dat-05-retain.test.ts test/dat-05-serving.test.ts",
+      "bun run typecheck:worker",
+      "bun run typecheck:bun",
+      "node scripts/check-lint-ratchet.mjs"
+    ],
+    "coverage": [
+      "unchanged id and unchanged bytes: HEAD plus a bounded central-directory read, no full-body download, no writes",
+      "unchanged id and changed bytes with identical length/ETag/Last-Modified: detected, replaced and activated as a new revision",
+      "failed re-ingest: release.json and the member chunks are unchanged, the old revision stays active and still serves",
+      "zip prune refuses a member that cannot restore, then prunes after a successful replay and keeps the zip identity",
+      "retention keeps the latest two releases and prunes older prefixes",
+      "release gate rejects a mismatched internal version date"
+    ]
+  },
+  "whatIsProven": [
+    "The unchanged release id was confirmed against the live publisher (length, ETag, Last-Modified, member size and CRC) with zero payload bytes moved.",
+    "A silent revision is detected, replaced under the same id and activated as a new revision; a failed re-ingest leaves the old release active. Covered by tests against a deliberately inconsistent publisher.",
+    "Zip pruning is gated on a full member replay to its recorded hash; the member restore path is tested, and the real occurrence pruned 279,999,388 bytes while serving still answered.",
+    "HYDAT-derived serving terms are recorded with their source URLs and a recommendation for the serving route."
+  ],
+  "whatIsNotProven": [
+    "A silent revision observed in the wild (none was published; the tests simulate one).",
+    "A second dated release through the lane (the publisher lists only 2026-10-19).",
+    "Public serving: no route is enabled; the queries were run by the occurrence itself.",
+    "Serving traffic at scale and caching."
+  ],
+  "remainingDecisions": [
+    "Whether to expose a public serving route, and under which product host (Chief of Staff).",
+    "Whether D1 revision retention should diverge from R2 release retention (both are two today)."
+  ]
+}

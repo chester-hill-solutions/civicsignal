@@ -10,7 +10,7 @@ import { createCitedBrief } from '../../../../src/procurement/workspace';
 import { safeProcurementReturnTo } from '../../../../src/procurement/gate';
 import { readWorkspaceForm } from '../workspace.server';
 import { ProcurementRouteErrorBoundary } from '../workspace-procurement';
-import { withProcurementStore } from './workspace-procurement.server';
+import { withProcurementStore } from '../procurement-env.server';
 import type { Route } from './+types/workspace-procurement-brief';
 
 const copy = {

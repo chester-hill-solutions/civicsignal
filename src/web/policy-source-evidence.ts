@@ -106,18 +106,4 @@ export function policyRevisionBasisLabel(basis: PolicyRevisionBasis | string, la
     : language === 'fr' ? 'Base de révision inconnue' : 'Unknown revision basis';
 }
 
-/**
- * A brief key names the exact source revision and its basis, not merely a
- * source row. The fallback keeps old snapshots readable without pretending
- * their missing revision identity is a content revision.
- */
-export function policyBriefSourceKey(source: Partial<PolicyEvidenceReference> & {
-  sourceId: string; language: 'en' | 'fr'; gazette?: unknown;
-}) {
-  const sourceKind = source.source ?? (source.gazette ? 'gazette' : 'statute');
-  const sourceId = sourceKind === 'gazette' && source.sourceEvent ? source.sourceEvent.nativeId : source.sourceId;
-  const revisionId = source.revisionId ?? source.sourceEvent?.metadataFingerprint ?? source.sourceId;
-  const revisionBasis = source.revisionBasis ?? (source.sourceEvent
-    ? 'source-feed-metadata-fingerprint-v1' : 'legacy-source-id');
-  return JSON.stringify([sourceKind, sourceId, revisionId, revisionBasis, source.language]);
-}
+export { policyBriefSourceKey } from './brief-citation';

@@ -37,10 +37,19 @@ async function create(workflow: Workflow<Params>, id: string, params: Params) {
   }
 }
 
+/** Sources whose start moved to pipeline-control. The coordinator still
+ * polls the instance and folds its receipt into the daily report, so the
+ * report shape is unchanged; it just no longer creates the instance. */
+const controlPlaneSources = new Set<Source>(['consultations']);
+
 async function launch(env: Env, params: Params) {
   const workers = bindings(env);
   return Promise.all(sources.map(async (source): Promise<Running> => {
     const instanceId = sourceInstance(source, params.scheduledTime);
+    // Started by pipeline-control with the same occurrence identity. Polling
+    // below waits for it; a control-plane outage is a visible timeout, never a
+    // silent gap, and the daily report still records the source outcome.
+    if (controlPlaneSources.has(source)) return { instanceId, state: 'pending' };
     try {
       await create(workers[source], instanceId, params);
       return { instanceId, state: 'pending' };

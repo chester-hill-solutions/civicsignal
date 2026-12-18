@@ -30,6 +30,7 @@ vi.mock('../src/web/auth.server', async importOriginal => {
 });
 
 const policyFileRoute = await vi.importActual('../services/home/app/routes/policy-file.tsx') as FileRoute;
+const policyFileSettingsRoute = await vi.importActual('../services/home/app/routes/policy-file-settings.tsx') as FileRoute;
 const policyBriefRoute = await vi.importActual('../services/home/app/routes/policy-brief.tsx') as BriefRoute;
 
 const workspaceId = 'm15-evidence-workspace';
@@ -460,7 +461,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('policy-file evide
         ? Response.json({ record: study }) : new Response(null, { status: 404 });
     });
     const linkAction = (values: Record<string, string>) =>
-      policyFileRoute.action(makeArgs(database, { fileId: billFileId, catalogueFetch, form: form(values) }));
+      policyFileSettingsRoute.action(makeArgs(database, { fileId: billFileId, catalogueFetch, form: form(values) }));
     const search = payload<{ state: string; candidates: FeedRecord[] }>(
       await linkAction({ intent: 'link-search', linkQuery: 'wetlands', language: 'en' }));
     expect(search.state).toBe('ok');

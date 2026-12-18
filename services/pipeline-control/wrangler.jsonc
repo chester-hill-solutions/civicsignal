@@ -15,6 +15,55 @@
     "database_id": "5e5fc4d7-2e83-4059-b163-69698e2b5af4",
     "migrations_dir": "migrations"
   }],
-  // One cron in shadow mode. It admits and claims due occurrences and starts nothing.
+  // Cross-script start binding: pipeline-control creates instances in the
+  // publications Workflow. The id is the occurrence identity, so a retry is
+  // the same instance rather than a second run.
+  "workflows": [{
+    "binding": "PUBLICATIONS",
+    "name": "civicsignal-stage-publications",
+    "class_name": "PublicationRefresh",
+    "script_name": "civicsignal-stage-publications"
+  }, {
+    "binding": "CONSULTATIONS",
+    "name": "civicsignal-stage-consultations",
+    "class_name": "ConsultationsRefresh",
+    "script_name": "civicsignal-stage-consultations"
+  }, {
+    "binding": "PARLIAMENT",
+    "name": "civicsignal-stage-parliament",
+    "class_name": "ParliamentRefresh",
+    "script_name": "civicsignal-stage-parliament"
+  }, {
+    "binding": "DISCOVERY",
+    "name": "civicsignal-stage-committee-senate",
+    "class_name": "SenateCommitteeDiscovery",
+    "script_name": "civicsignal-stage-committee-senate"
+  }, {
+    "binding": "AGENDA",
+    "name": "civicsignal-stage-chamber-agenda",
+    "class_name": "ChamberAgendaRefresh",
+    "script_name": "civicsignal-stage-chamber-agenda"
+  }, {
+    "binding": "HANSARD",
+    "name": "civicsignal-stage-hansard",
+    "class_name": "HansardRefresh",
+    "script_name": "civicsignal-stage-hansard"
+  }, {
+    "binding": "LIBRARY_SUMMARIES",
+    "name": "civicsignal-stage-library-summaries",
+    "class_name": "LibrarySummariesRefresh",
+    "script_name": "civicsignal-stage-library-summaries"
+  }, {
+    "binding": "WRITTEN_QUESTIONS",
+    "name": "civicsignal-stage-written-questions",
+    "class_name": "WrittenQuestionsRefresh",
+    "script_name": "civicsignal-stage-written-questions"
+  }],
+  "r2_buckets": [
+    { "binding": "RECEIPTS", "bucket_name": "civicsignal-stage-weekly" },
+    { "binding": "CONSULTATION_RECEIPTS", "bucket_name": "civicsignal-stage-consultations" }
+  ],
+  // One cron. It admits and claims due occurrences; a family starts only
+  // when its flags and the global kill switch allow it.
   "triggers": { "crons": ["*/5 * * * *"] }
 }

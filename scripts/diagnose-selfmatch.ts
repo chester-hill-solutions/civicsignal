@@ -15,8 +15,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { loadVectorStore } from '../src/eval/retrieval';
+import { PUBLIC_ORIGIN } from './lib/public-endpoints';
 
-const API = 'https://api.civicsignal.chesterhillsolutions.ca';
+const API = PUBLIC_ORIGIN;
 const REVISION = '0507465393c224c0491fc8c17c88340217acc656';
 const apiKey = process.env.CIVICSIGNAL_KEY ?? '';
 if (!apiKey) {

@@ -17,6 +17,7 @@
  * The candidate and authority questions share one request and the same state.
  */
 import { ENCODER_CONTRACT } from './encoder';
+import { MAX_VECTORIZE_TOP_K } from './vector-index';
 import { ProviderJsonError, providerJsonOnce, type ProviderJsonPhase } from './provider-json';
 
 /** The endpoint of the inference gateway. */
@@ -26,13 +27,19 @@ export const JEV_ENDPOINT = 'https://opencode.ai/inference/systemone/v1/systemon
 export const JEV_MODEL = 'jev-1.13';
 
 /** Responses cached under an older transport/schema contract must be re-evaluated. */
-export const JEV_CONTRACT_VERSION = 'jev-noul-complete-15s-v1';
+export const JEV_CONTRACT_VERSION = 'jev-noul-complete-15s-v2';
 
 /** How many characters of a provision Jev reads. */
 export const EXCERPT_CHARS = 250;
 
-/** The candidate budget used by this product's retrieval policy. */
-export const CANDIDATE_COUNT = 250;
+/**
+ * The candidate budget used by this product's retrieval policy.
+ *
+ * The vector index cannot return more than `MAX_VECTORIZE_TOP_K` matches, so
+ * the budget is that cap rather than a larger number the retrieval never
+ * spends. One source, one value.
+ */
+export const CANDIDATE_COUNT = MAX_VECTORIZE_TOP_K;
 
 /** Saturated diagnostic counts, never provider answer names or values. */
 export const MAX_JEV_FAILURE_COUNT = CANDIDATE_COUNT + 7;

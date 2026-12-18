@@ -6,9 +6,9 @@ import { Button } from '../components/ui/button';
 import { copy as feedCopy } from './policy-file-feed-copy';
 import type { CitationFields } from './workspace-statute-lookup';
 
-type EvidenceItem = PolicyEvidenceReference & { watchId?: string | null };
+type EvidenceItem = PolicyEvidenceReference & { watchId?: string | null; corpusId?: string | null };
 
-const copy = {
+export const copy = {
   en: {
     title: 'Evidence', find: 'Find a federal provision', empty: 'No evidence saved yet. Search for a federal provision or save a supported source from its feed row.',
     readEmpty: 'No evidence has been saved to this file.', en: 'English', fr: 'French',
@@ -18,6 +18,8 @@ const copy = {
     bill: feedCopy.en.bill.type,
     follow: 'Follow provision', unfollow: 'Unfollow provision', following: 'Following', adding: 'Following…', removing: 'Unfollowing…',
     followed: 'Following this provision.', unfollowed: 'Stopped following this provision.', followError: 'Couldn’t update this provision. Try again.',
+    parlvu: 'ParlVu source', range: 'Time range',
+    parlvuCaveat: 'Transcript may contain errors. It is not the official record.',
   },
   fr: {
     title: 'Preuves', find: 'Trouver une disposition fédérale', empty: 'Aucune preuve enregistrée. Recherchez une disposition fédérale ou enregistrez une source prise en charge depuis son fil.',
@@ -28,6 +30,8 @@ const copy = {
     bill: feedCopy.fr.bill.type,
     follow: 'Suivre la disposition', unfollow: 'Cesser de suivre la disposition', following: 'Suivie', adding: 'Activation du suivi…', removing: 'Arrêt du suivi…',
     followed: 'Vous suivez cette disposition.', unfollowed: 'Le suivi de cette disposition a été arrêté.', followError: 'Impossible de modifier le suivi. Réessayez.',
+    parlvu: 'Source ParlVu', range: 'Plage horaire',
+    parlvuCaveat: 'La transcription peut contenir des erreurs. Elle ne constitue pas le compte rendu officiel.',
   },
 };
 
@@ -51,7 +55,7 @@ function FollowControl({ source, destination, language }: {
     <Button type="submit" size="touch" variant="outline" aria-disabled={busy || undefined}>
       {busy ? pendingLabel : t[intent]}
     </Button>
-    <p className="workspace-save-feedback" role="status">{!busy && fetcher.data && t[fetcher.data.state]}</p>
+    {!busy && fetcher.data && <p className="workspace-save-feedback" role="status">{t[fetcher.data.state]}</p>}
   </fetcher.Form>;
 }
 
@@ -68,6 +72,7 @@ export function PolicyFileEvidence({ language, evidence, canFind, onCite, destin
     {evidence.length ? <ul className="workspace-list policy-evidence">
       {evidence.map(source => {
         const isBill = source.source === 'bill';
+        const parlvu = source.corpusId === 'parlvu-hoc';
         const sourceUrl = source.officialUrl || source.sourceUrl;
         const title = source.title || source.citation;
         const sourceType = t[source.source];
@@ -77,12 +82,14 @@ export function PolicyFileEvidence({ language, evidence, canFind, onCite, destin
         return <li key={policyBriefSourceKey(source)}>
           <div>
             <h3 lang={source.language}><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{title}</a></h3>
-            <p className="muted">{t.source}: {sourceType}{subtype && <> · {t.type}: {subtype}</>} · {t[source.language]}</p>
+            <p className="muted">{parlvu && <>{t.parlvu} · </>}{t.source}: {sourceType}{subtype && <> · {t.type}: {subtype}</>} · {t[source.language]}</p>
             <p className="muted">{t.revision}: <code>{source.revisionId}</code></p>
             <p className="muted">{policyRevisionBasisLabel(source.revisionBasis, language)}</p>
             {sourceDate && <p className="muted"><time dateTime={sourceDate}>{sourceDate}</time></p>}
+            {parlvu && source.section && <p className="muted">{t.range}: <span>{source.section}</span></p>}
+            {parlvu && <p className="muted">{t.parlvuCaveat}</p>}
             {isBill ? <p className="muted">{feedCopy[language].bill.attribution}</p>
-              : source.attribution && <p className="muted" lang="en">{source.attribution}</p>}
+              : source.attribution && <p className="muted" lang={parlvu ? source.language : 'en'}>{source.attribution}</p>}
           </div>
           {!isBill && source.excerpt && <details>
             <summary>{t.excerpt}</summary><p className="policy-note-body" lang={source.language}>{source.excerpt}</p>
@@ -98,6 +105,7 @@ export function PolicyFileEvidence({ language, evidence, canFind, onCite, destin
               </Button>
             </div>}
             {source.source === 'statute' && !onCite && source.watchId && <span className="muted">{t.following}</span>}
+
           </div>
         </li>;
       })}

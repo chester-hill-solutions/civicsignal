@@ -20,4 +20,22 @@ describe('home app EN/FR shell', () => {
     expect(localeHref('/docs', 'fr')).toBe('/docs?lang=fr');
     expect(localeHref('/docs', 'en')).toBe('/docs');
   });
+
+  it('switches the ParlVu segment and keeps its query parameters', () => {
+    expect(localeHref('/en/parlvu/46266:2026-12-09?track=fr', 'fr')).toBe('/fr/parlvu/46266:2026-12-09?track=fr');
+    expect(localeHref('/fr/parlvu/46266:2026-12-09?track=fr', 'en')).toBe('/en/parlvu/46266:2026-12-09?track=fr');
+  });
+
+  it('keeps the hash and drops a stale lang beside a canonical segment', () => {
+    expect(localeHref('/en/record/pchain%3Aw0107-275641?format=json#changes', 'fr'))
+      .toBe('/fr/record/pchain%3Aw0107-275641?format=json#changes');
+    expect(localeHref('/en/parlvu/46266:2026-12-09?lang=fr&track=fr', 'fr')).toBe('/fr/parlvu/46266:2026-12-09?track=fr');
+  });
+
+  it('sets or removes ?lang on paths without a locale segment, keeping other parameters', () => {
+    expect(localeHref('/docs?q=privacy#errors', 'fr')).toBe('/docs?q=privacy&lang=fr#errors');
+    expect(localeHref('/docs?q=privacy&lang=fr#errors', 'en')).toBe('/docs?q=privacy#errors');
+    expect(localeHref('/?utm=uat', 'fr')).toBe('/?utm=uat&lang=fr');
+    expect(localeHref('/?lang=fr', 'en')).toBe('/');
+  });
 });

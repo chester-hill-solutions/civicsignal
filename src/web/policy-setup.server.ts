@@ -3,7 +3,7 @@ import { gazetteLanguages, type GazetteLanguage } from './policy-gazette';
 import { allowedPolicyFileMember, PolicyFileError } from './policy-files.server';
 import { criteriaFromSetupDraft, eligiblePolicyCriteriaGazetteLanguages, policyCriteriaJson } from './policy-criteria';
 import { policySetupDraftSchema, readyPolicySetupDraftSchema, type PolicySetupDraft } from './policy-setup';
-import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
+import { authorizeWorkspace, createWorkspaceAccess, WorkspaceAccessError, type ResolvedWorkspace } from './workspace-access.server';
 
 type Actor = { workspaceId: string; userId: string };
 type DraftActor = Actor & { draftId: string };
@@ -57,8 +57,8 @@ export function createPolicySetups(database: D1Database) {
       : database.prepare(`${select} AND setup.id = ?3`).bind(...actorKeys(actor), draftId).first<SetupRow>();
   }
 
-  async function read(actor: Actor, draftId?: string) {
-    await access.requireWorkspace(actor, 'write-policy');
+  async function read(actor: Actor, draftId?: string, resolved?: ResolvedWorkspace) {
+    await authorizeWorkspace(access, actor, resolved, 'write-policy');
     if (draftId !== undefined && !uuid.safeParse(draftId).success) throw new PolicyFileError('not-found');
     const row = await ownRow(actor, draftId);
     if (row) return decode(row);
@@ -188,8 +188,8 @@ export function createPolicySetups(database: D1Database) {
     return Boolean(row);
   }
 
-  async function readFileSetup(actor: Actor & { fileId: string }) {
-    await access.requireWorkspace(actor);
+  async function readFileSetup(actor: Actor & { fileId: string }, resolved?: ResolvedWorkspace) {
+    await authorizeWorkspace(access, actor, resolved);
     const row = await database.prepare(`SELECT ${columns} FROM policy_file_setup AS setup
       JOIN policy_file AS file ON file.workspace_id = setup.workspace_id AND file.id = setup.id
       WHERE setup.workspace_id = ?1 AND setup.id = ?3 AND setup.confirmed_at IS NOT NULL AND ${readable}`)

@@ -14,10 +14,29 @@ export function languageFromPath(pathname: string, params: URLSearchParams): App
   return languageFromParams(params);
 }
 
-/** Switch the locale in place when the path is localized; otherwise use ?lang. */
-export function localeHref(pathname: string, language: AppLanguage): string {
+/**
+ * Switch the locale in place when the path is localized; otherwise use ?lang.
+ *
+ * The argument is a full href (`pathname?search#hash`) so the header link can
+ * keep every other query parameter and the fragment. A localized path is
+ * canonical through its /en or /fr segment, so a leftover `lang` parameter is
+ * dropped rather than kept beside the segment.
+ */
+export function localeHref(href: string, language: AppLanguage): string {
+  const hashIndex = href.indexOf('#');
+  const hash = hashIndex === -1 ? '' : href.slice(hashIndex);
+  const beforeHash = hashIndex === -1 ? href : href.slice(0, hashIndex);
+  const queryIndex = beforeHash.indexOf('?');
+  const pathname = queryIndex === -1 ? beforeHash : beforeHash.slice(0, queryIndex);
+  const params = new URLSearchParams(queryIndex === -1 ? '' : beforeHash.slice(queryIndex + 1));
   if (/^\/(en|fr)(\/|$)/.test(pathname)) {
-    return pathname.replace(/^\/(en|fr)/, language === 'fr' ? '/fr' : '/en');
+    params.delete('lang');
+    const localized = pathname.replace(/^\/(en|fr)/, language === 'fr' ? '/fr' : '/en');
+    const query = params.toString();
+    return `${localized}${query ? `?${query}` : ''}${hash}`;
   }
-  return language === 'fr' ? `${pathname}?lang=fr` : pathname;
+  if (language === 'fr') params.set('lang', 'fr');
+  else params.delete('lang');
+  const query = params.toString();
+  return `${pathname}${query ? `?${query}` : ''}${hash}`;
 }

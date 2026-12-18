@@ -1,3 +1,4 @@
+import { splitSqlStatements } from './helpers/home-migrations';
 import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -68,7 +69,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('guided policy-fil
     const directory = 'services/home/auth-migrations';
     for (const file of (await readdir(directory)).filter(path => path.endsWith('.sql')).sort()) {
       const ddl = await readFile(`${directory}/${file}`, 'utf8');
-      await database.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => database.prepare(statement)));
+      await database.batch(splitSqlStatements(ddl).map(statement => database.prepare(statement)));
     }
     const workspaces = ['setup', 'other', 'confirm', 'gated', 'review', 'rollback', 'revocation', 'drafts'];
     await database.batch([

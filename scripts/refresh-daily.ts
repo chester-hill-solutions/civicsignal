@@ -51,7 +51,7 @@ const steps: Step[] = [
     commands: [[
       'bun', 'scripts/materialize-consultations.ts',
       '--csv', 'https://open.canada.ca/static/consultations_open.csv',
-      '--schema', 'https://open.canada.ca/data/recombinant-published-schema/consultations.json',
+      '--schema', 'https://open.canada.ca/data/recombinant/published-schema/consultations.json',
       '--db', consultationStore,
     ]],
     receipt: 'consultations.json',

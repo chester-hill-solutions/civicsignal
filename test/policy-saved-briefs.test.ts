@@ -6,6 +6,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error The tooling tsconfig omits JSX; Vitest transforms this route module.
 import BriefComposer, { action as composerAction, loader as composerLoader } from '../services/home/app/routes/policy-brief';
 import { appEnv } from '../services/home/app/env.server';
+import { featureKeys, evaluateFeature, type GateConfig } from '../services/home/app/gates';
+import { workspaceGateContext, type WorkspaceGate } from '../services/home/app/middleware.server';
+import { createWorkspaceAccess } from '../src/web/workspace-access.server';
 import { assemblePolicyBrief, policyBriefCheckKey, policyBriefFingerprint, policyBriefSourceKey } from '../src/web/policy-brief';
 import type { GazetteReference } from '../src/web/policy-gazette';
 import type { TypedGazetteReference } from '../src/web/policy-gazette.server';
@@ -304,8 +307,22 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('immutable saved p
       heading: 'Parent-only heading', bullets: [{ text: 'Parent-only narrative', sourceKey: policyBriefSourceKey(source) }],
     }] } });
     const { id: parentId } = await briefs.save({ ...owner, ...parent.request });
-    const context = new RouterContextProvider();
-    context.set(appEnv, { APP_AUTH_DB: db });
+    const access = createWorkspaceAccess(db);
+    const gateConfig: GateConfig = { plan: 'enterprise', disabled: false, quotaExhausted: false,
+      killSwitch: new Set(), allowlist: {}, overrides: {} };
+    async function gateContext(userId: string) {
+      const workspace = await access.requireWorkspace({ workspaceId: owner.workspaceId, userId });
+      const actor = { workspaceId: owner.workspaceId, role: workspace.role, canWritePolicy: workspace.canWritePolicy,
+        canManageMembers: workspace.canManageMembers };
+      const features = Object.fromEntries(featureKeys.map(key => [key, evaluateFeature(key, gateConfig, actor)])) as WorkspaceGate['features'];
+      const value = new RouterContextProvider();
+      value.set(appEnv, { APP_AUTH_DB: db });
+      value.set(workspaceGateContext, { workspaceId: owner.workspaceId, workspaceName: workspace.name, userId,
+        role: workspace.role, canWritePolicy: workspace.canWritePolicy, canManageMembers: workspace.canManageMembers,
+        plan: 'enterprise', headers: new Headers(), database: db, access, features });
+      return value;
+    }
+    const context = await gateContext('owner');
     const params = { workspaceId: owner.workspaceId, fileId: owner.fileId };
     const pathname = `/workspaces/${params.workspaceId}/files/${params.fileId}/brief`;
     const url = new URL(`${pathname}?revision=${parentId}`, 'https://fixture.example');
@@ -346,7 +363,8 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('immutable saved p
     expect(added.data.initialSelection).toEqual({ sourceKeys: [policyBriefSourceKey(source)], noteIds: [], checkKeys: [] });
     expect(added.data.revision).toBeNull();
     const viewerRequest = new Request(url, { headers: { 'x-fixture-user': 'viewer' } });
-    await expect(composerLoader({ context, request: viewerRequest, url, params })).rejects.toMatchObject({ status: 403 });
+    await expect(composerLoader({ context: await gateContext('viewer'), request: viewerRequest, url, params }))
+      .rejects.toMatchObject({ status: 403 });
     await expect(submit(new URL(`${url}&revision=${parentId}`))).rejects.toMatchObject({ status: 404 });
     await expect(submit(plainUrl)).resolves.toMatchObject({ data: { state: 'invalid' }, init: { status: 400 } });
     await expect(submit(url, new URLSearchParams({ ...Object.fromEntries(body), revisionParentId: crypto.randomUUID() })))

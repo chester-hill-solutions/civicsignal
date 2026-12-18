@@ -63,6 +63,17 @@ describe('committee corpus HTTP contract', () => {
       .toContain('400 characters');
     expect(api.paths['/api/committees/house/ENVI/studies/freshwater/brief']?.get.operationId)
       .toBe('getHouseEnviFreshwaterStudyBrief');
+    for (const path of [
+      `${COMMITTEE_CORPUS_PATH}/{session}/{committeeId}/studies`,
+      `${COMMITTEE_CORPUS_PATH}/{session}/{committeeId}/meetings`,
+    ] as const) {
+      const notFound = api.paths[path].get.responses[404];
+      expect(notFound?.description).toContain('committee');
+      expect(notFound?.content['application/json'].schema).toMatchObject({
+        required: expect.arrayContaining(['error', 'code', 'correlationId']),
+        properties: { code: { enum: ['NOT_FOUND'] } },
+      });
+    }
   });
 
   it('runs coverage, relationship traversal, rights-aware search and pagination against SQLite', async () => {
@@ -153,7 +164,12 @@ describe('committee corpus HTTP contract', () => {
         id: 'house-envi', kind: 'committee', relation: 'committee', direction: 'parent',
       });
     }
-    expect(await read('/api/committees/45-1/no-such/studies')).toMatchObject({ state: 'not-found' });
+    await expect(read('/api/committees/45-1/no-such/studies')).rejects.toMatchObject({
+      code: 'NOT_FOUND', status: 404, message: 'No committee no-such in session 45-1.',
+    });
+    await expect(read('/api/committees/45-1/no-such/meetings')).rejects.toMatchObject({
+      code: 'NOT_FOUND', status: 404, message: 'No committee no-such in session 45-1.',
+    });
     const committees = CommitteeCorpusPageSchema.parse(await read('/api/committees/45-1'));
     expect(committees.items.map(record => record.id)).toEqual(['house-envi', 'house-envi', 'joint-env']);
     const committeeDetail = CommitteeDetailResponseSchema.parse(await read('/api/committees/45-1/house-envi?language=en'));

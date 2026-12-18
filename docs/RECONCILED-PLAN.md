@@ -236,7 +236,7 @@ scheduled batch, so serving is deployed but not yet receipted.
 
 | Gate | State | Blocking evidence | Next check |
 |---|---|---|---|
-| MP-01 Exact candidate | Open | Packet rebinds 565e283 (2026-12-07): 3 met / 7 unmet / 0 unknown; bundle pin holds (262020 / 4d9fed5c); validate green locally; deployment identity, operator naming and clean-Linux receipt open (docs/evidence/2026-12-07/mp03-d01-readiness.md) | Hosted deployment readback (2 read-only calls, EM/operator); clean-Linux CI readback |
+| MP-01 Exact candidate | Open | Packet rebinds 565e283 (2026-12-07): 3 met / 7 unmet / 0 unknown; bundle pin holds (262020 / 4d9fed5c); validate green locally; staging identity readback recorded 2026-12-07: snapshot Worker v16 fbf61fcf-f894-4dd7-8b2b-c7818f167da9, module 262020 / 4d9fed5c, MATCHING the local bundle; operator naming and clean-Linux receipt open (docs/evidence/2026-12-07/mp03-d01-readiness.md) | Clean-Linux CI readback; operator/credentials/window naming; committed staging config; calendar and Workflow readback |
 | MP-02 Scheduled first publication | **PASS/Closed (2026-12-07)** | None for the gate. Evidence: board note 2026-12-07T04:26:44Z and gate-closure note 2026-12-07T04:26:50Z (detail below). Separate product finding, not MP-02 status: tracked verifier CLI refuses the new packet on November bundle pin drift, 0 operations (board 04:26:44Z). | Merge the docs-only evidence branch (worker/mp02-auth-fresh-attempt, commit 5979d67, base c754678) on green checks (board 2026-12-07T04:36:12Z); fix pin drift separately |
 | MP-03 Serving acceptance | Open | D-01 fail (capped rerun 2026-12-07 on 3ad4037: EN 20/24, p95 8.81 s; PR 129), D-02 closed incomplete (7/8), 3× 502 (local fallback done; hosted rerun open), benchmark missing. Named causes #134/#136 addressed on 565e283; latency remains environmental | No further hosted D-01 rerun until latency normalizes AND a fresh ceiling is approved (CoS 2026-12-07T15:01:25Z, notes.md:258) |
 | MP-04 Production acquisition | Open | Writer authorities (D-04), common maintenance interval, authenticated capture, exact schema/sequence facts | Name writers; agree interval; capture consistently |
@@ -300,7 +300,7 @@ the hosted holdout/benchmark rerun is the open item.
 | **G-08** | D-06/Phase 2 demand untested; no cohort, price, name, stop criteria | D-06 decision + pilot with measured task success/repeat use |
 | **G-09** | D-08 serving lag: acquisition ≫ lawful hosted serving for Phase-4 sources; news licence URL unresolved (dormant until activation) | Per-source D-08 rows signed before serving flags on |
 | **G-10** | Publisher blockers (external but programme-critical): PAR-11 petitions (challenge page), PAR-12 House directories/studies (hosted 403; one PROC study 404 in both languages), PAR-13 House calls (403, last-good retained), LAW-10 tribunals (challenge + CIRB privacy removals), REG-09 lobbying (403), FIN-07 CIHR (incomplete TLS chain; hosted trust store unconfirmed), REG-11 (403 index), REG-26 (zero case IDs), GOV-24 captures (rate-limited), REG-02 originals 49–50/72 per language, REG-10 CRTC originals 403, LAW-08 full treaty paging 500, ECCC 6 works NRCan 202, GOV-09 38 link failures, DAT-04 CCDSS route gone, DAT-05 bulk HYDAT needs separate lane. PAR-14 works around House 403 via a private iMac lane (verified: 220 sources, 105 bilingual pairs, 2026-12-03) — effective but violates the "Cloudflare owns unattended processing, Mac offline" principle | Per-family next route in PIPELINE-INVENTORY/BLOCKERS; keep last-good archives; never weaken TLS/publisher terms to force a route |
-| **G-11** | Control plane partially landed, acceptance unmet; **verified-partial 2026-12-07** (board note 2026-12-07 W5 G-11 audit, notes.md:219). Landed per board Dec-06 (EM worktree, main 879c5db; **not present in this tree at 7d9704c** — branch reconciliation is EM Wave-1 task 1): pipeline-control registry (97 jobs) + shadow scheduler deployed starts_enabled=0, run-ledger D1 schema. **Top gap: observed occurrences are never reconciled.** reconcileDue IS called (services/pipeline-control/tick.ts:162) but selects only status=starting AND start_result=none; observed is terminal, so observed rows are never compared with real instances; without CF_API_TOKEN/CF_ACCOUNT_ID every starting row settles to observed 'unreachable' (tick.ts:142-150, worker.ts:19). **Cron ownership NOT VERIFIED:** pipeline-control owns only its own */5 tick; no script_name bindings in services configs; **26 triggers across 17 configs (measured at c754678, 2026-12-07)**. Other gaps: Admin reads a different truth (R2 pointers) with exact-instance GET for only 3 collections — no screen joins expected→workflow→receipt→serving→verdict+next-action; ledger has service/reason_code/next_action/policy_version/instance_id/status/receipt_key but cron records only the first cron for multi-cron jobs (MED) and expected_at stores epoch ms only (LOW); receipt/coverage/serving/verdict never populated in shadow; heartbeats have no external dead-man check; pipeline-control validation missing from the validate chain; deploy entrypoint partial (3 projects); wrangler commands still present in package.json/services/pipeline-control despite the cf-only rule; base image unconsumed; duplicated container layers. **Verified wired:** Gazette/Parliament/Hansard collections.json drift validation in validate. Required occurrence row: expected_at (UTC+local) + admitted_at + policy_version → disposition (not-due/claimed/observed-not-started-by-policy/skipped-single-flight/missing-confirmed-by-exact-GET/unreachable-unknown) → workflow → receipt/coverage → serving → verdict + next_action (owner, runbook, backfill allowed?) | Fix the observed-never-reconciled path first (compare terminal observed rows to real instances; keep unreachable distinct); then PLAN acceptance: one query = every expected occurrence + outcome; degraded family visible without enumeration; per-service image/limits/logs retained. Standing policy (CoS, 2026-12-07): wrangler→cf migration is incremental, never big-bang — one service per change, only when that service is touched for other work, and only where cf has an equivalent for what the script does; there is no 29-service migration project (this supersedes the "one project (29 services)" wording in Sec. 9 and P2 item 14). Migration state: services/pipeline-control/migrations/0005_cron_ownership.sql and 0006_heartbeat_owner.sql are committed to origin/main but not applied to stage D1 (no deploy was allowed); they must be applied at the next approved deploy, and starts_enabled stays 0. |
+| **G-11** | Control plane partially landed, acceptance unmet; **verified-partial 2026-12-07** (board note 2026-12-07 W5 G-11 audit, notes.md:219). Landed per board Dec-06 (EM worktree, main 879c5db; **not present in this tree at 7d9704c** — branch reconciliation is EM Wave-1 task 1): pipeline-control registry (97 jobs) + shadow scheduler deployed starts_enabled=0, run-ledger D1 schema. **Top gap: observed occurrences are never reconciled.** reconcileDue IS called (services/pipeline-control/tick.ts:162) but selects only status=starting AND start_result=none; observed is terminal, so observed rows are never compared with real instances; without CF_API_TOKEN/CF_ACCOUNT_ID every starting row settles to observed 'unreachable' (tick.ts:142-150, worker.ts:19). **Cron ownership NOT VERIFIED:** pipeline-control owns only its own */5 tick; no script_name bindings in services configs; **26 triggers across 17 configs (measured at c754678, 2026-12-07)**. Other gaps: Admin reads a different truth (R2 pointers) with exact-instance GET for only 3 collections — no screen joins expected→workflow→receipt→serving→verdict+next-action; ledger has service/reason_code/next_action/policy_version/instance_id/status/receipt_key but cron records only the first cron for multi-cron jobs (MED) and expected_at stores epoch ms only (LOW); receipt/coverage/serving/verdict never populated in shadow; heartbeats have no external dead-man check; pipeline-control validation missing from the validate chain; deploy entrypoint partial (3 projects); wrangler commands still present in package.json/services/pipeline-control despite the cf-only rule; base image unconsumed; duplicated container layers. **Verified wired:** Gazette/Parliament/Hansard collections.json drift validation in validate. Required occurrence row: expected_at (UTC+local) + admitted_at + policy_version → disposition (not-due/claimed/observed-not-started-by-policy/skipped-single-flight/missing-confirmed-by-exact-GET/unreachable-unknown) → workflow → receipt/coverage → serving → verdict + next_action (owner, runbook, backfill allowed?) | Fix the observed-never-reconciled path first (compare terminal observed rows to real instances; keep unreachable distinct); then PLAN acceptance: one query = every expected occurrence + outcome; degraded family visible without enumeration; per-service image/limits/logs retained. Standing policy (CoS, 2026-12-07): wrangler→cf migration is incremental, never big-bang — one service per change, only when that service is touched for other work, and only where cf has an equivalent for what the script does; there is no 29-service migration project (this supersedes the "one project (29 services)" wording in Sec. 9 and P2 item 14). Migration state: services/pipeline-control/migrations/0005_cron_ownership.sql and 0006_heartbeat_owner.sql are committed to origin/main but not applied to stage D1 (no deploy was allowed); they must be applied at the next approved deploy, and starts_enabled stays 0. 2026-12-07: occurrence spine landed (PR 161 accf082); validate reads cf configs where present (PR 166 1d37290); the RECEIPTS R2 binding is deploy-pending with migrations 0005/0006/0007; coverage/serving mapping proposal pending approval. |
 | **G-12** | Phase-5 delivery gaps: scheduled daily digest/team delivery absent; guided onboarding is first-slice only (no attachments/Drive, no multi-question agent flow, no CHS onboarding package extraction); AI brief modes are foundation-only (assembly contract exists; framing/synthesis + review-invalidation is the next slice); calendar covers House schedules 2026/27 only (Senate day-level + committee deadlines unverified) | Build in PLAN Phase-5 order, each behind feature gates |
 | **G-13** | Search-related quality + contract drift: full-index cosmetics top-5 has no cosmetics-specific record (adjacent health-regulation briefs); score floor 0.20 with 8 hardcoded synonym seeds (src/routes/workspace-related.ts). Plan sketched POST/items; shipped GET is canonical per 2.2 — docs updated by this plan | Keep untrusted/separate (no change); evaluate top-k relevance per query family before widening corpus; consider raising floor per-source with measured trade-off |
 | **G-14** (new) | **Not landed 2026-12-06 (EM Wave 1): dirty frontend byte-identical to superseded 34cb12b; nothing dirty landed. Screenshots 07-09 stale (pre-G-21) — re-shoot is a UI slice 0.5-1d. Procurement-m1 branch (25 ahead/43 behind origin/main) is the landing blocker (W2-0). 2026-12-07: branch is 0 unique / 139 behind origin/main after fetch; landing in progress (board 2026-12-07T04:36:12Z).** Original: | Dirty tree is the evaluated product: uncommitted workspace related/record endpoints, structural links, policy-file feed changes, capabilities additions, home UI, plus untracked scripts/migrations. Their tests pass, but there is no committed baseline; G-02 is widened by it | **UI review 2026-12-06: do not land as-is.** Dirty frontend is byte-identical to first iteration 34cb12b; origin/main already contains it plus 92cc565 and b71fb06 — verbatim commit regresses merged work (B1). Reconcile file-by-file vs main, confirm no unique delta, re-shoot screenshots from exact candidate. Blockers in G-21 must close before landing. Then re-run full validate on the clean tree; MP-01 packet binds to that commit |
@@ -369,8 +369,9 @@ record the receipt date here by reference.
   Vectorize (statutes 768d gemma index; preview-related separate index),
   R2 archives, KV cache, Durable Object usage ledger, encoder container
   (single instance, standard-1), 15 container collectors, Workflows for
-  refresh/publication. Railway/Postgres (services/api, services/pipeline
-  scripts) is a reference adapter, not deployed authority.
+  refresh/publication. Railway/Postgres (services/pipeline
+  scripts) is a reference adapter, not deployed authority; services/api was
+  retired on 2026-12-08.
 - **Consolidation (PLAN, adopted here as G-11):** do not merge the data plane
   (failure domains are the feature). Consolidate above it: (1) pipeline-control
   Worker owning all cron triggers via script_name bindings (daily already
@@ -453,9 +454,11 @@ record the receipt date here by reference.
 **Then release gates:**
 
 - **MP-01:** exact candidate packet rebound to 565e283 (3 met / 7 unmet / 0
-  unknown; bundle pin holds; validate green locally). Remaining: hosted
-  deployment identity readback, operator naming, clean-Linux receipt
-  (EM/operator; 2 read-only calls).
+  unknown; bundle pin holds; validate green locally). Staging identity
+  readback recorded 2026-12-07: v16 fbf61fcf-f894-4dd7-8b2b-c7818f167da9,
+  module 262020 / 4d9fed5c, matching the local bundle. Remaining: operator
+  naming, clean-Linux receipt, committed staging config, calendar and
+  Workflow readback (EM/operator).
 - **MP-04/05 (G-07):** after D-04: name writer authorities + interval;
   consistent production capture; hosted protected copy, switch, and
   authorization-preserving rollback rehearsal.
@@ -979,3 +982,100 @@ decisions without closing the underlying gates:
 These are working decisions, not user decisions: they commit no hosted spend,
 no production release and no cohort. The remaining user-owned items are listed
 in section 11.1.
+
+### Product review 2026-12-07 (9 independent reviewers)
+
+Nine independent reviews (CPO, three PMs, UX, UI, three engineers) were
+consolidated into docs/decisions/2026-12-07-product-review.md. Thesis:
+"CivicSignal is a cited Canadian policy-intelligence workspace for staffers
+and GR teams". Spine: WATCH -> TRIAGE -> CITE -> BRIEF (home = inbox, file =
+scoped loop, watchlist = queue, saved sources = citation shelf, briefs =
+output, everything else settings). Surface verdicts: **Clear** - Calendar,
+Saved sources, Members; **Weak** - Home, Watchlist, Briefings, Procurement,
+Sign-in, public procurement pages, API/MCP, public home; **Incoherent** -
+Policy file, Source records, Admin/Operations. Its P0/P1/P2 roadmap, kill and
+protect lists are product-priority inputs, not a second work order (section
+10 stays the work order).
+
+### Delivery 2026-12-07 (EM; verified on origin/main 8bf549a)
+
+Every row was verified in `git log --first-parent --merges origin/main`; the
+SHA is the merge commit on main (short SHA shown). 26 PRs:
+
+| Wave | PRs | Merge SHAs |
+|---|---|---|
+| Workspace P0 | #154, #155, #158, #159, #160 | 05131f0, 188b33f, dd4877d, 078235f, 5dd363a |
+| G-11 control plane (ten PRs incl. policy docs) | #145, #146, #147, #149, #150, #151, #152, #153, #156, #157 | fa2970e, 7b66564, 31b6cd8, d19b015, 089d456, 328be73, b463c13, 5663b2e, 0022463, 3a8c873 |
+| ParlVu live layer | #143, #144, #148 | 3c0128e, 55e0cb8, d8a0cff |
+| Release/retrieval/docs slice | #135, #136, #137, #138, #139, #140, #141, #142 | bc19c9e, 565e283, 5a7f787, 7152b7e, be4937a, 51f4a4e, 83a12cd, 60d5884 |
+
+#162 (external sign-in design, 8bf549a) merged after the brief and appears
+under open queues; #161 is not merged as of 8bf549a.
+
+### Decisions 2026-12-07 (user, via CoS)
+
+From the CPO review (board note 2026-12-07T21:06:41Z):
+
+- **Auth:** ship a real external sign-in path for workspace members (invite ->
+  credential -> sign-in -> only the workspace they were invited to). Design:
+  docs/decisions/2026-12-07-external-sign-in.md (PR #162, 8bf549a);
+  implementation in progress.
+- **Briefs:** become a writable authoring surface where users create their
+  own briefs with AI support - a design slice, not merely a rename.
+- **Pipelines:** keep expanding source coverage; the CPO's proposed freeze was
+  declined.
+- **Procurement:** broaden beyond DND now, labelling the organization
+  everywhere and removing DND hardcoding (separate wave).
+- **Platform:** CivicSignal is Cloudflare-only - drop the Bun/Postgres API
+  plane.
+
+### Open queues and owners (2026-12-07)
+
+- **External auth** - team; design merged (#162, 8bf549a), implementation in
+  progress.
+- **Pipeline occurrence ledger** - G-11 wave / pipeline-control owner; PR #161
+  pending CI, not merged at 8bf549a.
+- **Brief authoring design** - PM/UX + UI design; design slice per the user
+  decision above.
+- **Procurement broadening** - EM procurement wave (organisation-as-data and
+  public front door slices).
+- **Postgres retirement** - team; the Bun/Postgres API plane is to be retired
+  per the user decision.
+- **Policy-file settings sub-route** - UI/EM; the P0 goal + settings route item
+  (the page is feed-first now; the settings sub-route is the later split).
+- **Design-system pass** - UI; one pass over the surfaces.
+- **MCP surface** - API owner; docs and error mapping.
+- **API retrieval fixes** - deferred by the user for chat/recall (JEV budget,
+  hybrid limit, deadline, 502).
+- **ParlVu rights gates** - user/legal sign-off (robots, embed, transcription,
+  redistribution) and canonical player URL confirmation.
+
+### Release state 2026-12-07
+
+- **MP-02:** PASS/closed 2026-12-07.
+- **MP-01:** rebound at 565e283 - 3 met / 7 unmet / 0 unknown; staging identity
+  readback MATCHES (v16 fbf61fcf-f894-4dd7-8b2b-c7818f167da9, module 262020 /
+  4d9fed5c). Still open: clean-Linux receipt, operator naming, committed
+  staging config, calendar/Workflow readback.
+- **MP-03:** BLOCKED on D-01 latency (environmental, p95 8.81 s vs the 8 s
+  bar) and D-02 (closed incomplete 7/8). No further hosted D-01 rerun until
+  latency normalizes AND a fresh ceiling is approved (CoS
+  2026-12-07T15:01:25Z).
+- **MP-04, MP-05, MP-06:** open.
+
+### Standing engineering standard (user, 2026-12-07)
+
+The user's standard, verbatim: "We want to do as much of the work in a way
+that's repeatable, well documented, DRY, and updatable as it's a somewhat
+brittle model overall." Every wave is held to it:
+
+- **Repeatable** - idempotent scripts and operations, deterministic
+  generation, no manual-only steps, migrations tracked.
+- **Well documented** - design record, data model, runbook and "how to
+  update" per system.
+- **DRY** - one canonical helper per concept: no duplicated queries,
+  predicates, error envelopes, pagination shapes or citation mappings.
+- **Updatable** - versioned schemas and interfaces, forward migrations,
+  config over hardcoding, feature flags, no edits to hash-pinned vendor code.
+- **Brittle by design, acknowledged** - invariants enforced in code and
+  tested at the boundaries.

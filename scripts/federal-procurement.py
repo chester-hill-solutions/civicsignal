@@ -143,6 +143,18 @@ def registered_urls(register=REGISTER):
     return row
 
 
+def link_label(label):
+    """Normalize an anchor label; the official index is bilingual."""
+    return " ".join(label.replace("\u2019", "'").casefold().split())
+
+
+DATASET_LABELS = {
+    "tender-notices": {"tender notices", "avis d'appel d'offres"},
+    "award-notices": {"award notices", "avis d'attribution"},
+    "contract-history": {"contract history", "historique des contrats"},
+}
+
+
 def find_dataset_links(reader, register=REGISTER):
     registered = registered_urls(register)
     index_html, index_meta = reader.read(DATA_INDEX)
@@ -150,15 +162,16 @@ def find_dataset_links(reader, register=REGISTER):
     index.feed(index_html.decode("utf-8-sig", errors="replace"))
     found = {}
     for label, url in index.items:
-        key = " ".join(label.casefold().split())
-        if key == "tender notices":
-            found["tender-notices"] = url
-        elif key == "award notices":
-            found["award-notices"] = url
-        elif key == "contract history":
-            found["contract-history"] = url
-    if not all(kind in found for kind in KINDS) or "tender-notices" not in found:
-        raise ValueError("CanadaBuys data index is missing a tender, award, or contract-history dataset link")
+        key = link_label(label)
+        for kind, labels in DATASET_LABELS.items():
+            if key in labels:
+                found[kind] = url
+    if not all(kind in found for kind in KINDS):
+        # The publisher serves English and French variants of this index; name
+        # the page and the anchors it did offer so the next receipt is readable.
+        seen = sorted({" ".join(label.split())[:80] for label, _ in index.items})[:40]
+        raise ValueError("CanadaBuys data index is missing a tender, award, or contract-history dataset link "
+                         f"at {index_meta['url']}; anchors seen: {seen}")
     return {"registeredSupport": registered["entry_url"], "dataIndex": index_meta["url"],
             "disclosureIndex": registered["companion_url"], "datasets": found}
 

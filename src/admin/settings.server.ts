@@ -2,6 +2,7 @@ import type { D1Database } from '@cloudflare/workers-types';
 import {
   DEFAULT_RUNTIME_SETTINGS,
   defaultRuntimeSettingValue,
+  featureKeys,
   maskSecrets,
   previewSettings,
   readSourceLaneSettings,
@@ -61,6 +62,8 @@ function stableJson(value: unknown): string {
   return JSON.stringify(stableValue(value));
 }
 
+const knownFeatureKeys = new Set<string>(featureKeys);
+
 function assertNoSecretFields(value: unknown): void {
   if (Array.isArray(value)) {
     value.forEach(assertNoSecretFields);
@@ -68,8 +71,12 @@ function assertNoSecretFields(value: unknown): void {
   }
   if (!value || typeof value !== 'object') return;
   for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-    try { maskSecrets(child, key); }
-    catch { throw new RuntimeSettingsError('invalid'); }
+    // Feature keys are schema-pinned identifiers (for example
+    // workspace.api_keys), not user-supplied secret-bearing field names.
+    if (!knownFeatureKeys.has(key)) {
+      try { maskSecrets(child, key); }
+      catch { throw new RuntimeSettingsError('invalid'); }
+    }
     assertNoSecretFields(child);
   }
 }

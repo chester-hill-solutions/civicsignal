@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { buildBrief } from '../src/routes/brief';
 import { ALL_CORPUSES, CORPUSES, loadCorpusAvailability, UnsupportedCoverageError } from '../src/corpora/registry';
 import { deploymentCapabilities, capabilitiesResponse, llmsTxt } from '../src/routes/capabilities';
+import { HYDAT_ENDPOINTS, HYDAT_EXAMPLE_STATION, HYDAT_PATHS } from '../src/routes/hydat-contract';
 import { readFileSync } from 'node:fs';
 import { localD1 } from '../scripts/lib/local-d1';
 import { sqliteCorpus } from './helpers/sqlite-corpus';
@@ -94,11 +95,27 @@ describe('machine-readable discovery', () => {
     const { sqlite } = fixture(false);
     const capabilities = await deploymentCapabilities({ CIVIC_DB: localD1(sqlite) }, 'https://api.example');
     expect(capabilities.coverage).toEqual([]);
-    expect(capabilities.endpoints).toEqual([]);
+    expect(capabilities.endpoints.map((endpoint) => endpoint.path)).toEqual(HYDAT_ENDPOINTS.map((endpoint) => endpoint.path));
     expect(capabilities.mcp.tools).toEqual([]);
     const response = await capabilitiesResponse({} as Env, 'https://api.example', 'request-1');
     expect((await response.json() as { coverage: unknown[] }).coverage).toEqual([]);
     expect(response.headers.get('content-type')).toContain('application/json');
+  });
+
+  it('advertises the served HYDAT lookup and keeps it out of unavailable coverage', async () => {
+    const capabilities = await deploymentCapabilities({}, 'https://api.example');
+    const hydat = capabilities.sources.find((source) => source.id === 'hydat');
+    expect(hydat).toMatchObject({ status: 'available' });
+    expect(hydat?.editions.map((edition) => edition.request)).toEqual([
+      `${HYDAT_PATHS.station}/${HYDAT_EXAMPLE_STATION}`,
+      `${HYDAT_PATHS.series}/${HYDAT_EXAMPLE_STATION}?series=flow&year=1994`,
+    ]);
+    expect(capabilities.unavailableCoverage.map((entry) => entry.corpusId)).not.toContain('hydat');
+    expect(capabilities.endpoints.map((endpoint) => endpoint.path))
+      .toEqual(expect.arrayContaining(HYDAT_ENDPOINTS.map((endpoint) => endpoint.path)));
+    const content = llmsTxt(capabilities);
+    expect(content).toContain('HYDAT historical hydrometric data');
+    expect(content).toContain(`GET ${HYDAT_PATHS.station}/${HYDAT_EXAMPLE_STATION}`);
   });
 
   it('advertises the public guides and omits unsupported endpoints in llms.txt', async () => {

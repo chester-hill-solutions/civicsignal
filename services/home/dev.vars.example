@@ -1,0 +1,34 @@
+# Local-only Home configuration.
+#
+#   cp services/home/dev.vars.example services/home/.dev.vars
+#
+# The real file is gitignored. Never commit a workspace key or an auth secret.
+# These values are placeholders; fill them from the environment you are testing.
+
+APP_ORIGIN=http://localhost:5175
+APP_AUTH_SECRET=replace-with-a-local-auth-secret
+APP_GOOGLE_CLIENT_ID=
+APP_GOOGLE_CLIENT_SECRET=
+APP_STAFF_DOMAIN=example.com
+APP_PASSWORD_AUTH=on
+
+# The workspace key that Home sends to the API. The API must know it and the
+# issuing workspace must have a billing row. The key's workspace ID only has to
+# match WORKSPACE_STATUTE_LOOKUP_ID for the workspace-scoped lookup routes; the
+# ParlVu live feed is not workspace-scoped and works for any signed-in workspace.
+WORKSPACE_STATUTE_LOOKUP_ID=
+WORKSPACE_STATUTE_LOOKUP_KEY=
+
+# Where Home sends API requests during local dev. When set, Home uses fetch and
+# skips the deployed CIVICSIGNAL_API service binding.
+#
+# Local API worker (cf dev at the repo root):
+#   CIVICSIGNAL_API_URL=http://127.0.0.1:8787
+#
+# The one public surface (it serves /api/* by forwarding to the API Worker):
+#   CIVICSIGNAL_API_URL=https://civicsignal.chesterhillsolutions.ca
+#
+# Do NOT use retired preview hosts such as
+# https://preview-policy-feed-civicsignal.chester-hill-solutions.workers.dev;
+# they answer 404 and the calendar live panel then stays unavailable.
+CIVICSIGNAL_API_URL=http://127.0.0.1:8787

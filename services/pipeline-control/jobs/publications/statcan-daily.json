@@ -21,6 +21,7 @@
   "params": {
     "collection": "statcan-daily"
   },
+  "controlPlane": true,
   "maxConcurrency": 4,
   "expectedWindow": {
     "graceMinutes": 180

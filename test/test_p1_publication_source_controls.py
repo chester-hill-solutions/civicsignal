@@ -25,7 +25,7 @@ justice = load("justice-point-in-time")
 
 
 class PublicationSourceControls(unittest.TestCase):
-    def test_cihr_retries_transport_failure_and_does_not_retry_http_denial(self):
+    def test_cihr_retries_transport_failure_and_one_http_denial(self):
         url = cihr.RN["fr"]
         timeout = subprocess.CompletedProcess([], 28, b"", b"curl: (28) timeout\n000 ")
         success = subprocess.CompletedProcess([], 0, b"<html></html>", b"200 text/html; charset=UTF-8")
@@ -33,8 +33,16 @@ class PublicationSourceControls(unittest.TestCase):
         with patch.object(cihr.subprocess, "run", side_effect=[timeout, success]) as invoke:
             self.assertEqual(cihr.fetch(url), success.stdout)
             self.assertEqual(invoke.call_count, 2)
-        with patch.object(cihr.subprocess, "run", return_value=refused) as invoke:
+        # One bounded retry for a transient refusal (the 2026-12-10 occurrence was refused once and
+        # served normally moments later), then report it. A permanent error is not retried.
+        with patch.object(cihr.subprocess, "run", side_effect=[refused, refused]) as invoke, \
+                patch.object(cihr.time, "sleep"):
             with self.assertRaisesRegex(OSError, "HTTP 403"):
+                cihr.fetch(url)
+            self.assertEqual(invoke.call_count, 2)
+        not_found = subprocess.CompletedProcess([], 22, b"", b"curl: (22) HTTP error\n404 text/html")
+        with patch.object(cihr.subprocess, "run", return_value=not_found) as invoke:
+            with self.assertRaisesRegex(OSError, "HTTP 404"):
                 cihr.fetch(url)
             self.assertEqual(invoke.call_count, 1)
 

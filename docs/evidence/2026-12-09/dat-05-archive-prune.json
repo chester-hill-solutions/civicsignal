@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "family": "DAT-05",
+  "pipeline": "federal-hydrometric-data",
+  "scope": "Publication-archive residue prune for the federal-hydrometric-data collection",
+  "conclusion": "The archive held 18 R2 objects (19,761,986 bytes) while the live schema-3 manifest reached one 9.3 MB workspace chunk. Two superseded schema-2 workspace chunks (10,447,345 bytes) were unreachable from every pointer the refresh code reads. After restoring and replaying the active archive, the prune removed them: 16 objects, 9,314,641 bytes remain. The archive re-verifies and both public serving queries still answer.",
+  "commit": "950607b",
+  "tool": "services/publications/prune_archive.py",
+  "tests": "test/test_publication_archive_prune.py",
+  "archive": {
+    "bucket": "civicsignal-stage-weekly",
+    "prefix": "weekly/publication-federal-hydrometric-data",
+    "activeOccurrence": "publication-federal-hydrometric-data-1796834437526",
+    "activeInventorySchema": 3
+  },
+  "reachabilityRule": {
+    "roots": [
+      "latest-complete.json -> state manifest",
+      "latest-attempt.json -> state manifest",
+      "bootstrap.json -> seed manifest (cold start only)"
+    ],
+    "protected": "Every chunks/<sha256> object referenced by a manifest reachable from a root.",
+    "candidates": "chunks/<sha256> objects under the prefix referenced by no root manifest. Nothing else is ever a candidate.",
+    "neverDeleted": ["manifests", "reports", "runs", "latest-complete.json", "latest-attempt.json", "bootstrap.json"],
+    "baselineRule": "A manifest referenced only by a historical run receipt (for example the inputState of the schema-3 occurrence) is not a root: the manifest stays as evidence, its page objects are prunable. A manifest still named by latest-attempt is a baseline root and protects its objects."
+  },
+  "recoveryPointsRead": {
+    "latest-complete.json": "manifests/03e5b0457a61492a051b668f1f8784e81d2a84c59b14134c9e283f09c9742237.json",
+    "latest-attempt.json": "manifests/03e5b0457a61492a051b668f1f8784e81d2a84c59b14134c9e283f09c9742237.json",
+    "bootstrap.json": null,
+    "protectedChunk": "chunks/b500ff6b762150b3ab870869a4ad0fa14a8a15fb120a89e4ff843b39e23cbe9d"
+  },
+  "manifestsKeptButNoLongerReachable": [
+    { "manifest": "manifests/b6a4fb638b21c8823308a70f8df71b1dabc6576d1eef3abfec37d2f12ba19fa2.json", "chunk": "chunks/3717b01e9deb2d4097abd4f46fec5cc4d1c9b8860bda3cb7fe60bb90999c0464", "bytes": 6766270, "was": "inputState of the schema-3 occurrence (schema-2 workspace)" },
+    { "manifest": "manifests/2d8cc198e52c1ba7c7fb53e1d129022aef4794a5f402ac5d05600c7558296921.json", "chunk": "chunks/34af73c25b7e2fc50d37242642781e32e404253987021628410242248718c0fd", "bytes": 3681075, "was": "2026-12-06 schema-2 workspace" }
+  ],
+  "logicalAccounting": {
+    "currentInventorySourceObjects": 25,
+    "retainedInventoriesBefore": 3,
+    "timestampedPageObjectsOnlyInTheSupersededInventories": 36,
+    "restorableInventoriesAfter": 1,
+    "detail": "The current schema-3 inventory references 25 timestamp-free source objects, all inside the protected chunk. The two schema-2 inventories accounted for the other 36 timestamped objects. Their manifests are kept; their chunks are gone."
+  },
+  "dryRun": {
+    "objects": 18,
+    "bytes": 19761986,
+    "candidateObjects": 2,
+    "candidateBytes": 10447345,
+    "afterObjects": 16,
+    "afterBytes": 9314641,
+    "candidates": [
+      { "key": "weekly/publication-federal-hydrometric-data/chunks/34af73c25b7e2fc50d37242642781e32e404253987021628410242248718c0fd", "bytes": 3681075 },
+      { "key": "weekly/publication-federal-hydrometric-data/chunks/3717b01e9deb2d4097abd4f46fec5cc4d1c9b8860bda3cb7fe60bb90999c0464", "bytes": 6766270 }
+    ],
+    "matchedExpectation": true
+  },
+  "applied": {
+    "objects": 16,
+    "bytes": 9314641,
+    "deletedObjects": 2,
+    "deletedBytes": 10447345,
+    "remainingCandidates": 0
+  },
+  "verification": {
+    "before": "The active schema-3 workspace was restored from R2, every chunk and the aggregate hash were checked, and scripts/federal-hydrometric-data.py --verify-archive replayed it successfully.",
+    "after": "The same restore and replay passed after the delete, and a second dry run listed 0 candidates (idempotent).",
+    "serving": {
+      "station": { "query": "GET https://civicsignal.chesterhillsolutions.ca/api/hydat/station/05JA004", "status": 200, "result": "PINTO CREEK NEAR WOODROW, SK, flow 1975-1994, attribution present" },
+      "series": { "query": "GET https://civicsignal.chesterhillsolutions.ca/api/hydat/series/05JA004?series=flow&year=1994", "status": 200, "days": 260, "first": "1994-03-01", "last": "1994-11-15", "attribution": true }
+    }
+  },
+  "testedGuards": [
+    "an object referenced by the active manifest is protected",
+    "an object referenced by a baseline manifest named by latest-attempt is protected",
+    "a bootstrap seed manifest is a root",
+    "a verification failure deletes nothing",
+    "dry run verifies but deletes nothing",
+    "an unreachable manifest stays while its pages are pruned",
+    "manifests, reports, runs and pointers are never candidates",
+    "a manifest whose body does not match its name is rejected",
+    "a live manifest with a missing chunk is rejected",
+    "a second apply is idempotent"
+  ],
+  "testsPassed": 11,
+  "whatIsProven": [
+    "The active schema-3 archive restores and replays before and after the prune.",
+    "Only unreferenced chunk objects were deleted; the live chunk and all metadata objects remain.",
+    "The public station and year-scoped series queries answer after the prune."
+  ],
+  "whatIsNotProven": [
+    "Concurrent writers: the archive is a single-writer Workflow per collection, and the tool does not lock it. A retain starting between plan and delete could in principle reference an identical orphan chunk; the pointers are re-read at plan time but not held.",
+    "Other publication collections: the reachability rule is generic and tested, but only the hydrometric prefix has been pruned in production."
+  ],
+  "remainingDecisions": [
+    "Whether the prune should run on a schedule or stay an explicit operator command (this delivery is explicit-apply only).",
+    "Whether the two superseded manifests should also be removed once no receipt needs them."
+  ]
+}

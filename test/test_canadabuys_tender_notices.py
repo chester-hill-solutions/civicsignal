@@ -151,6 +151,32 @@ class CanadaBuysTenderNoticesTest(unittest.TestCase):
             self.assertEqual(packet["coverage"]["newNoticeRows"], 0)
             self.assertEqual(packet["coverage"]["openNoticeRows"], 2)
 
+
+    def test_names_the_observed_values_when_a_response_is_rejected(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        url = notices.RESOURCES["new"]["url"]
+        rejected = SimpleNamespace(returncode=0, stdout=b"x" * 123, stderr=(
+            f"\n200 text/html {url} 123").encode())
+        with mock.patch.object(notices.subprocess, "run", return_value=rejected):
+            with self.assertRaises(OSError) as raised:
+                notices.fetch_url(url)
+        message = str(raised.exception)
+        self.assertIn("status 200", message)
+        self.assertIn("content type text/html", message)
+        self.assertIn("123 bytes", message)
+        self.assertIn("effective URL unchanged", message)
+
+    def test_accepts_the_publisher_octet_stream_delivery(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        url = notices.RESOURCES["new"]["url"]
+        body = b'"a"\n"1"\n'
+        accepted = SimpleNamespace(returncode=0, stdout=body, stderr=(
+            f"\n200 application/octet-stream {url} {len(body)}").encode())
+        with mock.patch.object(notices.subprocess, "run", return_value=accepted):
+            self.assertEqual(notices.fetch_url(url), body)
+
     def test_corrupted_retained_source_fails_replay(self):
         sources = fixture()
         with tempfile.TemporaryDirectory() as directory:

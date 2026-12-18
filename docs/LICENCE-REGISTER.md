@@ -18,6 +18,7 @@ redistribute. If you change one, change the other. The test suite in
 | Federal and provincial election results | Open Government Licence – Canada | **Yes** | Full data |
 | House of Commons debates (Hansard) | Crown copyright | **No** | Short excerpt + speaker + date + link |
 | Senate debates (Hansard) | Senate reproduction terms | **No** | Short excerpt + speaker + date + section link |
+| ParlVu live proceedings (House AV) | House of Commons permission; robots `Disallow: /` | Metadata only (facts are not copyrightable) | Meeting metadata and the official player link, with ParlVu/Hansard attribution; no media, playlist, transcript or measured excerpt redistributed. Enabled on the single public surface; robots/rights questions open. |
 | Provincial legislative debates | Crown copyright | **No** | Short excerpt + speaker + date + link |
 | Canada Gazette | Crown copyright, mixed provenance | **No** | Metadata only |
 | Bill status and identifiers | Crown copyright | Metadata only (facts are not copyrightable) | Identifiers, sponsor, stage, dates, link |
@@ -29,6 +30,7 @@ redistribute. If you change one, change the other. The test suite in
 | Proactive contract disclosures (FIN-16) | Open Government Licence – Canada | **No** in public M1 | Not emitted publicly until D-08 extends and PII is removed |
 | NSERC CCI and ESDC funding opportunity metadata (D-08, 2026-12-18) | Canada.ca Terms and conditions — non-commercial reproduction only (no OGL claim) | **No** for hosted metadata; commercial use separately unapproved | Metadata only: source/item ID, language, title, status wording, availability, official HTTPS source URL, index URL, observed date, revision/history metadata, attribution, Terms link and coverage; no sections/programme terms, snippets, descriptions, awards or recipients |
 | Government of Canada consultations catalogue metadata (PCO Open Dialogue; D-08, 2026-12-18) | Open Government Licence – Canada (ca-ogl-lgo) | **Yes** for catalogue metadata under OGL, subject to exclusions and third-party/PII/non-endorsement limits | Metadata only: composite ID/registration/owner org, institution labels, per-language titles/availability, dates, derived state, status code/labels, subject/partner codes and labels, official HTTPS profile URL or portal fallback with gap flag, observed timestamps, revision/metadata-only field names, hashes/coverage, attribution, OGL/dataset links; no descriptions, rationale, audience, outcome reports/links, participation notices, submissions or notice text |
+| HYDAT historical hydrometric data (DAT-05) | Open Government Licence – Canada; ECCC data-server terms; Water Office byline | **Yes** for derived values | Station metadata and derived daily values, with attribution and a source link; never the raw database |
 
 ### Procurement — scoped D-08 sign-off
 
@@ -168,6 +170,25 @@ the intended use. Confirm that basis before publishing a commercial Hansard feat
 The local importer stores short excerpts. The shared corpus policy excludes full
 speech bodies from cite-only responses.
 
+### ParlVu live proceedings — enabled on metadata terms, rights questions open
+
+ParlVu is the House of Commons live player. The live layer is enabled on the
+single public surface (`civicsignal.chesterhillsolutions.ca` plus its API) on a
+metadata-only basis: event identity, times, venue, channel, the official player
+link-out, and the Hansard citation once published. No audio, video, playlist,
+transcript or measured excerpt is emitted, proxied or re-hosted.
+
+That is the smallest honest step, not a rights clearance. The published terms
+permit accurate, unofficial, non-commercial reproduction, but `robots.txt` is
+`Disallow: /`, distribution is not affirmatively permitted, commercial purpose
+is excluded, and transcription/retention are unaddressed. The canonical player
+URL is unconfirmed. The fetch policy is deliberately bounded (one day, one list,
+at most twelve player pages, identified, 30 s cache, no crawl, no media) and the
+rollback is a single flag. A Speaker authorisation or documented rights decision,
+a D-08 sign-off for customer exposure, and the commercial/transcription decisions
+remain open and are listed in
+[parlvu/05-live-operations.md](parlvu/05-live-operations.md).
+
 ## News
 
 RSS and page-watch feeds are governed by each publisher's terms, and they vary. The
@@ -193,6 +214,51 @@ notice came from.
 The Gazette preview stores edition metadata, record titles, official links and
 explicitly sourced dates. The API applies the `canada-gazette` metadata-only
 policy. Hosted source use and refresh frequency remain open under D-08.
+
+## Hydrometric archive (HYDAT)
+
+HYDAT is the Water Survey of Canada's historical hydrometric database: a dated
+SQLite release published by Environment and Climate Change Canada at
+[collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www](https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/).
+DAT-05 retains it and serves station metadata plus year-scoped daily values. Terms
+read on 2026-12-09:
+
+- The [Open Government Portal record for Historical Hydrometric Data](https://open.canada.ca/data/en/dataset/1ee9e14d-0814-5201-a3be-705809d8ee0e)
+  lists the HYDAT SQL directory as a resource under the **Open Government Licence –
+  Canada** (version 2.0). The OGL permits copying, modifying, publishing, adapting,
+  distributing and commercial use, provided the source is acknowledged and a link to
+  the licence is given where possible.
+- ECCC's [Data Services End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en)
+  (v2.1.1, August 2026) governs its data servers and has the same shape: commercial
+  use allowed, with attribution such as "Data Source: Environment and Climate Change
+  Canada".
+- The Water Office [hydrometric disclaimer](https://wateroffice.ec.gc.ca/disclaimer_info_e.html)
+  is the strictest reading of the raw product: information "may be distributed or
+  copied", but "no agency or individual can bundle the raw information and resell the
+  raw information"; value-added products may be charged for, and "an appropriate
+  byline acknowledging Environment Canada is required".
+
+**Reading.** Redistribution and commercial use of derived values are permitted. The
+Water Office's no-resale condition applies to the raw database, not to a value-added
+product; the daily projection is a derivative work and the OGL expressly permits
+adaptation while requiring attribution. CivicSignal therefore:
+
+- attributes every serving response with "Data Source: Environment and Climate Change
+  Canada", links the OGL, and points at the official station record;
+- serves derived values (station fields and daily values projected from HYDAT's
+  monthly rows), never the retained zip or SQLite member;
+- does not present the values as the official record and carries ECCC's AS IS
+  disclaimer.
+
+The `hydat` policy in `src/corpora/policies.ts` records this as
+`redistribution: 'open'` with the attribution above and a condition that raw
+archive bytes are never emitted. The public door is the Home surface
+(`GET /api/hydat/station/<id>` and `GET /api/hydat/series/<id>?series=flow&year=<year>`),
+which reaches DAT-05 over a service binding and serves one station or one
+year-scoped daily series per request with the attribution in every response.
+DAT-05 itself has no route, custom domain or workers.dev address. A bulk
+download, the raw HYDAT database, or a commercial raw-data feed needs ECCC's
+written permission and a D-08 product sign-off.
 
 ## What is deliberately excluded
 

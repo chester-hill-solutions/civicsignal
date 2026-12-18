@@ -12,28 +12,57 @@ cb = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(cb)
 
 
+CONSULTATION_COPY = {
+    "en": {
+        "heading": "Open and closed consultations",
+        "openHeading": "Open consultations",
+        "closedHeading": "Closed consultations",
+        "emptyOpen": "There are no open consultations at this time.",
+    },
+    "fr": {
+        "heading": "Consultations ouvertes et fermées",
+        "openHeading": "Consultations ouvertes",
+        "closedHeading": "Consultations terminées",
+        "emptyOpen": "Il n'y a pas de consultations ouvertes présentement.",
+    },
+}
+
+
+def consultation_detail(title, opened, closed, links=""):
+    return (f"<li><details open='open'><summary>{title}<br/><span>{opened}</span><br/>"
+            f"<span>{closed}</span></summary>{links}</details></li>")
+
+
+def consultation_page(language, open_details="", closed_details="", open_statement=True):
+    copy = CONSULTATION_COPY[language]
+    url = cb.CONSULTATIONS[language]
+    statement = f"<p>{copy['emptyOpen']}</p>" if open_statement else ""
+    return f"""<html><head><link rel='canonical' href='{url}'></head><body>
+    <h1 id='wb-cont'>{copy['heading']}</h1><div class='mrgn-lft-md'>
+    <h2>{copy['openHeading']}</h2>{statement}
+    <div class='mwspagination section'><ul class='lst-spcd list-unstyled'>{open_details}</ul></div>
+    <div class='mwspagination section'><h2>{copy['closedHeading']}</h2></div>
+    <div class='mwsaccordion-html section'><section id='details-elements'>
+    <ul class='lst-spcd list-unstyled'>{closed_details}</ul></section></div>
+    </div></body></html>""".encode()
+
+
 def fixtures():
     pages = {}
-    for language, url in cb.CONSULTATIONS.items():
-        if language == "en":
-            title, heading = "Open and closed consultations", "Open and closed consultations"
-            first_title, first_open, first_close = "Updated merger guidelines consultation", "Date opened: November 13, 2025", "Date closed: February 11, 2026"
-            first_links = "<a href='/en/how-we-foster-competition/consultations/proposed-merger-enforcement-guidelines'>Proposed Merger Enforcement Guidelines</a><a href='/en/how-we-foster-competition/consultations/written-responses-merger-guidelines'>Written responses to consultation</a><a href='https://consultations.canada.ca/competition/form'>Feedback form</a>"
-            second_title, second_open, second_close = "Cartel guidelines", "Date opened: July 15, 2026", "Closing date: September 13, 2026"
-            second_links = "<a href='/en/how-we-foster-competition/consultations/cartel-enforcement-guidelines'>Draft cartel guidelines</a>"
-            empty_open = "There are no open consultations at this time."
-        else:
-            title, heading = "Consultations ouvertes et fermées", "Consultations ouvertes et fermées"
-            first_title, first_open, first_close = "Consultation sur les lignes directrices sur les fusions", "Date d'ouverture : Le 13 novembre 2025", "Date de fermeture : Le 11 février 2026"
-            first_links = "<a href='/fr/comment-nous-favorisons-concurrence/consultations/lignes-directrices-fusions-proposees'>Lignes directrices proposées sur les fusions</a><a href='/fr/comment-nous-favorisons-concurrence/consultations/reponses-ecrites-fusions'>Réponses écrites à la consultation</a><a href='https://consultations.canada.ca/competition/form'>Formulaire de rétroaction</a>"
-            second_title, second_open, second_close = "Lignes directrices sur les cartels", "Date d'ouverture : Le 15 juillet 2026", "Date de fermeture : Le 13 septembre 2026"
-            second_links = "<a href='/fr/comment-nous-favorisons-concurrence/consultations/lignes-directrices-cartels'>Ébauche des lignes directrices sur les cartels</a>"
-            empty_open = "Il n'y a pas de consultations ouvertes présentement."
-        pages[url] = f"""<html><head><link rel='canonical' href='{url}'></head><body>
-        <h1 id='wb-cont'>{heading}</h1><p>{empty_open}</p><section id='details-elements'>
-        <details><summary>{first_title}<br/><span>{first_open}</span><br/><span>{first_close}</span></summary>{first_links}</details>
-        <details><summary>{second_title}<br/><span>{second_open}</span><br/><span>{second_close}</span></summary>{second_links}</details>
-        </section></body></html>""".encode()
+    pages[cb.CONSULTATIONS["en"]] = consultation_page("en", closed_details=(
+        consultation_detail("Updated merger guidelines consultation", "Date opened: November 13, 2025", "Date closed: February 11, 2026",
+                            "<a href='/en/how-we-foster-competition/consultations/proposed-merger-enforcement-guidelines'>Proposed Merger Enforcement Guidelines</a>"
+                            "<a href='/en/how-we-foster-competition/consultations/written-responses-merger-guidelines'>Written responses to consultation</a>"
+                            "<a href='https://consultations.canada.ca/competition/form'>Feedback form</a>")
+        + consultation_detail("Cartel guidelines", "Date opened: July 15, 2026", "Closing date: September 13, 2026",
+                              "<a href='/en/how-we-foster-competition/consultations/cartel-enforcement-guidelines'>Draft cartel guidelines</a>")))
+    pages[cb.CONSULTATIONS["fr"]] = consultation_page("fr", closed_details=(
+        consultation_detail("Consultation sur les lignes directrices sur les fusions", "Date d'ouverture : Le 13 novembre 2025", "Date de fermeture : Le 11 février 2026",
+                            "<a href='/fr/comment-nous-favorisons-concurrence/consultations/lignes-directrices-fusions-proposees'>Lignes directrices proposées sur les fusions</a>"
+                            "<a href='/fr/comment-nous-favorisons-concurrence/consultations/reponses-ecrites-fusions'>Réponses écrites à la consultation</a>"
+                            "<a href='https://consultations.canada.ca/competition/form'>Formulaire de rétroaction</a>")
+        + consultation_detail("Lignes directrices sur les cartels", "Date d'ouverture : Le 15 juillet 2026", "Date de fermeture : Le 13 septembre 2026",
+                              "<a href='/fr/comment-nous-favorisons-concurrence/consultations/lignes-directrices-cartels'>Ébauche des lignes directrices sur les cartels</a>")))
     en, fr = cb.MERGER_REVIEWS["en"], cb.MERGER_REVIEWS["fr"]
     pages[en] = f"""<!-- LAST UPDATE: 2026-11-18 @ 21:34 EST -->
     <html><head><link rel='canonical' href='{en}'><title>Report of merger reviews</title></head><body><a href='archived-report-merger-reviews'>Archived - Report of merger reviews</a>
@@ -72,6 +101,32 @@ class CompetitionBureauProceedingsTest(unittest.TestCase):
             self.assertEqual(ongoing["editions"]["en"]["concludedDateAsPublished"], "Ongoing")
             self.assertEqual(ongoing["editions"]["fr"]["unlabeledTrailingValuesAsPublished"], ["3118989"])
             self.assertEqual(cb.verify_archive(output)["sourcesVerified"], 4)
+
+    def test_empty_open_section_with_published_statement_is_accepted(self):
+        for language in ("en", "fr"):
+            with self.subTest(language=language):
+                raw = consultation_page(language, closed_details=consultation_detail(
+                    "Cartel guidelines", "Date opened: July 15, 2026", "Closing date: September 13, 2026"))
+                metadata, rows = cb.consultation_index(raw, language, cb.CONSULTATIONS[language])
+                self.assertEqual([row["statusSection"] for row in rows], ["closed-consultations"])
+                self.assertEqual(metadata["openConsultationStatementAsPublished"], CONSULTATION_COPY[language]["emptyOpen"])
+
+    def test_open_and_closed_sections_are_labelled_separately(self):
+        raw = consultation_page(
+            "en",
+            open_details=consultation_detail("Filing fees consultation", "Date opened: December 3, 2026", "Closing date: January 15, 2027"),
+            closed_details=consultation_detail("Cartel guidelines", "Date opened: July 15, 2026", "Closing date: September 13, 2026"),
+            open_statement=False)
+        metadata, rows = cb.consultation_index(raw, "en", cb.CONSULTATIONS["en"])
+        self.assertEqual([row["statusSection"] for row in rows], ["open-consultations", "closed-consultations"])
+        self.assertEqual([row["sourceOrdinal"] for row in rows], [1, 2])
+        self.assertIsNone(metadata["openConsultationStatementAsPublished"])
+
+    def test_empty_section_without_published_statement_is_rejected(self):
+        raw = consultation_page("en", closed_details=consultation_detail(
+            "Cartel guidelines", "Date opened: July 15, 2026", "Closing date: September 13, 2026"), open_statement=False)
+        with self.assertRaisesRegex(ValueError, "no longer reports an empty open-consultation section"):
+            cb.consultation_index(raw, "en", cb.CONSULTATIONS["en"])
 
     def test_allowlist_and_empty_sources_are_rejected(self):
         with self.assertRaises(ValueError):

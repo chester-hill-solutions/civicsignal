@@ -1,3 +1,4 @@
+import { splitSqlStatements } from './helpers/home-migrations';
 import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -21,13 +22,6 @@ const ownerId = 'event-history-owner';
 const teammateId = 'event-history-teammate';
 const ruleRevisionOne = '00000000-0000-4000-8000-000000000001';
 const ruleRevisionTwo = '00000000-0000-4000-8000-000000000002';
-
-function migrationStatements(sql: string): string[] {
-  // Keep trigger bodies intact when splitting the repository's SQL migrations.
-  return sql.split(/;\s*(?=(?:CREATE|INSERT|UPDATE|DELETE|ALTER|DROP|PRAGMA)\b)/iu)
-    .map(statement => statement.trim())
-    .filter(Boolean);
-}
 
 function event(source: string, language: PolicyFileEventLanguage, nativeId: string, options: Partial<PolicyFileEventInput> = {}): PolicyFileEventInput {
   return {
@@ -237,7 +231,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('private policy-fi
     const directory = 'services/home/auth-migrations';
     for (const file of (await readdir(directory)).filter(path => path.endsWith('.sql')).sort()) {
       const sql = await readFile(`${directory}/${file}`, 'utf8');
-      await db.batch(migrationStatements(sql).map(statement => db.prepare(statement)));
+      await db.batch(splitSqlStatements(sql).map(statement => db.prepare(statement)));
     }
     await db.batch([
       db.prepare('INSERT INTO workspace(id,name) VALUES (?1,?2)').bind(workspaceId, 'Event History'),

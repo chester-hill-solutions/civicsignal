@@ -1,5 +1,6 @@
 import { textSha256 } from '../corpora/text-store';
 import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { workspacePermissionPredicate } from './workspace-permissions';
 import { WorkspaceAccessError } from './workspace-access.server';
 import {
   createPolicyFileShareInput, policyFileShareStatus, policyFileShareTokenSchema,
@@ -118,10 +119,7 @@ export function createPolicyFileShares(database: D1Database, options: ShareOptio
         AND (created_by = ?2 OR EXISTS (
           SELECT 1 FROM workspace_member AS member
           WHERE member.workspace_id = ?1 AND member.user_id = ?2
-            AND COALESCE((SELECT permission.allowed FROM workspace_feature_permission AS permission
-              WHERE permission.role_id = member.role_id AND permission.feature_id = 'workspace.members.manage'
-                AND (permission.workspace_id = member.workspace_id OR permission.workspace_id IS NULL)
-              ORDER BY permission.workspace_id IS NULL LIMIT 1), 0) = 1))`)
+            AND ${workspacePermissionPredicate('workspace.members.manage', 'member.role_id', 'member.workspace_id')}))`)
       .bind(...actorArgs(actor), actor.shareId, at).run();
     if (result.meta.changes > 0) return true;
     // Distinguish a share the actor may not revoke (forbidden) from a missing one.

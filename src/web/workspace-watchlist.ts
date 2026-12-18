@@ -1,3 +1,11 @@
+/**
+ * Client-safe watchlist shapes and URL parsing.
+ *
+ * The route component needs the check-state list, the filter shape and the
+ * row types, so they live here rather than in `workspace-watchlist.server.ts`,
+ * which imports D1-backed modules. The server module re-exports these, so the
+ * existing server-side imports keep one definition.
+ */
 import type { PolicyWatchStateKind } from './policy-watch-state';
 
 export type Language = 'en' | 'fr';

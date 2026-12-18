@@ -13,8 +13,8 @@ import {
   type FamilyEvidence, type RegistryFreshness,
 } from '../admin-freshness';
 import {
-  LEDGER_PHASES, readPipelineLedger, readHeartbeat, type AttemptOutcome, type FamilyLedger, type HeartbeatRead,
-  type LedgerAttempt, type LedgerRead, type PhaseTone,
+  LEDGER_PHASES, operationalFamilies, readPipelineLedger, readHeartbeat, type AttemptOutcome, type FamilyLedger,
+  type HeartbeatRead, type LedgerAttempt, type LedgerRead, type PhaseTone,
 } from '../../../../src/admin/pipeline-ledger';
 import { appEnv } from '../env.server';
 import '../pipeline-catalogue.css';
@@ -34,6 +34,9 @@ const strings = {
     freshness: 'Admin freshness', allFreshness: 'All freshness states', partialFilter: 'Partial scope',
     verified: 'Evidence', noDate: 'No verified date', retained: 'Retained last-good',
     ledger: 'Run ledger', ledgerUnavailable: 'Ledger unavailable', ledgerNoRow: 'No ledger row',
+    extraFamilies: 'Operational families not in the public inventory',
+    extraFamiliesDetail: 'Internal operational work read from the run ledger. The public inventory is a publication catalogue, so this group is not a gap in it. Search applies here; priority and inventory status apply to the public catalogue only.',
+    operationalFamily: 'Operational family', notInPublicInventory: 'Not in the public inventory', noPublicEvidence: 'No public catalogue entry',
     verifiedData: 'Verified data', noVerifiedData: 'No verified data', servingCheck: 'Serving check', noServingCheck: 'No serving check',
     phases: 'Phases', ledgerDetail: 'Ledger detail', verdict: 'Verdict', nextAction: 'Next action', reasonCode: 'Reason code', backfill: 'Backfill',
     degradedPhases: 'Degraded phases',
@@ -75,6 +78,9 @@ const strings = {
     freshness: 'Fraîcheur Admin', allFreshness: 'Tous les états de fraîcheur', partialFilter: 'Portée partielle',
     verified: 'Données probantes', noDate: 'Aucune date vérifiée', retained: 'Dernières données vérifiées conservées',
     ledger: 'Registre d’exécution', ledgerUnavailable: 'Registre indisponible', ledgerNoRow: 'Aucune ligne au registre',
+    extraFamilies: 'Familles opérationnelles hors de l’inventaire public',
+    extraFamiliesDetail: 'Travail opérationnel interne lu dans le registre d’exécution. L’inventaire public est un catalogue de publications : ce groupe ne signale donc pas un manque. La recherche s’applique ici; la priorité et l’état d’inventaire ne concernent que le catalogue public.',
+    operationalFamily: 'Famille opérationnelle', notInPublicInventory: 'Hors de l’inventaire public', noPublicEvidence: 'Aucune entrée au catalogue public',
     verifiedData: 'Données vérifiées', noVerifiedData: 'Aucune donnée vérifiée', servingCheck: 'Contrôle de diffusion', noServingCheck: 'Aucun contrôle de diffusion',
     phases: 'Phases', ledgerDetail: 'Détail du registre', verdict: 'Verdict', nextAction: 'Prochaine action', reasonCode: 'Code de motif', backfill: 'Reprise',
     degradedPhases: 'Phases dégradées',
@@ -438,6 +444,11 @@ export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pip
     { view, freshness, priority, status, needle }))
     .sort((left, right) => Number(Boolean(ledger.families[right.id]?.familyDegraded))
       - Number(Boolean(ledger.families[left.id]?.familyDegraded)));
+  // Ledger families with no public-inventory row: operational work stays
+  // visible without being forced into the public catalogue. Search matches the
+  // family, job or collection; priority and inventory status are catalogue
+  // filters and do not apply to this group.
+  const extraFamilies = operationalFamilies(ledger.families, pipelines.map(row => row.id), needle);
 
   function setParam(key: string, value: string) {
     const next = new URLSearchParams(params);
@@ -539,6 +550,29 @@ export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pip
             <EmptyHeader><EmptyTitle>{t.empty}</EmptyTitle><EmptyDescription>{t.tryAgain}</EmptyDescription></EmptyHeader>
             <Button variant="outline" size="touch" onPress={clearFilters}>{t.clear}</Button>
           </Empty>
+        )}
+        {extraFamilies.length > 0 && (
+          <section data-catalogue="operational" aria-labelledby="operational-title">
+            <h2 id="operational-title">{t.extraFamilies}</h2>
+            <p data-catalogue="source-note">{t.extraFamiliesDetail}</p>
+            <Table data-catalogue="operational-table" aria-labelledby="operational-title">
+              <TableHeader><TableRow>
+                <TableHead scope="col">{t.name}</TableHead><TableHead scope="col">{t.freshness}</TableHead>
+                <TableHead scope="col">{t.verified}</TableHead><TableHead scope="col">{t.ledger}</TableHead>
+              </TableRow></TableHeader>
+              <TableBody>
+                {extraFamilies.map(({ id, family }) => <TableRow key={id}>
+                  <TableHead scope="row">
+                    <code>{id}</code>
+                    <small>{t.operationalFamily}</small>
+                  </TableHead>
+                  <TableCell data-label={t.freshness}><span data-catalogue="muted">{t.notInPublicInventory}</span></TableCell>
+                  <TableCell data-label={t.verified}><span data-catalogue="muted">{t.noPublicEvidence}</span></TableCell>
+                  <RowLedger family={family} ledger={ledger} t={t} formatTime={formatTime} />
+                </TableRow>)}
+              </TableBody>
+            </Table>
+          </section>
         )}
       </div>
     </section>

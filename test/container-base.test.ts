@@ -49,7 +49,6 @@ describe('container base image', () => {
     // LiteRT model fetched at build time; single-purpose image.
     expect(read('services/encoder/Dockerfile')).toContain('litert-lm');
     // Alpine reference adapters, not Cloudflare container authority.
-    expect(read('services/api/Dockerfile')).toContain('oven/bun:1.3-alpine');
     expect(read('services/pipeline/Dockerfile')).toContain('oven/bun:1.3-alpine');
   });
 

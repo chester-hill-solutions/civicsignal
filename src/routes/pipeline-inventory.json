@@ -7,9 +7,9 @@
     "P3": 8
   },
   "byStatus": {
-    "scheduled": 69,
+    "scheduled": 68,
     "scheduled_pending": 4,
-    "local": 36,
+    "local": 37,
     "blocked": 4,
     "manual": 0,
     "derived": 0,
@@ -675,7 +675,7 @@
       "id": "DAT-05",
       "name": "Environment, climate, water, resource and energy indicators",
       "priority": "P2",
-      "status": "scheduled"
+      "status": "local"
     },
     {
       "id": "DAT-06",

@@ -9,7 +9,7 @@ import { expect, it, vi } from 'vitest';
 import { parseConsultationCsv } from '../src/corpora/consultations';
 
 const csvUrl = 'https://open.canada.ca/static/consultations_open.csv';
-const schemaUrl = 'https://open.canada.ca/data/recombinant-published-schema/consultations.json';
+const schemaUrl = 'https://open.canada.ca/data/recombinant/published-schema/consultations.json';
 const realCatalogue = process.env.CIVICSIGNAL_OUTCOMES_CATALOGUE;
 const evidenceDirectory = process.env.CIVICSIGNAL_OUTCOMES_EVIDENCE;
 const userAgent = 'civicsignal.ca research crawler (info@civicsignal.ca)';

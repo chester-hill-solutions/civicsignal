@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "slice": "pipeline-control canary 3: parliament",
+  "family": "parliament",
+  "job": "parliament.refresh",
+  "owner": {
+    "service": "civicsignal-stage-parliament",
+    "workflow": "civicsignal-stage-parliament",
+    "class": "ParliamentRefresh",
+    "binding": "PARLIAMENT"
+  },
+  "decision": {
+    "chosen": "parliament",
+    "why": "It is the parliament/institution family with a clean native receipt for its last real occurrence: parliament-1796475600000 (2026-12-05T13:00Z), status complete, instance id exactly the minute-aligned cron occurrence. It is one job, one Workflow, one weekly trigger and maxConcurrency 1, so the blast radius is one weekly instance.",
+    "rejected": [
+      {
+        "family": "institution-coverage",
+        "reason": "no clean native receipt: the recent receipts are status=replay at non-cron instance times (institution-coverage-1796522808530), so a scheduled occurrence has no native complete receipt to compare"
+      },
+      {
+        "family": "chamber-agenda",
+        "reason": "two jobs under two crons (including a MON-SAT daily and a MON-FRI midday trigger); larger blast radius, and the senate receipt is degraded"
+      },
+      {
+        "family": "hansard",
+        "reason": "two jobs (house and senate) sharing a weekly Monday trigger; higher blast radius than one Workflow"
+      },
+      {
+        "family": "library-summaries / committee-senate / written-questions",
+        "reason": "clean receipts but a single weekly job each; parliament is the same shape and belongs to the requested parliament/institution group"
+      }
+    ],
+    "notOwned": [
+      "statcan-daily (DAT-01)",
+      "consultations (REG-05)"
+    ]
+  },
+  "parity": {
+    "registryStarts": [
+      "0 13 * * SAT"
+    ],
+    "ownerConfigBeforeRetirement": "services/parliament/wrangler.jsonc triggers.crons = [\"0 13 * * SAT\"]",
+    "validateBeforeRetirement": {
+      "configs": 33,
+      "triggers": 25,
+      "schedulerTicks": 1,
+      "jobs": 105,
+      "coordinatorChildren": 5,
+      "manual": 8
+    },
+    "ownerInstanceContract": "parliament-${Math.floor(event.scheduledTime/60000)*60000} (services/parliament/worker.ts)",
+    "registryRenders": "parliament-{scheduledTime} -> parliament-1796475600000 for the real occurrence",
+    "realTriggeredOccurrence": {
+      "id": "parliament-1796475600000",
+      "status": "complete",
+      "receipt": "weekly/parliament/runs/parliament-1796475600000.json",
+      "receiptStatus": "complete"
+    },
+    "shadowDecision": {
+      "occurrence": "parliament-1796784900000",
+      "expectedAtUtc": "2026-12-09T02:55:00Z",
+      "familyGate": "absent (starts disabled)",
+      "row": {
+        "status": "observed",
+        "start_result": "none",
+        "workflow_state": "unknown",
+        "reason_code": "family-starts-disabled",
+        "verdict": "observed-not-started"
+      },
+      "conclusion": "with the family gate closed the scheduler starts nothing, the same decision as 'the owner trigger is the only starter'"
+    }
+  },
+  "authority": {
+    "familyFlagFlip": {
+      "family": "parliament",
+      "starts_enabled": 1,
+      "kill_switch": 0
+    },
+    "globalUnchanged": {
+      "starts_enabled": "1",
+      "kill_switch": "0"
+    },
+    "note": "Only the parliament family row was written; pipeline_flags was not modified in this slice (the master gate was already on from the earlier canaries and the global kill switch stayed 0)."
+  },
+  "realOccurrence": {
+    "id": "parliament-1796785200000",
+    "expectedAtUtc": "2026-12-09T03:00:00Z",
+    "expectedAtLocal": "2026-12-08 22:00 America/Toronto",
+    "admission": "operator verification occurrence at a minute-aligned time (manual cron label) because the next real Saturday occurrence was days away; everything after admission is real",
+    "workflow": {
+      "id": "parliament-1796785200000",
+      "status": "complete",
+      "createdOn": "2026-12-09T03:00:31.185Z",
+      "startedOn": "2026-12-09T03:00:33.000Z",
+      "endedOn": "2026-12-09T03:06:06.000Z",
+      "triggerSource": "binding",
+      "versionId": "37346d22-96fd-4771-9e28-0d3bd2ba2da1"
+    },
+    "ledger": {
+      "status": "complete",
+      "start_result": "created",
+      "workflow_state": "complete",
+      "receipt_state": "verified",
+      "receipt_attempts": 3,
+      "reason_code": "start-created",
+      "verdict": "started"
+    },
+    "receipt": {
+      "key": "weekly/parliament/runs/parliament-1796785200000.json",
+      "status": "complete",
+      "instanceId": "parliament-1796785200000",
+      "scheduledTime": 1796785200000,
+      "state": {
+        "key": "weekly/parliament/manifests/6059eac991e6c47ce4c01c469d0725ad16ca18a6bd64f949d69487cc4d3f6875.json",
+        "sha256": "6059eac991e6c47ce4c01c469d0725ad16ca18a6bd64f949d69487cc4d3f6875",
+        "bytes": 5751
+      },
+      "inputState": {
+        "key": "weekly/parliament/manifests/9470cc37ccfbdd0a178fa068eb58f8a5ca51f1d3e15cc9c6f1ee447f43ad80c2.json",
+        "sha256": "9470cc37ccfbdd0a178fa068eb58f8a5ca51f1d3e15cc9c6f1ee447f43ad80c2",
+        "bytes": 5365
+      },
+      "report": {
+        "key": "weekly/parliament/reports/6d6c64b8edb2fd447dd2642b5a90abe2d4693cf95b21dfa554e0e5e2df69d228.json",
+        "sha256": "6d6c64b8edb2fd447dd2642b5a90abe2d4693cf95b21dfa554e0e5e2df69d228",
+        "bytes": 9154
+      }
+    },
+    "report": {
+      "complete": true,
+      "session": "45-1",
+      "servingTestsPassed": 2,
+      "verifiedCollections": 7,
+      "sourceObjectsVerified": 1193,
+      "billDetails": "verified/complete (8 selected)",
+      "sessionalPapers": "verified",
+      "senateResponses": "verified",
+      "librarySessionalPapers": "verified",
+      "houseSpeakerRulings": {
+        "status": "degraded",
+        "reason": "verify: Some House ruling citations lack a publisher original"
+      }
+    },
+    "verdict": "complete receipt; one sub-collection (houseSpeakerRulings) degraded inside an otherwise complete run"
+  },
+  "triggerRetirement": {
+    "sourceOfTruth": "services/parliament/wrangler.jsonc no longer declares triggers",
+    "before": [
+      {
+        "cron": "0 13 * * SAT",
+        "createdOn": "2026-11-27T01:14:28.146217Z"
+      }
+    ],
+    "after": [],
+    "method": "PUT /accounts/{account}/workers/scripts/civicsignal-stage-parliament/schedules with body [] (the bare array wrangler sends)",
+    "whyNotCf": "cf has no cron-only command; cf workers triggers deploy needs a project build, and services/parliament declares no dev-server dependency and is a container Worker, so a cf path would mean a container rebuild for a trigger-only change. The schedules endpoint changes only cron triggers.",
+    "workflowStillRegistered": "cf workflows list --search parliament -> civicsignal-stage-parliament",
+    "liveCronCountAfter": {
+      "pipelineTriggers": 24,
+      "schedulerTick": 1
+    }
+  },
+  "deployments": {
+    "shadowWithBinding": "241d2ec5-8195-4c08-9ad3-723a2484e91c",
+    "final": "b41d550e-c5ad-40c1-9c6d-0043477b385a"
+  },
+  "crossTeam": {
+    "finding": "origin/main red: unrepresented cron 0 4 * * MON on civicsignal-stage-dat-05",
+    "fix": "jobs/dat-05.bulk.json represents the bulk-lane trigger exactly (instance dat-05-{scheduledTime}, receipt dat-05/runs/{instanceId}.json in the dat-05 bucket); controlPlane stays false; pipeline-control carries no REFRESH binding, and startDue now settles such a claim as observed/no-start-binding instead of leaving it starting",
+    "validateAfter": {
+      "configs": 33,
+      "triggers": 24,
+      "schedulerTicks": 1,
+      "jobs": 105,
+      "coordinatorChildren": 5,
+      "manual": 8
+    }
+  },
+  "remainingBeforeBroaderEnablement": [
+    "no native receipt has been read for a *cron-triggered* parliament occurrence started by the control plane yet: the first real Saturday 13:00 UTC occurrence after this cutover is the next proof, and the receipt-read cap (3 attempts) assumes the owner finishes before the third tick",
+    "the CF_API_TOKEN reconcile path is still unset in the deployed shadow, so workflow_state is only known from the start answer (queued) until the receipt closes it",
+    "houseSpeakerRulings is degraded inside parliament receipts (pre-existing owner-side gap)",
+    "the other parliament/bulk families (chamber-agenda, hansard, committee-senate, library-summaries, written-questions, institution-coverage) still start from their own triggers"
+  ]
+}

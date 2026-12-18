@@ -35,7 +35,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace funding
       manifest: { mainModule: 'worker.js', modules: { 'worker.js': { type: 'esm', contents } } },
     } }] });
     const db = await mf.getD1Database('CIVIC_DB', name);
-    for (const file of ['migrations/0005_workspace_auth.sql', 'preview/funding/migrations/0001_funding.sql']) {
+    for (const file of ['migrations/0005_workspace_auth.sql', 'migrations/0019_workspace_key_lifecycle.sql', 'preview/funding/migrations/0001_funding.sql']) {
       await db.batch(splitSqlStatements(await readFile(file, 'utf8')).map(sql => db.prepare(sql)));
     }
     const insertCatalogue = db.prepare('INSERT INTO funding_catalogues VALUES (?,?,?,?,?)');

@@ -10,7 +10,7 @@
   "observability": { "enabled": true },
   "limits": { "cpu_ms": 300000, "subrequests": 10000 },
   "containers": [{ "class_name": "CoverageRuntime", "name": "civicsignal-stage-institution-coverage",
-    "image": "./Dockerfile", "image_build_context": "../..", "max_instances": 2, "instance_type": "standard-2",
+    "image": "./Dockerfile", "image_build_context": "../..", "max_instances": 2, "instance_type": "standard-3",
     "observability": { "enabled": true } }],
   "durable_objects": { "bindings": [{ "name": "RUNTIME", "class_name": "CoverageRuntime" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CoverageRuntime"] }],

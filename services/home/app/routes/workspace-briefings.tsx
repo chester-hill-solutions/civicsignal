@@ -1,15 +1,15 @@
 import { getIntParam } from '@chester-hill-solutions/search-params';
 import { data, Link } from 'react-router';
 import { readWorkspaceBriefings, workspaceLibraryMaxPage } from '../../../../src/web/workspace-library.server';
-import { appEnv } from '../env.server';
+import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime, savedBriefCopy } from '../saved-brief-copy';
-import { policyFileHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref } from '../workspace-copy';
+import { policyFileHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref } from '../workspace-paths';
 import { WorkspaceLibraryPagination } from '../workspace-library';
 import { WorkspaceOnboardingNotice } from '../workspace-onboarding';
-import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import { workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/workspace-briefings';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.brief')];
@@ -25,16 +25,15 @@ const copy = {
   },
 };
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, url }: Route.LoaderArgs) {
   const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.brief');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: gate.headers });
-  const { user, headers, database } = await workspaceRequest(context.get(appEnv), request, url);
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
+  const { headers, database } = gate;
   const page = getIntParam(url.searchParams, 'page', { min: 1, max: workspaceLibraryMaxPage }) ?? 1;
   try {
-    const result = await readWorkspaceBriefings(database, { userId: user.id, workspaceId: params.workspaceId }, page);
-    return data({ ...result, page, workspaceId: params.workspaceId, denied: null, canWritePolicy: gate.canWritePolicy },
-      { headers });
+    const result = await readWorkspaceBriefings(database, { userId: gate.userId, workspaceId: gate.workspaceId }, page, resolvedWorkspace(gate));
+    return data({ ...result, page, workspaceId: gate.workspaceId, denied: null, canWritePolicy: gate.canWritePolicy }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }
@@ -84,7 +83,7 @@ export default function WorkspaceBriefings({ loaderData }: Route.ComponentProps)
     {items.length ? <BriefingList items={items} language={language} workspaceId={workspaceId} />
       : page === 1 ? <WorkspaceOnboardingNotice kind="briefings-empty" language={language} workspaceId={workspaceId}
         canWrite={canWritePolicy} secondary={{ href: localeHref(workspaceFilesHref(workspaceId), language), label: t.files }} />
-        : <p className="workspace-surface-empty">{t.emptyPage}</p>}
+        : <WorkspaceEmpty title={t.emptyPage} />}
     <WorkspaceLibraryPagination path={workspaceBriefingsHref(workspaceId)} language={language} page={page} hasNext={hasNext} />
   </section>;
 }

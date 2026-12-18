@@ -7,6 +7,7 @@ tmp/
 /services/home/.react-router/
 /services/home/build/
 /services/home/.cloudflare/
+/services/pipeline-control/.cloudflare/
 *.local
 data/corpus/
 dist/

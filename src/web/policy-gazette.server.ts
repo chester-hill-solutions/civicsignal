@@ -1,4 +1,5 @@
 import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
+import type { ResolvedWorkspace } from './workspace-access.server';
 import { gazetteLanguages, gazettePage, gazetteTermsForm, isOfficialGazetteUrl, type GazetteLanguage, type GazettePage, type GazetteReference, type GazetteWatch } from './policy-gazette';
 import { createPolicyFileCriteria } from './policy-criteria.server';
 import { legacyMetadataFingerprintV1, type PolicyEvidenceReference } from './policy-source-evidence';
@@ -113,8 +114,8 @@ export function createPolicyGazette(database: D1Database) {
     }));
   }
 
-  async function read(actor: FileActor) {
-    const record = await files.readFile(actor);
+  async function read(actor: FileActor, resolved?: ResolvedWorkspace) {
+    const record = await files.readFile(actor, resolved);
     const [lanes, saved] = await Promise.all([
       database.prepare(`SELECT language, term, version, page_id AS pageId, latest_page AS latestPage,
           criteria_revision_id AS criteriaRevisionId

@@ -7,7 +7,7 @@ import { memoryBucket } from './helpers/snapshot-qualification';
 const csv = new Uint8Array(readFileSync('test/fixtures/consultations/catalogue.csv'));
 const schema = new Uint8Array(readFileSync('test/fixtures/consultations/schema.json'));
 const csvUrl = 'https://open.canada.ca/static/consultations_open.csv';
-const schemaUrl = 'https://open.canada.ca/data/recombinant-published-schema/consultations.json';
+const schemaUrl = 'https://open.canada.ca/data/recombinant/published-schema/consultations.json';
 const checksum = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 function publisher(csvResponse = () => new Response(csv), schemaResponse = () => new Response(schema)): typeof fetch {
@@ -44,6 +44,35 @@ describe('scheduled consultation acquisition', () => {
     expect(archive.writes).toHaveLength(2);
     const foreign = { ...refs, csv: { ...refs.csv, archivedAs: refs.schema.archivedAs } };
     await expect(readConsultationSources(archive.bucket, foreign)).rejects.toThrow('Invalid consultation archive reference');
+  });
+
+  it('follows one same-origin permanent move of a source', async () => {
+    const archive = memoryBucket();
+    const moved = schemaUrl + '?moved=1';
+    const movedPublisher: typeof fetch = async (url, init) => {
+      expect(init?.redirect).toBe('manual');
+      if (url === csvUrl) return new Response(csv);
+      if (url === schemaUrl) return new Response(null, { status: 301, headers: { location: moved } });
+      if (url === moved) return new Response(schema);
+      throw new Error('Unexpected source URL.');
+    };
+    const refs = await acquireConsultationSources(archive.bucket, movedPublisher);
+    expect(refs.schema.sha256).toBe(checksum(schema));
+    expect(archive.writes).toEqual([refs.csv.archivedAs, refs.schema.archivedAs]);
+  });
+
+  it('refuses a permanent move off the publisher origin', async () => {
+    const archive = memoryBucket();
+    const foreignPublisher: typeof fetch = async (url, init) => {
+      expect(init?.redirect).toBe('manual');
+      if (url === csvUrl) return new Response(csv);
+      if (url === schemaUrl) return new Response(null, { status: 308, headers: { location: 'https://example.com/consultations.json' } });
+      throw new Error('Unexpected source URL.');
+    };
+    await expect(acquireConsultationSources(archive.bucket, foreignPublisher))
+      .rejects.toThrow('moved off the publisher origin');
+    // The CSV original acquired first is kept; the schema is never written.
+    expect(archive.writes).toHaveLength(1);
   });
 
   it.each([302, 206, 503])('rejects HTTP %i before writing', async (status) => {

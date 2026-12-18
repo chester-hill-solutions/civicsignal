@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sha256File } from '../scripts/lib/file-integrity';
 import { localD1 } from '../scripts/lib/local-d1';
 import { runWrittenQuestionRequest } from '../src/routes/written-questions';
-import { createStage, ftsTablesEqual, openSqlite, rollbackPreservingError, splitWrittenQuestionText,
-  StagedFtsWriter, swapCandidate } from '../scripts/materialize-written-questions';
+import { applyLocalMigrations, createStage, ftsTablesEqual, openSqlite, rollbackPreservingError,
+  splitWrittenQuestionText, StagedFtsWriter, swapCandidate } from '../scripts/materialize-written-questions';
 
 describe('local written-question D1 materialization SQL', () => {
   it('opens read-write and read-only databases through the runtime-native SQLite module', () => {
@@ -273,6 +273,37 @@ describe('local written-question D1 materialization SQL', () => {
       expect(sqlite.prepare('SELECT source_sha256 FROM wq_materialization_state').get())
         .toEqual({ source_sha256: 'a'.repeat(64) });
     } finally { sqlite.close(); rmSync(directory, { recursive: true, force: true }); }
+  });
+
+  it('applies the pending D1 ledger directly with SQLite and does nothing twice', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'written-question-ledger-'));
+    const state = join(directory, 'state');
+    const files = join(state, 'v3', 'd1', 'miniflare-D1DatabaseObject');
+    mkdirSync(files, { recursive: true });
+    const path = join(files, 'serving.sqlite');
+    const created = openSqlite(path);
+    created.exec('CREATE TABLE sample (value TEXT NOT NULL);');
+    created.close();
+    try {
+      // No cf CLI runs here: the container has none. The real migration
+      // directories are applied into the isolated serving database.
+      applyLocalMigrations(state);
+      const sqlite = openSqlite(path, true);
+      try {
+        const applied = sqlite.prepare('SELECT name FROM d1_migrations ORDER BY name').all() as { name: string }[];
+        expect(applied.length).toBeGreaterThanOrEqual(17);
+        expect(applied.map(row => row.name)).toContain('0017_parlvu_captions.sql');
+        expect(sqlite.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name = 'questions'").get())
+          .toMatchObject({ n: 1 });
+      } finally { sqlite.close(); }
+      // Idempotent: a second call finds the ledger complete and writes nothing.
+      applyLocalMigrations(state);
+      const again = openSqlite(path, true);
+      try {
+        expect((again.prepare('SELECT COUNT(*) AS n FROM d1_migrations').get() as { n: number }).n)
+          .toBeGreaterThanOrEqual(17);
+      } finally { again.close(); }
+    } finally { rmSync(directory, { recursive: true, force: true }); }
   });
 
   it('keeps every character in bounded display chunks and overlaps search boundaries', () => {

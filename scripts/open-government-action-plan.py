@@ -22,7 +22,7 @@ PORTAL = "https://open.canada.ca/data"
 PACKAGE = "059f7416-cfb3-44e9-a6f8-4c5f74bd5b4f"
 RESOURCE = "c515847c-9209-4841-8207-1afc412b5791"
 CATALOGUE = f"{PORTAL}/api/action/package_show?id={PACKAGE}"
-SCHEMA = f"{PORTAL}/recombinant-published-schema/nap6.json"
+SCHEMA = f"{PORTAL}/recombinant/published-schema/nap6.json"
 DATA = f"{PORTAL}/dataset/{PACKAGE}/resource/{RESOURCE}/download/nap6.csv"
 TRACKERS = {"en": "https://search.open.canada.ca/nap6/", "fr": "https://rechercher.ouvert.canada.ca/pan6/"}
 PERIOD = r"[0-9]{4}-(?:0[1-9]|1[0-2])"

@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "heading",
+      "id": "0b6a1f2c-3d4e-4f60-8a1b-2c3d4e5f6a70",
+      "level": 1,
+      "content": [
+        {
+          "type": "text",
+          "text": "Question and purpose"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "1c7b2e3d-4e5f-4061-9b2c-3d4e5f6a7b81",
+      "content": [
+        {
+          "type": "text",
+          "text": "This brief answers whether the Cosmetic Regulations require a safety assessment "
+        },
+        {
+          "type": "citation",
+          "id": "2d8c3f4e-5f60-4172-ac3d-4e5f6a7b8c92",
+          "sourceKey": [
+            false,
+            "regulations-en-137538",
+            "en"
+          ],
+          "snapshot": {
+            "citation": "Cosmetic Regulations, s. 16",
+            "sourceUrl": "https://laws-lois.justice.gc.ca/eng/regulations/C.R.C.,_c._869/section-16.html",
+            "language": "en",
+            "origin": "official",
+            "observedAt": "2026-12-01T18:00:00Z"
+          }
+        },
+        {
+          "type": "text",
+          "text": " before a product is sold in Canada."
+        },
+        {
+          "type": "unverified",
+          "id": "3e9d405f-6071-4283-bd4e-5f6a7b8c9da3",
+          "text": "Officials expect the guidance to change in 2027."
+        }
+      ]
+    },
+    {
+      "type": "bullet",
+      "id": "4fae5160-7182-4394-8e5f-6a7b8c9daeb4",
+      "content": [
+        {
+          "type": "text",
+          "text": "The Act sets the framework "
+        },
+        {
+          "type": "citation",
+          "id": "5abf6271-8293-44a5-8f60-7b8c9daebfc5",
+          "sourceKey": [
+            false,
+            "act-eng-fixture",
+            "en"
+          ],
+          "checkKey": [
+            "6bc07382-93a4-45b6-9a71-8c9daebfc0d6",
+            "2026-12-03T18:00:05Z"
+          ],
+          "snapshot": {
+            "citation": "Canada Health Act, s. 8",
+            "sourceUrl": "https://laws-lois.justice.gc.ca/eng/acts/C-6/section-8.html",
+            "language": "en",
+            "origin": "official",
+            "observedAt": "2026-12-03T18:00:00Z"
+          }
+        },
+        {
+          "type": "text",
+          "text": " for insured services."
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "id": "7cd18493-a4b5-46c7-8b82-9daebfc0d1e7",
+      "noteId": "8de295a4-b5c6-47d8-9c93-aebfc0d1e2f8",
+      "author": "Avery",
+      "content": [
+        {
+          "type": "text",
+          "text": "Cross-check the French edition before the briefing."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "id": "9ef3a6b5-c6d7-48e9-8da4-bfc0d1e2f309",
+      "level": 3,
+      "content": [
+        {
+          "type": "text",
+          "text": "Next steps"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "0fa4b7c6-d7e8-49fa-9eb5-c0d1e2f3041a",
+      "content": [
+        {
+          "type": "citation",
+          "id": "1ab5c8d7-e8f9-4a0b-8fc6-d1e2f3041b2c",
+          "sourceKey": [
+            true,
+            "a3f9c2d1b4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f",
+            "fr"
+          ],
+          "snapshot": {
+            "citation": "Correction à un règlement",
+            "sourceUrl": "https://gazette.gc.ca/rp-pr/p2/2026/2026-04-22/html/sor-dors65-fra.html",
+            "language": "fr",
+            "origin": "official",
+            "observedAt": "2026-12-03T18:00:00Z"
+          }
+        },
+        {
+          "type": "text",
+          "text": " was corrected in Part II; confirm the citation before publication."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "2bc6d9e8-f90a-4b1c-9ad7-e2f3041b2c3d",
+      "content": [
+        {
+          "type": "text",
+          "text": "See also "
+        },
+        {
+          "type": "citation",
+          "id": "3cd7e0f9-0a1b-4c2d-8be8-f3041b2c3d4e",
+          "sourceKey": [
+            false,
+            "act-eng-fixture",
+            "en"
+          ],
+          "snapshot": {
+            "citation": "Canada Health Act, s. 8",
+            "sourceUrl": "https://laws-lois.justice.gc.ca/eng/acts/C-6/section-8.html",
+            "language": "en",
+            "origin": "official",
+            "observedAt": "2026-12-03T18:00:00Z"
+          }
+        },
+        {
+          "type": "text",
+          "text": " for the framework."
+        }
+      ]
+    }
+  ]
+}

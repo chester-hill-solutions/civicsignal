@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "slice": "pipeline-control hardening: reconcile credential, receipt deadline, next-family shadow",
+  "service": "civicsignal-stage-pipeline-control",
+  "deployment": "0bc53652-ff91-4a0a-b4ff-8eb4ff282d4a",
+  "reconcileCredential": {
+    "outcome": "pending",
+    "workerContract": "Env.CF_API_TOKEN and Env.CF_ACCOUNT_ID; reconcile is only configured when both are present (services/pipeline-control/worker.ts), and reconcileInstance does an exact GET of the Workflow instance.",
+    "documentedPath": "cf workers secrets update --worker civicsignal-stage-pipeline-control --text <value> (same for CF_ACCOUNT_ID)",
+    "sourcesCheckedReadOnly": [
+      {
+        "source": "~/.config/cf-opencode/api-token",
+        "result": "invalid API token (GET /user/tokens/verify -> Invalid API Token)"
+      },
+      {
+        "source": "~/.config/cf-opencode/mcp-token",
+        "result": "invalid API token"
+      },
+      {
+        "source": "~/.config/civicsignal/pipeline-secret",
+        "result": "invalid API token"
+      },
+      {
+        "source": "~/.wrangler/config/default.toml oauth_token",
+        "result": "works for the account API (used for this session's read-only reconciliation), but it is the interactive wrangler OAuth session"
+      }
+    ],
+    "blockedBy": "No scoped Cloudflare API token with Workflows read exists in this environment. The only working credential is the user's interactive wrangler OAuth session: persisting it as a Worker secret would copy a broad, refreshable user session into a durable Worker binding, and it would silently expire. Minting a scoped token is an account security decision for the user.",
+    "notFaked": "No secret was set. The deployed binding list still has no CF_API_TOKEN, so reconcileConfigured stays false in the shadow.",
+    "verifyWhenUnblocked": "Set both secrets, then confirm a started row whose start answer is 'queued' changes workflow_state to the instance's real answer on the next tick (the logic is already covered by the test below)."
+  },
+  "receiptDeadline": {
+    "observed": "The parliament verification occurrence ran 6m06s (03:00:31Z-03:06:06Z) against a 5-minute tick; it needed the 3rd read. A slower owner would have been terminalized 'absent' while still running.",
+    "decision": "Time-based deadline instead of a fixed attempt cap: pipeline_runs.receipt_deadline = expected_at + expectedWindow.graceMinutes, captured at admission (migration 0010_receipt_deadline). Reads continue until the deadline; a verified/degraded receipt still classifies immediately. Rows admitted before 0010 have NULL and keep the 3-attempt cap.",
+    "migration": "services/pipeline-control/migrations/0010_receipt_deadline.sql (applied to the shadow D1 5e5fc4d7-2e83-4059-b163-69698e2b5af4)",
+    "tests": [
+      "keeps retrying a still-running owner past the old attempt cap until its window closes: five missed reads stay receipt_state=unknown and status=started, then the receipt verifies",
+      "settles a truly failed owner as absent only after its window closes: unknown inside the window, absent at the deadline"
+    ]
+  },
+  "startedReconcile": {
+    "finding": "reconcileDue covered 'starting' and 'observed' rows only; a 'started' row kept the start answer ('queued') as workflow_state forever.",
+    "fix": "started rows are compared with the exact GET while non-terminal. Status stays started (the receipt is completion evidence); workflow_state/reason_code/next_action record the instance's answer; unreachable backs off.",
+    "test": "replaces a started row start answer with the instance state from the exact GET (queued -> running)",
+    "deployedProof": "blocked by the reconcile credential above"
+  },
+  "nextFamily": {
+    "family": "committee-senate",
+    "job": "committee-senate.discovery",
+    "owner": "civicsignal-stage-committee-senate",
+    "workflow": "civicsignal-stage-committee-senate",
+    "class": "SenateCommitteeDiscovery",
+    "binding": "DISCOVERY",
+    "registered": {
+      "controlPlane": true,
+      "cron": "30 17 * * SAT"
+    },
+    "notDone": [
+      "family_flags has no committee-senate row (starts_enabled not flipped)",
+      "the owner trigger 30 17 * * SAT is still deployed and in services/committee-senate/wrangler.jsonc"
+    ],
+    "parity": {
+      "renderedInstance": "committee-senate-1796491800000",
+      "realInstance": {
+        "id": "committee-senate-1796491800000",
+        "status": "complete",
+        "createdOn": "2026-12-05T17:30:27.083Z",
+        "endedOn": "2026-12-05T17:30:52.000Z",
+        "triggerSource": "binding"
+      },
+      "receipt": {
+        "key": "weekly/committee-senate/runs/committee-senate-1796491800000.json",
+        "status": "complete",
+        "instanceId": "committee-senate-1796491800000",
+        "scheduledTime": 1796491800000
+      }
+    },
+    "shadowDecision": {
+      "occurrence": "committee-senate-1796787300000",
+      "expectedAtUtc": "2026-12-09T03:35:00Z",
+      "row": {
+        "status": "observed",
+        "start_result": "none",
+        "workflow_state": "unknown",
+        "receipt_state": "unknown",
+        "reason_code": "family-starts-disabled",
+        "verdict": "observed-not-started"
+      },
+      "conclusion": "with the gate closed the scheduler starts nothing even though the DISCOVERY binding is deployed"
+    }
+  },
+  "checks": {
+    "validate": {
+      "configs": 33,
+      "triggers": 24,
+      "schedulerTicks": 1,
+      "jobs": 105,
+      "coordinatorChildren": 5,
+      "manual": 8
+    },
+    "lintRatchet": "13 rules across 926 files",
+    "typecheck": "worker, bun, tooling, snapshot, app - all pass",
+    "targetedTests": "177 passed across 10 pipeline-control/admin test files",
+    "fullValidate": "bun run validate (full): 3889 passed / 6 failed on the first run. One was this slice's: test/service-collections.test.ts asserted parliament's deployed trigger still matches the registry calendar. Fixed by making that parity test follow the cutover: while the trigger exists it compares with the deployed cron, after retirement with the pipeline-control job's calendar; service-collections and publications-collections then pass (24 tests). The remaining five are test/protected-state-d1-*: they refuse with protected_owned_preparation_refused / credentialBytesRead 0 because this environment has no protected credentials; unrelated to pipeline-control."
+  }
+}

@@ -11,7 +11,7 @@ import { prepareConsultations } from '../src/routes/consultations';
 const comparison = process.env.CIVICSIGNAL_CONSULTATIONS_REFRESH_REFERENCE;
 const sources = {
   csv: 'https://open.canada.ca/static/consultations_open.csv',
-  schema: 'https://open.canada.ca/data/recombinant-published-schema/consultations.json',
+  schema: 'https://open.canada.ca/data/recombinant/published-schema/consultations.json',
 };
 
 it.skipIf(process.env.CIVICSIGNAL_WORKERD_TESTS !== '1')('runs a native consultations schedule and replays it against isolated storage', async () => {

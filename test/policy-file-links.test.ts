@@ -1,3 +1,4 @@
+import { splitSqlStatements } from './helpers/home-migrations';
 import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -38,7 +39,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('file-scoped struc
     const directory = 'services/home/auth-migrations';
     for (const file of (await readdir(directory)).filter(path => path.endsWith('.sql')).sort()) {
       const ddl = await readFile(`${directory}/${file}`, 'utf8');
-      await db.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => db.prepare(statement)));
+      await db.batch(splitSqlStatements(ddl).map(statement => db.prepare(statement)));
     }
     await db.batch([
       db.prepare("INSERT INTO workspace(id,name) VALUES ('links','Links'),('other','Other')"),

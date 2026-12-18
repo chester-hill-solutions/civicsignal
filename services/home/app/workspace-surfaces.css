@@ -242,9 +242,9 @@
   color: var(--muted-foreground);
 }
 
-.workspace-editorial-meta, .workspace-surface-empty {
+.workspace-editorial-meta {
   color: var(--muted-foreground);
-  font-size: .84rem;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -260,6 +260,14 @@
 .workspace-watchlist [data-slot='table-cell'] {
   vertical-align: top;
   white-space: normal;
+  padding-block: .45rem;
+}
+.workspace-watchlist-ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 26rem;
 }
 .workspace-watchlist [data-slot='table-head'] { white-space: nowrap; }
 .workspace-watchlist-term > a { font-weight: 600; }
@@ -303,9 +311,13 @@
   .workspace-watchlist-result { display: block; min-inline-size: 0; }
 }
 
-.workspace-surface-empty {
-  border-block-start: 1px solid var(--border);
-  padding-block: .85rem;
+/* WorkspaceEmpty keeps the 44px link target the inline empties had. */
+.workspace-empty :is([data-slot='empty-content'], [data-slot='empty-description']) a:not([data-slot='button']) {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
 }
 
 .workspace-editorial-actions, .workspace-surface-controls, .workspace-source-form {
@@ -315,7 +327,7 @@
   gap: .4rem .75rem;
 }
 
-:is(.workspace-editorial-actions, .workspace-surface-controls, .workspace-source-form, .workspace-surface-empty) > a:not([data-slot='button']) {
+:is(.workspace-editorial-actions, .workspace-surface-controls, .workspace-source-form) > a:not([data-slot='button']) {
   display: inline-flex;
   align-items: center;
   gap: .35rem;
@@ -563,5 +575,117 @@
 
   .policy-file-history-event-target > article {
     outline-color: Highlight;
+  }
+}
+
+/* Policy file clips (S7): file-scoped list, hash target and copy action. */
+.policy-clips-section {
+  min-inline-size: 0;
+}
+
+.workspace-list.policy-clips > li.policy-clip {
+  display: grid;
+  justify-content: stretch;
+  gap: .45rem;
+  scroll-margin-block-start: 4.5rem;
+}
+
+.policy-clip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.policy-clip-target {
+  background: var(--aqua-pale);
+  box-shadow: inset .2rem 0 0 var(--ring);
+}
+
+.policy-clip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .2rem .75rem;
+}
+
+.policy-clip-head > * { min-inline-size: 0; }
+
+.policy-clip-range {
+  font-family: var(--style-font-mono);
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.policy-clip-linked, .policy-clip-label {
+  color: var(--muted-foreground);
+  font-size: .78rem;
+  font-weight: 650;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.policy-clip-note { overflow-wrap: anywhere; }
+
+.policy-clip-excerpts > summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+  font-size: .85rem;
+  font-weight: 650;
+}
+
+.policy-clip-excerpts > div + div { margin-block-start: .5rem; }
+
+.policy-clip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .9rem;
+}
+
+.policy-clip-actions > a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-block-size: 2.75rem;
+}
+
+.policy-clip-copy {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: .3rem;
+  min-inline-size: 0;
+}
+
+.policy-clip-copy > button {
+  justify-self: start;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+.policy-clip-copy-status {
+  min-block-size: 1.1rem;
+  color: var(--muted-foreground);
+  font-size: .8rem;
+}
+
+.policy-clip-copy-fallback {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: .5rem;
+  border: 1px solid var(--input);
+  border-radius: .45rem;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: .85rem;
+}
+
+@media (forced-colors: active) {
+  .policy-clip-target {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

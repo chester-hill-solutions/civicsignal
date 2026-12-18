@@ -23,6 +23,14 @@ MERGER_REVIEWS = {
     "fr": "https://bureau-concurrence.canada.ca/fr/fusions-acquisitions/rapport-examens-fusions-termines",
 }
 CONSULT_HOSTS = {"competition-bureau.canada.ca", "bureau-concurrence.canada.ca"}
+CONSULTATION_SECTIONS = {
+    "en": {"open": "Open consultations", "closed": "Closed consultations"},
+    "fr": {"open": "Consultations ouvertes", "closed": "Consultations terminées"},
+}
+OPEN_EMPTY_STATEMENTS = (
+    "There are no open consultations at this time.",
+    "Il n'y a pas de consultations ouvertes présentement.",
+)
 MAX_CONSULTATION_INDEX = 384 * 1024
 MAX_MERGER_INDEX = 512 * 1024
 MAX_CONSULTATIONS = 80
@@ -119,11 +127,27 @@ def consultation_index(raw, language, url):
     area = root.find(lambda node: node.tag in ("section", "div") and node.attrs.get("id") == "details-elements")
     if not area:
         raise ValueError(f"Missing {language} consultation details container")
-    details = area.findall(lambda node: node.tag == "details")
-    if not details or len(details) > MAX_CONSULTATIONS:
+    nodes = list(root.walk())
+    positions = {id(node): index for index, node in enumerate(nodes)}
+    labels = CONSULTATION_SECTIONS[language]
+    section_headings = {}
+    for name in ("open", "closed"):
+        matches = [node for node in nodes if node.tag == "h2" and norm(node.text()).casefold() == labels[name].casefold()]
+        if len(matches) != 1:
+            raise ValueError(f"{language} consultation page has no single {labels[name]!r} heading")
+        section_headings[name] = matches[0]
+    open_at = positions[id(section_headings["open"])]
+    closed_at = positions[id(section_headings["closed"])]
+    if not open_at < closed_at < positions[id(area)]:
+        raise ValueError(f"{language} consultation page does not place {labels['closed']!r} before #details-elements")
+    open_details = [node for node in nodes[open_at + 1:closed_at] if node.tag == "details"]
+    closed_details = area.findall(lambda node: node.tag == "details")
+    if not closed_details or len(open_details) + len(closed_details) > MAX_CONSULTATIONS:
         raise ValueError(f"{language} consultation list is empty or exceeds its configured bound")
+    details = [(detail, "open-consultations") for detail in open_details] + [
+        (detail, "closed-consultations") for detail in closed_details]
     consultations = []
-    for ordinal, detail in enumerate(details, 1):
+    for ordinal, (detail, status_section) in enumerate(details, 1):
         summary = detail.find(lambda node: node.tag == "summary")
         if not summary:
             raise ValueError("Competition Bureau consultation entry is missing its summary")
@@ -159,20 +183,17 @@ def consultation_index(raw, language, url):
             # Avoid cross-language pairing when the publisher date fields cannot define a stable shared key.
             consultation_id = "consultation-" + sha256(f"{language}|{ordinal}|{title}".encode()).hexdigest()[:20]
         consultations.append({"recordId": consultation_id, "sourceOrdinal": ordinal, "titleAsPublished": title,
-                              "statusSection": "closed-consultations", "datesAsPublished": dates,
+                              "statusSection": status_section, "datesAsPublished": dates,
                               "participationAndReadingLinks": links})
     ids = [item["recordId"] for item in consultations]
     if len(ids) != len(set(ids)):
         raise ValueError(f"{language} consultation index contains duplicate publisher date pairs; refusing an ambiguous bilingual join")
-    message = ""
-    for node in root.findall(lambda node: node.tag in ("p", "li")):
-        text = norm(node.text())
-        if text in ("There are no open consultations at this time.", "Il n'y a pas de consultations ouvertes présentement."):
-            message = text
-            break
-    if not message:
+    message = next((norm(node.text()) for node in nodes[open_at + 1:closed_at]
+                    if node.tag in ("p", "li") and norm(node.text()) in OPEN_EMPTY_STATEMENTS), None)
+    if not open_details and not message:
         raise ValueError(f"{language} consultation page no longer reports an empty open-consultation section; extend parser before marking coverage complete")
-    return {"title": norm(heading.text()), "consultationCount": len(consultations), "openConsultationStatementAsPublished": message}, consultations
+    return {"title": norm(heading.text()), "consultationCount": len(consultations),
+            "openConsultationStatementAsPublished": message}, consultations
 
 
 def normalized_parties(value):

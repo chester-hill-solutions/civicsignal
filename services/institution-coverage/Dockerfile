@@ -56,8 +56,14 @@ COPY preview/ ./preview/
 COPY docs/evidence/ ./docs/evidence/
 COPY services/daily-checks/*.ts ./services/daily-checks/
 COPY services/house/archive.ts services/house/publish.ts ./services/house/
+# test/endpoints.test.ts imports the workspace statute lookup used by the serving checks.
+COPY services/home/app/api-docs-content.ts services/home/app/env.server.ts services/home/app/workspace-api.server.ts services/home/app/workspace-statute.server.ts services/home/app/gates.server.ts services/home/app/gates.ts ./services/home/app/
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/html_tree.py
 COPY services/institution-coverage/container/ ./services/institution-coverage/container/
+
+# The COPY set above is hand-listed: fail here, naming the path, when an import
+# reachable from the serving-check entrypoint is not actually in the image.
+RUN bun services/institution-coverage/container/check-imports.ts --root /app --entry test/endpoints.test.ts
 
 # Keep the publisher's missing intermediate out of the system CA bundle.
 RUN cat /etc/ssl/certs/ca-certificates.crt scripts/lib/entrust-ov-tls-issuing-rsa-ca-2.pem \

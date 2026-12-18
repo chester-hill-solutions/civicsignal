@@ -1,0 +1,1011 @@
+{
+  "audit": "civicsignal-public-surface",
+  "date": "2026-12-09",
+  "generated_at_utc": "2026-12-09T15:26:20.314Z",
+  "scope": "CivicSignal services in Cloudflare account Chester Hill Solutions (ad5ec479b9a421faa2ed06c3d1c2b23a)",
+  "rule": "Exactly one public-facing surface. Every other CivicSignal worker, container and route must be private, reachable only through that surface.",
+  "method": {
+    "enumeration": [
+      "cf workers list (truncates to 10 rows; cross-checked against GET /accounts/{id}/workers/scripts?per_page=200, which returned 125 scripts)",
+      "cf containers applications list (20 applications)",
+      "GET /accounts/{id}/workers/domains (18 custom domains account-wide)",
+      "GET /zones/{zone}/workers/routes for every zone on the account (filtered to civicsignal scripts)",
+      "GET /accounts/{id}/access/apps (empty — no Zero Trust app fronts any hostname)"
+    ],
+    "probing": "GET only, one request per URL, 15 s timeout, identifying User-Agent, no credentials, no mutation endpoint exercised, no brute force.",
+    "caveat": "Preview URLs (version-prefixed workers.dev hostnames) were not enumerated because the version endpoint was not readable with this token; the account flag previews_enabled=true on the root worker and the absence of preview_urls:false in several configs mean they can exist."
+  },
+  "headline": {
+    "account_workers_total": 125,
+    "civicsignal_workers": 39,
+    "civicsignal_preview_workers": 2,
+    "civicsignal_containers": 14,
+    "civicsignal_public_hostnames_today": 12,
+    "intended_public_hostnames": 1,
+    "stray_public_hostnames": 11,
+    "custom_domains_for_civicsignal": 2,
+    "zone_routes_for_civicsignal": 6,
+    "public_workers_with_no_auth_data": 3
+  },
+  "public_surface_today": [
+    {
+      "service": "civicsignal-home",
+      "role": "Home app (product UI + sign-in)",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": "civicsignal.chesterhillsolutions.ca",
+      "routes": [
+        "civicsignal.chesterhillsolutions.ca (custom domain)"
+      ],
+      "answers_unauthenticated": "yes — public landing at /; /workspaces requires sign-in (302)",
+      "verdict": "public — THE surface",
+      "probes": [
+        [
+          "GET",
+          "https://civicsignal.chesterhillsolutions.ca/",
+          200,
+          8476,
+          "application/xhtml+xml / HTML landing + workspace shell"
+        ],
+        [
+          "GET",
+          "https://civicsignal.chesterhillsolutions.ca/workspaces",
+          302,
+          0,
+          "redirect to /sign-in"
+        ],
+        [
+          "GET",
+          "https://civicsignal.chesterhillsolutions.ca/llms.txt",
+          302,
+          0,
+          "redirect to api.…/llms.txt"
+        ]
+      ]
+    },
+    {
+      "service": "civicsignal",
+      "role": "Public API worker",
+      "deployment_kind": "worker",
+      "workers_dev": true,
+      "preview_urls": true,
+      "custom_domain": "api.civicsignal.chesterhillsolutions.ca",
+      "routes": [
+        "none of its own; hostname also carries civicsignal-api-guides routes"
+      ],
+      "answers_unauthenticated": "partly — landing pages, /.well-known/civicsignal.json and /api/pipelines return data; /api/statutes and /mcp are 401",
+      "verdict": "stray-public",
+      "probes": [
+        [
+          "GET",
+          "https://api.civicsignal.chesterhillsolutions.ca/",
+          200,
+          9101,
+          "HTML agent quickstart (no credentials)"
+        ],
+        [
+          "GET",
+          "https://api.civicsignal.chesterhillsolutions.ca/api/pipelines",
+          200,
+          14431,
+          "pipeline catalogue JSON (no credentials)"
+        ],
+        [
+          "GET",
+          "https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json",
+          200,
+          82464,
+          "discovery manifest (no credentials)"
+        ],
+        [
+          "GET",
+          "https://api.civicsignal.chesterhillsolutions.ca/api/statutes?…",
+          401,
+          166,
+          "KEY_REQUIRED"
+        ],
+        [
+          "GET",
+          "https://api.civicsignal.chesterhillsolutions.ca/mcp",
+          401,
+          166,
+          "KEY_REQUIRED"
+        ],
+        [
+          "GET",
+          "https://civicsignal.chester-hill-solutions.workers.dev/",
+          200,
+          9101,
+          "same worker via workers.dev"
+        ],
+        [
+          "GET",
+          "https://civicsignal.chester-hill-solutions.workers.dev/api/pipelines",
+          200,
+          14431,
+          "same worker via workers.dev"
+        ]
+      ]
+    },
+    {
+      "service": "civicsignal-api-guides",
+      "role": "Docs/manifest routes in front of the API worker",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [
+        "api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json*",
+        "api.civicsignal.chesterhillsolutions.ca/llms.txt*",
+        "api.civicsignal.chesterhillsolutions.ca/auth.md*",
+        "api.civicsignal.chesterhillsolutions.ca/docs/agents.md*",
+        "api.civicsignal.chesterhillsolutions.ca/docs/pipelines.md*",
+        "api.civicsignal.chesterhillsolutions.ca/api/pipelines*"
+      ],
+      "answers_unauthenticated": "yes — docs, manifest and pipelines",
+      "verdict": "stray-public (on the API hostname)",
+      "probes": [
+        [
+          "GET",
+          "https://api.civicsignal.chesterhillsolutions.ca/llms.txt",
+          200,
+          33766,
+          "public docs"
+        ],
+        [
+          "GET",
+          "https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md",
+          200,
+          2719,
+          "public docs"
+        ],
+        [
+          "GET",
+          "https://api.civicsignal.chesterhillsolutions.ca/api/pipelines",
+          200,
+          14732,
+          "public docs data"
+        ]
+      ]
+    },
+    {
+      "service": "civicsignal-encoder",
+      "role": "Embedding encoder gateway (container ENCODER)",
+      "deployment_kind": "worker+container",
+      "workers_dev": true,
+      "preview_urls": "unknown (config default true)",
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no data — /embed is 401 without the encoder token; host is reachable",
+      "verdict": "stray-public",
+      "probes": [
+        [
+          "GET",
+          "https://civicsignal-encoder.chester-hill-solutions.workers.dev/embed",
+          401,
+          38,
+          "token-gated, but host reachable"
+        ]
+      ]
+    },
+    {
+      "service": "civicsignal-pipeline",
+      "role": "Scheduled corpus pipeline",
+      "deployment_kind": "worker",
+      "workers_dev": true,
+      "preview_urls": "unknown (config default true)",
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no data — GET / is 404 with a hint; POST /run and /vectors are secret-gated in code (not exercised)",
+      "verdict": "stray-public",
+      "probes": [
+        [
+          "GET",
+          "https://civicsignal-pipeline.chester-hill-solutions.workers.dev/",
+          404,
+          120,
+          "worker-generated hint advertising POST /run and POST /vectors"
+        ]
+      ]
+    },
+    {
+      "service": "civicsignal-v1-stage-api-20261022",
+      "role": "October v1 staging API",
+      "deployment_kind": "worker",
+      "workers_dev": true,
+      "preview_urls": "unknown",
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "yes — /api/pipelines returns pipeline JSON without credentials",
+      "verdict": "stray-public",
+      "probes": [
+        [
+          "GET",
+          "https://civicsignal-v1-stage-api-20261022.chester-hill-solutions.workers.dev/",
+          200,
+          8647,
+          "HTML quickstart"
+        ],
+        [
+          "GET",
+          "…/api/pipelines",
+          200,
+          14431,
+          "pipeline catalogue JSON (no credentials)"
+        ],
+        [
+          "GET",
+          "…/api/statutes?act=Canada+Health+Act&section=8",
+          401,
+          166,
+          "KEY_REQUIRED"
+        ]
+      ]
+    },
+    {
+      "service": "civicsignal-v1-stage-encoder-20261022",
+      "role": "October v1 staging encoder",
+      "deployment_kind": "worker+container",
+      "workers_dev": true,
+      "preview_urls": "unknown",
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker 404",
+      "verdict": "stray-public",
+      "probes": [
+        [
+          "GET",
+          "https://civicsignal-v1-stage-encoder-20261022.chester-hill-solutions.workers.dev/",
+          404,
+          21,
+          "worker 404"
+        ]
+      ]
+    },
+    {
+      "service": "civicsignal-v1-stage-pipeline-20261022",
+      "role": "October v1 staging pipeline",
+      "deployment_kind": "worker",
+      "workers_dev": true,
+      "preview_urls": "unknown",
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker 404 hint",
+      "verdict": "stray-public",
+      "probes": [
+        [
+          "GET",
+          "https://civicsignal-v1-stage-pipeline-20261022.chester-hill-solutions.workers.dev/",
+          404,
+          120,
+          "worker 404 hint"
+        ]
+      ]
+    },
+    {
+      "service": "civicsignal-v1-stage-restore-20261022",
+      "role": "October v1 staging restore",
+      "deployment_kind": "worker",
+      "workers_dev": true,
+      "preview_urls": "unknown",
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — 401",
+      "verdict": "stray-public",
+      "probes": [
+        [
+          "GET",
+          "https://civicsignal-v1-stage-restore-20261022.chester-hill-solutions.workers.dev/",
+          401,
+          73,
+          "token-gated, host reachable"
+        ]
+      ]
+    },
+    {
+      "service": "civicsignal-v1-stage-snapshot-20261022",
+      "role": "October v1 staging snapshot",
+      "deployment_kind": "worker",
+      "workers_dev": true,
+      "preview_urls": "unknown",
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker 404",
+      "verdict": "stray-public",
+      "probes": [
+        [
+          "GET",
+          "https://civicsignal-v1-stage-snapshot-20261022.chester-hill-solutions.workers.dev/",
+          404,
+          9,
+          "worker 404"
+        ]
+      ]
+    },
+    {
+      "service": "preview-home-member-gazette",
+      "role": "Ad-hoc preview of the Home/API landing",
+      "deployment_kind": "worker",
+      "workers_dev": true,
+      "preview_urls": "unknown",
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "yes — 200 quickstart page",
+      "verdict": "stray-public",
+      "probes": [
+        [
+          "GET",
+          "https://preview-home-member-gazette.chester-hill-solutions.workers.dev/",
+          200,
+          8476,
+          "CivicSignal quickstart page"
+        ]
+      ]
+    },
+    {
+      "service": "preview-policy-feed-semantic",
+      "role": "Ad-hoc preview of the API landing",
+      "deployment_kind": "worker",
+      "workers_dev": true,
+      "preview_urls": "unknown",
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "yes — 200 quickstart + /api/pipelines data",
+      "verdict": "stray-public",
+      "probes": [
+        [
+          "GET",
+          "https://preview-policy-feed-semantic.chester-hill-solutions.workers.dev/",
+          200,
+          9014,
+          "CivicSignal quickstart page"
+        ],
+        [
+          "GET",
+          "…/api/pipelines",
+          200,
+          14431,
+          "pipeline catalogue JSON (no credentials)"
+        ]
+      ]
+    }
+  ],
+  "private_workers": [
+    {
+      "service": "civicsignal-snapshot",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-07T00:10:36.540332Z"
+    },
+    {
+      "service": "civicsignal-stage-chamber-agenda",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-28T03:34:30.121616Z"
+    },
+    {
+      "service": "civicsignal-stage-committee-replay",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-06T00:45:16.841137Z"
+    },
+    {
+      "service": "civicsignal-stage-committee-senate",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-27T23:42:16.019996Z"
+    },
+    {
+      "service": "civicsignal-stage-consultation-notices",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-29T00:53:37.986426Z"
+    },
+    {
+      "service": "civicsignal-stage-consultations",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-05T19:27:21.388723Z"
+    },
+    {
+      "service": "civicsignal-stage-daily",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-08T22:58:33.030257Z"
+    },
+    {
+      "service": "civicsignal-stage-daily-checks",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-26T14:41:21.388444Z"
+    },
+    {
+      "service": "civicsignal-stage-dat-05",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "note": "sampled 404",
+      "last_modified": "2026-12-09T03:09:00.61283Z"
+    },
+    {
+      "service": "civicsignal-stage-esdc",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-25T22:50:07.267231Z"
+    },
+    {
+      "service": "civicsignal-stage-esdc-collector",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-25T22:49:24.671504Z"
+    },
+    {
+      "service": "civicsignal-stage-federal-register",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-26T17:14:11.455666Z"
+    },
+    {
+      "service": "civicsignal-stage-federal-register-collector",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-26T17:13:00.082952Z"
+    },
+    {
+      "service": "civicsignal-stage-funding",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-25T22:23:37.05614Z"
+    },
+    {
+      "service": "civicsignal-stage-gazette",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-02T23:48:28.308112Z"
+    },
+    {
+      "service": "civicsignal-stage-hansard",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-26T23:45:41.728689Z"
+    },
+    {
+      "service": "civicsignal-stage-house",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-05T02:44:22.661451Z"
+    },
+    {
+      "service": "civicsignal-stage-house-collector",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-26T14:37:54.792679Z"
+    },
+    {
+      "service": "civicsignal-stage-institution-coverage",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-09T13:42:31.372227Z"
+    },
+    {
+      "service": "civicsignal-stage-library-summaries",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-27T23:58:01.121333Z"
+    },
+    {
+      "service": "civicsignal-stage-nserc-collector",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-25T22:19:05.678449Z"
+    },
+    {
+      "service": "civicsignal-stage-par14-imac-notices",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-03T20:16:59.539181Z"
+    },
+    {
+      "service": "civicsignal-stage-parliament",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-02T06:06:22.309292Z"
+    },
+    {
+      "service": "civicsignal-stage-pipeline-control",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-09T04:04:11.445575Z"
+    },
+    {
+      "service": "civicsignal-stage-procurement-refresh",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-06T15:22:44.905383Z"
+    },
+    {
+      "service": "civicsignal-stage-publications",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-09T00:25:23.205684Z"
+    },
+    {
+      "service": "civicsignal-stage-statutes-export",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-27T01:26:12.663131Z"
+    },
+    {
+      "service": "civicsignal-stage-written-questions",
+      "deployment_kind": "worker+container",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-11-29T01:30:22.751211Z"
+    },
+    {
+      "service": "civicsignal-v1-stage-nov16-snapshot",
+      "deployment_kind": "worker",
+      "workers_dev": false,
+      "preview_urls": false,
+      "custom_domain": null,
+      "routes": [],
+      "answers_unauthenticated": "no — worker is not on workers.dev; edge answers 404",
+      "verdict": "private",
+      "last_modified": "2026-12-07T12:47:32.985267Z"
+    }
+  ],
+  "containers": [
+    {
+      "name": "civicsignal-stage-publications",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 5,
+      "fronting_worker": "civicsignal-stage-publications",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-stage-chamber-agenda",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 2,
+      "fronting_worker": "civicsignal-stage-chamber-agenda",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-stage-library-summaries",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 1,
+      "fronting_worker": "civicsignal-stage-library-summaries",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-stage-committee-senate",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 1,
+      "fronting_worker": "civicsignal-stage-committee-senate",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-stage-committee-replay",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 1,
+      "fronting_worker": "civicsignal-stage-committee-replay",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-stage-written-questions",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 2,
+      "fronting_worker": "civicsignal-stage-written-questions",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-stage-statutes-export",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 1,
+      "fronting_worker": "civicsignal-stage-statutes-export",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-stage-consultation-notices",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 2,
+      "fronting_worker": "civicsignal-stage-consultation-notices",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-stage-parliament",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 1,
+      "fronting_worker": "civicsignal-stage-parliament",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-stage-gazette",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 2,
+      "fronting_worker": "civicsignal-stage-gazette",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-stage-hansard",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 2,
+      "fronting_worker": "civicsignal-stage-hansard",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-stage-institution-coverage",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 2,
+      "fronting_worker": "civicsignal-stage-institution-coverage",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "civicsignal-v1-stage-encoder-20261022",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 1,
+      "fronting_worker": "civicsignal-v1-stage-encoder-20261022 (public host, 404)",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    },
+    {
+      "name": "ENCODER",
+      "network_mode": "private",
+      "assign_ipv4": "none",
+      "assign_ipv6": "none",
+      "instances": 1,
+      "fronting_worker": "civicsignal-encoder (public host, 401)",
+      "public_ingress": "none — private network mode, no IPv4/IPv6, no route or custom domain",
+      "verdict": "private"
+    }
+  ],
+  "non_civicsignal_public_context": [
+    {
+      "service": "cf-opencode",
+      "workers_dev": true,
+      "custom_domain": null,
+      "note": "OpenCode harness worker; not CivicSignal; untouched"
+    },
+    {
+      "service": "chs-site",
+      "workers_dev": true,
+      "custom_domain": null,
+      "routes": [
+        "chesterhillsolutions.ca/*",
+        "www.chesterhillsolutions.ca/*",
+        "chesterhillsolutions.com/*"
+      ],
+      "note": "company site; not CivicSignal; untouched"
+    },
+    {
+      "service": "aaronfreeman-prod",
+      "workers_dev": false,
+      "custom_domain": "signup.aaronfreeman.ca",
+      "note": "client site; not CivicSignal; untouched"
+    },
+    {
+      "service": "api",
+      "workers_dev": true,
+      "custom_domain": null,
+      "note": "legacy SwaggerUI/tasks API at api.chester-hill-solutions.workers.dev; OpenAPI title 'API', not CivicSignal; untouched"
+    }
+  ],
+  "config_risks": [
+    {
+      "file": "wrangler.jsonc",
+      "service": "civicsignal",
+      "declares": {
+        "workers_dev": true,
+        "preview_urls": "absent (defaults true)",
+        "routes": [
+          {
+            "pattern": "api.civicsignal.chesterhillsolutions.ca",
+            "custom_domain": true
+          }
+        ]
+      },
+      "effect": "Every deploy re-enables the workers.dev host AND recreates the api.civicsignal custom domain, restoring two public surfaces.",
+      "fix": "workers_dev:false, preview_urls:false, remove the routes entry; delete the custom domain once."
+    },
+    {
+      "file": "services/encoder/wrangler.jsonc",
+      "service": "civicsignal-encoder",
+      "declares": {
+        "workers_dev": "absent (defaults true)",
+        "preview_urls": "absent (defaults true)"
+      },
+      "effect": "Encoder workers.dev host is live today (401 on /embed) and is re-created by every deploy.",
+      "fix": "workers_dev:false, preview_urls:false; keep the ENCODER_SERVICE service binding used by the root worker."
+    },
+    {
+      "file": "services/pipeline/wrangler.jsonc",
+      "service": "civicsignal-pipeline",
+      "declares": {
+        "workers_dev": true,
+        "preview_urls": "absent (defaults true)"
+      },
+      "effect": "Scheduled pipeline is publicly addressable on workers.dev; the 404 body advertises POST /run and POST /vectors.",
+      "fix": "workers_dev:false, preview_urls:false."
+    },
+    {
+      "file": "services/api-guides/wrangler.jsonc",
+      "service": "civicsignal-api-guides",
+      "declares": {
+        "workers_dev": false,
+        "preview_urls": false,
+        "routes": "6 routes on api.civicsignal.chesterhillsolutions.ca/*"
+      },
+      "effect": "Even with the API custom domain removed, these routes keep public docs/manifest/pipelines attached to the API hostname.",
+      "fix": "Delete the 6 zone routes; if public discovery must survive, serve it from civicsignal.chesterhillsolutions.ca instead."
+    },
+    {
+      "file": "services/snapshot/wrangler.jsonc",
+      "service": "civicsignal-snapshot",
+      "declares": {
+        "workers_dev": false,
+        "preview_urls": "absent (defaults true)"
+      },
+      "effect": "Preview URLs can be enabled on the next deploy even though workers.dev is off.",
+      "fix": "preview_urls:false."
+    },
+    {
+      "file": "services/restore/wrangler.jsonc",
+      "service": "civicsignal-restore-disabled",
+      "declares": {
+        "workers_dev": false,
+        "preview_urls": "absent (defaults true)"
+      },
+      "effect": "Preview URLs can be enabled on the next deploy.",
+      "fix": "preview_urls:false."
+    },
+    {
+      "file": "services/home/security-headers.ts",
+      "service": "civicsignal-home",
+      "declares": {
+        "allowlisted_host": "preview-home-member-gazette.chester-hill-solutions.workers.dev"
+      },
+      "effect": "Product code treats a stray public preview host as a supported origin.",
+      "fix": "Remove PREVIEW_HOME_HOST once the preview worker is deleted."
+    },
+    {
+      "file": "services/home (worker.ts, app/api-docs-content.ts, app/admin-data.server.ts)",
+      "service": "civicsignal-home",
+      "declares": {
+        "hardcoded_origin": "https://api.civicsignal.chesterhillsolutions.ca"
+      },
+      "effect": "Closing the API host breaks home's /llms.txt redirect and API docs/admin manifest links until they are served through home.",
+      "fix": "Route docs/manifest/pipelines through the Home origin before removing the API custom domain."
+    },
+    {
+      "file": "scripts/diagnose-*.ts, scripts/eval-*.ts, scripts/production-floor.ts",
+      "service": "internal tooling",
+      "declares": {
+        "hardcoded_urls": [
+          "api.civicsignal.chesterhillsolutions.ca",
+          "civicsignal-encoder.chester-hill-solutions.workers.dev"
+        ]
+      },
+      "effect": "Operational scripts depend on the stray public hosts; they will fail after closure.",
+      "fix": "Point them at a service binding/admin route or the Home origin."
+    }
+  ],
+  "leftovers_without_repo_config": [
+    "civicsignal-v1-stage-{api,encoder,pipeline,restore,snapshot}-20261022 — October v1 staging workers, all workers.dev-enabled today, no wrangler config in main; delete the deployed scripts or disable their subdomain out-of-band.",
+    "civicsignal-v1-stage-nov16-snapshot — private (workers_dev off) but still deployed; tidy up with the rest.",
+    "preview-home-member-gazette, preview-policy-feed-semantic — ad-hoc preview workers, both workers.dev-enabled and returning 200, no wrangler config in main; delete."
+  ],
+  "recommendation": {
+    "single_public_surface": {
+      "service": "civicsignal-home",
+      "url": "https://civicsignal.chesterhillsolutions.ca",
+      "why": "It is the product surface (UI, sign-in, workspace) and already holds the only intentional custom domain. The API is already reachable from it through the CIVICSIGNAL_API service binding, so no public API hostname is required."
+    },
+    "must_close": [
+      {
+        "exposure": "api.civicsignal.chesterhillsolutions.ca (custom domain → civicsignal)",
+        "mechanism": "Remove the routes/custom_domain entry from wrangler.jsonc, redeploy, then DELETE /accounts/{account_id}/workers/domains/{domain_id} for the hostname."
+      },
+      {
+        "exposure": "civicsignal.chester-hill-solutions.workers.dev (root API)",
+        "mechanism": "workers_dev:false and preview_urls:false in wrangler.jsonc; redeploy; verify 404 at the edge."
+      },
+      {
+        "exposure": "6 civicsignal-api-guides routes on the API hostname",
+        "mechanism": "DELETE /zones/{zone_id}/workers/routes/{route_id} for each route (or remove the routes array and redeploy api-guides)."
+      },
+      {
+        "exposure": "civicsignal-encoder.chester-hill-solutions.workers.dev",
+        "mechanism": "workers_dev:false and preview_urls:false in services/encoder/wrangler.jsonc; redeploy; keep the service binding."
+      },
+      {
+        "exposure": "civicsignal-pipeline.chester-hill-solutions.workers.dev",
+        "mechanism": "workers_dev:false and preview_urls:false in services/pipeline/wrangler.jsonc; redeploy."
+      },
+      {
+        "exposure": "5 civicsignal-v1-stage-*-20261022 workers.dev hosts",
+        "mechanism": "Delete the scripts (cf workers delete / DELETE /accounts/{account_id}/workers/scripts/{name}) or POST .../subdomain {enabled:false,previews_enabled:false}. They are October staging leftovers."
+      },
+      {
+        "exposure": "preview-home-member-gazette and preview-policy-feed-semantic workers.dev hosts",
+        "mechanism": "Delete both scripts; they have no config in main and are superseded by Home."
+      }
+    ],
+    "alternative": "If an external API must remain reachable before Home can proxy it, front the single API hostname with Cloudflare Access instead of leaving workers.dev and the docs routes open. That still counts as one surface only if it is the Home hostname; a second hostname with Access is a second surface."
+  }
+}

@@ -24,7 +24,7 @@ export interface SignInCopyInput {
  */
 export function signInSurface(target: string | null | undefined): SignInSurface {
   const path = target?.trim() ?? '';
-  if (/^\/(?:workspaces|procurement)(?:[/?]|$)/u.test(path)) return 'workspace';
+  if (/^\/(?:workspaces|procurement|accept-invite|reset-password)(?:[/?]|$)/u.test(path)) return 'workspace';
   if (/^\/admin(?:[/?]|$)/u.test(path)) return 'staff';
   return 'generic';
 }
@@ -41,6 +41,8 @@ export interface SignInCopy {
   participantPending: string | null;
   declineCta: string;
   error: string;
+  forgotPassword: string | null;
+  rateLimited: (minutes: number) => string;
 }
 
 function heading(french: boolean, surface: SignInSurface): string {
@@ -97,5 +99,9 @@ export function signInCopy({ french, surface, passwordAuth, staffDomain }: SignI
     declineCta: french ? 'Pas maintenant' : 'Not now',
     error: french ? 'Connexion refusée. Vérifiez votre compte et réessayez.'
       : 'Sign-in was declined. Check your account and try again.',
+    forgotPassword: passwordAuth ? (french ? 'Mot de passe oublié ?' : 'Forgot password?') : null,
+    rateLimited: minutes => french
+      ? `Trop de tentatives. Réessayez dans ${minutes} minutes.`
+      : `Too many attempts. Try again in ${minutes} minutes.`,
   };
 }

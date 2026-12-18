@@ -5,7 +5,7 @@
 	"scripts": {
 		"dev": "cf dev",
 		"build": "cf build",
-		"deploy": "cf deploy",
+		"deploy": "../../scripts/deploy-cf.sh --execute --only api-worker",
 		"typecheck": "cf workers types && tsc"
 	},
 	"devDependencies": {

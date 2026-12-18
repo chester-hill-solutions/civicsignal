@@ -278,8 +278,12 @@ export function createPolicyFileCriteria(database: D1Database) {
     let head = await current(actor, { write: true });
     if (!head) head = await seedLegacy(actor) ?? null;
     if (!head) throw new PolicyFileError('not-found');
+    // An explicit Gazette watch term is a direct positive watch term; clear
+    // any exclusion for that language because Gazette does not evaluate
+    // exclusions in its lane adapter.
     const criteria: PolicyCriteria = { ...head.revision.criteria,
-      ...(terms.en ? { termEn: terms.en } : {}), ...(terms.fr ? { termFr: terms.fr } : {}) };
+      ...(terms.en ? { termEn: terms.en, exclusionsEn: [] } : {}),
+      ...(terms.fr ? { termFr: terms.fr, exclusionsFr: [] } : {}) };
     return save({ ...actor, expectedRevisionId: head.revision.revisionId, expectedVersion: head.headVersion,
       operationId: crypto.randomUUID(), reason: 'Updated Gazette watch terms through the explicit Gazette terms form.', criteria });
   }

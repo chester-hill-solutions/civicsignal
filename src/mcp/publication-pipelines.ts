@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PIPELINE_INVENTORY_PATH } from '../routes/agent-guides';
-import inventory from '../routes/pipeline-inventory.json';
+import { pipelineInventory as inventory } from '../routes/pipeline-inventory';
 import { normalizeForSearch } from '../text';
 
 const priority = z.enum(['P1', 'P2', 'P3']);

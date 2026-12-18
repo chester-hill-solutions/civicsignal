@@ -55,6 +55,32 @@ export function isDnd(name: string | null | undefined): boolean {
   return Boolean(name) && (name as string).includes('National Defence') || Boolean(name?.includes('Défense nationale'));
 }
 
+/**
+ * Organizations this refresh builds chains for. The CROSSWALK carries more
+ * organizations, but accepting one is a product decision
+ * (docs/product/procurement/DECISIONS.md), not a side effect of a name being
+ * resolvable. DND first, PSPC second.
+ */
+export const ACCEPTED_ORG_IDS = ['org:dnd', 'org:pspc'] as const;
+export type AcceptedOrgId = (typeof ACCEPTED_ORG_IDS)[number];
+const ACCEPTED: ReadonlySet<string> = new Set(ACCEPTED_ORG_IDS);
+
+/**
+ * Resolve a published organization name to an accepted organization id.
+ * DND keeps its legacy substring match first, so the DND selection does not
+ * change; every other name goes through the CROSSWALK resolver, which is the
+ * source of truth for organization names.
+ */
+export function acceptedOrg(
+  name: { en: string | null; fr: string | null },
+  resolver: OrganizationResolver,
+): AcceptedOrgId | null {
+  if (isDnd(name.en) || isDnd(name.fr)) return 'org:dnd';
+  const identity = resolver(name);
+  if (!identity || !ACCEPTED.has(identity.id)) return null;
+  return identity.id as AcceptedOrgId;
+}
+
 export function splitNames(value: string | null | undefined): string[] {
   if (!value) return [];
   return value.split('/').map(part => part.trim()).filter(part => part.length > 0);
@@ -147,19 +173,37 @@ export function mapProactiveRow(row: Record<string, string>): ProactiveRowInput 
   };
 }
 
-export function keepTender(row: Record<string, string>, endUsers: EndUsers, awardSolicitations: ReadonlySet<string>): boolean {
-  if (isDnd(cell(row, ISSUING_EN))) return true;
-  if (endUsers.en.some(isDnd) || endUsers.fr.some(isDnd)) return true;
+export function keepTender(
+  row: Record<string, string>, endUsers: EndUsers, awardSolicitations: ReadonlySet<string>,
+  resolver: OrganizationResolver,
+): boolean {
+  if (acceptedOrg({ en: cell(row, ISSUING_EN), fr: cell(row, TENDER_FIELDS.authorityNameFr) }, resolver)) return true;
+  if (endUsers.en.some(name => acceptedOrg({ en: name, fr: null }, resolver))
+    || endUsers.fr.some(name => acceptedOrg({ en: null, fr: name }, resolver))) return true;
   const solicitation = cell(row, TENDER_FIELDS.solicitationNumber);
   return solicitation !== null && awardSolicitations.has(solicitation);
 }
 
-export function keepAward(row: Record<string, string>): boolean {
-  return isDnd(cell(row, AWARD_FIELDS.authorityNameEn));
+export function keepAward(row: Record<string, string>, resolver: OrganizationResolver): boolean {
+  return acceptedOrg({ en: cell(row, AWARD_FIELDS.authorityNameEn), fr: cell(row, AWARD_FIELDS.authorityNameFr) }, resolver) !== null;
 }
 
+/**
+ * Proactive owner_org codes observed in the live contracts CSV on 2026-12-09
+ * (curl the PROACTIVE_URL, then parse owner_org/owner_org_title):
+ *   dnd-mdn     -> "National Defence | Défense nationale"
+ *   pwgsc-tpsgc -> "Public Services and Procurement Canada | Services publics et Approvisionnement Canada"
+ * PSPC publishes under that single code. ssc-spc is Shared Services Canada
+ * (org:ssc in the CROSSWALK) and is deliberately not accepted.
+ */
+export const PROACTIVE_OWNER_ORGS: Readonly<Record<string, AcceptedOrgId>> = {
+  'dnd-mdn': 'org:dnd',
+  'pwgsc-tpsgc': 'org:pspc',
+};
+
 export function keepProactive(row: Record<string, string>, wantedSolicitations: ReadonlySet<string>): boolean {
-  if ((row['owner_org'] ?? '') !== 'dnd-mdn') return false;
+  const org = PROACTIVE_OWNER_ORGS[row['owner_org'] ?? ''];
+  if (!org || !ACCEPTED.has(org)) return false;
   const procurementId = cell(row, 'procurement_id');
   return procurementId !== null && wantedSolicitations.has(procurementId);
 }
@@ -305,9 +349,13 @@ function textOrNull(value: string | null | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
-export function keepInventoryRecord(record: InventoryRecordLike, endUsers: EndUsers, awardSolicitations: ReadonlySet<string>): boolean {
-  if (isDnd(textOrNull(record.issuingOrganizationEn))) return true;
-  if (endUsers.en.some(isDnd) || endUsers.fr.some(isDnd)) return true;
+export function keepInventoryRecord(
+  record: InventoryRecordLike, endUsers: EndUsers, awardSolicitations: ReadonlySet<string>,
+  resolver: OrganizationResolver,
+): boolean {
+  if (acceptedOrg({ en: textOrNull(record.issuingOrganizationEn), fr: textOrNull(record.issuingOrganizationFr) }, resolver)) return true;
+  if (endUsers.en.some(name => acceptedOrg({ en: name, fr: null }, resolver))
+    || endUsers.fr.some(name => acceptedOrg({ en: null, fr: name }, resolver))) return true;
   const solicitation = textOrNull(record.solicitationNumber);
   return solicitation !== null && awardSolicitations.has(solicitation);
 }

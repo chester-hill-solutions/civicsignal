@@ -1,8 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { updateSearchParams } from '@chester-hill-solutions/search-params';
 import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
+import { errorPageCopy } from './error-page-copy';
 import { languageFromPath, localeHref, type AppLanguage } from './language-path';
-import { signInSurface } from './sign-in-copy';
 import { AppShell } from '../components/ui/app-shell';
 import { Button } from '../components/ui/button';
 import { UiI18nProvider } from '../components/ui/i18n';
@@ -67,8 +66,7 @@ export function CivicSignalShell({ children, section, signOut = false }: {
     return () => cancelAnimationFrame(frame);
   }, [routeKey]);
   const isFrench = language === 'fr';
-  const query = updateSearchParams(new URLSearchParams(search), { lang: isFrench ? 'en' : 'fr' });
-  const localePath = `${pathname}?${query}${hash}`;
+  const localePath = localeHref(`${pathname}${search}${hash}`, isFrench ? 'en' : 'fr');
   const localeProps = { className: 'locale', lang: isFrench ? 'en' : 'fr', 'aria-label': isFrench ? 'English' : 'Français' };
   const nav = section === 'admin' ? { href: localeHref('/admin', language), label: 'Admin' }
     : section === 'docs' ? { href: localeHref('/docs', language), label: isFrench ? 'Documentation API' : 'API Docs' }
@@ -94,14 +92,6 @@ export function ErrorBoundary({ error }: { error: unknown }) {
   const status = isRouteErrorResponse(error) ? error.status : 500;
   const isFrench = useAppLanguage() === 'fr';
   const { pathname } = useLocation();
-  const forbidden: [string, string] = signInSurface(pathname) === 'workspace'
-    ? ['Workspace access required', 'Accès à l’espace de travail requis']
-    : ['Staff access required', 'Accès réservé au personnel'];
-  const messages: Record<number, [string, string]> = {
-    403: forbidden,
-    404: ['Page not found', 'Page introuvable'],
-    503: ['Admin is temporarily unavailable', 'Administration temporairement indisponible'],
-  };
-  const heading = (messages[status] ?? messages[503])[isFrench ? 1 : 0];
-  return <CivicSignalShell><section className="auth-panel"><h1>{heading}</h1><a href={status === 404 ? '/' : '/sign-in'}>{isFrench ? 'Retour' : 'Go back'}</a></section></CivicSignalShell>;
+  const { title, heading, reason } = errorPageCopy(status, isFrench, pathname);
+  return <CivicSignalShell><section className="auth-panel"><title>{title}</title><h1>{heading}</h1>{reason ? <p>{reason}</p> : null}<a href={status === 404 ? '/' : '/sign-in'}>{isFrench ? 'Retour' : 'Go back'}</a></section></CivicSignalShell>;
 }

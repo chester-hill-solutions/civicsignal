@@ -1,0 +1,70 @@
+/**
+ * Every string on the prepare-brief surface, EN and FR in one table. The app
+ * language (from the URL) chooses it; the brief's own language is a separate
+ * selection. The authored-brief entry strings live here too so their parity is
+ * tested with the rest (test/brief-list.test.ts).
+ *
+ * Keys removed here must be removed in both languages: the parity test
+ * compares the two shapes (keys, types and function arity).
+ */
+export const policyBriefCopy = {
+  en: { heading: 'Prepare brief', metaTitle: 'Prepare brief', description: 'Sources and notes for this policy file',
+    notes: 'Shared notes', preview: 'Brief preview',
+    notReady: 'Can’t save this brief yet.',
+    blocked: 'Save a source to prepare a brief.',
+    noSources: 'Save a source to this policy file before saving or copying the brief.',
+    findProvision: 'Find a provision', backToFile: 'Back to policy file',
+    lookupUnavailable: 'Provision lookup is unavailable in this workspace.',
+    selectSource: 'Select at least one source to save or copy the brief.',
+    selectGazette: 'Select a saved Gazette observation to save or copy the brief.',
+    copy: 'Copy brief', copied: 'Brief copied.', manual: 'Clipboard unavailable. Select and copy the plain text below.',
+    plainText: 'Brief text', gazette: 'Gazette observations',
+    save: 'Save brief', saving: 'Saving…', saved: 'Brief saved.', savedAction: 'Saved', open: 'View saved brief',
+    audience: 'People with access to this policy file can read saved briefs.',
+    stale: 'The brief inputs changed. Review the preview, then save again.',
+    invalid: 'Can’t save this brief yet. Review the selected sources and try again.', forbidden: 'Your role can read saved briefs.',
+    unavailable: 'Couldn’t save the brief. Your selections are still here. Try again.',
+    skeletonTitle: 'Brief skeleton',
+    skeletonHint: 'AI proposes headings and cited evidence bullets from your selection. Edit or remove anything; nothing is saved until you save the brief.',
+    draftSkeleton: 'Draft skeleton', drafting: 'Drafting…',
+    skeletonAi: 'AI-proposed skeleton — check every bullet against its source.',
+    skeletonGrouped: 'Grouped skeleton — AI was unavailable, so sources and notes are grouped without generated text.',
+    skeletonLocked: 'AI skeleton is available on paid plans.',
+    addSection: 'Add section', clearSkeleton: 'Clear skeleton', removeSection: 'Remove section', removeBullet: 'Remove bullet',
+    sectionHeading: 'Heading',
+    skeletonFailed: 'Couldn’t draft a skeleton. Your selection is unchanged — try again.',
+    startAuthored: 'Start an authored brief', startingAuthored: 'Starting…',
+    authoredHint: 'Creates a draft from this selection and opens the editor.',
+    authoredFailed: 'Couldn’t start the brief. Your selection is unchanged.' },
+  fr: { heading: 'Préparer une note de breffage', metaTitle: 'Préparer une note de breffage', description: 'Sources et notes pour ce dossier',
+    notes: 'Notes partagées', preview: 'Aperçu de la note de breffage',
+    notReady: 'Impossible d’enregistrer cette note de breffage pour le moment.',
+    blocked: 'Enregistrez une source pour préparer une note de breffage.',
+    noSources: 'Enregistrez une source dans ce dossier avant d’enregistrer ou de copier la note de breffage.',
+    findProvision: 'Rechercher une disposition', backToFile: 'Retour au dossier',
+    lookupUnavailable: 'La recherche de dispositions est indisponible dans cet espace de travail.',
+    selectSource: 'Sélectionnez au moins une source pour enregistrer ou copier la note de breffage.',
+    selectGazette: 'Sélectionnez une observation enregistrée de la Gazette pour enregistrer ou copier la note de breffage.',
+    copy: 'Copier la note de breffage', copied: 'Note de breffage copiée.', manual: 'Presse-papiers indisponible. Sélectionnez et copiez le texte ci-dessous.',
+    plainText: 'Texte de la note de breffage', gazette: 'Observations de la Gazette',
+    save: 'Enregistrer la note de breffage', saving: 'Enregistrement…', saved: 'Note de breffage enregistrée.', savedAction: 'Note de breffage enregistrée', open: 'Voir la note de breffage enregistrée',
+    audience: 'Les personnes ayant accès à ce dossier peuvent consulter les notes de breffage enregistrées.',
+    stale: 'Le contenu de la note de breffage a changé. Vérifiez l’aperçu, puis enregistrez de nouveau.',
+    invalid: 'Impossible d’enregistrer cette note de breffage pour le moment. Vérifiez les sources choisies et réessayez.',
+    forbidden: 'Votre rôle permet de consulter les notes de breffage enregistrées.',
+    unavailable: 'Impossible d’enregistrer la note de breffage. Votre sélection est conservée. Réessayez.',
+    skeletonTitle: 'Structure de la note',
+    skeletonHint: 'L’IA propose des titres et des points appuyés sur des sources à partir de votre sélection. Modifiez ou retirez tout élément; rien n’est enregistré avant l’enregistrement de la note.',
+    draftSkeleton: 'Générer la structure', drafting: 'Génération…',
+    skeletonAi: 'Structure proposée par l’IA — vérifiez chaque point par rapport à sa source.',
+    skeletonGrouped: 'Structure regroupée — l’IA était indisponible, alors les sources et notes sont regroupées sans texte généré.',
+    skeletonLocked: 'La structure IA est offerte dans les forfaits payants.',
+    addSection: 'Ajouter une section', clearSkeleton: 'Effacer la structure', removeSection: 'Retirer la section', removeBullet: 'Retirer le point',
+    sectionHeading: 'Titre',
+    skeletonFailed: 'Impossible de générer la structure. Votre sélection est inchangée — réessayez.',
+    startAuthored: 'Commencer une note rédigée', startingAuthored: 'Démarrage…',
+    authoredHint: 'Crée un brouillon à partir de cette sélection et ouvre l’éditeur.',
+    authoredFailed: 'Impossible de commencer la note. Votre sélection est conservée.' },
+};
+
+export type PolicyBriefCopy = typeof policyBriefCopy.en;

@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { collections, defaultBatch, offCalendarCollections, scheduledCollections } from '../services/publications/collections.generated';
+import { collections, controlPlaneSchedules, defaultBatch, offCalendarCollections, scheduledCollections, startedCollections } from '../services/publications/collections.generated';
 
-type Entry = { script: string; period: string | null; complete: boolean; batches: string[] };
+type Entry = { script: string; period: string | null; complete: boolean; batches: string[];
+  controlPlane?: boolean; controlPlaneBatches?: string[] };
 const registry = JSON.parse(readFileSync(new URL('../services/publications/collections.json', import.meta.url), 'utf8')) as {
   defaultBatch: string;
   crons: string[];
@@ -28,11 +29,11 @@ describe('publications collections registry', () => {
     expect(registry.crons).toContain(registry.defaultBatch);
     expect(defaultBatch).toBe(registry.defaultBatch);
     for (const cron of registry.crons) {
-      const members = scheduledCollections[cron];
-      expect(members).toEqual(ids.filter(id => entryOf(id).batches.includes(cron)));
-      expect(members?.length ?? 0).toBeGreaterThan(0);
+      expect(scheduledCollections[cron]).toEqual(ids.filter(id => entryOf(id).batches.includes(cron)));
+      expect(startedCollections[cron]).toEqual(ids.filter(id => entryOf(id).batches.includes(cron) && !entryOf(id).controlPlane));
     }
-    expect(offCalendarCollections).toEqual(ids.filter(id => entryOf(id).batches.length === 0));
+    expect(offCalendarCollections).toEqual(ids.filter(id => entryOf(id).batches.length === 0
+      && (entryOf(id).controlPlaneBatches ?? []).length === 0));
   });
 
   it('keeps the registry calendars identical to the deployed triggers', () => {
@@ -87,8 +88,23 @@ describe('publications collections registry', () => {
     }
   });
 
+  it('retires the marked family from the worker batch and keeps its calendar for monitoring', () => {
+    const owned = ids.filter(id => entryOf(id).controlPlane);
+    expect(owned).toEqual(['statcan-daily']);
+    // Zero duplicates: the runner batch entry is gone, the control-plane
+    // calendar is declared separately.
+    expect(entryOf('statcan-daily').batches).toEqual([]);
+    expect(entryOf('statcan-daily').controlPlaneBatches).toEqual(['0 17 * * SUN', '45 17 * * MON-FRI']);
+    expect(scheduledCollections['0 17 * * SUN']).not.toContain('statcan-daily');
+    expect(startedCollections['0 17 * * SUN']).not.toContain('statcan-daily');
+    expect(controlPlaneSchedules['0 17 * * SUN']).toContain('statcan-daily');
+    expect(controlPlaneSchedules['45 17 * * MON-FRI']).toEqual(['statcan-daily']);
+    // It stays runnable on request: the workflow still accepts its collection.
+    expect([...collections]).toContain('statcan-daily');
+  });
+
   it('keeps the entries that run on two calendars or no calendar explicit', () => {
-    expect(entryOf('statcan-daily').batches).toEqual(['0 17 * * SUN', '45 17 * * MON-FRI']);
+    expect(entryOf('statcan-daily').controlPlaneBatches).toEqual(['0 17 * * SUN', '45 17 * * MON-FRI']);
     expect([...offCalendarCollections].sort()).toEqual(['federal-web-archive', 'intergovernmental-conferences', 'lobbying-disclosures']);
     for (const id of ['special-warrants', 'canada-treaty-register', 'transportation-safety-sources']) {
       expect(entryOf(id).complete).toBe(true);

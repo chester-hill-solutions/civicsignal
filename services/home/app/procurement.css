@@ -305,9 +305,9 @@
 .proc-watch-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-block-start: 10px; padding: 9px 12px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; line-height: 1.45; }
 .proc-watch-note strong { font-weight: 650; }
 .proc-watch-group { margin-block-start: 22px; }
-.proc-watch-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-block-end: 5px; border-block-end: 1px solid var(--border); }
-.proc-watch-group-head h2 { margin: 0; color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
-.proc-watch-group-head span { color: var(--muted-foreground); font-size: 11px; }
+.proc-watch-group [data-slot='section-header'] { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-block-end: 5px; border-block-end: 1px solid var(--border); }
+.proc-watch-group [data-slot='section-header'] h2 { margin: 0; color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.proc-watch-group [data-slot='section-header-count'] { color: var(--muted-foreground); font-size: 11px; }
 .proc-watch-row { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; column-gap: 10px; align-items: start; min-block-size: 72px; padding: 10px 2px 9px; border-block-end: 1px solid var(--border); position: relative; }
 .proc-watch-row:hover { background: var(--aqua-pale); }
 .proc-watch-unread { inline-size: 4px; block-size: 4px; border-radius: 50%; background: var(--primary); margin-block-start: 9px; }
@@ -338,9 +338,6 @@
 .proc-watch-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-block-start: 8px; }
 .proc-watch-nav a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--link); font-size: 12px; font-weight: 600; text-decoration: none; }
 .proc-watch-nav a:hover { text-decoration: underline; }
-.proc-watch-empty { margin-block-start: 10px; padding: 14px 0; color: var(--muted-foreground); font-size: 13px; }
-.proc-watch-empty p { margin: 0; }
-.proc-watch-empty p + p { margin-block-start: 4px; }
 .proc-watch-unavailable { max-inline-size: 860px; }
 .proc-store-panel { max-inline-size: 76ch; padding: 22px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); }
 .proc-store-panel h1 { margin: 4px 0 0; }

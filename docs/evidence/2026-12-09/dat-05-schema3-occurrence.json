@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "family": "DAT-05",
+  "pipeline": "federal-hydrometric-data",
+  "scope": "Monthly compact station projection, schema-3 archive, and station-change baseline on the hosted publications Workflow",
+  "conclusion": "The deployed publications image produces a schema-3 compact station projection natively: 8,057 records, 25 sources, receipt verification.stationChanges present with count 0 (the prior schema-2 archive is an empty baseline, so there is no false diff), and the inventory falls from 5,935,223 bytes raw / 425,668 gzip to 2,291,457 bytes raw / 255,117 gzip. The first authorized occurrence completed against the pre-rollout image and is recorded here as aborted evidence, not proof.",
+  "deployment": {
+    "worker": "civicsignal-stage-publications",
+    "workerVersionId": "e4514dbf-4ce5-42e8-bb48-5f8d27f8c4db",
+    "deploymentId": "63514190-4643-472c-bf6b-0d83d88aba1c",
+    "deployedAt": "2026-12-09T16:34:24.883Z",
+    "containerApplicationId": "a03becdc-8a37-4348-970f-25cbb8af1aaa",
+    "containerApplicationVersion": 44,
+    "containerImage": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-publications@sha256:684b713c66e9f54a51229777cb45457c8dd8fb3e75df80b75c25c3386ca426ee",
+    "previousContainerImage": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-publications@sha256:06fb783946b64a07f248ce696bb59fa734cc0754425a0f6d99b5409c92f65569",
+    "containerApplicationImageUpdatedAt": "2026-12-09T16:37:06.224Z",
+    "sourceCommit": "ed735e04ffe68b8b0be4f101c39b2c53a8202db4",
+    "accountId": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+    "deployNote": "Deployed with `wrangler deploy --config services/publications/wrangler.jsonc` from a worktree of origin/main. `cf deploy` has no project manifest for this monorepo service (it takes no service path and evaluates a project configuration that does not exist here), matching the recorded blocker.",
+    "crons": [
+      "0 17 * * SUN",
+      "0 18 * * SUN",
+      "0 19 * * SUN",
+      "0 20 * * SUN",
+      "0 21 1 * *",
+      "0 21 * * SUN",
+      "0 22 * * SUN",
+      "0 23 * * SUN",
+      "30 14 * * *"
+    ],
+    "cronReadback": "Cloudflare API GET /accounts/<account>/workers/scripts/civicsignal-stage-publications/schedules returned success=true with the nine schedules above; the monthly `0 21 1 * *` trigger and every pre-existing weekly and daily cron are present."
+  },
+  "abortedOccurrence": {
+    "reason": "Ran complete against the pre-rollout container image, so it did not exercise the schema-3 collector. The container application was still version 43 (image sha256:06fb7839...) when the container started at 2026-12-09T16:35:27Z; the new image became the application image at 16:37:06Z. A second occurrence was therefore authorized after rollout.",
+    "instanceId": "publication-federal-hydrometric-data-1796834124460",
+    "scheduledTime": 1796834124460,
+    "trigger": "api",
+    "startedAt": "2026-12-09T16:35:27.853Z",
+    "endedAt": "2026-12-09T16:35:52.181Z",
+    "status": "complete",
+    "image": "sha256:06fb783946b64a07f248ce696bb59fa734cc0754425a0f6d99b5409c92f65569",
+    "receiptKey": "weekly/publication-federal-hydrometric-data/runs/publication-federal-hydrometric-data-1796834124460.json",
+    "reportKey": "weekly/publication-federal-hydrometric-data/reports/4c3a22d8aa9201f3258fe05028cddae63e930db1f5f14fad5a84704306ed4812.json",
+    "manifestKey": "weekly/publication-federal-hydrometric-data/manifests/b6a4fb638b21c8823308a70f8df71b1dabc6576d1eef3abfec37d2f12ba19fa2.json",
+    "archiveSchemaVersion": 2,
+    "records": 8057,
+    "sources": 25,
+    "stationChanges": "absent: the pre-rollout image does not write verification.stationChanges",
+    "workspaceChunkBytes": 6766270,
+    "sourceObjects": 43,
+    "sourceObjectBytes": 65211941,
+    "inventoryBytes": 5935223,
+    "detail": "The restored schema-2 workspace (25 objects) plus 18 freshly fetched pages whose per-request timeStamp made every page byte-unique produced 43 objects, which is the churn the schema-3 change removes."
+  },
+  "occurrence": {
+    "instanceId": "publication-federal-hydrometric-data-1796834437526",
+    "scheduledTime": 1796834437526,
+    "trigger": "api",
+    "queuedAt": "2026-12-09T16:40:39.275Z",
+    "startedAt": "2026-12-09T16:40:39.633Z",
+    "endedAt": "2026-12-09T16:41:06.145Z",
+    "status": "complete",
+    "image": "sha256:684b713c66e9f54a51229777cb45457c8dd8fb3e75df80b75c25c3386ca426ee",
+    "receiptKey": "weekly/publication-federal-hydrometric-data/runs/publication-federal-hydrometric-data-1796834437526.json",
+    "reportKey": "weekly/publication-federal-hydrometric-data/reports/1d3ab8ead8a45bbd879f00f55fcb5bf8e78e7067a67edd62c8d98e5e36528193.json",
+    "manifestSha256": "55ac1d1861989dee82a36314f65c6bbbe379125d6fd7f4ac66cd47cf9010caef",
+    "manifestKey": "weekly/publication-federal-hydrometric-data/manifests/03e5b0457a61492a051b668f1f8784e81d2a84c59b14134c9e283f09c9742237.json",
+    "workspaceChunkKey": "weekly/publication-federal-hydrometric-data/chunks/b500ff6b762150b3ab870869a4ad0fa14a8a15fb120a89e4ff843b39e23cbe9d",
+    "workspaceChunkBytes": 9304175,
+    "inputStateManifestSha256": "b6a4fb638b21c8823308a70f8df71b1dabc6576d1eef3abfec37d2f12ba19fa2",
+    "inputStateSchemaVersion": 2,
+    "archiveSchemaVersion": 3,
+    "records": 8057,
+    "sources": 25,
+    "sourceBytes": 32580648,
+    "retainedFields": [
+      "name",
+      "jurisdiction",
+      "statusEn",
+      "statusFr",
+      "realTime",
+      "longitude",
+      "latitude"
+    ],
+    "coverage": {
+      "complete": true,
+      "hydatIncluded": false,
+      "realTimeStations": 2627,
+      "stationsPerLanguage": {
+        "en": 8057,
+        "fr": 8057
+      },
+      "stationStatus": {
+        "Active": 2896,
+        "Discontinued": 5152,
+        "Unspecified": 9
+      }
+    },
+    "stationChanges": {
+      "count": 0,
+      "truncated": false,
+      "changes": []
+    },
+    "stationChangesBasis": "The input workspace was the schema-2 archive from the aborted occurrence; hydrometric_changes returns an empty baseline when the schema versions differ, so no false diff was reported.",
+    "inventoryBytes": 2291457,
+    "inventoryGzipBytes": 255117,
+    "schema2Baseline": {
+      "scope": "Same collection, schema 2, 8,057 full station features including every publisher property and geometry",
+      "records": 8057,
+      "inventoryBytes": 5935223,
+      "inventoryGzipBytes": 425668,
+      "sourceObjects": 25,
+      "sourceObjectBytes": 32622692
+    },
+    "sizeChange": {
+      "rawBytes": -3643766,
+      "rawPercent": -61.4,
+      "gzipBytes": -170551,
+      "gzipPercent": -40.1
+    },
+    "sourceObjectAccounting": {
+      "currentInventoryObjects": 25,
+      "currentInventoryObjectsWithTimeStamp": 0,
+      "totalStoredObjects": 61,
+      "objectsWithTimeStamp": 36,
+      "retainedInventories": 3,
+      "detail": "The receipt reports 25 sources. The archive holds 61 objects because it retains the two earlier schema-2 inventories and their timeStamped objects (36) beside the 25 stabilised objects the current schema-3 inventory references. All 25 current objects are timestamp-free, so the next occurrence reuses them and adds no page objects. The one-time duplication is migration residue from the aborted schema-2 run, not ongoing churn."
+    }
+  },
+  "surfaceVerification": {
+    "verifiedAt": "2026-12-09T16:38Z",
+    "verifyPublicSurface": "9/9 checks passed against https://civicsignal.chesterhillsolutions.ca",
+    "hydatStation": {
+      "path": "/api/hydat/station/05JA004",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8"
+    },
+    "parlvuLive": {
+      "path": "/api/parlvu/live",
+      "status": 401,
+      "code": "KEY_REQUIRED"
+    },
+    "parlvuPage": {
+      "path": "/en/parlvu/46229:2026-12-07",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    "parlvuTranscript": {
+      "path": "/en/parlvu/46229:2026-12-07/transcript.vtt",
+      "status": 404,
+      "body": "Transcript not available."
+    },
+    "closedApiHost": {
+      "host": "api.civicsignal.chesterhillsolutions.ca",
+      "status": "000",
+      "dns": "NXDOMAIN"
+    },
+    "closedWorkersDev": [
+      {
+        "host": "civicsignal-api-guides.chester-hill-solutions.workers.dev",
+        "status": 404,
+        "body": "error code: 1042"
+      },
+      {
+        "host": "civicsignal-pipeline.chester-hill-solutions.workers.dev",
+        "status": 404,
+        "body": "error code: 1042"
+      }
+    ]
+  }
+}

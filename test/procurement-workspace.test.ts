@@ -284,22 +284,26 @@ describe('procurement workspace state', () => {
     expect(briefChainCountState(normalizeBriefChainIds(['pchain:a', 'pchain:b']).length)).toBe('too-few');
   });
 
-  it('gives every procurement workspace route its own error boundary and no hardcoded department', async () => {
-    const routes = [
-      'routes/workspace-procurement.tsx', 'routes/workspace-procurement-alerts.tsx',
-      'routes/workspace-procurement-organization.tsx', 'routes/workspace-procurement-brief.tsx',
-    ];
+  it('gives every procurement workspace route an error boundary and no hardcoded department', async () => {
+    const routes = ['routes/workspace-procurement.tsx', 'routes/workspace-procurement-brief.tsx'];
     for (const route of routes) {
       const source = await readFile(new URL('../services/home/app/' + route, import.meta.url), 'utf8');
       expect(source).toContain('export function ErrorBoundary');
       expect(source).toContain('ProcurementRouteErrorBoundary');
+    }
+    // Alerts and organization are the same watch module, so they share its
+    // boundary instead of carrying a copy each.
+    const routeConfig = await readFile(new URL('../services/home/app/routes.ts', import.meta.url), 'utf8');
+    for (const registered of ["route('procurement',", "route('procurement/alerts',", "route('procurement/organization',"]) {
+      expect(routeConfig).toContain(registered + " 'routes/workspace-procurement.tsx'");
     }
     const ui = await readFile(new URL('../services/home/app/workspace-procurement.tsx', import.meta.url), 'utf8');
     expect(ui).not.toMatch(/DND/);
     expect(ui).not.toContain('This week for');
     // The back link only appears for a real record target; other links keep returnTo.
     expect(ui).toContain('isProcurementRecordTarget(returnTo)');
-    const server = await readFile(new URL('../services/home/app/routes/workspace-procurement.server.ts', import.meta.url), 'utf8');
+    // The store normaliser lives in the one procurement env helper.
+    const server = await readFile(new URL('../services/home/app/procurement-env.server.ts', import.meta.url), 'utf8');
     expect(server).toContain('procurementStoreMessages.notConnected');
     expect(server).toContain("state === 'not-migrated' ? procurementStoreMessages.notMigrated");
     // A store failure must never be cached.

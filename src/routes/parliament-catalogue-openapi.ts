@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { detailsByCollection, ParliamentEdition, ParliamentCollection, ParliamentCoverage, ParliamentList, ParliamentLookup,
   childResource, MemberPage, PassagePage, keyPattern } from '../corpora/parliament-catalogue';
 import { CoverageQuery, ListQuery, MemberQuery, LookupQuery } from './parliament-catalogue';
-import { SOURCE_FEED_ERROR_CODES, SourceFeedErrorSchema } from './source-feed-contract';
+import { ErrorEnvelopeSchema } from '../http';
+import { SOURCE_FEED_ERROR_CODES } from './source-feed-contract';
 
 function response(description: string, schema: z.ZodType) {
   return { description, content: { 'application/json': { schema: z.toJSONSchema(schema) } } };
@@ -16,7 +17,7 @@ function parameters(shape: Record<string, z.ZodType>) {
 
 export function parliamentCatalogueOpenApi() {
   const errors = Object.fromEntries(Object.entries(SOURCE_FEED_ERROR_CODES).map(([status, codes]) =>
-    [status, response(codes.join(' / '), SourceFeedErrorSchema.extend({ code: z.enum(codes) }))]));
+    [status, response(codes.join(' / '), ErrorEnvelopeSchema.extend({ code: z.enum(codes) }))]));
   const paths: Record<string, unknown> = {};
   for (const collection of ParliamentCollection.options) {
     const tag = collection.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join('');

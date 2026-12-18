@@ -1,6 +1,6 @@
 import { buildCitedBrief, buildWatchView, citedBriefSchema, type CitedBrief, type WatchScope, type WatchView, type WatchViewItem } from './chain';
 import { readReviewBaseline, recordProcurementEvent } from './events';
-import { listChainIdsForOrganization, readChainsByIds, type ProcurementDatabase } from './store';
+import { listChainIdsForOrganization, listChains, readChainsByIds, type ProcurementDatabase } from './store';
 
 export type ProcurementWorkspaceActor = { workspaceId: string; userId: string };
 
@@ -47,11 +47,56 @@ export type WatchHomeOptions = {
   unreadOnly?: boolean;
 };
 
+export type ProcurementOrganizationChoice = {
+  id: string;
+  nameEn: string;
+  nameFr: string | null;
+  /** How many chains in the current page name this organization. */
+  chainCount: number;
+};
+
+/**
+ * The organizations the materialised chains actually name, most chains first.
+ *
+ * This is the only organization list the watch uses: there is no implicit
+ * department. Unresolved placeholders are not organizations and are skipped.
+ * Ties break by id so the default is stable.
+ */
+export async function listProcurementOrganizations(db: ProcurementDatabase): Promise<ProcurementOrganizationChoice[]> {
+  const page = await listChains(db, { limit: 100 });
+  const byId = new Map<string, ProcurementOrganizationChoice>();
+  for (const item of page.items) {
+    const seen = new Set<string>();
+    for (const org of item.organizations) {
+      if (org.id.startsWith('unresolved:') || seen.has(org.id)) continue;
+      seen.add(org.id);
+      const existing = byId.get(org.id);
+      if (existing) existing.chainCount += 1;
+      else byId.set(org.id, { id: org.id, nameEn: org.nameEn, nameFr: org.nameFr, chainCount: 1 });
+    }
+  }
+  return [...byId.values()].sort((a, b) => b.chainCount - a.chainCount || a.id.localeCompare(b.id));
+}
+
+/** The organization the watch opens on when the URL names none: the one the data is mostly about. */
+export async function defaultProcurementOrganizationId(db: ProcurementDatabase): Promise<string | null> {
+  return (await listProcurementOrganizations(db))[0]?.id ?? null;
+}
+
 export async function readProcurementWatchHome(db: ProcurementDatabase, actor: ProcurementWorkspaceActor, options: WatchHomeOptions): Promise<WatchView> {
   const reviewedAt = await readReviewState(db, actor);
   if (options.scope === 'organization') {
-    const organizationId = options.organizationId ?? 'org:dnd';
     const since = addDays(options.now, -7);
+    // No department is assumed: the caller may name one (URL), otherwise the
+    // data picks it. With no organization in the store the view stays empty
+    // and says "Organization" rather than inventing a name.
+    const organizationId = options.organizationId ?? await defaultProcurementOrganizationId(db);
+    if (!organizationId) {
+      return buildWatchView([], {
+        scope: 'organization', since, reviewedAt: null, now: options.now,
+        limit: 50, unreadOnly: options.unreadOnly, watchedCount: 0,
+      });
+    }
     const chainIds = await listChainIdsForOrganization(db, { organizationId, since, limit: 100 });
     const chains = await readChainsByIds(db, chainIds);
     return buildWatchView(chains, {

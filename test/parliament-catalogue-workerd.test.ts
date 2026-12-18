@@ -23,7 +23,7 @@ it.skipIf(process.env.CIVICSIGNAL_WORKERD_TESTS !== '1')('reads an authenticated
     } }] });
   try {
     const db = await mf.getD1Database('CIVIC_DB', name);
-    for (const file of ['migrations/0005_workspace_auth.sql', 'preview/parliament/migrations/0001_catalogues.sql',
+    for (const file of ['migrations/0005_workspace_auth.sql', 'migrations/0019_workspace_key_lifecycle.sql', 'preview/parliament/migrations/0001_catalogues.sql',
       'preview/parliament/migrations/0002_chamber_records.sql']) {
       const statements = (await readFile(file, 'utf8')).replace(/^--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean);
       await db.batch(statements.map(sql => db.prepare(sql)));

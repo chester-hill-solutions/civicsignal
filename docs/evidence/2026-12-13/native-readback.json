@@ -1,0 +1,703 @@
+{
+  "scope": "civicsignal",
+  "date": "2026-12-13",
+  "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
+  "summary": {
+    "verifiedFamilies": 57,
+    "degradedFamilies": 17,
+    "verifiedIds": [
+      "canadabuys-tender-notices",
+      "health-canada-recalls",
+      "cihr-funding-opportunities",
+      "house-business-status",
+      "crtc-proceedings",
+      "health-canada-notices-of-compliance",
+      "parliament-business-status",
+      "cbsa-d-memoranda",
+      "cer-project-dockets",
+      "chronic-ccdss",
+      "cnsc-commission-proceedings",
+      "competition-bureau-proceedings",
+      "consultation-submissions",
+      "copyright-board-cases",
+      "cra-tax-technical-publications",
+      "crown-corporation-reports",
+      "elections-canada-byelections",
+      "elections-canada-byelections-detailed",
+      "elections-canada-results",
+      "fcac-commissioner-decisions",
+      "federal-allotments",
+      "federal-cabinet",
+      "federal-corporations",
+      "federal-court-judgments",
+      "federal-open-data-catalogue",
+      "federal-tax-expenditures",
+      "federal-workforce-statistics",
+      "field-crop-outlook",
+      "finance-draft-legislation",
+      "finance-fiscal-releases",
+      "first-ministers-publications",
+      "fiscal-monitor",
+      "gazette-consultation-comments",
+      "governor-in-council-appointments",
+      "health-surveillance-exports",
+      "house-board-publications",
+      "iaac-assessment-registry",
+      "insolvency-decisions",
+      "nrc-publication-metadata",
+      "nserc-arti-award-trace",
+      "nserc-review-committees",
+      "oag-reports",
+      "osfi-financial-publications",
+      "parliament-bills",
+      "parliamentarian-directories",
+      "pbo-publications",
+      "pmprb-proceedings",
+      "public-accounts",
+      "public-ethics-declarations",
+      "sshrc-funding-opportunities",
+      "statcan-daily",
+      "statcan-wds-catalogue",
+      "tfwp-employer-compliance",
+      "transfer-payment-program-terms",
+      "transport-trade-proceedings",
+      "transportation-safety-sources",
+      "treasury-estimates"
+    ],
+    "pendingIds": [
+      "federal-web-archive"
+    ]
+  },
+  "verified": [
+    {
+      "id": "publication-canadabuys-tender-notices-1797172200000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-13/publication-canadabuys-tender-notices-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-recalls-1797172200000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-13/publication-health-canada-recalls-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1797172200000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-13/publication-cihr-funding-opportunities-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-house-business-status-1797172200000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-13/publication-house-business-status-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-crtc-proceedings-1797172200000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-13/publication-crtc-proceedings-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1797172200000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-13/publication-health-canada-notices-of-compliance-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-parliament-business-status-1797172200000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-13/publication-parliament-business-status-1797172200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cbsa-d-memoranda-1797192000000",
+      "kind": "publications",
+      "collection": "cbsa-d-memoranda",
+      "receipt": "docs/evidence/2026-12-13/publication-cbsa-d-memoranda-1797192000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cer-project-dockets-1797184800000",
+      "kind": "publications",
+      "collection": "cer-project-dockets",
+      "receipt": "docs/evidence/2026-12-13/publication-cer-project-dockets-1797184800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-chronic-ccdss-1797199200000",
+      "kind": "publications",
+      "collection": "chronic-ccdss",
+      "receipt": "docs/evidence/2026-12-13/publication-chronic-ccdss-1797199200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cnsc-commission-proceedings-1797184800000",
+      "kind": "publications",
+      "collection": "cnsc-commission-proceedings",
+      "receipt": "docs/evidence/2026-12-13/publication-cnsc-commission-proceedings-1797184800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-competition-bureau-proceedings-1797184800000",
+      "kind": "publications",
+      "collection": "competition-bureau-proceedings",
+      "receipt": "docs/evidence/2026-12-13/publication-competition-bureau-proceedings-1797184800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-consultation-submissions-1797184800000",
+      "kind": "publications",
+      "collection": "consultation-submissions",
+      "receipt": "docs/evidence/2026-12-13/publication-consultation-submissions-1797184800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-copyright-board-cases-1797188400000",
+      "kind": "publications",
+      "collection": "copyright-board-cases",
+      "receipt": "docs/evidence/2026-12-13/publication-copyright-board-cases-1797188400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cra-tax-technical-publications-1797184800000",
+      "kind": "publications",
+      "collection": "cra-tax-technical-publications",
+      "receipt": "docs/evidence/2026-12-13/publication-cra-tax-technical-publications-1797184800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-crown-corporation-reports-1797192000000",
+      "kind": "publications",
+      "collection": "crown-corporation-reports",
+      "receipt": "docs/evidence/2026-12-13/publication-crown-corporation-reports-1797192000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-elections-canada-byelections-1797199200000",
+      "kind": "publications",
+      "collection": "elections-canada-byelections",
+      "receipt": "docs/evidence/2026-12-13/publication-elections-canada-byelections-1797199200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-elections-canada-byelections-detailed-1797199200000",
+      "kind": "publications",
+      "collection": "elections-canada-byelections-detailed",
+      "receipt": "docs/evidence/2026-12-13/publication-elections-canada-byelections-detailed-1797199200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-elections-canada-results-1797199200000",
+      "kind": "publications",
+      "collection": "elections-canada-results",
+      "receipt": "docs/evidence/2026-12-13/publication-elections-canada-results-1797199200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-fcac-commissioner-decisions-1797199200000",
+      "kind": "publications",
+      "collection": "fcac-commissioner-decisions",
+      "receipt": "docs/evidence/2026-12-13/publication-fcac-commissioner-decisions-1797199200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-allotments-1797192000000",
+      "kind": "publications",
+      "collection": "federal-allotments",
+      "receipt": "docs/evidence/2026-12-13/publication-federal-allotments-1797192000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-cabinet-1797188400000",
+      "kind": "publications",
+      "collection": "federal-cabinet",
+      "receipt": "docs/evidence/2026-12-13/publication-federal-cabinet-1797188400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-corporations-1797195600000",
+      "kind": "publications",
+      "collection": "federal-corporations",
+      "receipt": "docs/evidence/2026-12-13/publication-federal-corporations-1797195600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-court-judgments-1797188400000",
+      "kind": "publications",
+      "collection": "federal-court-judgments",
+      "receipt": "docs/evidence/2026-12-13/publication-federal-court-judgments-1797188400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-open-data-catalogue-1797195600000",
+      "kind": "publications",
+      "collection": "federal-open-data-catalogue",
+      "receipt": "docs/evidence/2026-12-13/publication-federal-open-data-catalogue-1797195600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-tax-expenditures-1797192000000",
+      "kind": "publications",
+      "collection": "federal-tax-expenditures",
+      "receipt": "docs/evidence/2026-12-13/publication-federal-tax-expenditures-1797192000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-workforce-statistics-1797195600000",
+      "kind": "publications",
+      "collection": "federal-workforce-statistics",
+      "receipt": "docs/evidence/2026-12-13/publication-federal-workforce-statistics-1797195600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-field-crop-outlook-1797202800000",
+      "kind": "publications",
+      "collection": "field-crop-outlook",
+      "receipt": "docs/evidence/2026-12-13/publication-field-crop-outlook-1797202800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-finance-draft-legislation-1797184800000",
+      "kind": "publications",
+      "collection": "finance-draft-legislation",
+      "receipt": "docs/evidence/2026-12-13/publication-finance-draft-legislation-1797184800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-finance-fiscal-releases-1797181200000",
+      "kind": "publications",
+      "collection": "finance-fiscal-releases",
+      "receipt": "docs/evidence/2026-12-13/publication-finance-fiscal-releases-1797181200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-first-ministers-publications-1797184800000",
+      "kind": "publications",
+      "collection": "first-ministers-publications",
+      "receipt": "docs/evidence/2026-12-13/publication-first-ministers-publications-1797184800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-fiscal-monitor-1797192000000",
+      "kind": "publications",
+      "collection": "fiscal-monitor",
+      "receipt": "docs/evidence/2026-12-13/publication-fiscal-monitor-1797192000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-gazette-consultation-comments-1797184800000",
+      "kind": "publications",
+      "collection": "gazette-consultation-comments",
+      "receipt": "docs/evidence/2026-12-13/publication-gazette-consultation-comments-1797184800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-governor-in-council-appointments-1797188400000",
+      "kind": "publications",
+      "collection": "governor-in-council-appointments",
+      "receipt": "docs/evidence/2026-12-13/publication-governor-in-council-appointments-1797188400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-surveillance-exports-1797199200000",
+      "kind": "publications",
+      "collection": "health-surveillance-exports",
+      "receipt": "docs/evidence/2026-12-13/publication-health-surveillance-exports-1797199200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-house-board-publications-1797202800000",
+      "kind": "publications",
+      "collection": "house-board-publications",
+      "receipt": "docs/evidence/2026-12-13/publication-house-board-publications-1797202800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-iaac-assessment-registry-1797184800000",
+      "kind": "publications",
+      "collection": "iaac-assessment-registry",
+      "receipt": "docs/evidence/2026-12-13/publication-iaac-assessment-registry-1797184800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-insolvency-decisions-1797192000000",
+      "kind": "publications",
+      "collection": "insolvency-decisions",
+      "receipt": "docs/evidence/2026-12-13/publication-insolvency-decisions-1797192000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-nrc-publication-metadata-1797202800000",
+      "kind": "publications",
+      "collection": "nrc-publication-metadata",
+      "receipt": "docs/evidence/2026-12-13/publication-nrc-publication-metadata-1797202800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-nserc-arti-award-trace-1797188400000",
+      "kind": "publications",
+      "collection": "nserc-arti-award-trace",
+      "receipt": "docs/evidence/2026-12-13/publication-nserc-arti-award-trace-1797188400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-nserc-review-committees-1797184800000",
+      "kind": "publications",
+      "collection": "nserc-review-committees",
+      "receipt": "docs/evidence/2026-12-13/publication-nserc-review-committees-1797184800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-oag-reports-1797181200000",
+      "kind": "publications",
+      "collection": "oag-reports",
+      "receipt": "docs/evidence/2026-12-13/publication-oag-reports-1797181200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-osfi-financial-publications-1797195600000",
+      "kind": "publications",
+      "collection": "osfi-financial-publications",
+      "receipt": "docs/evidence/2026-12-13/publication-osfi-financial-publications-1797195600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-parliament-bills-1797195600000",
+      "kind": "publications",
+      "collection": "parliament-bills",
+      "receipt": "docs/evidence/2026-12-13/publication-parliament-bills-1797195600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-parliamentarian-directories-1797188400000",
+      "kind": "publications",
+      "collection": "parliamentarian-directories",
+      "receipt": "docs/evidence/2026-12-13/publication-parliamentarian-directories-1797188400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-pbo-publications-1797181200000",
+      "kind": "publications",
+      "collection": "pbo-publications",
+      "receipt": "docs/evidence/2026-12-13/publication-pbo-publications-1797181200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-pmprb-proceedings-1797199200000",
+      "kind": "publications",
+      "collection": "pmprb-proceedings",
+      "receipt": "docs/evidence/2026-12-13/publication-pmprb-proceedings-1797199200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-public-accounts-1797181200000",
+      "kind": "publications",
+      "collection": "public-accounts",
+      "receipt": "docs/evidence/2026-12-13/publication-public-accounts-1797181200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-public-ethics-declarations-1797188400000",
+      "kind": "publications",
+      "collection": "public-ethics-declarations",
+      "receipt": "docs/evidence/2026-12-13/publication-public-ethics-declarations-1797188400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-sshrc-funding-opportunities-1797188400000",
+      "kind": "publications",
+      "collection": "sshrc-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-13/publication-sshrc-funding-opportunities-1797188400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-statcan-daily-1797181200000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-13/publication-statcan-daily-1797181200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-statcan-wds-catalogue-1797202800000",
+      "kind": "publications",
+      "collection": "statcan-wds-catalogue",
+      "receipt": "docs/evidence/2026-12-13/publication-statcan-wds-catalogue-1797202800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-tfwp-employer-compliance-1797195600000",
+      "kind": "publications",
+      "collection": "tfwp-employer-compliance",
+      "receipt": "docs/evidence/2026-12-13/publication-tfwp-employer-compliance-1797195600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-transfer-payment-program-terms-1797192000000",
+      "kind": "publications",
+      "collection": "transfer-payment-program-terms",
+      "receipt": "docs/evidence/2026-12-13/publication-transfer-payment-program-terms-1797192000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-transport-trade-proceedings-1797184800000",
+      "kind": "publications",
+      "collection": "transport-trade-proceedings",
+      "receipt": "docs/evidence/2026-12-13/publication-transport-trade-proceedings-1797184800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-transportation-safety-sources-1797202800000",
+      "kind": "publications",
+      "collection": "transportation-safety-sources",
+      "receipt": "docs/evidence/2026-12-13/publication-transportation-safety-sources-1797202800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-treasury-estimates-1797181200000",
+      "kind": "publications",
+      "collection": "treasury-estimates",
+      "receipt": "docs/evidence/2026-12-13/publication-treasury-estimates-1797181200000.json",
+      "status": "complete"
+    }
+  ],
+  "degraded": [
+    {
+      "id": "publication-federal-announcements-1797172200000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-13/publication-federal-announcements-1797172200000.json",
+      "status": "degraded",
+      "reason": "verify: Canada.ca returned an older federal announcements feed: health-en",
+      "lastGood": {
+        "instanceId": "publication-federal-announcements-1796740200000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1796740200000.json"
+      }
+    },
+    {
+      "id": "institution-coverage-1797091200000",
+      "kind": "institution-coverage",
+      "collection": "institution-coverage",
+      "receipt": null,
+      "status": "errored",
+      "reason": "Refresh institution-coverage-1797091200000 status is errored (verifier, both attempts, empty output). Instance error: Coverage container failed: Coverage reducer exited with status 1 on pdftotext version 26.01.0: HTML acquisition is not bound to the current immutable publisher inventory.",
+      "lastGood": {
+        "instanceId": "institution-coverage-1796792940000",
+        "status": "degraded",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1796792940000.json"
+      }
+    },
+    {
+      "id": "publication-accessibility-standards-reviews-1797188400000",
+      "kind": "publications",
+      "collection": "accessibility-standards-reviews",
+      "receipt": "docs/evidence/2026-12-13/publication-accessibility-standards-reviews-1797188400000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: accessibility-standards-reviews.py [-h]\n                                          (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\naccessibility-standards-reviews.py: error: Accessibility Standards Canada redirected to an undeclared target: https://accessibilite.canada.ca/elaboration-normes-accessibilite/normes-en-cours-dexamen-public -> https://accessibilite.canada.ca/elaboration-normes-accessibilite/charset=utf-8 https:/accessibilite.canada.ca/normes-et-guides-techniques/normes-en-cours-dexamen-public",
+      "lastGood": {
+        "instanceId": "publication-accessibility-standards-reviews-1795978800000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-accessibility-standards-reviews/runs/publication-accessibility-standards-reviews-1795978800000.json"
+      }
+    },
+    {
+      "id": "publication-canada-treaty-register-1797202800000",
+      "kind": "publications",
+      "collection": "canada-treaty-register",
+      "receipt": "docs/evidence/2026-12-13/publication-canada-treaty-register-1797202800000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1:     body = fetch(url)\n           ^^^^^^^^^^\n  File \"/app/scripts/canada-treaty-register.py\", line 70, in fetch\n    return retry_http(url, lambda: _fetch(url))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/lib/http_retry.py\", line 38, in retry_http\n    raise ValueError(f\"{url}: {type(last).__name__}: {last}\") from last\nValueError: https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105864: URLError: <urlopen error [Errno 104] Connection reset by peer>",
+      "lastGood": {
+        "instanceId": "publication-canada-treaty-register-1796244438851",
+        "status": "complete",
+        "receiptKey": "weekly/publication-canada-treaty-register/runs/publication-canada-treaty-register-1796244438851.json"
+      }
+    },
+    {
+      "id": "publication-charter-statements-1797181200000",
+      "kind": "publications",
+      "collection": "charter-statements",
+      "receipt": "docs/evidence/2026-12-13/publication-charter-statements-1797181200000.json",
+      "status": "degraded",
+      "reason": "verify: Justice Canada Charter Statements has edition gaps: {'listedBills': 49, 'catalogueCounts': {'en': 49, 'fr': 49}, 'verifiedLanguageEditions': {'en': 48, 'fr': 48}, 'bilingualVerifiedBills': 47, 'gaps': [{'billNumber': 'C-9', 'language': 'fr', 'reason': 'publisher-unavailable'}, {'billNumber': 'C-10', 'language': 'en', 'reason': 'publisher-unavailable'}]}",
+      "lastGood": {
+        "instanceId": "publication-charter-statements-1796576400000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-charter-statements/runs/publication-charter-statements-1796576400000.json"
+      }
+    },
+    {
+      "id": "publication-cib-investment-disclosures-1797192000000",
+      "kind": "publications",
+      "collection": "cib-investment-disclosures",
+      "receipt": "docs/evidence/2026-12-13/publication-cib-investment-disclosures-1797192000000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1:     result = archive_inventory(args.output, None, collect, fetch, retain_complete=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/lib/parliament_intake.py\", line 50, in archive_inventory\n    return _publish(output, root, collect(session, archive_fetch), sources, retain_complete=retain_complete)\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/cib-investment-disclosures.py\", line 215, in collect\n    raise ValueError(f\"CIB map page does not cite the captured publisher script: {lang}\")\nValueError: CIB map page does not cite the captured publisher script: en",
+      "lastGood": {
+        "instanceId": "publication-cib-investment-disclosures-1796587200000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-cib-investment-disclosures/runs/publication-cib-investment-disclosures-1796587200000.json"
+      }
+    },
+    {
+      "id": "publication-federal-public-inquiries-1797195600000",
+      "kind": "publications",
+      "collection": "federal-public-inquiries",
+      "receipt": "docs/evidence/2026-12-13/publication-federal-public-inquiries-1797195600000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1:     return _publish(output, root, collect(session, archive_fetch), sources, retain_complete=retain_complete)\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/federal-public-inquiries.py\", line 242, in collect\n    page = official_page(get, ORDER[lang], lang)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/federal-public-inquiries.py\", line 93, in official_page\n    raise ValueError(f\"Inquiry source lost its title or language: {url}\")\nValueError: Inquiry source lost its title or language: https://publicorderemergencycommission.ca/final-report/",
+      "lastGood": {
+        "instanceId": "publication-federal-public-inquiries-1796590800000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-federal-public-inquiries/runs/publication-federal-public-inquiries-1796590800000.json"
+      }
+    },
+    {
+      "id": "publication-gc-infobase-spending-1797188400000",
+      "kind": "publications",
+      "collection": "gc-infobase-spending",
+      "receipt": "docs/evidence/2026-12-13/publication-gc-infobase-spending-1797188400000.json",
+      "status": "degraded",
+      "reason": "verify: gc-infobase-spending has incomplete publisher evidence: {'complete': False, 'tables': 7, 'sourceRows': 43016, 'reason': 'declared resource absent from the GC InfoBase catalogue: voted-lapse, statutory-lapse', 'emptyTables': ['voted-lapse', 'statutory-lapse']}",
+      "lastGood": {
+        "instanceId": "publication-gc-infobase-spending-1795978800000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-gc-infobase-spending/runs/publication-gc-infobase-spending-1795978800000.json"
+      }
+    },
+    {
+      "id": "publication-justice-annual-statutes-1797181200000",
+      "kind": "publications",
+      "collection": "justice-annual-statutes",
+      "receipt": "docs/evidence/2026-12-13/publication-justice-annual-statutes-1797181200000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: justice-annual-statutes.py [-h]\n                                  (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\n                                  [--year YEAR] [--max-chapters MAX_CHAPTERS]\n                                  [--chapter CHAPTER]\njustice-annual-statutes.py: error: HTTP Error 403: Forbidden",
+      "lastGood": {
+        "instanceId": "publication-justice-annual-statutes-1795971600000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-justice-annual-statutes/runs/publication-justice-annual-statutes-1795971600000.json"
+      }
+    },
+    {
+      "id": "publication-justice-point-in-time-1797188400000",
+      "kind": "publications",
+      "collection": "justice-point-in-time",
+      "receipt": "docs/evidence/2026-12-13/publication-justice-point-in-time-1797188400000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: justice-point-in-time.py [-h]\n                                (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\njustice-point-in-time.py: error: Justice Laws archive unavailable: https://laws-lois.justice.gc.ca/eng/acts/C-15.31/PITIndex.html (HTTP 403)",
+      "lastGood": {
+        "instanceId": "publication-justice-point-in-time-1795978800000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-justice-point-in-time/runs/publication-justice-point-in-time-1795978800000.json"
+      }
+    },
+    {
+      "id": "publication-justice-public-statutes-table-1797181200000",
+      "kind": "publications",
+      "collection": "justice-public-statutes-table",
+      "receipt": "docs/evidence/2026-12-13/publication-justice-public-statutes-table-1797181200000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: justice-public-statutes-table.py [-h]\n                                        (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\njustice-public-statutes-table.py: error: Justice Laws returned HTTP 403: https://laws-lois.justice.gc.ca/eng/TablePublicStatutes/index.html",
+      "lastGood": {
+        "instanceId": "publication-justice-public-statutes-table-1796576400000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-justice-public-statutes-table/runs/publication-justice-public-statutes-table-1796576400000.json"
+      }
+    },
+    {
+      "id": "publication-library-hillnotes-1797181200000",
+      "kind": "publications",
+      "collection": "library-hillnotes",
+      "receipt": "docs/evidence/2026-12-13/publication-library-hillnotes-1797181200000.json",
+      "status": "degraded",
+      "reason": "verify: HillNotes catalogue coverage declined",
+      "lastGood": {
+        "instanceId": "publication-library-hillnotes-1795971600000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-library-hillnotes/runs/publication-library-hillnotes-1795971600000.json"
+      }
+    },
+    {
+      "id": "publication-open-government-action-plan-1797192000000",
+      "kind": "publications",
+      "collection": "open-government-action-plan",
+      "receipt": "docs/evidence/2026-12-13/publication-open-government-action-plan-1797192000000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1:     result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 724, in http_error_302\n    new = self.redirect_request(req, fp, code, msg, headers, newurl)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/open-government-action-plan.py\", line 50, in redirect_request\n    raise ValueError(\"Open-government publication redirected outside its registered download\")\nValueError: Open-government publication redirected outside its registered download",
+      "lastGood": {
+        "instanceId": "publication-open-government-action-plan-1796587200000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-open-government-action-plan/runs/publication-open-government-action-plan-1796587200000.json"
+      }
+    },
+    {
+      "id": "publication-orders-in-council-1797181200000",
+      "kind": "publications",
+      "collection": "orders-in-council",
+      "receipt": "docs/evidence/2026-12-13/publication-orders-in-council-1797181200000.json",
+      "status": "degraded",
+      "reason": "acquire: Orders in Council needs a dated catch-up after 2026-11-28 to preserve search overlap",
+      "lastGood": {
+        "instanceId": "publication-orders-in-council-1795886520000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-orders-in-council/runs/publication-orders-in-council-1795886520000.json"
+      }
+    },
+    {
+      "id": "publication-procurement-ombud-reports-1797202800000",
+      "kind": "publications",
+      "collection": "procurement-ombud-reports",
+      "receipt": "docs/evidence/2026-12-13/publication-procurement-ombud-reports-1797202800000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1:     result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/procurement-ombud-reports.py\", line 48, in fetch\n    result = subprocess.run([\"curl\", \"--silent\", \"--show-error\", \"--fail\", \"--proto\", \"=https\",\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['curl', '--silent', '--show-error', '--fail', '--proto', '=https', '--cacert', '/app/scripts/lib/entrust-ov-tls-issuing-rsa-ca-2.pem', '--max-time', '45', '--max-filesize', '3000000', '--write-out', '\\n%{response_code}', 'https://opo-boa.gc.ca/praapp-prorev/2020/epampo-pprdfo-eng.html']' returned non-zero exit status 28.",
+      "lastGood": {
+        "instanceId": "publication-procurement-ombud-reports-1796176620000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-procurement-ombud-reports/runs/publication-procurement-ombud-reports-1796176620000.json"
+      }
+    },
+    {
+      "id": "publication-special-warrants-1797202800000",
+      "kind": "publications",
+      "collection": "special-warrants",
+      "receipt": "docs/evidence/2026-12-13/publication-special-warrants-1797202800000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1:     body = fetch(url)\n           ^^^^^^^^^^\n  File \"/app/scripts/special-warrants.py\", line 101, in fetch\n    return retry_http(url, lambda: fetch_bounded(url, byte_limit(url)))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/lib/http_retry.py\", line 38, in retry_http\n    raise ValueError(f\"{url}: {type(last).__name__}: {last}\") from last\nValueError: https://laws-lois.justice.gc.ca/eng/AnnualStatutes/2025_3/FullText.html: HTTPError: HTTP Error 403: Forbidden",
+      "lastGood": {
+        "instanceId": "publication-special-warrants-1796598000000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-special-warrants/runs/publication-special-warrants-1796598000000.json"
+      }
+    },
+    {
+      "id": "publication-species-at-risk-listings-1797195600000",
+      "kind": "publications",
+      "collection": "species-at-risk-listings",
+      "receipt": "docs/evidence/2026-12-13/publication-species-at-risk-listings-1797195600000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1:     return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden",
+      "lastGood": {
+        "instanceId": "publication-species-at-risk-listings-1796590800000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-species-at-risk-listings/runs/publication-species-at-risk-listings-1796590800000.json"
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "federal-web-archive",
+      "reason": "GOV-24: probe window is Sunday 2026-12-13 17:00-23:00 UTC (today), operator-scheduled and capped at one per 24h; not yet run at sweep time (15:31Z). Not forced.",
+      "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
+    }
+  ],
+  "note": " Sunday-batch sweep 2026-12-14T02:00Z: 65 new binding occurrences verified - 50 complete, 15 degraded, 0 empty files. Degraded reasons are kept verbatim per receipt."
+}

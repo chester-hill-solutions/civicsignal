@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { ErrorEnvelopeSchema } from '../http';
 import { WRITTEN_QUESTION_ERROR_CODES, WRITTEN_QUESTIONS_PATHS, WrittenQuestionCoverageResponseSchema,
-  WrittenQuestionErrorSchema, WrittenQuestionLookupResponseSchema, WrittenQuestionSearchResponseSchema,
+  WrittenQuestionLookupResponseSchema, WrittenQuestionSearchResponseSchema,
   WrittenQuestionSearchSchema, WrittenQuestionChunksResponseSchema } from './written-questions-contract';
 
 function jsonSchema(schema: z.ZodType, input = false) {
@@ -15,7 +16,7 @@ function response(description: string, schema: z.ZodType, exampleValue?: unknown
 
 export function writtenQuestionOpenApi() {
   const errors = Object.fromEntries(Object.entries(WRITTEN_QUESTION_ERROR_CODES).map(([status, codes]) => [status,
-    response(`Request failed with ${status}.`, WrittenQuestionErrorSchema.extend({ code: z.enum(codes) }))]));
+    response(`Request failed with ${status}.`, ErrorEnvelopeSchema.extend({ code: z.enum(codes) }))]));
   const searchErrors = { ...errors };
   delete searchErrors['404'];
   const queryExamples: Record<keyof typeof WrittenQuestionSearchSchema.shape, string | number> = {

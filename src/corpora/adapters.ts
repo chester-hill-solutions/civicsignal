@@ -90,6 +90,20 @@ export const VECTOR_FLOOR = 0.62;
 /** How long a cached retrieval lives. The corpus moves every three to eight days. */
 export const CACHE_SECONDS = 6 * 60 * 60;
 
+/**
+ * The reranker contract: every input that can change the Jev decision or the
+ * order it returns. The cache key encodes it, so a change to the model, the
+ * questions, the excerpt, the candidate budget or the floor retires old orders.
+ */
+export const JEV_RERANKER_CONTRACT = {
+  contract: JEV_CONTRACT_VERSION,
+  model: JEV_MODEL,
+  questions: ATOMIC_QUESTIONS,
+  excerptChars: EXCERPT_CHARS,
+  candidates: CANDIDATE_COUNT,
+  relevanceFloor: RELEVANCE_FLOOR,
+};
+
 /** Every input that can change either the authority decision or the returned rows. */
 export function retrievalCacheKey(query: CorpusQuery, revision: string, useJev: boolean,
   backend: { id: string; floor: number } = { id: 'vectorize', floor: VECTOR_FLOOR }): string {
@@ -111,7 +125,7 @@ export function retrievalCacheKey(query: CorpusQuery, revision: string, useJev: 
     policy: retrievalPolicyVersion(backend.id),
     backend: backend.id,
     floor: backend.floor,
-    reranker: useJev ? { contract: JEV_CONTRACT_VERSION, model: JEV_MODEL, questions: ATOMIC_QUESTIONS, excerptChars: EXCERPT_CHARS, candidates: CANDIDATE_COUNT, relevanceFloor: RELEVANCE_FLOOR } : null,
+    reranker: useJev ? JEV_RERANKER_CONTRACT : null,
   };
   return `retrieval:v2:${hash128(JSON.stringify(contract))}`;
 }

@@ -1,4 +1,9 @@
-export const apiOrigin = 'https://api.civicsignal.chesterhillsolutions.ca';
+/**
+ * The API is served on the Home origin (docs/PUBLIC-SURFACE.md); there is no
+ * separate public API host, so this is the only base URL the documentation
+ * may show.
+ */
+export const apiOrigin = 'https://civicsignal.chesterhillsolutions.ca';
 export const capabilitiesPath = '/.well-known/civicsignal.json';
 export const authGuidePath = '/auth.md';
 export const agentGuidePath = '/docs/agents.md';
@@ -125,7 +130,7 @@ export const allEndpoints = [...discoveryEndpoints, ...statuteEndpoints, ...publ
 export const errors: { status: number; codes: string; action: Localized }[] = [
   { status: 400, codes: 'INVALID_ARGUMENT', action: { en: 'Check the request fields and accepted values.', fr: 'Vérifiez les champs de la requête et les valeurs acceptées.' } },
   { status: 401, codes: 'KEY_REQUIRED, KEY_INVALID', action: { en: 'Send a valid, active workspace key in the Bearer header.', fr: 'Transmettez une clé d’espace de travail valide et active dans l’en-tête Bearer.' } },
-  { status: 403, codes: 'WRONG_KEY_KIND, CAPABILITY_REQUIRED, WORKSPACE_DISABLED', action: { en: 'Check the key type, retrieval capability, and workspace access.', fr: 'Vérifiez le type de clé, la capacité de recherche et l’accès à l’espace de travail.' } },
+  { status: 403, codes: 'WRONG_KEY_KIND, CAPABILITY_REQUIRED, WORKSPACE_DISABLED', action: { en: 'A public browser key (pk_) is rejected: use a workspace key. Check the key type, retrieval capability, and workspace access.', fr: 'Une clé publique de navigateur (pk_) est refusée : utilisez une clé d’espace de travail. Vérifiez le type de clé, la capacité de recherche et l’accès à l’espace de travail.' } },
   { status: 404, codes: 'NOT_FOUND', action: { en: 'Check the route or identifier. Some lookup contracts return a null item instead.', fr: 'Vérifiez la route ou l’identifiant. Certaines routes de consultation renvoient plutôt un résultat nul.' } },
   { status: 405, codes: 'METHOD_NOT_ALLOWED', action: { en: 'Use the method documented for the route.', fr: 'Utilisez la méthode indiquée pour cette route.' } },
   { status: 413, codes: 'INVALID_ARGUMENT', action: { en: 'Reduce the size of the JSON request body.', fr: 'Réduisez la taille du corps JSON de la requête.' } },

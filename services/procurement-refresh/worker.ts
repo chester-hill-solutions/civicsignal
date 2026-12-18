@@ -1,12 +1,14 @@
 /**
  * Hosted daily procurement refresh (W2-1 exit criteria): consolidate
- * CanadaBuys tender/award CSVs + DND proactive contracts from publisher
- * sources (streaming, SHA-256 receipted per source), rebuild chains with
+ * CanadaBuys tender/award CSVs + DND and PSPC proactive contracts from
+ * publisher sources (streaming, SHA-256 receipted per source), rebuild chains with
  * the shared read-model builder, rewrite the procurement store, and write
  * the dated freshness receipt to R2. Cron 11:00 UTC (06:00 EST / 07:00 EDT).
  * Operator lane (scripts/refresh-procurement-daily.ts) remains the fallback.
  */
-import { buildProcurementChains, type ChainInput, type SourceReceipt } from '../../src/procurement/chain';
+import {
+  buildProcurementChains, type ChainInput, type OrganizationResolver, type ProactiveRowInput, type SourceReceipt,
+} from '../../src/procurement/chain';
 import {
   beginProcurementGeneration, clearProcurementMaterialization, collectProcurementGarbage,
   discardStagedProcurementGeneration, migrateProcurementStore, renewProcurementGeneration,
@@ -78,6 +80,7 @@ async function collectR2Tenders(
   awardSolicitations: ReadonlySet<string>,
   endUserByReference: ReadonlyMap<string, { en: string[]; fr: string[] }>,
   tenderSeen: Set<string>,
+  resolver: OrganizationResolver,
 ): Promise<{ rows: ReturnType<typeof mapInventoryRecord>[]; keptByUrl: Map<string, number>; inventorySha256: string; inventoryBytes: number }> {
   const inv = await readLatestInventory(bucket);
   const invSeen = new Set<string>();
@@ -85,7 +88,7 @@ async function collectR2Tenders(
   const keptByUrl = new Map<string, number>();
   for (const record of inv.records) {
     const endUsers = endUserByReference.get(record.referenceNumber ?? '') ?? { en: [] as string[], fr: [] as string[] };
-    if (!keepInventoryRecord(record, endUsers, awardSolicitations)) continue;
+    if (!keepInventoryRecord(record, endUsers, awardSolicitations, resolver)) continue;
     const mapped = mapInventoryRecord(record, endUsers);
     assertIdentity(mapped.referenceNumber, mapped.amendmentNumber, invSeen, 'r2-inventory');
     const globalKey = mapped.referenceNumber + '\n' + mapped.amendmentNumber;
@@ -97,6 +100,116 @@ async function collectR2Tenders(
   return { rows, keptByUrl, inventorySha256: inv.inventorySha256, inventoryBytes: inv.inventoryBytes };
 }
 
+type StoredProactiveRow = {
+  reference_number: string;
+  procurement_id: string;
+  vendor_name: string;
+  contract_value: number | null;
+  original_value: number | null;
+  amendment_value: number | null;
+  contract_date: string | null;
+  reporting_period: string;
+  description_en: string | null;
+  description_fr: string | null;
+};
+
+/**
+ * The last materialized proactive rows plus the acquisition receipt that
+ * produced them, for reuse when the publisher source cannot be fetched. This
+ * never fabricates an observation: the receipt keeps its original observedAt
+ * and SHA-256.
+ */
+async function readRetainedProactive(
+  store: ProcurementDatabase,
+): Promise<{ rows: ProactiveRowInput[]; receipt: SourceReceipt | null }> {
+  // Read only the currently published generation: superseded generations can
+  // remain during the reader grace window and must not leak into last-good.
+  const pointer = await readProcurementMaterialization(store);
+  if (!pointer?.generationId) return { rows: [], receipt: null };
+  const generationId = pointer.generationId;
+  const source = await store.prepare('SELECT * FROM procurement_sources WHERE generation_id=? AND canonical_source_url=?')
+    .bind(generationId, PROACTIVE_URL)
+    .first<{ canonical_source_url: string; collection: string; sha256: string; bytes: number; observed_at: string; cadence: SourceReceipt['cadence'] }>();
+  const stored = await store.prepare('SELECT * FROM procurement_chain_proactive WHERE generation_id=? ORDER BY chain_id, reference_number')
+    .bind(generationId).all<StoredProactiveRow>();
+  const seen = new Set<string>();
+  const rows: ProactiveRowInput[] = [];
+  for (const row of stored.results ?? []) {
+    const key = row.reference_number + '\n' + row.procurement_id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push({
+      referenceNumber: row.reference_number,
+      procurementId: row.procurement_id,
+      vendorName: row.vendor_name,
+      contractValue: row.contract_value === null ? null : String(row.contract_value),
+      originalValue: row.original_value === null ? null : String(row.original_value),
+      amendmentValue: row.amendment_value === null ? null : String(row.amendment_value),
+      contractDate: row.contract_date,
+      reportingPeriod: row.reporting_period,
+      descriptionEn: row.description_en,
+      descriptionFr: row.description_fr,
+      sourceUrl: PROACTIVE_URL,
+    });
+  }
+  const receipt: SourceReceipt | null = source && rows.length ? {
+    collection: source.collection,
+    sourceUrl: source.canonical_source_url,
+    sha256: source.sha256,
+    bytes: source.bytes,
+    observedAt: source.observed_at,
+    cadence: source.cadence,
+  } : null;
+  return { rows, receipt };
+}
+
+type ProactiveCollection = {
+  rows: ProactiveRowInput[];
+  state: 'fetched' | 'last-good' | 'unavailable';
+  error: string | null;
+  observedAt: string | null;
+  receipt: SourceReceipt | null;
+  meta: SourceMeta | null;
+};
+
+/**
+ * Fetch and filter proactive contracts. On failure, fall back to the last
+ * materialized rows and their original acquisition receipt (labelled
+ * last-good); partial rows from the failed stream are discarded.
+ */
+async function collectProactive(
+  deps: RefreshDeps, store: ProcurementDatabase, wanted: ReadonlySet<string>, observedAt: string,
+): Promise<ProactiveCollection> {
+  try {
+    const { stream, done } = await tappedBody(deps.fetchFn, PROACTIVE_URL);
+    // The parse branch may be abandoned on failure; never leave the hash
+    // branch as an unhandled rejection.
+    done.catch(() => { /* reported through the returned error state */ });
+    const decompressed = stream.pipeThrough(new DecompressionStream('gzip'));
+    const rows: ProactiveRowInput[] = [];
+    for await (const row of csvRows(decompressed)) {
+      if (keepProactive(row, wanted)) rows.push(mapProactiveRow(row));
+    }
+    const hashed = await done;
+    return {
+      rows, state: 'fetched', error: null, observedAt,
+      receipt: { collection: 'federal-proactive-contracts', sourceUrl: PROACTIVE_URL, sha256: hashed.sha256, bytes: hashed.bytes, observedAt, cadence: 'quarterly' },
+      meta: { sourceUrl: PROACTIVE_URL, sha256: hashed.sha256, bytes: hashed.bytes, rowsKept: rows.length },
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const retained = await readRetainedProactive(store);
+    if (!retained.rows.length || !retained.receipt) {
+      return { rows: [], state: 'unavailable', error: message, observedAt: null, receipt: null, meta: null };
+    }
+    return {
+      rows: retained.rows, state: 'last-good', error: message, observedAt: retained.receipt.observedAt,
+      receipt: retained.receipt,
+      meta: { sourceUrl: PROACTIVE_URL, sha256: retained.receipt.sha256, bytes: retained.receipt.bytes, rowsKept: retained.rows.length, origin: 'last-good' },
+    };
+  }
+}
+
 export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unknown>> {
   const runStart = deps.now;
   const observedAt = runStart.toISOString();
@@ -106,6 +219,10 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
     receipts.push({ collection: entry.collection, sourceUrl: entry.sourceUrl, sha256: entry.sha256, bytes: entry.bytes, observedAt, cadence: entry.cadence });
     metas.push({ sourceUrl: entry.sourceUrl, sha256: entry.sha256, bytes: entry.bytes, rowsKept: entry.rowsKept, origin: entry.origin });
   };
+  const resolver = resolverFrom(CROSSWALK);
+  const store = adapter(deps.db);
+  // Migrate before any read: a failed source may need the last-good tables.
+  await migrateProcurementStore(store);
 
   // Awards first: their solicitation numbers pull matching tenders in.
   const awardRows: ReturnType<typeof mapAwardRow>[] = [];
@@ -115,7 +232,7 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
     const { stream, done } = await tappedBody(deps.fetchFn, url);
     const seen = new Set<string>();
     for await (const row of csvRows(stream)) {
-      if (!keepAward(row)) continue;
+      if (!keepAward(row, resolver)) continue;
       const mapped = mapAwardRow(row, url);
       assertIdentity(mapped.referenceNumber, mapped.amendmentNumber, seen, url);
       awardRows.push(mapped);
@@ -140,7 +257,7 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
       const endUsers = endUsersOf(row);
       const ref = row['referenceNumber-numeroReference']?.trim();
       if (ref && !endUserByReference.has(ref)) endUserByReference.set(ref, endUsers);
-      if (!keepTender(row, endUsers, awardSolicitations)) continue;
+      if (!keepTender(row, endUsers, awardSolicitations, resolver)) continue;
       const mapped = mapTenderRow(row, url, endUsers);
       assertIdentity(mapped.referenceNumber, mapped.amendmentNumber, fileSeen, url);
       const globalKey = mapped.referenceNumber + '\n' + mapped.amendmentNumber;
@@ -158,7 +275,7 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
   for (const url of fiscalUrls) await processTenderUrl(url);
   let r2Done = false;
   try {
-    const collected = await collectR2Tenders(deps.receipts, awardSolicitations, endUserByReference, tenderSeen);
+    const collected = await collectR2Tenders(deps.receipts, awardSolicitations, endUserByReference, tenderSeen, resolver);
     for (const row of collected.rows) tenderRows.push(row);
     for (const [sourceUrl, rowsKept] of collected.keptByUrl) {
       recordSource({ sourceUrl, collection: 'canadabuys-tender-notices', cadence: 'daily', sha256: collected.inventorySha256, bytes: collected.inventoryBytes, rowsKept, origin: 'r2-publications' });
@@ -167,19 +284,16 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
   } catch { r2Done = false; }
   if (!r2Done) for (const url of liveUrls) await processTenderUrl(url);
 
-  // Proactive contracts: streamed decompress + DND-owner/procurement filter.
+  // Proactive contracts: streamed decompress + accepted-organization/procurement
+  // filter. A source failure keeps the last materialized rows and their original
+  // acquisition receipt (labelled last-good); it never wipes the chains or
+  // pretends the old bytes were observed now.
   const wanted = new Set<string>([...tenderRows.map(r => r.solicitationNumber), ...awardRows.map(r => r.solicitationNumber)]
     .filter((v): v is string => Boolean(v)));
-  const proactiveRows: ReturnType<typeof mapProactiveRow>[] = [];
-  {
-    const { stream, done } = await tappedBody(deps.fetchFn, PROACTIVE_URL);
-    const decompressed = stream.pipeThrough(new DecompressionStream('gzip'));
-    for await (const row of csvRows(decompressed)) {
-      if (keepProactive(row, wanted)) proactiveRows.push(mapProactiveRow(row));
-    }
-    const hashed = await done;
-    recordSource({ sourceUrl: PROACTIVE_URL, collection: 'federal-proactive-contracts', cadence: 'quarterly', sha256: hashed.sha256, bytes: hashed.bytes, rowsKept: proactiveRows.length });
-  }
+  const proactive = await collectProactive(deps, store, wanted, observedAt);
+  const proactiveRows = proactive.rows;
+  if (proactive.receipt) receipts.push(proactive.receipt);
+  if (proactive.meta) metas.push(proactive.meta);
 
   const input: ChainInput = {
     observedAt,
@@ -189,12 +303,10 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
     proactiveContracts: proactiveRows,
     contractHistoryState: 'outside-inventory',
   };
-  const chains = buildProcurementChains(input, { asOf: observedAt, resolver: resolverFrom(CROSSWALK) });
+  const chains = buildProcurementChains(input, { asOf: observedAt, resolver });
   const attachedProactive = chains.reduce((sum, chain) => sum + chain.contractHistory.proactive.length, 0);
 
-  const store = adapter(deps.db);
   const clock = deps.clock ?? (() => new Date());
-  await migrateProcurementStore(store);
   await collectProcurementGarbage(store, { now: clock() });
   const previous = await readProcurementMaterialization(store);
   const identities = previous ? await readProcurementChainIdentities(store, previous.generationId) : [];
@@ -292,6 +404,11 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
     snapshot: { observedAt, sources: metas },
     counts,
     expected: { chains: chains.length, tenders: tenderRows.length, awards: awardRows.length, proactiveKept: proactiveRows.length, proactiveAttached: attachedProactive },
+    // A proactive source failure is disclosed here, with the age of any
+    // retained rows, instead of being reported as a fresh observation.
+    sourceHealth: {
+      proactive: { state: proactive.state, rows: proactiveRows.length, observedAt: proactive.observedAt, error: proactive.error },
+    },
     generation: pointer.generation,
     generationId: pointer.generationId,
     gate: 'V5.3 freshness gate satisfied (hosted lane)',

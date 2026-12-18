@@ -20,6 +20,5 @@
   "durable_objects": { "bindings": [{ "name": "RUNTIME", "class_name": "ParliamentRuntime" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ParliamentRuntime"] }],
   "r2_buckets": [{ "binding": "ARCHIVE", "bucket_name": "civicsignal-stage-weekly" }],
-  "workflows": [{ "binding": "PARLIAMENT", "name": "civicsignal-stage-parliament", "class_name": "ParliamentRefresh" }],
-  "triggers": { "crons": ["0 13 * * SAT"] }
+  "workflows": [{ "binding": "PARLIAMENT", "name": "civicsignal-stage-parliament", "class_name": "ParliamentRefresh" }]
 }

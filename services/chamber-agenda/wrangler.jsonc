@@ -21,6 +21,5 @@
   "durable_objects": { "bindings": [{ "name": "RUNTIME", "class_name": "ChamberAgendaRuntime" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChamberAgendaRuntime"] }],
   "r2_buckets": [{ "binding": "ARCHIVE", "bucket_name": "civicsignal-stage-weekly" }],
-  "workflows": [{ "binding": "AGENDA", "name": "civicsignal-stage-chamber-agenda", "class_name": "ChamberAgendaRefresh" }],
-  "triggers": { "crons": ["0 1 * * MON-SAT", "15 12 * * MON-FRI"] }
+  "workflows": [{ "binding": "AGENDA", "name": "civicsignal-stage-chamber-agenda", "class_name": "ChamberAgendaRefresh" }]
 }

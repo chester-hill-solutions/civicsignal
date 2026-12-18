@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "slice": "pipeline-control canary 4: committee-senate",
+  "family": "committee-senate",
+  "job": "committee-senate.discovery",
+  "owner": {
+    "service": "civicsignal-stage-committee-senate",
+    "workflow": "civicsignal-stage-committee-senate",
+    "class": "SenateCommitteeDiscovery",
+    "binding": "DISCOVERY"
+  },
+  "preparatoryState": {
+    "base": "origin/main 4fc37e4",
+    "job": {
+      "controlPlane": true,
+      "cron": "30 17 * * SAT",
+      "instance": "committee-senate-{scheduledTime}",
+      "receiptKey": "weekly/committee-senate/runs/{instanceId}.json"
+    },
+    "binding": "DISCOVERY in worker.ts, wrangler.jsonc and cloudflare.config.ts",
+    "ownerTriggerBefore": [
+      {
+        "cron": "30 17 * * SAT",
+        "createdOn": "2026-11-27T23:44:50.453405Z"
+      }
+    ],
+    "familyFlagBefore": "absent",
+    "globalBefore": {
+      "starts_enabled": "1",
+      "kill_switch": "0"
+    },
+    "deployedPipelineControl": "0bc53652-ff91-4a0a-b4ff-8eb4ff282d4a"
+  },
+  "authority": {
+    "familyFlagFlip": {
+      "family": "committee-senate",
+      "starts_enabled": 1,
+      "kill_switch": 0
+    },
+    "globalUnchanged": {
+      "starts_enabled": "1",
+      "kill_switch": "0"
+    },
+    "otherFamiliesUnchanged": [
+      "DAT-01",
+      "REG-05",
+      "parliament"
+    ]
+  },
+  "realOccurrence": {
+    "id": "committee-senate-1796788200000",
+    "admitted": true,
+    "admissionNote": "Operator verification occurrence admitted at a minute-aligned time with the manual cron label because the next Saturday occurrence was days away; everything after admission is real.",
+    "expectedAtUtc": "2026-12-09T03:50:00Z",
+    "expectedAtLocal": "2026-12-08 22:50 America/Toronto",
+    "workflow": {
+      "id": "committee-senate-1796788200000",
+      "status": "complete",
+      "createdOn": "2026-12-09T03:50:39.837Z",
+      "endedOn": "2026-12-09T03:51:15.000Z",
+      "triggerSource": "binding"
+    },
+    "start": {
+      "status": "started",
+      "start_result": "created",
+      "reason_code": "start-created",
+      "workflow_state_at_start": "queued"
+    },
+    "receipt": {
+      "key": "weekly/committee-senate/runs/committee-senate-1796788200000.json",
+      "status": "complete",
+      "instanceId": "committee-senate-1796788200000",
+      "scheduledTime": 1796788200000,
+      "state": {
+        "key": "weekly/committee-senate/manifests/ade901e0f6c9edd4dc3cbbd0cbb1550c80d6d66f2f83fdab846f4c0a32ef6176.json",
+        "sha256": "ade901e0f6c9edd4dc3cbbd0cbb1550c80d6d66f2f83fdab846f4c0a32ef6176",
+        "bytes": 344
+      },
+      "inputState": {
+        "key": "weekly/committee-senate/manifests/d92f0ee82c89b41df78769f2d329e5acdd5c63a28489e1f929defc80a82a0ab7.json",
+        "sha256": "d92f0ee82c89b41df78769f2d329e5acdd5c63a28489e1f929defc80a82a0ab7",
+        "bytes": 344
+      },
+      "report": {
+        "key": "weekly/committee-senate/reports/e8061c7480d2d6b8f988cb6a1bd6c73f2d1cba98fdb2031de55b58c08acd7e6e.json",
+        "sha256": "e8061c7480d2d6b8f988cb6a1bd6c73f2d1cba98fdb2031de55b58c08acd7e6e",
+        "bytes": 807
+      }
+    },
+    "report": {
+      "complete": true,
+      "phase": "complete",
+      "scope": "bilingual-senate-committee-directory",
+      "session": "45-1",
+      "observedAt": "2026-12-09T03:50:49.751Z",
+      "sources": {
+        "en": {
+          "httpStatus": 200,
+          "committees": 29
+        },
+        "fr": {
+          "httpStatus": 200,
+          "committees": 29
+        }
+      },
+      "degradedSubCollections": []
+    },
+    "ledgerVerdict": {
+      "status": "complete",
+      "workflow_state": "complete",
+      "receipt_state": "verified",
+      "receipt_attempts": 2,
+      "verdict": "started"
+    }
+  },
+  "receiptDeadline": {
+    "migration": "0010_receipt_deadline",
+    "rowDeadline": 1796799000000,
+    "rowDeadlineUtc": "2026-12-09T06:50:00Z",
+    "behavior": "The first read happened while the owner was still running (receipt_attempts 1, receipt_state unknown). The row stayed open because its deadline was in the future, and the second read verified it. The owner finished in about 35 seconds, so this run did not need more than the old cap either; the deadline is what guarantees a slower owner is not terminalized."
+  },
+  "triggerRetirement": {
+    "sourceOfTruth": "services/committee-senate/wrangler.jsonc no longer declares triggers",
+    "before": [
+      {
+        "cron": "30 17 * * SAT"
+      }
+    ],
+    "after": [],
+    "method": "PUT /accounts/{account}/workers/scripts/civicsignal-stage-committee-senate/schedules with body []",
+    "whyNotCf": "cf has no cron-only command; cf workers triggers deploy needs a project build and this is a container Worker. The schedules endpoint changes only cron triggers.",
+    "workflowStillRegistered": "cf workflows list --search committee-senate -> civicsignal-stage-committee-senate"
+  },
+  "remainingOnOwnTriggers": {
+    "controlPlaneJobs": [
+      "daily.consultations",
+      "committee-senate.discovery",
+      "parliament.refresh",
+      "publications.statcan-daily"
+    ],
+    "registryJobs": 105,
+    "stillOnOwnOrCoordinatorTriggers": 101,
+    "parliamentInstitutionSiblings": [
+      "chamber-agenda (2 jobs)",
+      "hansard (2 jobs)",
+      "library-summaries",
+      "written-questions",
+      "institution-coverage"
+    ]
+  },
+  "checks": {
+    "validate": {
+      "configs": 33,
+      "triggers": 23,
+      "schedulerTicks": 1,
+      "jobs": 105,
+      "coordinatorChildren": 5,
+      "manual": 8
+    },
+    "lintRatchet": "13 rules across 926 files",
+    "typecheck": "worker, bun, tooling, snapshot, app - all pass",
+    "serviceCollections": "5 generated files verified",
+    "targetedTests": "192 passed across 11 pipeline-control/admin/service test files"
+  }
+}

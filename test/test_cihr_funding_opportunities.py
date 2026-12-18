@@ -53,6 +53,35 @@ class CihrFundingTest(unittest.TestCase):
             packet=json.loads(out.read_text())
             self.assertTrue(packet["coverage"]["complete"])
 
+    @staticmethod
+    def _curl(returncode, stdout=b"", stderr=b""):
+        return subprocess.CompletedProcess(("curl",), returncode, stdout, stderr)
+
+    def test_a_transient_publisher_refusal_is_retried_once(self):
+        body=b'<!DOCTYPE html><html><body>ok</body></html>'
+        results=[self._curl(22,stderr=b"\n403 text/html"),self._curl(0,body,b"\n200 text/html")]
+        with mock.patch.object(MODULE.subprocess,"run",side_effect=results) as run, \
+                mock.patch.object(MODULE.time,"sleep") as sleep:
+            self.assertEqual(MODULE.fetch(MODULE.CIHR["en"]),body)
+        self.assertEqual(run.call_count,2)
+        sleep.assert_called_once()
+
+    def test_a_persistent_publisher_refusal_is_reported_after_one_retry(self):
+        results=[self._curl(22,stderr=b"\n403 text/html")]*2
+        with mock.patch.object(MODULE.subprocess,"run",side_effect=results) as run, \
+                mock.patch.object(MODULE.time,"sleep"):
+            with self.assertRaisesRegex(OSError,"HTTP 403"):
+                MODULE.fetch(MODULE.CIHR["en"])
+        self.assertEqual(run.call_count,2)
+
+    def test_a_permanent_publisher_error_is_not_retried(self):
+        with mock.patch.object(MODULE.subprocess,"run",return_value=self._curl(22,stderr=b"\n404 text/html")) as run, \
+                mock.patch.object(MODULE.time,"sleep") as sleep:
+            with self.assertRaisesRegex(OSError,"HTTP 404"):
+                MODULE.fetch(MODULE.CIHR["en"])
+        self.assertEqual(run.call_count,1)
+        sleep.assert_not_called()
+
     def test_researchnet_ids_must_be_native_and_explicit(self):
         rows=MODULE.parse_rn(b'<html><table><tr><td><a href="/rnr16/vwOpprtntyDtls.do?prog=4563">Opportunity</a></td><td>N/A</td><td>2027-02-02</td></tr><tr><td><a href="https://evil.example/?prog=9">bad</a></td><td>N/A</td><td>2027-01-01</td></tr></table></html>',"en",MODULE.RN["en"])
         self.assertEqual(set(rows),{"4563"})

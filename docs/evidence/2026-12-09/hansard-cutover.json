@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "slice": "pipeline-control batch canary: hansard",
+  "family": "hansard",
+  "jobs": [
+    "hansard.house",
+    "hansard.senate"
+  ],
+  "owner": {
+    "service": "civicsignal-stage-hansard",
+    "workflow": "civicsignal-stage-hansard",
+    "class": "HansardRefresh",
+    "binding": "HANSARD"
+  },
+  "cutOver": true,
+  "preparatory": {
+    "controlPlane": true,
+    "cron": "0 14 * * MON",
+    "instances": [
+      "hansard-house-{scheduledTime}",
+      "hansard-senate-{scheduledTime}"
+    ],
+    "receiptKeys": [
+      "weekly/hansard/house/runs/{instanceId}.json",
+      "weekly/hansard/senate/runs/{instanceId}.json"
+    ],
+    "realLastOccurrences": [
+      {
+        "id": "hansard-house-1796652000000",
+        "status": "complete",
+        "receiptStatus": "complete"
+      },
+      {
+        "id": "hansard-senate-1796652000000",
+        "status": "complete",
+        "receiptStatus": "complete"
+      }
+    ],
+    "shadowRows": "hansard.house and hansard.senate at 1796789100000: observed / none / family-starts-disabled"
+  },
+  "authority": {
+    "familyFlagFlip": {
+      "family": "hansard",
+      "starts_enabled": 1,
+      "kill_switch": 0
+    },
+    "globalUnchanged": {
+      "starts_enabled": "1",
+      "kill_switch": "0"
+    }
+  },
+  "realOccurrences": [
+    {
+      "id": "hansard-house-1796791500000",
+      "admitted": true,
+      "expectedAtUtc": "2026-12-09T04:45:00Z",
+      "workflow": {
+        "status": "complete",
+        "endedOn": "2026-12-09T04:46:21.000Z",
+        "triggerSource": "binding"
+      },
+      "start": {
+        "start_result": "created",
+        "reason_code": "start-created"
+      },
+      "receipt": {
+        "status": "complete"
+      },
+      "ledger": {
+        "status": "complete",
+        "workflow_state": "complete",
+        "receipt_state": "verified",
+        "receipt_attempts": 2
+      }
+    },
+    {
+      "id": "hansard-senate-1796791500000",
+      "admitted": true,
+      "expectedAtUtc": "2026-12-09T04:45:00Z",
+      "workflow": {
+        "status": "complete",
+        "endedOn": "2026-12-09T04:50:47.000Z",
+        "triggerSource": "binding"
+      },
+      "start": {
+        "start_result": "created",
+        "reason_code": "start-created"
+      },
+      "receipt": {
+        "status": "complete"
+      },
+      "ledger": {
+        "status": "complete",
+        "workflow_state": "complete",
+        "receipt_state": "verified",
+        "receipt_attempts": 2
+      }
+    }
+  ],
+  "degradedSubCollections": [],
+  "note": "Two jobs of one family share one trigger and one family flag. claimDue claims one job per family per tick, so the senate job started on the next tick; both instances are independent and both receipts verified.",
+  "triggerRetirement": {
+    "before": [
+      {
+        "cron": "0 14 * * MON"
+      }
+    ],
+    "after": [],
+    "wranglerDeclaresTriggers": false,
+    "validateAfter": {
+      "configs": 33,
+      "triggers": 21,
+      "schedulerTicks": 1,
+      "jobs": 105
+    }
+  }
+}

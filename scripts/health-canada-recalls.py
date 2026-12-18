@@ -4,6 +4,7 @@
 import argparse
 from datetime import date, datetime, timezone
 from hashlib import sha256
+import http.client
 import json
 from pathlib import Path
 import re
@@ -29,6 +30,14 @@ MAX_EXPORT = 64 * 1024**2
 MAX_CATALOGUE = 1024**2
 
 
+class TruncatedPublisherExport(ValueError):
+    """The publisher export body ended before its declared Content-Length."""
+
+
+class PublisherExportParseError(ValueError):
+    """A complete publisher export body is not valid JSON."""
+
+
 def byte_limit(url):
     if url == CATALOGUE:
         return MAX_CATALOGUE
@@ -42,19 +51,44 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def _content_length(response):
+    value = response.headers.get("Content-Length")
+    return int(value) if value and value.strip().isdigit() else None
+
+
+def _truncation(url, received, declared):
+    detail = (f"received {received} of {declared} declared bytes" if declared is not None
+              else f"received only {received} bytes before the connection closed")
+    return TruncatedPublisherExport(f"Truncated publisher export from {url}: {detail}")
+
+
 def fetch(url):
     limit = byte_limit(url)
     request = Request(url, headers={"User-Agent": "civicsignal.ca research crawler (info@civicsignal.ca)",
                                     "Accept": "application/json"})
     with build_opener(NoRedirect()).open(request, timeout=60) as response:
-        body = response.read(limit + 1)
+        declared = _content_length(response)
+        try:
+            body = response.read(limit + 1)
+        except http.client.IncompleteRead as error:
+            received = len(error.partial)
+            if declared is None and error.expected is not None:
+                declared = received + error.expected
+            raise _truncation(url, received, declared) from error
         if response.status != 200 or not 0 < len(body) <= limit:
             raise ValueError("Incomplete or oversized Health Canada source")
+        if declared is not None and len(body) < declared:
+            raise _truncation(url, len(body), declared)
         return body
 
 
 def parse_export(body, language):
-    published = json.loads(body)
+    try:
+        published = json.loads(body)
+    except json.JSONDecodeError as error:
+        raise PublisherExportParseError(
+            f"Health Canada {language} export is not valid JSON: {error} "
+            "(a parse error on a complete body, not a transport truncation)") from error
     if not isinstance(published, list) or not published:
         raise ValueError("Expected a nonempty publisher recall export")
     title_key, category_key, class_key, date_key, archive_key = HEADINGS[language]

@@ -24,6 +24,7 @@ import { ENCODER_CONTRACT, queryText } from '../src/encoder';
 import { validateLabels } from '../src/eval/evaluate';
 import { QUESTIONS, UNANSWERABLE_QUESTIONS } from '../src/eval/questions';
 import { loadVectorStore, searchVectors } from '../src/eval/retrieval';
+import { encoderEndpoint } from './lib/public-endpoints';
 import {
   indexKey,
   locate,
@@ -110,7 +111,7 @@ const encoderToken =
   readFileSync(`${process.env.HOME}/.civicsignal/encoder-token`, 'utf8').trim();
 const fresh = await (async () => {
   const response = await fetch(
-    'https://civicsignal-encoder.chester-hill-solutions.workers.dev/embed',
+    encoderEndpoint('/embed'),
     {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${encoderToken}` },
@@ -134,8 +135,9 @@ function candidates(vector: number[]): { entries: SnapshotIndexEntry[]; rows: Ro
 /**
  * How much of a provision Jev sees.
  *
- * The limits force the choice: at most 250 candidates and about 120K characters
- * in a single call, so a deeper candidate set means a shorter excerpt. Whether
+ * The limits force the choice: at most a hundred candidates — the Vectorize
+ * top-k ceiling when only indexed metadata is returned — and about 120K
+ * characters in a single call, so a deeper candidate set means a shorter excerpt. Whether
  * that is a good trade is not obvious — a heading and a first sentence may carry
  * the whole decision, or may not — so it is measured rather than assumed.
  */

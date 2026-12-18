@@ -1,8 +1,8 @@
-import { emitCorpusItem } from '@chester-hill-solutions/corpus';
 import { CORPUSES_BY_ID } from '../corpora/registry';
 import { policyFor } from '../corpora/policies';
 import type { CorpusContext } from '../corpora/types';
 import { languageFor } from '../language';
+import { resolveCitedProvision } from '../routes/brief';
 
 /**
  * A citation, resolved exactly.
@@ -51,7 +51,7 @@ export interface CiteResult {
   summary: string;
   /** The provision label supplied by the caller. */
   requestedSection: string;
-  /** The provisions, in the order the corpus returned them. */
+  /** The provisions, the resolved one first. */
   items: ResolvedProvision[];
   /** The language the lookup was made in. */
   language: 'en' | 'fr';
@@ -97,18 +97,17 @@ export async function citeProvision(args: CiteArgs, ctx: CorpusContext): Promise
   );
 
   const policy = policyFor(corpus.id);
-  const items: ResolvedProvision[] = policy
-    ? raw.map((item) => emitCorpusItem(policy, item)).map((item) => ({
-        id: item.id,
-        title: item.title,
-        language: item.language,
-        status: item.extra?.['status'] as string | undefined,
-        inForce: item.extra?.['inForce'] as boolean | undefined,
-        citation: item.extra?.['citation'] as string | undefined,
-        citationUrl: item.citationUrl,
-        text: item.body,
-      }))
-    : [];
+  const resolved = policy ? resolveCitedProvision(raw, policy, args.section) : undefined;
+  const items: ResolvedProvision[] = (resolved?.items ?? []).map((item) => ({
+    id: item.id,
+    title: item.title,
+    language: item.language,
+    status: item.extra?.['status'] as string | undefined,
+    inForce: item.extra?.['inForce'] as boolean | undefined,
+    citation: item.extra?.['citation'] as string | undefined,
+    citationUrl: item.citationUrl,
+    text: item.body,
+  }));
 
   const summary = items.length
     ? items.map(describeProvision).join('; ')

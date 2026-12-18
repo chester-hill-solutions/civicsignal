@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { clipAttribution, clipCitation, clipEventDate, clipSection, clipSourceId, clipSourceIdMaxClipId } from './policy-clip-citation';
 import { createEvidenceProofs, type EvidenceProofOptions, type PolicySourceEvidenceInput,
   type VerifiedPolicySourceEvidence, type SavedPolicyEvidence } from './policy-evidence.server';
 import { legacyMetadataFingerprintV1, policyBriefSourceKey, type PolicyEvidenceAnchor,
   type PolicyEvidenceReference } from './policy-source-evidence';
 import { canFollowProvision, isCompletedProvisionCheck, sameWatchScope, savedWatchCheck, type SavedWatchCheck, type WatchedProvision } from './policy-watch';
-import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
+import { authorizeWorkspace, createWorkspaceAccess, WorkspaceAccessError, type ResolvedWorkspace } from './workspace-access.server';
 
 export { maxEvidenceProofLength, type PolicySourceEvidence, type SavedPolicyEvidence } from './policy-evidence.server';
 
@@ -13,15 +14,16 @@ type PolicyFile = { id: string; title: string };
 type PolicyNote = { id: string; author: string | null; body: string; citation: string | null; sourceUrl: string | null; createdAt: number };
 type NoteInput = Actor & { fileId: string; operationId: string; body: string; citation: string; sourceUrl: string };
 type FileActor = Actor & { fileId: string };
+type EvidenceCorpus = 'statutes-canada' | 'parlvu-hoc';
 export type PolicyFileEvidence = SavedPolicyEvidence & {
-  source: 'statute'; act: string; section: string; watchId: string | null; revisionId: string;
+  source: 'statute'; act: string; section: string; watchId: string | null; corpusId: EvidenceCorpus; revisionId: string;
   revisionBasis: Extract<PolicyEvidenceReference['revisionBasis'],
     'source-native-revision-id' | 'source-native-digest' | 'metadata-fingerprint-v1' | 'legacy-metadata-fingerprint-v1'>;
   officialUrl: string; attribution: string; excerpt: string | null;
   anchors: PolicyEvidenceAnchor[] | null;
 };
-type StatuteEvidenceRow = Omit<PolicyFileEvidence, 'revisionId' | 'revisionBasis' | 'anchors' | 'officialUrl' | 'source'> & {
-  source: 'statute'; revisionId: string | null; revisionBasis: string | null; anchorsJson: string | null;
+type StatuteEvidenceRow = Omit<PolicyFileEvidence, 'revisionId' | 'revisionBasis' | 'anchors' | 'officialUrl' | 'source' | 'corpusId'> & {
+  source: 'statute'; corpusId?: EvidenceCorpus | null; revisionId: string | null; revisionBasis: string | null; anchorsJson: string | null;
 };
 type StatuteRevisionRow = Omit<StatuteEvidenceRow, 'revisionId' | 'revisionBasis'> & {
   revisionId: string; revisionBasis: string;
@@ -35,7 +37,7 @@ type SourceEvidenceRow = {
 };
 type WatchRow = Omit<WatchedProvision, 'lastCheck'> & { lastResult: string | null };
 
-const statuses = { invalid: 400, 'not-found': 404, 'already-submitted': 409 } as const;
+const statuses = { invalid: 400, 'not-found': 404, 'already-submitted': 409, 'final-blocked': 409 } as const;
 
 export class PolicyFileError extends Error {
   readonly status: typeof statuses[keyof typeof statuses];
@@ -73,7 +75,7 @@ function parseAnchors(raw: string | null): PolicyEvidenceAnchor[] | null {
 
 async function projectStatuteRow(row: StatuteEvidenceRow | StatuteRevisionRow): Promise<PolicyFileEvidence> {
   const { sourceId, language, act, section, citation, sourceUrl, attribution, excerpt, observedAt, savedAt,
-    author, watchId = null, revisionId: storedRevisionId, revisionBasis: storedRevisionBasis, anchorsJson } = row;
+    author, watchId = null, corpusId = 'statutes-canada', revisionId: storedRevisionId, revisionBasis: storedRevisionBasis, anchorsJson } = row;
   const revisionId = storedRevisionId ?? await legacyMetadataFingerprintV1('statute', {
     sourceId, language, act, section, citation, officialUrl: sourceUrl,
   });
@@ -82,7 +84,8 @@ async function projectStatuteRow(row: StatuteEvidenceRow | StatuteRevisionRow): 
     kind: 'statute-section' as const, sourceId, section, start: 0, end: excerpt.length,
   }]);
   return { source: 'statute', sourceId, revisionId, revisionBasis, language, act, section, citation,
-    sourceUrl, officialUrl: sourceUrl, attribution, excerpt, anchors, observedAt, savedAt, author, watchId };
+    sourceUrl, officialUrl: sourceUrl, attribution, excerpt, anchors, observedAt, savedAt, author, watchId,
+    corpusId: corpusId ?? 'statutes-canada' };
 }
 
 async function projectSourceRow(row: SourceEvidenceRow): Promise<PolicyEvidenceReference> {
@@ -92,6 +95,26 @@ async function projectSourceRow(row: SourceEvidenceRow): Promise<PolicyEvidenceR
     excerpt: row.excerpt, anchors: parseAnchors(row.anchorsJson), attribution: row.attribution,
     observedAt: row.observedAt, savedAt: row.savedAt, author: row.author, kind: row.kind, title: row.title,
     sourceDate: row.sourceDate, metadata: JSON.parse(row.metadataJson) as Record<string, unknown> };
+}
+
+type EvidenceValues = {
+  corpusId: EvidenceCorpus; sourceId: string; language: 'en' | 'fr'; act: string; section: string;
+  citation: string; sourceUrl: string; attribution: string; excerpt: string | null; observedAt: string;
+};
+type EvidenceSource = { join: string; binds: readonly unknown[] };
+
+function firstExcerptText(excerpts: readonly { text: string }[]): string | null {
+  const text = excerpts[0]?.text;
+  return text ? text.slice(0, 1800) : null;
+}
+
+/** The excerpt language for the requested language, else any usable excerpt language, else the requested one. */
+function citationLanguage(excerpts: readonly { language: string | null }[], requested: 'en' | 'fr'): 'en' | 'fr' {
+  const usable = (value: string | null | undefined): value is 'en' | 'fr' => value === 'en' || value === 'fr';
+  const preferred = excerpts.find(excerpt => excerpt.language === requested);
+  if (usable(preferred?.language)) return preferred.language;
+  const fallback = excerpts.find(excerpt => usable(excerpt.language));
+  return fallback && usable(fallback.language) ? fallback.language : requested;
 }
 
 export const createPolicyFileForm = z.object({ operationId: z.uuid(), title: z.string().trim().min(1).max(160) });
@@ -125,26 +148,28 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
   const access = createWorkspaceAccess(database);
   const proofs = createEvidenceProofs(options);
 
-  async function list(actor: Actor) {
-    const workspace = await access.requireWorkspace(actor);
+  async function list(actor: Actor, resolved?: ResolvedWorkspace) {
+    const workspace = await authorizeWorkspace(access, actor, resolved);
     const { results } = await database.prepare(`SELECT id, title FROM policy_file
       WHERE workspace_id = ?1 AND ${allowedMember('workspace.read')} ORDER BY created_at DESC, id`)
       .bind(actor.workspaceId, actor.userId).all<PolicyFile>();
     return { workspace, files: results };
   }
 
-  async function read(actor: FileActor, selected?: { sourceIds?: readonly string[]; sourceKeys?: readonly string[]; noteIds: readonly string[] }) {
-    const workspace = await access.requireWorkspace(actor);
+  async function read(actor: FileActor,
+    selected?: { sourceIds?: readonly string[]; sourceKeys?: readonly string[]; noteIds: readonly string[] },
+    resolved?: ResolvedWorkspace) {
+    const workspace = await authorizeWorkspace(access, actor, resolved);
     const identity = [actor.workspaceId, actor.userId, actor.fileId] as const;
     const [file, notes, evidence] = await database.batch<PolicyFile | PolicyNote | PolicyFileEvidence>([
-      fileQuery(actor),
+      fileQuery(database, actor),
       database.prepare(`SELECT note.id, author.name AS author, note.body, note.citation,
           note.source_url AS sourceUrl, note.created_at AS createdAt
         FROM policy_file_note AS note LEFT JOIN user AS author ON author.id = note.author_id
         WHERE note.workspace_id = ?1 AND note.file_id = ?3 AND ${allowedMember('workspace.read')}
         ${selected ? 'AND note.id IN (SELECT value FROM json_each(?4))' : ''}
         ORDER BY note.created_at DESC, note.id`).bind(...identity, ...(selected ? [JSON.stringify(selected.noteIds)] : [])),
-      database.prepare(`SELECT evidence.source_id AS sourceId, evidence.act, evidence.section, evidence.language,
+      database.prepare(`SELECT evidence.source_id AS sourceId, evidence.corpus_id AS corpusId, evidence.act, evidence.section, evidence.language,
           evidence.citation, evidence.source_url AS sourceUrl, evidence.attribution, evidence.excerpt,
           evidence.observed_at AS observedAt, evidence.saved_at AS savedAt, author.name AS author, watch.id AS watchId,
           evidence.revision_id AS revisionId, evidence.revision_basis AS revisionBasis, evidence.anchors_json AS anchorsJson
@@ -166,8 +191,8 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
   async function typedEvidence(actor: FileActor): Promise<PolicyEvidenceReference[]> {
     const workspace = await access.requireWorkspace(actor);
     const [file, statutes, revisions, sources] = await database.batch<PolicyFile | StatuteEvidenceRow | StatuteRevisionRow | SourceEvidenceRow>([
-      fileQuery(actor),
-      database.prepare(`SELECT evidence.source_id AS sourceId, evidence.act, evidence.section, evidence.language,
+      fileQuery(database, actor),
+      database.prepare(`SELECT evidence.source_id AS sourceId, evidence.corpus_id AS corpusId, evidence.act, evidence.section, evidence.language,
           evidence.citation, evidence.source_url AS sourceUrl, evidence.attribution, evidence.excerpt,
           evidence.observed_at AS observedAt, evidence.saved_at AS savedAt, author.name AS author,
           evidence.revision_id AS revisionId, evidence.revision_basis AS revisionBasis, evidence.anchors_json AS anchorsJson
@@ -203,20 +228,15 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     return [...projectedStatutes, ...projectedSources].sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
   }
 
-  function fileQuery(actor: FileActor) {
-    return database.prepare(`SELECT id, title FROM policy_file WHERE workspace_id = ?1 AND id = ?3
-      AND ${allowedMember('workspace.read')}`).bind(actor.workspaceId, actor.userId, actor.fileId);
-  }
-
-  async function readFile(actor: FileActor) {
-    const workspace = await access.requireWorkspace(actor);
-    const file = await fileQuery(actor).first<PolicyFile>();
+  async function readFile(actor: FileActor, resolved?: ResolvedWorkspace) {
+    const workspace = await authorizeWorkspace(access, actor, resolved);
+    const file = await fileQuery(database, actor).first<PolicyFile>();
     if (!file) throw new PolicyFileError('not-found');
     return { workspace, file };
   }
 
-  async function requireLookupAccess(actor: Actor & { fileId: string }) {
-    await access.requireWorkspace(actor, 'write-policy');
+  async function requireLookupAccess(actor: Actor & { fileId: string }, resolved?: ResolvedWorkspace) {
+    await authorizeWorkspace(access, actor, resolved, 'write-policy');
     const file = await database.prepare(`SELECT id FROM policy_file WHERE workspace_id = ?1 AND id = ?3
       AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}`)
       .bind(actor.workspaceId, actor.userId, actor.fileId).first<{ id: string }>();
@@ -431,6 +451,40 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     return { state, sourceKey: policyBriefSourceKey(evidence) };
   }
 
+  // A clip citation takes no browser proof: the clip already exists in this database, so the
+  // insert selects it with the actor's workspace, file and write permission in one statement.
+  async function saveClipCitation(actor: FileActor, clipId: string, requested: unknown) {
+    await requireLookupAccess(actor);
+    const language = z.enum(['en', 'fr']).safeParse(requested);
+    if (!language.success || typeof clipId !== 'string' || clipId.length < 1
+      || clipId.length > clipSourceIdMaxClipId) {
+      throw new PolicyFileError('invalid');
+    }
+    const clip = await readCitationClip(database, actor, clipId);
+    if (!clip) throw new PolicyFileError('not-found');
+    const { results: excerpts } = await database.prepare(`SELECT language, text FROM policy_file_clip_excerpt
+      WHERE clip_id = ?1 ORDER BY start_ms, end_ms, id`).bind(clip.id)
+      .all<{ language: string | null; text: string }>();
+    const chosen = citationLanguage(excerpts, language.data);
+    const sourceId = clipSourceId(clip.id);
+    const state = await insertEvidence(database, actor, {
+      corpusId: 'parlvu-hoc', sourceId, language: chosen, act: clip.channel.slice(0, 200),
+      section: clipSection(clip.inMs, clip.outMs), attribution: clipAttribution(chosen),
+      citation: clipCitation({ title: clip.channel, eventDate: clipEventDate(clip.createdAt),
+        inMs: clip.inMs, outMs: clip.outMs, language: chosen }),
+      sourceUrl: clip.officialUrl, excerpt: firstExcerptText(excerpts),
+      observedAt: new Date(clip.createdAt).toISOString(),
+    }, {
+      join: 'JOIN policy_file_clip AS clip ON clip.workspace_id = file.workspace_id AND clip.file_id = file.id AND clip.id = ?14',
+      binds: [clip.id],
+    });
+    if (state) return state;
+
+    await requireLookupAccess(actor);
+    if (await savedEvidence(database, actor, 'parlvu-hoc', sourceId, chosen)) return 'already-saved' as const;
+    throw new PolicyFileError('not-found');
+  }
+
   async function followEvidence(actor: FileActor & { sourceId: string; language: 'en' | 'fr' }) {
     await requireLookupAccess(actor);
     if (!canFollowProvision(actor)) throw new PolicyFileError('invalid');
@@ -457,9 +511,9 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     if (!removed) await requireLookupAccess(actor);
   }
 
-  async function readWatchRows(actor: FileActor, watchIds?: readonly string[]) {
-    const workspace = await access.requireWorkspace(actor);
-    const [file, watches] = await database.batch<PolicyFile | WatchRow>([fileQuery(actor), database.prepare(`SELECT watch.id,
+  async function readWatchRows(actor: FileActor, watchIds?: readonly string[], resolved?: ResolvedWorkspace) {
+    const workspace = await authorizeWorkspace(access, actor, resolved);
+    const [file, watches] = await database.batch<PolicyFile | WatchRow>([fileQuery(database, actor), database.prepare(`SELECT watch.id,
         watch.source_id AS sourceId, watch.language, evidence.citation, evidence.source_url AS sourceUrl,
         watch.followed_at AS followedAt, watch.last_result AS lastResult
       FROM policy_file_watch AS watch JOIN policy_file_evidence AS evidence USING (workspace_id, file_id, corpus_id, source_id, language)
@@ -471,13 +525,13 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     return { workspace, file: record, rows: watches.results as WatchRow[] };
   }
 
-  async function readWatches(actor: FileActor) {
-    const { workspace, file, rows } = await readWatchRows(actor);
+  async function readWatches(actor: FileActor, resolved?: ResolvedWorkspace) {
+    const { workspace, file, rows } = await readWatchRows(actor, undefined, resolved);
     return { workspace, file, watches: rows.map(readWatchResult) };
   }
 
-  async function readSelectedCheckResults(actor: FileActor, watchIds: readonly string[]) {
-    const { rows } = await readWatchRows(actor, watchIds);
+  async function readSelectedCheckResults(actor: FileActor, watchIds: readonly string[], resolved?: ResolvedWorkspace) {
+    const { rows } = await readWatchRows(actor, watchIds, resolved);
     return rows.flatMap(row => {
       const watch = readWatchResult(row);
       return row.lastResult !== null && isCompletedProvisionCheck(watch) ? [{ watch, storedResult: row.lastResult }] : [];
@@ -506,8 +560,49 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
   }
 
   return { list, read, readFile, create, addNote, requireLookupAccess, issueEvidenceProof: proofs.issue, saveEvidence,
-    issueSourceEvidenceProof, issueSavedEvidenceProof, selectEvidenceExcerpt, typedEvidence, saveSourceEvidence, addEvidenceToBrief,
+    issueSourceEvidenceProof, issueSavedEvidenceProof, selectEvidenceExcerpt, typedEvidence, saveSourceEvidence,
+    addEvidenceToBrief, saveClipCitation,
     followEvidence, unfollowEvidence, readWatches, readSelectedCheckResults, watchForCheck, recordWatchCheck };
+}
+
+// One statement for every evidence corpus, so the statute and clip paths cannot drift. The
+// caller's source join selects the originating row; membership and write permission are
+// re-checked here, after any earlier proof or read, so a concurrent role change still wins.
+async function insertEvidence(database: D1Database, actor: FileActor, values: EvidenceValues, source: EvidenceSource) {
+  const { corpusId, sourceId, language, act, section, citation, sourceUrl, attribution, excerpt, observedAt } = values;
+  const inserted = await database.prepare(`INSERT INTO policy_file_evidence(
+      workspace_id, file_id, corpus_id, source_id, language, act, section, citation, source_url, attribution, excerpt, observed_at, saved_by)
+    SELECT file.workspace_id, file.id, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?2
+    FROM policy_file AS file ${source.join}
+    WHERE file.workspace_id = ?1 AND file.id = ?3 AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}
+    ON CONFLICT(workspace_id, file_id, corpus_id, source_id, language) DO NOTHING RETURNING source_id`)
+    .bind(actor.workspaceId, actor.userId, actor.fileId, corpusId, sourceId, language, act, section, citation,
+      sourceUrl, attribution, excerpt, observedAt, ...source.binds).first<{ source_id: string }>();
+  return inserted ? 'saved' as const : null;
+}
+
+async function savedEvidence(database: D1Database, actor: FileActor, corpusId: EvidenceCorpus, sourceId: string, language: string) {
+  return database.prepare(`SELECT source_id FROM policy_file_evidence
+    WHERE workspace_id = ?1 AND file_id = ?3 AND corpus_id = ?4 AND source_id = ?5 AND language = ?6
+      AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}`)
+    .bind(actor.workspaceId, actor.userId, actor.fileId, corpusId, sourceId, language).first<{ source_id: string }>();
+}
+
+type CitationClip = { id: string; channel: string; officialUrl: string; inMs: number; outMs: number; createdAt: number };
+
+/** The clip a citation is built from, only while the actor can read and write its file. */
+async function readCitationClip(database: D1Database, actor: FileActor, clipId: string) {
+  return database.prepare(`SELECT clip.id, clip.channel, clip.official_url AS officialUrl,
+      clip.in_ms AS inMs, clip.out_ms AS outMs, clip.created_at AS createdAt
+    FROM policy_file_clip AS clip
+    WHERE clip.id = ?4 AND clip.workspace_id = ?1 AND clip.file_id = ?3
+      AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}`)
+    .bind(actor.workspaceId, actor.userId, actor.fileId, clipId).first<CitationClip>();
+}
+
+function fileQuery(database: D1Database, actor: FileActor) {
+  return database.prepare(`SELECT id, title FROM policy_file WHERE workspace_id = ?1 AND id = ?3
+    AND ${allowedMember('workspace.read')}`).bind(actor.workspaceId, actor.userId, actor.fileId);
 }
 
 function readWatchResult({ lastResult, ...watch }: WatchRow): WatchedProvision {

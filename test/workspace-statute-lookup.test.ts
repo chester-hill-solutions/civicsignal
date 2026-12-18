@@ -22,7 +22,7 @@ describe('workspace statute lookup transport', () => {
       expect(request).toMatchObject({ method: 'GET', redirect: 'manual' });
       expect(request.headers.get('Authorization')).toBe(`Bearer ${fakeKey}`);
       const url = new URL(request.url);
-      expect(url).toMatchObject({ origin: 'https://api.civicsignal.chesterhillsolutions.ca', pathname: '/api/statutes' });
+      expect(url).toMatchObject({ origin: 'https://civicsignal.chesterhillsolutions.ca', pathname: '/api/statutes' });
       expect(Object.fromEntries(url.searchParams)).toEqual({ ...query, workspace, limit: '1' });
       return Response.json({ items: [result], attribution: 'Justice Laws Website', debug: fakeKey });
     });

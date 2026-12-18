@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AccessError } from '../access';
 import { readPublicProcurementChain, type PublicProcurementChain } from '../procurement/public';
 import type { Env } from '../types';
 
@@ -8,8 +9,8 @@ export const procurementChainInput = z.object({
 }).strict();
 
 export async function readProcurementChainTool(env: Env, args: z.infer<typeof procurementChainInput>): Promise<PublicProcurementChain> {
-  if (!env.PROCUREMENT_DB) throw new Error('The procurement store is not connected.');
+  if (!env.PROCUREMENT_DB) throw new AccessError('RETRIEVAL_UNAVAILABLE', 'The procurement store is not connected.', 503);
   const chain = await readPublicProcurementChain(env.PROCUREMENT_DB, args.chainId);
-  if (!chain) throw new Error('Procurement chain not found.');
+  if (!chain) throw new AccessError('NOT_FOUND', 'Procurement chain not found.', 404);
   return chain;
 }

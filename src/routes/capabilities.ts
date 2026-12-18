@@ -7,6 +7,7 @@ import { corsHeaders } from '../http';
 import { CIVICSIGNAL_VERSION } from '../product-version';
 import type { Env } from '../types';
 import { discoveryContext, discoverSources, statuteSource, type DiscoverySource } from './discovery-sources';
+import { HYDAT_ENDPOINTS, HYDAT_SOURCE_ID } from './hydat-contract';
 import { apprenticeshipQuestions, type ResearchQuestion } from './discovery-questions';
 import { AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_DOC } from './agent-guides';
 import { MCP_TOOL_DESCRIPTIONS } from '../mcp/tool-descriptions';
@@ -59,7 +60,7 @@ function policyAvailable(id: string, sources: DiscoverySource[]) {
       || (source.id === 'parliament' && source.editions.some(row => row.scope.startsWith('bills/')))))));
 }
 
-function retrievalCapabilities(env: Env, populated: boolean): Capabilities['retrieval'] {
+export function retrievalCapabilities(env: Env, populated: boolean): Capabilities['retrieval'] {
   const semantic = populated && Boolean(env.VECTORIZE && env.ENCODER_TOKEN && (env.ENCODER_SERVICE || env.ENCODER_URL));
   const hybrid = semantic && env.HYBRID_SEARCH === 'on' && Boolean(env.SEARCH_ZEN_KEY && env.CORPORA);
   let mode: Capabilities['retrieval']['mode'];
@@ -78,21 +79,42 @@ function retrievalCapabilities(env: Env, populated: boolean): Capabilities['retr
   };
 }
 
-function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Capabilities['retrieval'], authReady: boolean) {
-  const endpoints: Capabilities['endpoints'] = [];
+/**
+ * The MCP tools this deployment advertises.
+ *
+ * The capabilities manifest and the MCP server's tools/list both derive from
+ * this one list, so a tool cannot be served without being documented, or
+ * documented without being served. authReady is false on a deployment with no
+ * workspace authentication: the inventory tool is public but still requires a
+ * key to call, so it is only advertised where authentication is configured.
+ */
+export function advertisedMcpTools(env: Env, retrieval: Capabilities['retrieval'], authReady: boolean): Capabilities['mcp']['tools'] {
   const tools: Capabilities['mcp']['tools'] = [];
   if (authReady) tools.push({ name: 'list_publication_pipelines', description: MCP_TOOL_DESCRIPTIONS.list_publication_pipelines });
+  // Procurement chains are MCP only; there is no HTTP route.
+  if (env.PROCUREMENT_DB) tools.push({ name: 'procurement_chain', description: MCP_TOOL_DESCRIPTIONS.procurement_chain });
+  if (retrieval.semantic) {
+    tools.push({ name: 'brief_topic', description: MCP_TOOL_DESCRIPTIONS.brief_topic });
+    tools.push({ name: 'statute_lookup', description: MCP_TOOL_DESCRIPTIONS.statute_lookup });
+  }
+  if (retrieval.exactCitations) {
+    tools.push({ name: 'cite_provision', description: MCP_TOOL_DESCRIPTIONS.cite_provision });
+    tools.push({ name: 'statute_changes', description: MCP_TOOL_DESCRIPTIONS.statute_changes });
+  }
+  return tools;
+}
+
+function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Capabilities['retrieval'], authReady: boolean) {
+  // HYDAT is public and keyless: its parameterized routes are declared from the
+  // shared contract rather than derived from an example edition.
+  const endpoints: Capabilities['endpoints'] = HYDAT_ENDPOINTS.map(({ path, description }) => ({ path, description }));
   if (retrieval.exactCitations) {
     endpoints.push({ path: '/api/statutes', description: retrieval.semantic ? 'Look up a federal provision or search by topic.' : 'Look up an exact federal act and section.' });
     endpoints.push({ path: '/api/brief', description: 'Federal statute brief with explicit unavailable and excluded coverage. Exact citations are resolved structurally.' });
     endpoints.push({ path: '/api/changes', description: 'Bounded, paginated metadata for observed statute corpus changes; no full text.' });
-    tools.push({ name: 'cite_provision', description: MCP_TOOL_DESCRIPTIONS.cite_provision });
-    tools.push({ name: 'statute_changes', description: MCP_TOOL_DESCRIPTIONS.statute_changes });
   }
   if (retrieval.semantic) {
     endpoints.push({ path: '/api/chat', description: 'Cited federal statute chat using the caller\'s generation key. Retrieval uses the CivicSignal key.' });
-    tools.push({ name: 'brief_topic', description: MCP_TOOL_DESCRIPTIONS.brief_topic });
-    tools.push({ name: 'statute_lookup', description: MCP_TOOL_DESCRIPTIONS.statute_lookup });
   }
   if (retrieval.exactCitations && env.VECTORIZE) {
     endpoints.push({ path: '/api/match', description: 'Nearest vector matches using the published 768-dimension encoder contract; matches do not assert answerability.' });
@@ -104,6 +126,8 @@ function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Cap
   }
   const listed = new Set(endpoints.map(endpoint => endpoint.path));
   for (const source of sources) {
+    // HYDAT's endpoints are declared above; its editions are examples.
+    if (source.id === HYDAT_SOURCE_ID) continue;
     for (const edition of source.editions) {
       const path = edition.request.split('?')[0];
       if (path && !listed.has(path)) {
@@ -112,7 +136,7 @@ function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Cap
       }
     }
   }
-  return { endpoints, tools };
+  return endpoints;
 }
 
 /** Supported coverage requires a queryable publication. */
@@ -121,7 +145,8 @@ function buildCapabilities(env: Env, origin: string, availability: CorpusAvailab
   const statutes = availability['statutes-canada'];
   const populated = sources.some(source => source.id === 'statutes-canada' && source.status === 'available');
   const retrieval = retrievalCapabilities(env, populated);
-  const { endpoints, tools } = retrievalEndpoints(env, sources, retrieval, authReady);
+  const endpoints = retrievalEndpoints(env, sources, retrieval, authReady);
+  const tools = advertisedMcpTools(env, retrieval, authReady);
   return {
     retrieval,
     sources, researchQuestions: apprenticeshipQuestions(sources),
@@ -159,7 +184,14 @@ function buildCapabilities(env: Env, origin: string, availability: CorpusAvailab
       { code: 'USAGE_UNAVAILABLE', meaning: 'Usage could not be confirmed. When uncertain:true, a unit may already be committed; retain operationId and month for reconciliation.' },
       { code: 'INVALID_ARGUMENT', meaning: 'Fix the request and retry.' },
       { code: 'UNSUPPORTED_COVERAGE', meaning: 'This corpus, date filter or geography is unavailable; no retrieval is billed.' },
+      { code: 'NOT_FOUND', meaning: 'The requested record does not exist.' },
       { code: 'RETRIEVAL_UNAVAILABLE', meaning: 'The required retrieval backend is unavailable.' },
+      { code: 'WRONG_KEY_KIND', meaning: 'A public browser key was supplied; use a workspace API key.' },
+      { code: 'WORKSPACE_MISMATCH', meaning: 'The key does not belong to the requested workspace.' },
+      { code: 'WORKSPACE_DISABLED', meaning: 'The workspace is disabled or suspended.' },
+      { code: 'METHOD_NOT_ALLOWED', meaning: 'The route does not support this HTTP method.' },
+      { code: 'UPSTREAM_UNAVAILABLE', meaning: 'An upstream service failed; retry later.' },
+      { code: 'AUTH_UNAVAILABLE', meaning: 'The authentication backend is unavailable; retry.' },
     ],
   };
 }
@@ -172,7 +204,11 @@ export async function deploymentCapabilities(env: Env, origin: string): Promise<
 
 export async function capabilitiesResponse(env: Env, origin: string, correlationId: string): Promise<Response> {
   return new Response(JSON.stringify(await deploymentCapabilities(env, origin), null, 2), {
-    headers: { 'content-type': 'application/json; charset=UTF-8', ...corsHeaders(env, null, correlationId) },
+    headers: {
+      'content-type': 'application/json; charset=UTF-8',
+      'Cache-Control': 'public, max-age=300',
+      ...corsHeaders(env, null, correlationId),
+    },
   });
 }
 
@@ -191,6 +227,7 @@ export function llmsTxt(caps: Capabilities): string {
     'CivicSignal is in pre-alpha. API and MCP contracts can change between deployments.',
     `Start with [live capabilities](${caps.baseUrl}/.well-known/civicsignal.json). Resolve request paths on this API origin.`,
     `[Agent guide](${caps.baseUrl}${AGENT_GUIDE}) and [authentication](${caps.baseUrl}${AUTH_GUIDE}).`,
+    `ParlVu caption pages: ${caps.baseUrl}/{en|fr}/parlvu/<sessionId> (session ids like 46229:2026-12-07), with transcript.json and transcript.vtt?track=fl|en|fr.`,
     'Use only available editions. Dates describe the stored records. Recheck the official source for later changes.',
     'Discovery is public and free. Retrieval requires Authorization: Bearer <workspace API key> with civicsignal.retrieve.',
     caps.pricing.note,

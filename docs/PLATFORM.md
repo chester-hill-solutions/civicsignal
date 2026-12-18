@@ -1,5 +1,7 @@
 # The platform: one host
 
+> **Retirement notice (2026-12-08).** The Bun/Postgres API plane (`services/api`) was retired. The Cloudflare Worker (`src/index.ts`) is canonical. The Railway material below is retained as history; the [master plan](PLAN.md) defines current scope.
+
 ## Current v1 authority
 
 Historical Railway migration proposal. The [master plan](PLAN.md) selects Cloudflare alone for v1.

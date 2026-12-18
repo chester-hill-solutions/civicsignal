@@ -49,7 +49,7 @@ describe('saved brief share management UI contract', () => {
     expect(savedBriefSharePath('opaque_token', 'fr')).toBe('/brief-share/opaque_token?lang=fr');
     expect(route).toContain("publish.data?.state === 'published'");
     expect(route).toContain('savedBriefSharePath(issued.token, briefLanguage)');
-    expect(route).toContain("sharesApi.list({ workspaceId: workspace.id, userId: user.id }");
+    expect(route).toContain("sharesApi.list({ workspaceId: workspace.id, userId }, { fileId: file.id, briefId: brief.id })");
     expect(core).toContain('// Metadata only: never the token or token_hash.');
     expect(route).not.toContain('policyFileShareHref');
     expect(route).not.toContain('token_hash');

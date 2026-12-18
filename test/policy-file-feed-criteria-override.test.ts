@@ -1,3 +1,4 @@
+import { splitSqlStatements } from './helpers/home-migrations';
 import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -8,12 +9,6 @@ import type { PolicyCriteria } from '../src/web/policy-criteria';
 const fileId = 'c0d0a500-0d54-4f4a-9c92-8f5746db0f15';
 const actor = { workspaceId: 'criteria-override-workspace', userId: 'owner', fileId };
 const secret = 'criteria-override-test-secret-that-is-long-enough';
-
-function migrationStatements(sql: string): string[] {
-  return sql.split(/;\s*(?=(?:CREATE|INSERT|UPDATE|DELETE|ALTER|DROP|PRAGMA)\b)/iu)
-    .map(statement => statement.trim())
-    .filter(Boolean);
-}
 
 describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('policy feed current criteria override in disposable D1', () => {
   let worker: Miniflare;
@@ -30,7 +25,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('policy feed curre
     db = await worker.getD1Database('DB', name);
     for (const filename of (await readdir('services/home/auth-migrations')).filter(name => name.endsWith('.sql')).sort()) {
       const sql = await readFile(`services/home/auth-migrations/${filename}`, 'utf8');
-      await db.batch(migrationStatements(sql).map(statement => db.prepare(statement)));
+      await db.batch(splitSqlStatements(sql).map(statement => db.prepare(statement)));
     }
     await db.batch([
       db.prepare("INSERT INTO workspace(id,name) VALUES (?1,'Criteria override')").bind(actor.workspaceId),

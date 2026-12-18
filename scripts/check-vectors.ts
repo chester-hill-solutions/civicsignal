@@ -35,6 +35,7 @@ import {
 } from '../src/ingest/snapshot-format';
 import { SnapshotReader } from '../src/ingest/snapshot-source';
 import { FileSnapshotBucket } from './lib/file-snapshot';
+import { encoderEndpoint } from './lib/public-endpoints';
 
 const args = process.argv.slice(2);
 function arg(flag: string, fallback: string): string {
@@ -44,7 +45,7 @@ function arg(flag: string, fallback: string): string {
 
 const revision = arg('--revision', '');
 const dir = arg('--dir', join('dist', 'snapshot'));
-const endpoint = arg('--endpoint', 'https://civicsignal-encoder.chester-hill-solutions.workers.dev/embed');
+const endpoint = arg('--endpoint', '') || encoderEndpoint('/embed');
 const token = process.env.ENCODER_TOKEN ?? readFileSync(join(process.env.HOME ?? '.', '.civicsignal', 'encoder-token'), 'utf8').trim();
 if (!revision) {
   console.error('usage: bun scripts/check-vectors.ts --revision <sha> [--dir dist/snapshot]');

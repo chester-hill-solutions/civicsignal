@@ -8,6 +8,7 @@ import {
   type AuthorityFlags,
   type Candidate,
 } from '../src/jev';
+import { MAX_VECTORIZE_TOP_K } from '../src/vector-index';
 
 /**
  * The decision, and the client.
@@ -164,7 +165,7 @@ describe('the order that Jev puts the candidates in', () => {
 });
 
 describe('the constants', () => {
-  it('uses the candidate count that the measurement used', () => {
-    expect(CANDIDATE_COUNT).toBe(250);
+  it('stays within what the vector index can return', () => {
+    expect(CANDIDATE_COUNT).toBe(MAX_VECTORIZE_TOP_K);
   });
 });

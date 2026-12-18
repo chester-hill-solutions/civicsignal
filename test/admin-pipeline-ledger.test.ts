@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  HEARTBEAT_QUERY, LEDGER_PHASES, LEDGER_QUERY, LEDGER_WINDOW_MS, NEXT_ACTION_RUNBOOK, nextAction, phaseReading,
-  readHeartbeat, readPipelineLedger, summarizeLedger, type LedgerDatabase, type LedgerRunRow,
+  HEARTBEAT_QUERY, LEDGER_PHASES, LEDGER_QUERY, LEDGER_WINDOW_MS, NEXT_ACTION_RUNBOOK, nextAction, operationalFamilies,
+  phaseReading, readHeartbeat, readPipelineLedger, summarizeLedger, type LedgerDatabase, type LedgerRunRow,
 } from '../src/admin/pipeline-ledger';
 import { testD1 } from './helpers/d1';
 
-const schema = ['0001_run_ledger.sql', '0002_shadow_observation.sql', '0003_occurrence_dispositions.sql', '0004_jobqueue_claims.sql', '0005_cron_ownership.sql', '0006_heartbeat_owner.sql']
+const through0006 = ['0001_run_ledger.sql', '0002_shadow_observation.sql', '0003_occurrence_dispositions.sql', '0004_jobqueue_claims.sql', '0005_cron_ownership.sql', '0006_heartbeat_owner.sql']
   .map(file => readFileSync(`services/pipeline-control/migrations/${file}`, 'utf8')).join('\n');
+const schema = through0006 + '\n' + readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8') + '\n' + readFileSync('services/pipeline-control/migrations/0008_start_authority.sql', 'utf8') + '\n' + readFileSync('services/pipeline-control/migrations/0009_receipt_attempts.sql', 'utf8') + '\n' + readFileSync('services/pipeline-control/migrations/0010_receipt_deadline.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -34,7 +35,7 @@ function heartbeat(database: ReturnType<typeof open>['db'], minutesAgo: number) 
     .bind(NOW - minutesAgo * 60_000).run();
 }
 
-function insert(database: ReturnType<typeof open>['db'], values: Partial<LedgerRunRow> & { expected_at: number }) {
+function insertRun(database: ReturnType<typeof open>['db'], values: Partial<LedgerRunRow> & { expected_at: number }) {
   const merged = row(values);
   return database.prepare(`INSERT INTO pipeline_runs
     (job, service, cron, cron_owner, crons, expected_at, expected_at_utc, expected_at_local,
@@ -47,6 +48,26 @@ function insert(database: ReturnType<typeof open>['db'], values: Partial<LedgerR
       merged.workflow_state, merged.receipt_state, merged.coverage, merged.serving, merged.receipt_key,
       merged.backfill, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z')
     .run();
+}
+
+/** The occurrence spine only: a forward occurrence whose outcome is not written yet. */
+function insertOccurrence(database: ReturnType<typeof open>['db'], values: Partial<LedgerRunRow> & { expected_at: number }) {
+  const merged = row(values);
+  return database.prepare(`INSERT INTO pipeline_occurrences
+    (job, expected_at, service, collection, inventory_id, crons, instance_id, receipt_key,
+     registry_version, expected_at_utc, expected_at_local, admitted_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(merged.job, merged.expected_at, merged.service, merged.collection, merged.family,
+      merged.crons ?? JSON.stringify([merged.cron]), `instance-${merged.collection}-${merged.expected_at}`,
+      merged.receipt_key ?? '', 'test-registry', merged.expected_at_utc ?? '', merged.expected_at_local ?? '',
+      '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z')
+    .run();
+}
+
+/** A run with its occurrence: the shape every real outcome row has. */
+function insert(database: ReturnType<typeof open>['db'], values: Partial<LedgerRunRow> & { expected_at: number }) {
+  insertOccurrence(database, values);
+  return insertRun(database, values);
 }
 
 describe('Admin run-ledger join', () => {
@@ -162,6 +183,69 @@ describe('Admin run-ledger join', () => {
     expect(fin07?.allAttempts.map(attempt => attempt.expectedAt)).toEqual(['2026-10-01T14:30:00.000Z']);
   });
 
+  it('shows a forward occurrence with no outcome yet as pending, never gone and never healthy', async () => {
+    const { db } = open();
+    await insertOccurrence(db, { expected_at: at('2026-12-06T18:00:00Z') });
+
+    const fin07 = (await readPipelineLedger(db, NOW)).families['FIN-07'];
+    expect(fin07?.allAttempts).toHaveLength(1);
+    expect(fin07?.latestAttempt).toMatchObject({
+      expectedAt: '2026-12-06T18:00:00.000Z', status: 'unknown', outcome: 'pending',
+      verdict: null, reasonCode: null, nextAction: null, backfill: false,
+    });
+    expect(fin07?.latestAttempt?.phases).toEqual({
+      workflow: { state: 'unknown', tone: 'unknown' },
+      receipt: { state: 'unknown', tone: 'unknown' },
+      coverage: { state: 'unknown', tone: 'unknown' },
+      serving: { state: 'unknown', tone: 'unknown' },
+    });
+    expect(fin07?.latestAttempt?.degradedPhases).toEqual([]);
+    expect(fin07?.latestAttempt?.action).toMatchObject({ owner: 'owner-service', backfillAllowed: false });
+    expect(fin07?.latestAttempt?.action.text)
+      .toBe(`Pending. no backfill: the occurrence has not started. Owner owner-service; runbook ${NEXT_ACTION_RUNBOOK}.`);
+    expect(fin07?.lastVerified).toBeNull();
+    expect(fin07?.serving).toBeNull();
+    expect(fin07?.familyDegraded).toBe(false);
+  });
+
+  it('still shows a legacy run whose occurrence was backfilled by 0007', async () => {
+    const fixture = testD1({ schema: through0006 });
+    close.push(fixture.close);
+    await insertRun(fixture.db, { expected_at: at('2026-12-01T14:30:00Z') });
+    fixture.sqlite.exec(readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8'));
+
+    const fin07 = (await readPipelineLedger(fixture.db, NOW)).families['FIN-07'];
+    expect(fin07?.allAttempts).toHaveLength(1);
+    expect(fin07?.latestAttempt).toMatchObject({
+      expectedAt: '2026-12-01T14:30:00.000Z', expectedAtUtc: '2026-12-01T14:30:00Z', outcome: 'observed',
+    });
+  });
+
+  it('never fans out: one joined row per occurrence even with several cron owners', async () => {
+    const { db, sqlite } = open();
+    await insert(db, { expected_at: at('2026-12-01T14:30:00Z') });
+    await insert(db, { expected_at: at('2026-12-03T14:30:00Z') });
+    await insertOccurrence(db, { expected_at: at('2026-12-06T18:00:00Z') });
+    for (const script of ['owner-zeta', 'owner-alpha']) {
+      db.prepare("INSERT INTO pipeline_crons (script_name, cron, job, family) VALUES (?, '0 14 * * *', 'publications.cihr-funding-opportunities', 'FIN-07')")
+        .bind(script).run();
+    }
+
+    const occurrences = (sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_occurrences').get() as { n: number }).n;
+    const ledger = await readPipelineLedger(db, NOW);
+    const joined = Object.values(ledger.families)
+      .reduce((total, family) => total + (family?.allAttempts.length ?? 0), 0);
+    expect(joined).toBe(occurrences);
+    expect(ledger.families['FIN-07']?.allAttempts.map(attempt => attempt.expectedAt)).toEqual([
+      '2026-12-06T18:00:00.000Z', '2026-12-03T14:30:00.000Z', '2026-12-01T14:30:00.000Z']);
+  });
+
+  it('replays the occurrence migration into the Admin schema', () => {
+    const { sqlite } = open();
+    expect(sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'pipeline_occurrences'").get())
+      .toEqual({ name: 'pipeline_occurrences' });
+  });
+
   it('resolves the owner through cron_owner, then pipeline_crons, then service', async () => {
     const { db } = open();
     await insert(db, { job: 'job.direct', collection: 'direct', cron_owner: 'owner-direct', expected_at: at('2026-12-05T10:00:00Z') });
@@ -237,6 +321,7 @@ describe('Admin run-ledger join', () => {
     const { db, sqlite } = open();
     await insert(db, { expected_at: at('2026-12-01T14:30:00Z') });
     const before = sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs').get();
+    const beforeOccurrences = sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_occurrences').get();
     const calls: { query: string; values: unknown[]; all: number }[] = [];
     const recorder: LedgerDatabase = {
       prepare(query) {
@@ -260,6 +345,7 @@ describe('Admin run-ledger join', () => {
     expect(LEDGER_QUERY).toMatch(/^\s*WITH\b[\s\S]*\bSELECT\b/iu);
     expect(LEDGER_QUERY).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|ATTACH|PRAGMA|REPLACE|CREATE)\b/iu);
     expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs').get()).toEqual(before);
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_occurrences').get()).toEqual(beforeOccurrences);
   });
 
   it('reports unavailable, not an empty healthy family, when the binding is absent or the read fails', async () => {
@@ -319,5 +405,73 @@ describe('Admin run-ledger join', () => {
     expect(calls[0]).toMatchObject({ query: HEARTBEAT_QUERY, values: [], all: 1 });
     expect(HEARTBEAT_QUERY).toMatch(/^\s*SELECT\b/iu);
     expect(HEARTBEAT_QUERY).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|ATTACH|PRAGMA|REPLACE|CREATE)\b/iu);
+  });
+});
+
+describe('Operational ledger families', () => {
+  const inventory = ['PAR-01', 'FIN-07'];
+  // The shape Admin reads: one public family and one internal operational one.
+  const families = () => summarizeLedger([
+    row({ family: 'PAR-01', collection: 'public', expected_at: at('2026-12-05T14:30:00Z'), status: 'complete' }),
+    row({
+      family: 'parlvu-captions', job: 'parlvu-captions.capture', collection: 'capture',
+      expected_at: at('2026-12-06T18:05:00Z'), status: 'failed', verdict: 'failed', workflow_state: 'errored',
+      family_degraded: 1,
+    }),
+  ]);
+
+  it('includes a ledger family absent from the public inventory with its attempts', () => {
+    const extra = operationalFamilies(families(), inventory);
+    expect(extra.map(entry => entry.id)).toEqual(['parlvu-captions']);
+    expect(extra[0]?.family.allAttempts).toHaveLength(1);
+    expect(extra[0]?.family.latestAttempt).toMatchObject({
+      job: 'parlvu-captions.capture', collection: 'capture', outcome: 'failed',
+    });
+  });
+
+  it('does not duplicate a family present in both the inventory and the ledger', () => {
+    expect(operationalFamilies(families(), [...inventory, 'parlvu-captions'])).toEqual([]);
+  });
+
+  it('returns nothing when every ledger family is in the inventory, so the group is not rendered', () => {
+    const onlyInventory = summarizeLedger([row({ family: 'PAR-01' })]);
+    expect(operationalFamilies(onlyInventory, inventory)).toEqual([]);
+  });
+
+  it('flags a degraded operational family', () => {
+    const [entry] = operationalFamilies(families(), inventory);
+    expect(entry?.family.familyDegraded).toBe(true);
+    expect(entry?.family.latestAttempt?.degradedPhases).toContain('workflow');
+  });
+
+  it('applies search to the family, job and collection, and no inventory filters', () => {
+    const view = families();
+    for (const needle of ['parlvu', 'capture', 'PARLVU-CAPTIONS.CAPTURE']) {
+      expect(operationalFamilies(view, inventory, needle).map(entry => entry.id)).toEqual(['parlvu-captions']);
+    }
+    expect(operationalFamilies(view, inventory, 'no-such-family')).toEqual([]);
+  });
+
+  it('assembles a ledger-only family from the real query as an extra row', async () => {
+    const { db } = open();
+    await insert(db, {
+      family: 'parlvu-captions', job: 'parlvu-captions.capture', collection: 'capture',
+      expected_at: at('2026-12-06T18:05:00Z'), status: 'failed', verdict: 'failed', workflow_state: 'errored',
+    });
+    await insert(db, { family: 'PAR-01', collection: 'public', expected_at: at('2026-12-05T14:30:00Z'), status: 'complete' });
+
+    const ledger = await readPipelineLedger(db, NOW);
+    const extra = operationalFamilies(ledger.families, ['PAR-01']);
+    expect(extra.map(entry => entry.id)).toEqual(['parlvu-captions']);
+    expect(extra[0]?.family.allAttempts).toHaveLength(1);
+    expect(extra[0]?.family.familyDegraded).toBe(true);
+  });
+
+  it('orders a degraded operational family first', () => {
+    const view = summarizeLedger([
+      row({ family: 'aaa-operational', job: 'aaa.job', collection: 'aaa', expected_at: at('2026-12-05T14:30:00Z') }),
+      row({ family: 'zzz-operational', job: 'zzz.job', collection: 'zzz', expected_at: at('2026-12-05T15:30:00Z'), status: 'failed', family_degraded: 1 }),
+    ]);
+    expect(operationalFamilies(view, []).map(entry => entry.id)).toEqual(['zzz-operational', 'aaa-operational']);
   });
 });

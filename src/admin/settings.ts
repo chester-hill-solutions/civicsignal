@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { featureKeys, featureRegistry } from '../../services/home/app/gates';
+export { featureKeys };
 
 export type Language = 'en' | 'fr';
 

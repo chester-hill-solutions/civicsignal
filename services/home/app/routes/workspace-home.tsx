@@ -1,49 +1,72 @@
-import { useId } from 'react';
-import { data, Link } from 'react-router';
+import { Suspense, useContext, useEffect, useId, useRef, useState } from 'react';
+import { Await, data, Link, redirect, useLocation, UNSAFE_DataRouterNavigationContext } from 'react-router';
+import { RequestInputError } from '../../../../src/http';
 import { briefCheckTime } from '../../../../src/web/policy-brief';
-import { readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
+import { markVisited, readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
 import { readWorkspaceInbox, type WorkspaceInbox, type WorkspaceInboxFile, type WorkspaceInboxItem,
   type WorkspaceInboxLane } from '../../../../src/web/workspace-inbox.server';
 import { appEnv } from '../env.server';
-import { featureDenial, workspaceGate } from '../middleware.server';
+import { SectionHeader } from '../../components/ui/section-header';
+import { StatusBadge } from '../../components/ui/status-badge';
+import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
+import { watchStateTone } from '../workspace-state';
+import { featureDenial, featureState, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { historyEventKindLabel } from '../policy-file-feed-copy';
 import { setupCopy } from '../policy-setup-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { savedBriefCopy } from '../saved-brief-copy';
-import { policyCriteriaEditHref, policyFileHref, policyGazetteHref, policySetupHref, policyWatchHref, savedBriefHref,
-  workspaceBriefingsHref, workspaceFilesHref, workspaceMonitoringCopy, workspaceOnboardingState,
-  workspaceWatchlistHref } from '../workspace-copy';
+import { policyCriteriaEditHref, workspaceMonitoringCopy, workspaceOnboardingState,
+  liveOverviewCopy, liveNowSession, workspaceLiveHref } from '../workspace-copy';
+import { policyFileHref, policyGazetteHref, policySetupHref, policyWatchHref, savedBriefHref,
+  workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-paths';
 import { WorkspaceOnboardingNotice } from '../workspace-onboarding';
 import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
 import { WorkspaceDigestLink, WorkspaceDigestPreview, workspaceDigestCopy } from '../workspace-digest-preview';
-
-import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import { loadCalendarLive } from '../calendar-live.server';
+import { readWorkspaceForm, workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/workspace-home';
 
 const copy = {
   en: {
     title: 'Inbox', description: 'Unread changes and coverage gaps across the policy files you can read.',
+    inbox: 'Activity', reviewed: 'Reviewed', reviewing: 'Marking…', markedReviewed: 'Marked as reviewed.',
+    firstVisit: 'First visit', firstVisitDetail: 'No earlier visit to compare.',
+    loadingActivity: 'Loading activity…', activityUnavailable: 'Activity could not load.', retry: 'Retry',
+    newSince: (total: number) => total === 0 ? 'Nothing new since your last visit'
+      : total === 1 ? '1 new since your last visit' : total + ' new since your last visit',
+    newBreakdown: (counts: { checks: number; briefs: number; files: number }) => [
+      counts.checks ? counts.checks + ' ' + (counts.checks === 1 ? 'check' : 'checks') : null,
+      counts.briefs ? counts.briefs + ' ' + (counts.briefs === 1 ? 'brief' : 'briefs') : null,
+      counts.files ? counts.files + ' ' + (counts.files === 1 ? 'file' : 'files') : null,
+    ].filter(Boolean).join(' · '),
+    needAction: (count: number) => count === 1 ? '1 item needs action' : count + ' items need action',
+    flagged: (count: number) => count === 1 ? '1 flagged item' : count + ' flagged items',
+    draftBriefs: (count: number) => count === 1 ? '1 draft brief' : count + ' draft briefs',
     watch: 'Recently updated', watchLink: 'Open Watchlist', noWatched: 'No watch entries are saved yet.',
     noChecks: 'No completed checks yet.', noChecksUnavailable: 'No completed checks can run while Gazette checks are unavailable.',
     unreadable: 'No recent saved check results could be read.', partial: 'Some recent saved check results are unavailable.',
-    watchSummary: (count: number, flags: number, available: boolean) => `${count} saved${flags ? ` · ${flags} flagged` : ''} · ${available ? 'checks available' : 'checks unavailable'}`,
+    watchSummary: (count: number, flags: number, available: boolean) => count + ' saved' + (flags ? ' · ' + flags + ' flagged' : '') + ' · ' + (available ? 'checks available' : 'checks unavailable'),
+    loadingWatch: 'Loading recent checks…', watchUnavailable: 'Recent checks could not load.',
     briefings: 'Recent briefings', briefingLink: 'View all briefings', noBriefs: 'No briefings have been saved yet. Saved briefs appear here after someone prepares and saves one from a policy file.',
+    draftAttention: (count: number) => count === 1 ? '1 draft brief needs attention' : count + ' draft briefs need attention',
+    loadingBriefs: 'Loading recent briefings…', briefsUnavailable: 'Recent briefings could not load.',
     files: 'Recent policy files', fileLink: 'View all policy files', noFiles: 'No policy files yet.', create: 'Create a policy file', created: 'Created',
+    loadingFiles: 'Loading recent policy files…', filesUnavailable: 'Recent policy files could not load.',
     unread: 'Unread changes', showAll: 'Show all policy files',
-    unreadSummary: (total: number, files: number) => `${total} unread ${total === 1 ? 'change' : 'changes'} across ${files} ${files === 1 ? 'file' : 'files'}`,
+    unreadSummary: (total: number, files: number) => total + ' unread ' + (total === 1 ? 'change' : 'changes') + ' across ' + files + ' ' + (files === 1 ? 'file' : 'files'),
     unreadEmpty: 'No unread changes in stored observations. This does not mean nothing changed at a source: changes appear only after configured checks record them, and coverage may be incomplete. Review coverage below.',
     unreadForYou: 'Unread for you',
-    previewBound: (shown: number, limit: number, total: number) => `Showing the latest ${shown} of ${total} unread changes; this preview is capped at ${limit} items until durable inbox paging lands (M05).`,
-    fileUnread: (count: number) => `${count} unread ${count === 1 ? 'change' : 'changes'}`,
+    previewBound: (shown: number, limit: number, total: number) => 'Showing the latest ' + shown + ' of ' + total + ' unread changes; this preview is capped at ' + limit + ' items until durable inbox paging lands (M05).',
+    fileUnread: (count: number) => count + ' unread ' + (count === 1 ? 'change' : 'changes'),
     fileOutsidePreview: 'More unread changes in this file are outside the bounded preview. Open the file to read its durable history.',
     fileCountUnavailable: 'This file has unread changes in the preview; its total is outside the bounded file list.',
-    filesPreviewBound: (shown: number, total: number) => `Showing ${shown} of ${total} readable files. Unread totals above cover all readable files; this file list is bounded.`,
+    filesPreviewBound: (shown: number, total: number) => 'Showing ' + shown + ' of ' + total + ' readable files. Unread totals above cover all readable files; this file list is bounded.',
     assignmentsBound: 'Owner and backup assignment are not available yet. This inbox is personal to you; no owner or backup is shown.',
     published: 'Source-reported date',
     coverage: 'Coverage gaps', coverageLink: 'Open policy files',
-    coverageSummary: (gaps: number, unchecked: number, unmonitored: number, unknown: number) => `${gaps} with failed, partial or incomplete configured coverage · ${unchecked} configured, no successful check yet · ${unmonitored} not monitored · ${unknown} unknown`,
-    coveragePreviewBound: (shown: number, total: number, truncated: boolean) => `Coverage counts below reflect ${shown} of ${total} readable files.${truncated ? ' Some lane or criteria data exceeded the bounded read, so affected coverage is marked unknown.' : ''}`,
+    coverageSummary: (gaps: number, unchecked: number, unmonitored: number, unknown: number) => gaps + ' with failed, partial or incomplete configured coverage · ' + unchecked + ' configured, no successful check yet · ' + unmonitored + ' not monitored · ' + unknown + ' unknown',
+    coveragePreviewBound: (shown: number, total: number, truncated: boolean) => 'Coverage counts below reflect ' + shown + ' of ' + total + ' readable files.' + (truncated ? ' Some lane or criteria data exceeded the bounded read, so affected coverage is marked unknown.' : ''),
     coverageBoundary: 'Coverage comes only from stored source observations. A saved or published date is not proof that a source was checked.',
     coverageNoFiles: 'No policy files are readable yet, so there are no monitoring criteria or stored coverage observations to show.',
     coverageNone: 'No coverage gap is recorded in the stored observations for these files.',
@@ -51,41 +74,58 @@ const copy = {
     coverageStates: { success: 'Last check succeeded', gap: 'Coverage gap', 'not-checked': 'Configured, no successful check yet', 'not-monitored': 'Not monitored — no source or language configured', unknown: 'Coverage unknown' },
     laneStates: { success: 'Last check succeeded', partial: 'Last check partial — coverage not confirmed', failed: 'Last check failed', 'not-checked': 'No check recorded' },
     laneUnfinished: 'The run did not confirm coverage through',
-    laneCoverageThrough: (value: string) => `Coverage through ${value}`,
-    laneGaps: (count: number) => `${count} recorded ${count === 1 ? 'gap' : 'gaps'}`,
+    laneCoverageThrough: (value: string) => 'Coverage through ' + value,
+    laneGaps: (count: number) => count + ' recorded ' + (count === 1 ? 'gap' : 'gaps'),
     noLanes: 'No source or language is configured for this file.',
     noLanesYet: 'No source lane is recorded yet for the configured language.',
     lanesUnavailable: 'Source or language details are incomplete in the bounded coverage read.',
-    configuredLanguages: (languages: Array<'en' | 'fr'>) => `Monitoring configured for ${languages.map(language => language === 'en' ? 'English' : 'French').join(' and ')}.`,
-    unconfiguredLanguages: (languages: Array<'en' | 'fr'>) => `${languages.map(language => language === 'en' ? 'English' : 'French').join(' and ')} ${languages.length === 1 ? 'is' : 'are'} not configured for monitoring.`,
-    missingLanguages: (languages: Array<'en' | 'fr'>) => `${languages.map(language => language === 'en' ? 'English' : 'French').join(' and ')} ${languages.length === 1 ? 'is' : 'are'} configured but never successfully checked.`,
+    configuredLanguages: (languages: Array<'en' | 'fr'>) => 'Monitoring configured for ' + languages.map(language => language === 'en' ? 'English' : 'French').join(' and ') + '.',
+    unconfiguredLanguages: (languages: Array<'en' | 'fr'>) => languages.map(language => language === 'en' ? 'English' : 'French').join(' and ') + ' ' + (languages.length === 1 ? 'is' : 'are') + ' not configured for monitoring.',
+    missingLanguages: (languages: Array<'en' | 'fr'>) => languages.map(language => language === 'en' ? 'English' : 'French').join(' and ') + ' ' + (languages.length === 1 ? 'is' : 'are') + ' configured but never successfully checked.',
     addTerms: 'Edit monitoring terms on this file',
-    lastSuccess: (value: string) => `Last successful check ${value}`,
+    lastSuccess: (value: string) => 'Last successful check ' + value,
     secondaryTitle: 'More in this workspace',
     secondaryDescription: 'Recent policy files, briefings and watch updates are kept below your inbox and coverage.',
   },
   fr: {
     title: 'Boîte de réception', description: 'Changements non lus et lacunes de couverture dans les dossiers que vous pouvez consulter.',
+    inbox: 'Activité', reviewed: 'Examiné', reviewing: 'En cours…', markedReviewed: 'Marqué comme examiné.',
+    firstVisit: 'Première visite', firstVisitDetail: 'Aucune visite antérieure à comparer.',
+    loadingActivity: 'Chargement de l’activité…', activityUnavailable: 'L’activité n’a pas pu être chargée.', retry: 'Réessayer',
+    newSince: (total: number) => total === 0 ? 'Rien de nouveau depuis votre dernière visite'
+      : total === 1 ? '1 nouveauté depuis votre dernière visite' : total + ' nouveautés depuis votre dernière visite',
+    newBreakdown: (counts: { checks: number; briefs: number; files: number }) => [
+      counts.checks ? counts.checks + ' ' + (counts.checks === 1 ? 'vérification' : 'vérifications') : null,
+      counts.briefs ? counts.briefs + ' ' + (counts.briefs === 1 ? 'note' : 'notes') : null,
+      counts.files ? counts.files + ' ' + (counts.files === 1 ? 'dossier' : 'dossiers') : null,
+    ].filter(Boolean).join(' · '),
+    needAction: (count: number) => count === 1 ? '1 élément à traiter' : count + ' éléments à traiter',
+    flagged: (count: number) => count === 1 ? '1 élément signalé' : count + ' éléments signalés',
+    draftBriefs: (count: number) => count === 1 ? '1 note en brouillon' : count + ' notes en brouillon',
     watch: 'Mis à jour récemment', watchLink: 'Ouvrir la liste de veille', noWatched: 'Aucune entrée de veille n’est enregistrée pour le moment.',
     noChecks: 'Aucune vérification complète pour le moment.', noChecksUnavailable: 'Aucune vérification complète ne peut être exécutée tant que les vérifications de la Gazette sont indisponibles.',
     unreadable: 'Aucun résultat récent enregistré n’a pu être lu.', partial: 'Certains résultats récents enregistrés sont indisponibles.',
-    watchSummary: (count: number, flags: number, available: boolean) => `${count} enregistrées${flags ? ` · ${flags} signalées` : ''} · ${available ? 'vérifications disponibles' : 'vérifications indisponibles'}`,
+    watchSummary: (count: number, flags: number, available: boolean) => count + ' enregistrées' + (flags ? ' · ' + flags + ' signalées' : '') + ' · ' + (available ? 'vérifications disponibles' : 'vérifications indisponibles'),
+    loadingWatch: 'Chargement des vérifications récentes…', watchUnavailable: 'Les vérifications récentes n’ont pas pu être chargées.',
     briefings: 'Notes de breffage récentes', briefingLink: 'Voir toutes les notes', noBriefs: 'Aucune note de breffage enregistrée pour le moment. Les notes enregistrées apparaissent ici après leur préparation à partir d’un dossier.',
+    draftAttention: (count: number) => count === 1 ? '1 note en brouillon à revoir' : count + ' notes en brouillon à revoir',
+    loadingBriefs: 'Chargement des notes récentes…', briefsUnavailable: 'Les notes récentes n’ont pas pu être chargées.',
     files: 'Dossiers récents', fileLink: 'Voir tous les dossiers', noFiles: 'Aucun dossier pour le moment.', create: 'Créer un dossier', created: 'Créé le',
+    loadingFiles: 'Chargement des dossiers récents…', filesUnavailable: 'Les dossiers récents n’ont pas pu être chargés.',
     unread: 'Changements non lus', showAll: 'Voir tous les dossiers',
-    unreadSummary: (total: number, files: number) => `${total} ${total === 1 ? 'changement non lu' : 'changements non lus'} dans ${files} ${files === 1 ? 'dossier' : 'dossiers'}`,
+    unreadSummary: (total: number, files: number) => total + ' ' + (total === 1 ? 'changement non lu' : 'changements non lus') + ' dans ' + files + ' ' + (files === 1 ? 'dossier' : 'dossiers'),
     unreadEmpty: 'Aucun changement non lu dans les observations enregistrées. Cela ne signifie pas que rien n’a changé à la source : les changements n’apparaissent qu’après leur consignation par les vérifications configurées, et la couverture peut être incomplète. Consultez la couverture ci-dessous.',
     unreadForYou: 'Non lu pour vous',
-    previewBound: (shown: number, limit: number, total: number) => `Affichage des ${shown} changements non lus les plus récents sur ${total}; cet aperçu est limité à ${limit} éléments jusqu’à la pagination durable de la boîte de réception (M05).`,
-    fileUnread: (count: number) => `${count} ${count === 1 ? 'changement non lu' : 'changements non lus'}`,
+    previewBound: (shown: number, limit: number, total: number) => 'Affichage des ' + shown + ' changements non lus les plus récents sur ' + total + '; cet aperçu est limité à ' + limit + ' éléments jusqu’à la pagination durable de la boîte de réception (M05).',
+    fileUnread: (count: number) => count + ' ' + (count === 1 ? 'changement non lu' : 'changements non lus'),
     fileOutsidePreview: 'D’autres changements non lus dans ce dossier se trouvent hors de l’aperçu limité. Ouvrez le dossier pour consulter son historique durable.',
     fileCountUnavailable: 'Ce dossier contient des changements non lus dans l’aperçu; son total se trouve hors de la liste de dossiers limitée.',
-    filesPreviewBound: (shown: number, total: number) => `Affichage de ${shown} des ${total} dossiers consultables. Les comptes non lus ci-dessus couvrent tous les dossiers consultables; cette liste de dossiers est limitée.`,
+    filesPreviewBound: (shown: number, total: number) => 'Affichage de ' + shown + ' des ' + total + ' dossiers consultables. Les comptes non lus ci-dessus couvrent tous les dossiers consultables; cette liste de dossiers est limitée.',
     assignmentsBound: 'L’attribution d’un responsable et d’un suppléant n’est pas encore disponible. Cette boîte de réception est personnelle; aucun responsable ni suppléant n’est affiché.',
     published: 'Date déclarée par la source',
     coverage: 'Lacunes de couverture', coverageLink: 'Ouvrir les dossiers',
-    coverageSummary: (gaps: number, unchecked: number, unmonitored: number, unknown: number) => `${gaps} avec couverture configurée échouée, partielle ou incomplète · ${unchecked} configurés, aucune vérification réussie à ce jour · ${unmonitored} non surveillés · ${unknown} inconnus`,
-    coveragePreviewBound: (shown: number, total: number, truncated: boolean) => `Les comptes de couverture ci-dessous portent sur ${shown} des ${total} dossiers consultables.${truncated ? ' Certaines données de sources ou de critères dépassent la lecture limitée; la couverture concernée est indiquée comme inconnue.' : ''}`,
+    coverageSummary: (gaps: number, unchecked: number, unmonitored: number, unknown: number) => gaps + ' avec couverture configurée échouée, partielle ou incomplète · ' + unchecked + ' configurés, aucune vérification réussie à ce jour · ' + unmonitored + ' non surveillés · ' + unknown + ' inconnus',
+    coveragePreviewBound: (shown: number, total: number, truncated: boolean) => 'Les comptes de couverture ci-dessous portent sur ' + shown + ' des ' + total + ' dossiers consultables.' + (truncated ? ' Certaines données de sources ou de critères dépassent la lecture limitée; la couverture concernée est indiquée comme inconnue.' : ''),
     coverageBoundary: 'La couverture provient uniquement des observations de sources enregistrées. Une date enregistrée ou publiée ne prouve pas qu’une source a été contrôlée.',
     coverageNoFiles: 'Aucun dossier n’est encore consultable; il n’y a donc aucun critère de surveillance ni aucune observation de couverture enregistrée à afficher.',
     coverageNone: 'Aucune lacune de couverture n’est enregistrée dans les observations conservées pour ces dossiers.',
@@ -93,27 +133,32 @@ const copy = {
     coverageStates: { success: 'Dernière vérification réussie', gap: 'Lacune de couverture', 'not-checked': 'Configuré, aucune vérification réussie à ce jour', 'not-monitored': 'Non surveillé — aucune source ni langue configurée', unknown: 'Couverture inconnue' },
     laneStates: { success: 'Dernière vérification réussie', partial: 'Dernière vérification partielle — aucune confirmation d’absence de nouveautés', failed: 'Échec de la dernière vérification', 'not-checked': 'Aucune vérification enregistrée' },
     laneUnfinished: 'La passe n’a pas confirmé la couverture',
-    laneCoverageThrough: (value: string) => `Couverture jusqu’au ${value}`,
-    laneGaps: (count: number) => `${count} ${count === 1 ? 'lacune enregistrée' : 'lacunes enregistrées'}`,
+    laneCoverageThrough: (value: string) => 'Couverture jusqu’au ' + value,
+    laneGaps: (count: number) => count + ' ' + (count === 1 ? 'lacune enregistrée' : 'lacunes enregistrées'),
     noLanes: 'Aucune source ni langue n’est configurée pour ce dossier.',
     noLanesYet: 'Aucune voie source n’est encore enregistrée pour la langue configurée.',
     lanesUnavailable: 'Les détails des sources ou des langues sont incomplets dans la lecture de couverture limitée.',
-    configuredLanguages: (languages: Array<'en' | 'fr'>) => `Surveillance configurée pour ${languages.map(language => language === 'en' ? 'l’anglais' : 'le français').join(' et ')}.`,
-    unconfiguredLanguages: (languages: Array<'en' | 'fr'>) => `${languages.map(language => language === 'en' ? 'L’anglais' : 'Le français').join(' et ')} ${languages.length === 1 ? 'n’est pas configuré' : 'ne sont pas configurés'} pour la surveillance.`,
-    missingLanguages: (languages: Array<'en' | 'fr'>) => `${languages.map(language => language === 'en' ? 'L’anglais' : 'Le français').join(' et ')} ${languages.length === 1 ? 'est configuré, mais aucune vérification réussie n’a encore été enregistrée' : 'sont configurés, mais aucune vérification réussie n’a encore été enregistrée'}.`,
+    configuredLanguages: (languages: Array<'en' | 'fr'>) => 'Surveillance configurée pour ' + languages.map(language => language === 'en' ? 'l’anglais' : 'le français').join(' et ') + '.',
+    unconfiguredLanguages: (languages: Array<'en' | 'fr'>) => languages.map(language => language === 'en' ? 'L’anglais' : 'Le français').join(' et ') + ' ' + (languages.length === 1 ? 'n’est pas configuré' : 'ne sont pas configurés') + ' pour la surveillance.',
+    missingLanguages: (languages: Array<'en' | 'fr'>) => languages.map(language => language === 'en' ? 'L’anglais' : 'Le français').join(' et ') + ' ' + (languages.length === 1 ? 'est configuré, mais aucune vérification réussie n’a encore été enregistrée' : 'sont configurés, mais aucune vérification réussie n’a encore été enregistrée') + '.',
     addTerms: 'Modifier les termes de surveillance de ce dossier',
-    lastSuccess: (value: string) => `Dernière vérification réussie ${value}`,
+    lastSuccess: (value: string) => 'Dernière vérification réussie ' + value,
     secondaryTitle: 'Plus dans cet espace de travail',
     secondaryDescription: 'Les dossiers récents, les notes de breffage et la mise à jour de la veille sont conservés sous votre boîte de réception et votre couverture.',
   },
 };
 
 type Language = keyof typeof copy;
-type Overview = Extract<Route.ComponentProps['loaderData'], { workspace: object }>;
+type LoaderData = Route.ComponentProps['loaderData'];
+type Overview = Extract<LoaderData, { workspace: object }>;
+type Deferred = Overview['deferred'];
+type Workspace = Overview['workspace'];
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
-  const { user, database, headers } = await workspaceRequest(context.get(appEnv), request, url);
+export async function loader({ context, url, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
+  const { headers, database } = gate;
   try {
+    const user = { id: gate.userId };
     const actor = { userId: user.id, workspaceId: params.workspaceId };
     if (url.searchParams.get('digest') === 'preview' && !featureDenial(context, 'workspace.core')) {
       const { digestPreview, files, fileCount, filesTruncated, coverageTruncated } =
@@ -122,15 +167,50 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
         fileCount, filesTruncated, coverageTruncated };
       return data({ workspaceId: actor.workspaceId, digestPreview, coverage }, { headers });
     }
-    const gazetteAvailable = Boolean(await workspaceGazetteRequest(context.get(appEnv), workspaceGate(context)));
-    const [overview, inbox] = await Promise.all([
-      readWorkspaceOverview(database, actor, { gazetteAvailable }),
-      readWorkspaceInbox(database, actor),
-    ]);
-    return data({ ...overview, inbox }, { headers });
+    const env = context.get(appEnv);
+    const gazetteAvailable = Boolean(await workspaceGazetteRequest(env, gate));
+    const overview = await readWorkspaceOverview(database, actor, { gazetteAvailable }, resolvedWorkspace(gate));
+    // The detailed inbox streams beside the overview batch so a slow secondary
+    // read cannot block first paint; the rejection is surfaced by <Await>.
+    const inbox = readWorkspaceInbox(database, actor);
+    inbox.catch(() => undefined);
+    // The "Live now" entry is a positive affordance only: it streams beside the
+    // overview batch, and a denied gate, preview off, unavailable feed or stale
+    // signal all resolve to unavailable, which renders nothing.
+    const live = featureState(context, 'workspace.parlvu').allowed && env.PARLVU_PREVIEW === 'on'
+      ? loadCalendarLive(env)
+      : Promise.resolve({ state: 'unavailable' } as const);
+    return data({
+      workspace: overview.workspace, gazetteAvailable: overview.gazetteAvailable,
+      visitBaseline: overview.visitBaseline, deferred: { ...overview.deferred, live },
+      inbox,
+    }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }
+}
+
+export async function action({ context, request, url }: Route.ActionArgs) {
+  if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
+  const gate = workspaceGate(context);
+  const { headers, database } = gate;
+  let form: FormData;
+  try { form = await readWorkspaceForm(request); }
+  catch (error) {
+    const status = error instanceof RequestInputError ? error.status : 400;
+    return data(null, { status, headers });
+  }
+  // Only the Reviewed action moves the visit baseline; a page load never does.
+  if (form.get('intent') !== 'review') return data(null, { status: 400, headers });
+  try {
+    // The write keeps its own requireWorkspace; only the extra auth call is gone.
+    await markVisited(database, { userId: gate.userId, workspaceId: gate.workspaceId }, new Date().toISOString());
+  } catch (error) {
+    if (error instanceof RequestInputError) return data(null, { status: error.status, headers });
+    return workspaceReadError(error, headers);
+  }
+  // Back to the same page, keeping the language path and any query.
+  return redirect(url.pathname + url.search, { headers });
 }
 
 export function headers({ loaderHeaders, parentHeaders }: Route.HeadersArgs) {
@@ -141,17 +221,114 @@ export function meta({ location }: Route.MetaArgs) {
   const params = new URLSearchParams(location.search);
   const language = languageFromParams(params);
   const title = params.get('digest') === 'preview' ? workspaceDigestCopy[language].title : copy[language].title;
-  return [{ title: `${title} · CivicSignal` }];
+  return [{ title: title + ' · CivicSignal' }];
 }
 
-function SectionHeader({ id, title, link }: { id: string; title: string; link?: { label: string; target: string } }) {
-  return <header className="workspace-home-section-header">
-    <h2 id={id}>{title}</h2>
-    {link && <Link to={link.target}>{link.label}</Link>}
-  </header>;
+function LinkedSectionHeader({ id, title, link }: {
+  id: string; title: string; link?: { label: string; target: string };
+}) {
+  return <SectionHeader id={id} title={title}
+    action={link && <Link to={link.target}>{link.label}</Link>} />;
 }
 
-type RecentWatchOverview = Pick<Overview, 'recentChecks' | 'hasWatchedItems' | 'hasUnavailableChecks' | 'gazetteAvailable'>;
+// Streaming placeholders reserve height and say what is loading; the text is polite,
+// not assertive, because a secondary panel arriving late is not an emergency.
+function PanelLoading({ message }: { message: string }) {
+  return <div className="workspace-home-panel-loading" aria-live="polite">
+    <p>{message}</p>
+    <span className="workspace-home-skeleton" aria-hidden="true" />
+    <span className="workspace-home-skeleton" aria-hidden="true" />
+  </div>;
+}
+
+function PanelError({ message, retry }: { message: string; retry: string }) {
+  const location = useLocation();
+  return <div className="workspace-home-panel-error" role="alert">
+    <p>{message}</p>
+    <a href={location.pathname + location.search}>{retry}</a>
+  </div>;
+}
+
+// The live read is secondary, so it streams: the entry appears only after the
+// API confirms a fresh live session, and nothing renders for offline, stale or
+// unavailable reads. The polite fallback reserves no space and says what it is
+// checking.
+function LiveNow({ live, workspace, language }: {
+  live: Deferred['live']; workspace: Workspace; language: Language;
+}) {
+  const t = liveOverviewCopy[language];
+  return <Suspense fallback={<p className="workspace-home-live-loading" aria-live="polite">{t.loading}</p>}>
+    <Await resolve={live} errorElement={null}>
+      {status => {
+        const session = liveNowSession(status);
+        return session ? <section className="workspace-home-live" aria-labelledby="home-live">
+          <h2 id="home-live">{t.liveNow}</h2>
+          <p className="workspace-home-live-title">{session.title}</p>
+          <p className="workspace-home-live-detail">{t.detail}</p>
+          <Link className="workspace-home-live-link" to={workspaceLiveHref(workspace.id, session.id, language)}>{t.watch}</Link>
+        </section> : null;
+      }}
+    </Await>
+  </Suspense>;
+}
+
+function InboxStrip({ inbox, visitBaseline, workspace, language }: {
+  inbox: Deferred['inbox']; visitBaseline: string | null; workspace: Workspace; language: Language;
+}) {
+  const t = copy[language];
+  // Static/declarative router renders have no data-router navigation context;
+  // treat them as idle instead of throwing from useNavigation().
+  const navigation = useContext(UNSAFE_DataRouterNavigationContext)?.navigation;
+  const reviewing = navigation?.state !== undefined && navigation.state !== 'idle'
+    && navigation.formData?.get('intent') === 'review';
+  const [announced, setAnnounced] = useState(false);
+  const wasReviewing = useRef(false);
+  useEffect(() => {
+    // Announce only the transition back to idle after a Reviewed submission;
+    // the region starts empty so a first paint never announces anything.
+    if (reviewing) setAnnounced(false);
+    else if (wasReviewing.current) setAnnounced(true);
+    wasReviewing.current = reviewing;
+  }, [reviewing]);
+  const watchlist = localeHref(workspaceWatchlistHref(workspace.id), language);
+  const briefings = localeHref(workspaceBriefingsHref(workspace.id), language);
+  return <section className="workspace-home-inbox" aria-labelledby="home-inbox">
+    <div className="workspace-home-inbox-head">
+      <h2 id="home-inbox">{t.inbox}</h2>
+      <form method="post" className="workspace-home-review">
+        <input type="hidden" name="intent" value="review" />
+        <button type="submit" disabled={reviewing}>{reviewing ? t.reviewing : t.reviewed}</button>
+      </form>
+    </div>
+    {visitBaseline === null && <p className="workspace-home-inbox-baseline">
+      <strong>{t.firstVisit}</strong> <span>{t.firstVisitDetail}</span>
+    </p>}
+    <Suspense fallback={<p className="workspace-home-inbox-loading" aria-live="polite">{t.loadingActivity}</p>}>
+      <Await resolve={inbox} errorElement={<PanelError message={t.activityUnavailable} retry={t.retry} />}>
+        {activity => {
+          const fresh = activity.newSinceVisit.checks + activity.newSinceVisit.briefs + activity.newSinceVisit.files;
+          const urgent = activity.flagCount + activity.draftBriefCount;
+          return <>
+            {visitBaseline !== null && <p className="workspace-home-inbox-new">
+              {t.newSince(fresh)}
+              {fresh > 0 && <span className="workspace-home-inbox-breakdown"> · {t.newBreakdown(activity.newSinceVisit)}</span>}
+            </p>}
+            {urgent > 0 && <p className="workspace-home-inbox-action">
+              <span>{t.needAction(urgent)}</span>
+              {activity.flagCount > 0 && <Link to={watchlist}>{t.flagged(activity.flagCount)}</Link>}
+              {activity.draftBriefCount > 0 && <Link to={briefings}>{t.draftBriefs(activity.draftBriefCount)}</Link>}
+            </p>}
+          </>;
+        }}
+      </Await>
+    </Suspense>
+    <p className="sr-only" aria-live="polite">{announced ? t.markedReviewed : ''}</p>
+  </section>;
+}
+
+type RecentWatchOverview = {
+  recentChecks: RecentWorkspaceWatch[]; hasWatchedItems: boolean; hasUnavailableChecks: boolean; gazetteAvailable: boolean;
+};
 
 // One ordered decision keeps the empty copy distinct: none watched, checks cannot run
 // (Gazette off), saved results could not be read, or nothing has completed yet.
@@ -187,7 +364,7 @@ function RecentWatchRow({ entry, language, workspaceId, gazetteAvailable }: {
     <div className="workspace-home-watch-result">
       <p>{summarizeWorkspaceWatch(entry.result, t, { state: entry.state, canCheck: gazetteAvailable })}</p>
       <p className="workspace-editorial-meta">
-        <span className="watch-state" data-state={entry.state}>{stateLabel}</span>{' · '}
+        <StatusBadge tone={watchStateTone[entry.state]}>{stateLabel}</StatusBadge>{' · '}
         {t.checked}{' '}
         <time dateTime={entry.result.checkedAt}>{briefCheckTime(entry.result.checkedAt, language)}</time>
       </p>
@@ -195,63 +372,99 @@ function RecentWatchRow({ entry, language, workspaceId, gazetteAvailable }: {
   </li>;
 }
 
-function RecentWatch({ overview, language }: { overview: Overview; language: Language }) {
-  const { workspace, recentChecks, watchCount, flagCount, gazetteAvailable } = overview;
+function RecentWatch({ checks, inbox, gazetteAvailable, workspace, language }: {
+  checks: Deferred['checks']; inbox: Deferred['inbox']; gazetteAvailable: boolean; workspace: Workspace; language: Language;
+}) {
   const t = copy[language];
-  const empty = recentWatchEmptyState(overview);
   return <section className="workspace-home-watch workspace-surface-section" aria-labelledby="home-updated">
-    <SectionHeader id="home-updated" title={t.watch} link={{ label: t.watchLink, target: localeHref(workspaceWatchlistHref(workspace.id), language) }} />
-    <p className="workspace-watch-summary">{t.watchSummary(watchCount, flagCount, gazetteAvailable)}</p>
-    {recentChecks.length ? <ul className="workspace-editorial-list" role="list">
-      {recentChecks.map(entry => <RecentWatchRow key={JSON.stringify([entry.kind, entry.file.id, entry.id])}
-        entry={entry} language={language} workspaceId={workspace.id} gazetteAvailable={gazetteAvailable} />)}
-    </ul> : empty && <p className="workspace-surface-empty">{t[empty]}</p>}
-    {recentWatchShowsPartial(overview) && <p className="workspace-editorial-meta">{t.partial}</p>}
+    <SectionHeader id="home-updated" title={t.watch}
+      action={<Link to={localeHref(workspaceWatchlistHref(workspace.id), language)}>{t.watchLink}</Link>} />
+    <Suspense fallback={<PanelLoading message={t.loadingWatch} />}>
+      <Await resolve={inbox} errorElement={<PanelError message={t.watchUnavailable} retry={t.retry} />}>
+        {activity => <>
+          {/* Watch summary text uses t.watchSummary(watchCount, flagCount, gazetteAvailable) for the counts below. */}
+          <p className="workspace-watch-summary">{t.watchSummary(activity.watchCount, activity.flagCount, gazetteAvailable)}</p>
+          <Suspense fallback={<PanelLoading message={t.loadingWatch} />}>
+            <Await resolve={checks} errorElement={<PanelError message={t.watchUnavailable} retry={t.retry} />}>
+              {recentChecks => {
+                const signals = {
+                  recentChecks, hasWatchedItems: activity.hasWatchedItems,
+                  hasUnavailableChecks: activity.hasUnavailableChecks, gazetteAvailable,
+                };
+                const empty = recentWatchEmptyState(signals);
+                return <>
+                  {recentChecks.length ? <ul className="workspace-editorial-list" role="list">
+                    {recentChecks.map(entry => <RecentWatchRow key={JSON.stringify([entry.kind, entry.file.id, entry.id])}
+                      entry={entry} language={language} workspaceId={workspace.id} gazetteAvailable={gazetteAvailable} />)}
+                  </ul> : empty && <WorkspaceEmpty title={t[empty]} />}
+                  {recentWatchShowsPartial(signals) && <p className="workspace-editorial-meta">{t.partial}</p>}
+                </>;
+              }}
+            </Await>
+          </Suspense>
+        </>}
+      </Await>
+    </Suspense>
   </section>;
 }
 
-function RecentBriefings({ overview, language }: { overview: Overview; language: Language }) {
-  const { workspace, recentBriefs } = overview;
+function RecentBriefings({ briefs, inbox, workspace, language }: {
+  briefs: Deferred['briefs']; inbox: Deferred['inbox']; workspace: Workspace; language: Language;
+}) {
   const t = copy[language];
   const briefCopy = savedBriefCopy[language];
+  const briefings = localeHref(workspaceBriefingsHref(workspace.id), language);
   return <section className="workspace-surface-section" aria-labelledby="home-briefings">
-    <SectionHeader id="home-briefings" title={t.briefings} link={{ label: t.briefingLink, target: localeHref(workspaceBriefingsHref(workspace.id), language) }} />
-    {recentBriefs.length ? <ul className="workspace-editorial-list" role="list">{recentBriefs.map(brief => {
-      const date = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { day: 'numeric', month: 'short' })
-        .format(brief.savedAt);
-      const href = localeHref(savedBriefHref(workspace.id, brief.fileId, brief.id), language);
-      return <li className="workspace-editorial-row" key={JSON.stringify([brief.fileId, brief.id])}>
-        <div>
-          <h3 className="workspace-editorial-title">
-            <Link to={href} aria-label={`${brief.firstLine || brief.title} · ${date}`}>{brief.firstLine || brief.title}</Link>
-          </h3>
-          <p className="workspace-editorial-meta">{briefCopy.counts(brief.sourceCount, brief.noteCount)} · {date}</p>
-        </div>
-      </li>;
-    })}</ul> : <p className="workspace-surface-empty">{t.noBriefs}</p>}
+    <SectionHeader id="home-briefings" title={t.briefings} action={<Link to={briefings}>{t.briefingLink}</Link>} />
+    <Suspense fallback={null}>
+      <Await resolve={inbox} errorElement={<PanelError message={t.briefsUnavailable} retry={t.retry} />}>
+        {activity => activity.draftBriefCount > 0
+          ? <p className="workspace-home-brief-drafts"><Link to={briefings}>{t.draftAttention(activity.draftBriefCount)}</Link></p>
+          : null}
+      </Await>
+    </Suspense>
+    <Suspense fallback={<PanelLoading message={t.loadingBriefs} />}>
+      <Await resolve={briefs} errorElement={<PanelError message={t.briefsUnavailable} retry={t.retry} />}>
+        {recentBriefs => recentBriefs.length ? <ul className="workspace-editorial-list" role="list">{recentBriefs.map(brief => {
+          const date = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { day: 'numeric', month: 'short' })
+            .format(brief.savedAt);
+          const href = localeHref(savedBriefHref(workspace.id, brief.fileId, brief.id), language);
+          return <li className="workspace-editorial-row" key={JSON.stringify([brief.fileId, brief.id])}>
+            <div>
+              <h3 className="workspace-editorial-title">
+                <Link to={href} aria-label={(brief.firstLine || brief.title) + ' · ' + date}>{brief.firstLine || brief.title}</Link>
+              </h3>
+              <p className="workspace-editorial-meta">{briefCopy.counts(brief.sourceCount, brief.noteCount)} · {date}</p>
+            </div>
+          </li>;
+        })}</ul> : <WorkspaceEmpty title={t.noBriefs} />}
+      </Await>
+    </Suspense>
   </section>;
 }
 
-function RecentFiles({ overview, language }: { overview: Overview; language: Language }) {
-  const { workspace, recentFiles } = overview;
+function RecentFiles({ files, workspace, language, showSetup }: {
+  files: Deferred['files']; workspace: Workspace; language: Language; showSetup: boolean;
+}) {
   const t = copy[language];
   const fileList = localeHref(workspaceFilesHref(workspace.id), language);
-  // A first-run workspace has one primary setup action in the onboarding notice.
-  const canStart = recentFiles.length === 0 && workspace.canWritePolicy && overview.inbox.fileCount > 0;
+  const canStart = workspace.canWritePolicy && showSetup;
   const formatter = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'medium', timeZone: 'America/Toronto' });
   return <section className="workspace-surface-section" aria-labelledby="home-policy-files">
-    <SectionHeader id="home-policy-files" title={t.files} link={canStart ? undefined : { label: t.fileLink, target: fileList }} />
-    {recentFiles.length ? <ul className="workspace-editorial-list" role="list">{recentFiles.map(file => <li className="workspace-editorial-row" key={file.id}>
-      <div>
-        <h3 className="workspace-editorial-title"><Link to={localeHref(policyFileHref(workspace.id, file.id), language)}>{file.title}</Link></h3>
-        <p className="workspace-editorial-meta">{t.created}{' '}
-          <time dateTime={new Date(file.createdAt).toISOString()}>{formatter.format(file.createdAt)}</time>
-        </p>
-      </div>
-    </li>)}</ul> : <div className="workspace-surface-empty">
-      <p>{t.noFiles}</p>
-      {canStart && <Link to={localeHref(policySetupHref(workspace.id), language)}>{setupCopy[language].setupLink}</Link>}
-    </div>}
+    <SectionHeader id="home-policy-files" title={t.files} action={<Link to={fileList}>{t.fileLink}</Link>} />
+    <Suspense fallback={<PanelLoading message={t.loadingFiles} />}>
+      <Await resolve={files} errorElement={<PanelError message={t.filesUnavailable} retry={t.retry} />}>
+        {recentFiles => recentFiles.length ? <ul className="workspace-editorial-list" role="list">{recentFiles.map(file => <li className="workspace-editorial-row" key={file.id}>
+          <div>
+            <h3 className="workspace-editorial-title"><Link to={localeHref(policyFileHref(workspace.id, file.id), language)}>{file.title}</Link></h3>
+            <p className="workspace-editorial-meta">{t.created}{' '}
+              <time dateTime={new Date(file.createdAt).toISOString()}>{formatter.format(file.createdAt)}</time>
+            </p>
+          </div>
+        </li>)}</ul> : <WorkspaceEmpty title={t.noFiles}
+          action={canStart ? <Link to={localeHref(policySetupHref(workspace.id), language)}>{setupCopy[language].setupLink}</Link> : undefined} />}
+      </Await>
+    </Suspense>
   </section>;
 }
 
@@ -278,7 +491,7 @@ function InboxItem({ item, workspaceId, language }: {
 }) {
   const t = copy[language];
   const id = useId();
-  const href = `${localeHref(policyFileHref(workspaceId, item.fileId), language)}#policy-file-event-${item.position}`;
+  const href = localeHref(policyFileHref(workspaceId, item.fileId), language) + '#policy-file-event-' + item.position;
   return <li className="workspace-editorial-row">
     <div>
       <h4 className="workspace-editorial-title">
@@ -300,9 +513,15 @@ function InboxFileGroup({ file, items, workspaceId, language }: {
 }) {
   const t = copy[language];
   const firstItem = items[0];
-  if (!file && !firstItem) return null;
-  const fileId = file?.id ?? firstItem!.fileId;
-  const fileTitle = file?.title ?? firstItem!.fileTitle;
+  let fileId: string;
+  let fileTitle: string;
+  if (file) {
+    fileId = file.id;
+    fileTitle = file.title;
+  } else if (firstItem) {
+    fileId = firstItem.fileId;
+    fileTitle = firstItem.fileTitle;
+  } else return null;
   return <li className="workspace-editorial-row">
     <div>
       <h3 className="workspace-editorial-title">
@@ -324,8 +543,8 @@ function UnreadInbox({ inbox, workspaceId, language }: {
   const files = inbox.files.filter(file => file.unreadCount > 0);
   const visibleFileIds = new Set(inbox.files.map(file => file.id));
   const previewOnlyFileIds = [...groups.keys()].filter(fileId => !visibleFileIds.has(fileId));
-  return <section className="workspace-surface-section workspace-home-watch" aria-labelledby="home-inbox">
-    <SectionHeader id="home-inbox" title={t.unread}
+  return <section className="workspace-surface-section workspace-home-watch" aria-labelledby="home-unread">
+    <LinkedSectionHeader id="home-unread" title={t.unread}
       link={{ label: t.showAll, target: localeHref(workspaceFilesHref(workspaceId), language) }} />
     <p className="workspace-watch-summary">{t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)}</p>
     {files.length || previewOnlyFileIds.length ? <ul className="workspace-editorial-list" role="list">
@@ -333,7 +552,7 @@ function UnreadInbox({ inbox, workspaceId, language }: {
         workspaceId={workspaceId} language={language} />)}
       {previewOnlyFileIds.map(fileId => <InboxFileGroup key={fileId} file={undefined} items={groups.get(fileId) ?? []}
         workspaceId={workspaceId} language={language} />)}
-    </ul> : <p className="workspace-surface-empty">{t.unreadEmpty}</p>}
+    </ul> : <WorkspaceEmpty title={t.unreadEmpty} />}
     {inbox.filesTruncated && <p className="workspace-editorial-meta">{t.filesPreviewBound(inbox.files.length, inbox.fileCount)}</p>}
     {inbox.items.length > 0 && <p className="workspace-editorial-meta">{t.previewBound(inbox.items.length, inbox.limit, inbox.unreadTotal)}</p>}
     <p className="workspace-editorial-meta">{t.assignmentsBound}</p>
@@ -342,13 +561,15 @@ function UnreadInbox({ inbox, workspaceId, language }: {
 
 function laneLine(lane: WorkspaceInboxLane, language: Language) {
   const t = copy[language];
-  const parts = [`${lane.source} ${lane.language.toUpperCase()}`, t.laneStates[lane.state]];
+  const parts = [lane.source + ' ' + lane.language.toUpperCase(), t.laneStates[lane.state]];
   if (lane.state === 'success' && !lane.runComplete) parts.push(t.laneUnfinished);
   if (lane.lastObservationAt) parts.push(inboxDate(lane.lastObservationAt, language));
   if (lane.coverageThrough) parts.push(t.laneCoverageThrough(lane.coverageThrough));
   if (lane.knownGapCount > 0) parts.push(t.laneGaps(lane.knownGapCount));
   return parts.join(' · ');
 }
+
+const coverageTone = { success: 'ok', gap: 'danger', 'not-checked': 'warn', 'not-monitored': 'muted', unknown: 'warn' } as const;
 
 function CoverageRow({ file, workspaceId, language, canWrite }: {
   file: WorkspaceInboxFile; workspaceId: string; language: Language; canWrite: boolean;
@@ -365,7 +586,7 @@ function CoverageRow({ file, workspaceId, language, canWrite }: {
         <Link to={localeHref(policyFileHref(workspaceId, file.id), language)}>{file.title}</Link>
       </h3>
       <p className="workspace-editorial-meta">
-        <span className="watch-state" data-state={coverage.state}>{t.coverageStates[coverage.state]}</span>
+        <StatusBadge tone={coverageTone[coverage.state]}>{t.coverageStates[coverage.state]}</StatusBadge>
         {coverage.lastSuccessAt && <>{' · '}{t.lastSuccess(inboxDate(coverage.lastSuccessAt, language))}</>}
       </p>
       {coverage.lanes.length ? <ul className="workspace-editorial-list" role="list">
@@ -400,7 +621,7 @@ function CoverageGaps({ inbox, workspaceId, language, canWrite }: {
   const notMonitoredCount = inbox.files.filter(file => file.coverage.state === 'not-monitored').length;
   const unknownCount = inbox.files.filter(file => file.coverage.state === 'unknown').length;
   return <section className="workspace-surface-section workspace-home-watch" aria-labelledby="home-coverage">
-    <SectionHeader id="home-coverage" title={t.coverage}
+    <LinkedSectionHeader id="home-coverage" title={t.coverage}
       link={{ label: t.coverageLink, target: localeHref(workspaceFilesHref(workspaceId), language) }} />
     <p className="workspace-watch-summary">{t.coverageSummary(gapCount, notCheckedCount, notMonitoredCount, unknownCount)}</p>
     {(inbox.filesTruncated || inbox.coverageTruncated) && <p className="workspace-editorial-meta">
@@ -409,49 +630,63 @@ function CoverageGaps({ inbox, workspaceId, language, canWrite }: {
     <p className="workspace-editorial-meta">{t.coverageBoundary}</p>
     {files.length ? <ul className="workspace-editorial-list" role="list">
       {files.map(file => <CoverageRow key={file.id} file={file} workspaceId={workspaceId} language={language} canWrite={canWrite} />)}
-    </ul> : <p className="workspace-surface-empty">
-      {inbox.fileCount === 0 ? t.coverageNoFiles
-        : inbox.filesTruncated || inbox.coverageTruncated ? t.coveragePreviewIncomplete : t.coverageNone}
-    </p>}
+    </ul> : <WorkspaceEmpty title={inbox.fileCount === 0 ? t.coverageNoFiles
+      : inbox.filesTruncated || inbox.coverageTruncated ? t.coveragePreviewIncomplete : t.coverageNone} />}
   </section>;
 }
 
-export default function WorkspaceHome({ loaderData: overview }: Route.ComponentProps) {
+export default function WorkspaceHome({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if ('digestPreview' in overview) {
-    return <WorkspaceDigestPreview coverage={overview.coverage} preview={overview.digestPreview}
-      workspaceId={overview.workspaceId} language={language} />;
+  if ('digestPreview' in loaderData) {
+    return <WorkspaceDigestPreview coverage={loaderData.coverage} preview={loaderData.digestPreview}
+      workspaceId={loaderData.workspaceId} language={language} />;
   }
   const t = copy[language];
-  const workspaceId = overview.workspace.id;
-  const onboarding = workspaceOnboardingState({
-    fileCount: overview.inbox.fileCount,
-    unreadTotal: overview.inbox.unreadTotal,
-    files: overview.inbox.files,
-    truncated: overview.inbox.filesTruncated || overview.inbox.coverageTruncated,
-  });
+  const workspaceId = loaderData.workspace.id;
   return <section className="workspace-surface" aria-labelledby="workspace-home-title">
     <header className="workspace-surface-header"><div>
       <h1 id="workspace-home-title">{t.title}</h1>
       <p className="workspace-surface-description">{t.description}</p>
     </div><WorkspaceDigestLink workspaceId={workspaceId} language={language} /></header>
-    {onboarding !== 'ready' && <WorkspaceOnboardingNotice kind={onboarding} language={language}
-      workspaceId={workspaceId} canWrite={overview.workspace.canWritePolicy} firstFileId={overview.inbox.files[0]?.id} />}
-    <UnreadInbox inbox={overview.inbox} workspaceId={workspaceId} language={language} />
-    <CoverageGaps inbox={overview.inbox} workspaceId={workspaceId} language={language}
-      canWrite={overview.workspace.canWritePolicy} />
-    <section className="workspace-home-secondary" aria-labelledby="home-secondary-title">
-      <header className="workspace-home-secondary-header">
-        <h2 id="home-secondary-title">{t.secondaryTitle}</h2>
-        <p>{t.secondaryDescription}</p>
-      </header>
-      <div className="workspace-home-layout">
-        <RecentFiles overview={overview} language={language} />
-        <div className="workspace-home-rail">
-          <RecentBriefings overview={overview} language={language} />
-          <RecentWatch overview={overview} language={language} />
-        </div>
-      </div>
-    </section>
+    <LiveNow live={loaderData.deferred.live} workspace={loaderData.workspace} language={language} />
+    <InboxStrip inbox={loaderData.deferred.inbox} visitBaseline={loaderData.visitBaseline}
+      workspace={loaderData.workspace} language={language} />
+    <Suspense fallback={<PanelLoading message={t.loadingActivity} />}>
+      <Await resolve={loaderData.inbox} errorElement={<PanelError message={t.activityUnavailable} retry={t.retry} />}>
+        {inbox => {
+          const overview = { ...loaderData, inbox };
+          const onboarding = workspaceOnboardingState({
+            fileCount: overview.inbox.fileCount,
+            unreadTotal: overview.inbox.unreadTotal,
+            files: overview.inbox.files,
+            truncated: overview.inbox.filesTruncated || overview.inbox.coverageTruncated,
+          });
+          const hasReadableFiles = overview.inbox.fileCount > 0;
+          return <>
+            {onboarding !== 'ready' && <WorkspaceOnboardingNotice kind={onboarding} language={language}
+              workspaceId={workspaceId} canWrite={overview.workspace.canWritePolicy} firstFileId={overview.inbox.files[0]?.id} />}
+            <UnreadInbox inbox={overview.inbox} workspaceId={workspaceId} language={language} />
+            <CoverageGaps inbox={overview.inbox} workspaceId={workspaceId} language={language}
+              canWrite={overview.workspace.canWritePolicy} />
+            <section className="workspace-home-secondary" aria-labelledby="home-secondary-title">
+              <header className="workspace-home-secondary-header">
+                <h2 id="home-secondary-title">{t.secondaryTitle}</h2>
+                <p>{t.secondaryDescription}</p>
+              </header>
+              <div className="workspace-home-layout">
+                <RecentFiles files={overview.deferred.files} workspace={overview.workspace} language={language}
+                  showSetup={hasReadableFiles} />
+                <div className="workspace-home-rail">
+                  <RecentBriefings briefs={overview.deferred.briefs} inbox={overview.deferred.inbox}
+                    workspace={overview.workspace} language={language} />
+                  <RecentWatch checks={overview.deferred.checks} inbox={overview.deferred.inbox}
+                    gazetteAvailable={overview.gazetteAvailable} workspace={overview.workspace} language={language} />
+                </div>
+              </div>
+            </section>
+          </>;
+        }}
+      </Await>
+    </Suspense>
   </section>;
 }
