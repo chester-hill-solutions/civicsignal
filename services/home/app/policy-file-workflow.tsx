@@ -5,7 +5,7 @@ import type {
   PolicyWorkflowHistoryEntry,
   PolicyWorkflowMember,
   PolicyWorkflowPerson,
-} from '../../../src/web/policy-file-workflow.server';
+} from '../../../src/web/policy-file-workflow';
 import { StatusBadge } from '../components/ui/status-badge';
 import { formatDate, formatDateTime } from './policy-file-feed-copy';
 import type { PolicyWorkflowActionResult } from './policy-file-workflow-actions.server';

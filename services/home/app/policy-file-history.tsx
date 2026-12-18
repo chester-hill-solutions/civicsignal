@@ -5,8 +5,7 @@ import { Link, useFetcher, useLocation, useNavigation } from 'react-router';
 import type { PolicyFileEvent, PolicyFileEventJson, PolicyFileEventMatchObservation, PolicyFileEventPage, PolicyFileEventPageCursor } from '../../../src/web/policy-file-events.server';
 import { formatDate, formatDateTime, historyCopy, historyEventKindLabel, historyMatchReasonLabel, historyPrecisionLabel } from './policy-file-feed-copy';
 import { PolicyFileWorkflow } from './policy-file-workflow';
-import { policyEventWorkflowKey } from '../../../src/web/policy-file-workflow.server';
-import type { PolicyEventWorkflowState, PolicyWorkflowMember, PolicyWorkflowReadResult } from '../../../src/web/policy-file-workflow.server';
+import { policyEventWorkflowKey, type PolicyEventWorkflowState, type PolicyWorkflowMember, type PolicyWorkflowReadResult } from '../../../src/web/policy-file-workflow';
 
 type Language = 'en' | 'fr';
 

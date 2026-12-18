@@ -5,6 +5,27 @@ import {
   workspacePermissionPredicate,
   workspaceRoleList,
 } from './workspace-permissions';
+import {
+  policyEventWorkflowKey,
+  type PolicyEventWorkflowState,
+  type PolicyWorkflowAction,
+  type PolicyWorkflowHistoryEntry,
+  type PolicyWorkflowMember,
+  type PolicyWorkflowPerson,
+  type PolicyWorkflowReadResult,
+  type PolicyWorkflowRef,
+} from './policy-file-workflow';
+
+export {
+  policyEventWorkflowKey,
+  type PolicyEventWorkflowState,
+  type PolicyWorkflowAction,
+  type PolicyWorkflowHistoryEntry,
+  type PolicyWorkflowMember,
+  type PolicyWorkflowPerson,
+  type PolicyWorkflowReadResult,
+  type PolicyWorkflowRef,
+};
 
 /**
  * Shared, per-event workflow state for policy-file events: assignment, optional
@@ -12,23 +33,6 @@ import {
  * from append-only rows; it is independent of personal read receipts and never
  * rewrites events, revisions or prior workflow history.
  */
-
-export type PolicyWorkflowAction = 'assign' | 'resolve' | 'reopen';
-export type PolicyWorkflowMember = { userId: string; name: string };
-export type PolicyWorkflowPerson = { userId: string; name: string; eligible: boolean };
-export type PolicyWorkflowHistoryEntry = {
-  sequence: number; action: PolicyWorkflowAction; actor: PolicyWorkflowMember; createdAt: string;
-  assignee: PolicyWorkflowPerson | null; backup: PolicyWorkflowPerson | null;
-  dueDate: string | null; outcome: string | null;
-};
-export type PolicyEventWorkflowState = {
-  eventId: string; position: number; status: 'open' | 'resolved';
-  assignee: PolicyWorkflowPerson | null; backup: PolicyWorkflowPerson | null; dueDate: string | null;
-  resolved: { outcome: string; actor: PolicyWorkflowMember; createdAt: string } | null;
-  history: PolicyWorkflowHistoryEntry[]; historyTruncated: boolean;
-};
-export type PolicyWorkflowReadResult = { available: boolean; states: Record<string, PolicyEventWorkflowState> };
-export type PolicyWorkflowRef = { fileId: string; eventId: string; position: number };
 
 type WorkspaceActor = { workspaceId: string; userId: string };
 type WorkflowFileActor = WorkspaceActor & { fileId: string };
@@ -40,10 +44,6 @@ const MAX_ID = 200;
 const MAX_PERSON = 160;
 const MAX_OUTCOME = 1000;
 const FORMER_USER = 'Former user';
-
-export function policyEventWorkflowKey(fileId: string, position: number): string {
-  return `${fileId}:${position}`;
-}
 
 function validId(value: unknown, max = MAX_ID): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= max
