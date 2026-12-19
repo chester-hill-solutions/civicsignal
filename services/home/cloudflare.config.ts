@@ -4,7 +4,7 @@ import { bindings, defineConfig } from "cf/config";
 // (which is gitignored). Production builds keep the fixed public values and
 // omit the local-only secret declarations.
 const localDev = process.env.CIVICSIGNAL_LOCAL_DEV === "1";
-const localSecrets = localDev ? {
+const localSecrets: Record<string, ReturnType<typeof bindings.secret>> = localDev ? {
 	APP_ORIGIN: bindings.secret(),
 	APP_STAFF_DOMAIN: bindings.secret(),
 	APP_AUTH_SECRET: bindings.secret(),
