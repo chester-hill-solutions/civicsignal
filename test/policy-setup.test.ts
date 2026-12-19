@@ -48,6 +48,11 @@ describe('policy-file setup entry', () => {
     expect(filesRoute).toContain('value="discard-draft"');
     expect(filesRoute).toContain('name="draftId" value={draft.id}');
     expect(filesRoute).toContain('to={`${policySetupHref(workspaceId)}?${params}`}');
+    expect(filesRoute).toContain('<details data-disclosure="files-about">');
+    expect(filesRoute).toContain('<summary>{t.about}</summary>');
+    expect(filesRoute).toContain('<WorkspaceEmpty title={t.empty} />');
+    expect(filesRoute).toContain('{!workspace.canWritePolicy && <p className="muted" data-files-readonly>{t.readOnly}</p>}');
+    expect(filesRoute).not.toContain('workspace-files-layout');
   });
 });
 

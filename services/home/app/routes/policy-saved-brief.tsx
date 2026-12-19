@@ -262,7 +262,9 @@ function ShareLinkRow({ share, destination, language, canManage, now }: {
   }, [resultMessage, fetcher.data]);
   return <li>
     <ShareStatus share={share} language={language} now={now} />
-    {canManage && status !== 'revoked' && <>
+    {canManage && status !== 'revoked' && <details className="policy-brief-disclosure">
+      <summary className="min-h-11">{t.manageShare}</summary>
+      <p className="muted" id={`${id}-reason-hint`}>{t.reasonRequired}</p>
       <fetcher.Form method="post" action={destination} className="workspace-form" aria-labelledby={`${id}-correction-title`}>
         <h3 id={`${id}-correction-title`}>{t.correctionAction}</h3>
         <input type="hidden" name="intent" value="correction" />
@@ -276,7 +278,6 @@ function ShareLinkRow({ share, destination, language, canManage, now }: {
         <label htmlFor={`${id}-correction-reason`}>{t.correctionReason}</label>
         <Input id={`${id}-correction-reason`} name="reason" required maxLength={500} size="touch"
           aria-describedby={`${id}-reason-hint`} />
-        <p className="muted" id={`${id}-reason-hint`}>{t.reasonRequired}</p>
         <Button type="submit" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.saveCorrection}>{t.saveCorrection}</Button>
       </fetcher.Form>
       <fetcher.Form method="post" action={destination} className="workspace-form" aria-labelledby={`${id}-revoke-title`}
@@ -286,11 +287,10 @@ function ShareLinkRow({ share, destination, language, canManage, now }: {
         <input type="hidden" name="shareId" value={share.id} />
         <label htmlFor={`${id}-revoke-reason`}>{t.revokeReason}</label>
         <Input id={`${id}-revoke-reason`} name="reason" required maxLength={500} size="touch"
-          aria-describedby={`${id}-revoke-hint`} />
-        <p className="muted" id={`${id}-revoke-hint`}>{t.reasonRequired}</p>
+          aria-describedby={`${id}-reason-hint`} />
         <Button type="submit" variant="destructive" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.revoke}>{t.revoke}</Button>
       </fetcher.Form>
-    </>}
+    </details>}
     {resultMessage && <p ref={resultRef} tabIndex={-1} className="policy-brief-save-feedback" role={resultFailed ? 'alert' : 'status'}>{resultMessage}</p>}
   </li>;
 }
@@ -336,8 +336,8 @@ function BriefShareReplacement({ options, destination, briefLanguage, lifetimeDa
   const [originalShareId, selectOriginal] = useState('');
   const selected = options.find(option => option.shareId === originalShareId);
   if (options.length === 0 && !result) return null;
-  return <section className="workspace-section" aria-labelledby={`${id}-title`}>
-    <h2 id={`${id}-title`}>{t.title}</h2>
+  return <details className="workspace-section policy-brief-disclosure" open={Boolean(result)}>
+    <summary className="min-h-11" id={`${id}-title`}>{t.title}</summary>
     {options.length > 0 && <reissue.Form method="post" action={destination} className="workspace-form" aria-labelledby={`${id}-title`}>
       <input type="hidden" name="intent" value="reissue" />
       <label htmlFor={`${id}-original`}>{t.original}</label>
@@ -366,7 +366,7 @@ function BriefShareReplacement({ options, destination, briefLanguage, lifetimeDa
     </reissue.Form>}
     {issued && <IssuedShareLink key={issued.shareId} issued={issued} language={language} briefLanguage={briefLanguage} announcement={t.issued} origin={origin} />}
     {reissue.state === 'idle' && result && result.state !== 'reissued' && <p role="alert" className="policy-brief-save-feedback">{t[result.state]}</p>}
-  </section>;
+  </details>;
 }
 
 function BriefShareManager({ workspaceId, fileId, briefId, briefLanguage, shares, canPublishInternal, canPublishExternal, lifetimeDays, now, needsCorrection, origin }: {
@@ -386,7 +386,10 @@ function BriefShareManager({ workspaceId, fileId, briefId, briefLanguage, shares
   return <section className="workspace-section" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{t.shareTitle}</h2>
     {needsCorrection && <p>{t.publishBlocked}</p>}
-    {!needsCorrection && <p aria-live="polite">{audience === 'internal' ? t.shareSnapshotInternal : t.shareSnapshotExternal}</p>}
+    {!needsCorrection && <details className="policy-brief-disclosure">
+      <summary className="min-h-11">{t.shareBoundary}</summary>
+      <p aria-live="polite">{audience === 'internal' ? t.shareSnapshotInternal : t.shareSnapshotExternal}</p>
+    </details>}
     {!needsCorrection && canPublish && <publish.Form method="post" action={destination} className="workspace-form" aria-labelledby={`${id}-publish-title`}>
       <h3 id={`${id}-publish-title`}>{t.publish}</h3>
       <input type="hidden" name="intent" value="publish" />
@@ -463,7 +466,7 @@ function SavedBriefContent({ workspaceId, file, brief, shares, now, canPublishIn
       destination={destination} actionResult={actionResult?.intent === 'reissue' ? undefined : actionResult} />
     {canCreateRevision && <section className="workspace-section" aria-labelledby="saved-brief-revision">
       <h2 id="saved-brief-revision">{t.revisionTitle}</h2>
-      <p>{t.revisionHint}</p>
+      <p className="muted">{t.revisionHint}</p>
       <Link to={revisionHref}>{t.openRevision}</Link>
     </section>}
     <BriefShareManager workspaceId={workspaceId} fileId={file.id} briefId={brief.id} briefLanguage={brief.language} shares={shares}

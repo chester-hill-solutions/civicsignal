@@ -63,9 +63,10 @@ function BriefingList({ items, language, workspaceId }: {
           <Link to={localeHref(savedBriefHref(workspaceId, brief.fileId, brief.id), language)}
             aria-label={`${brief.firstLine || brief.title} · ${t.savedSnapshot} · ${savedTime} · ${versions[brief.language]}`}>{brief.firstLine || brief.title}</Link>
         </h2>
-        <p className="workspace-editorial-meta"><StatusBadge tone="muted">{t.savedSnapshot}</StatusBadge>{' · '}{brief.fileTitle} · {versions.counts(brief.sourceCount, brief.noteCount)} ·{' '}
-          <time dateTime={new Date(brief.savedAt).toISOString()}>{savedTime}</time> · {versions.authorship(brief.author)} · {versions[brief.language]}
+        <p className="workspace-editorial-meta"><StatusBadge tone="muted">{t.savedSnapshot}</StatusBadge>{' · '}
+          <time dateTime={new Date(brief.savedAt).toISOString()}>{savedTime}</time> · {brief.fileTitle}
         </p>
+        <p className="workspace-editorial-meta muted">{versions.counts(brief.sourceCount, brief.noteCount)} · {versions.authorship(brief.author)} · {versions[brief.language]}</p>
       </div>
       <div className="workspace-editorial-actions">
         <Link to={localeHref(policyFileHref(workspaceId, brief.fileId), language)}

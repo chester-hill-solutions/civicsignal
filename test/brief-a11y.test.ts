@@ -275,6 +275,19 @@ describe('brief editor 44px target audit', () => {
     expect(appCss).toMatch(/\.policy-saved-brief-list a \{[^}]*min-block-size: 2\.75rem;/);
     expect(appCss).toMatch(/\.workspace-notice a \{[^}]*min-block-size: 2\.75rem;/);
     expect(appCss).toMatch(/\.policy-file-actions > a \{[^}]*min-block-size: 2\.75rem;/);
+    expect(appCss).toMatch(/\.policy-brief-disclosure > summary \{[^}]*min-block-size: 2\.75rem;/);
+  });
+
+  it('collapses secondary brief help and history into native disclosures without hiding selection', () => {
+    const prepare = source('services/home/app/routes/policy-brief.tsx');
+    const review = source('services/home/app/brief-correction-review.tsx');
+    expect(prepare).toContain('<details className="policy-brief-disclosure">');
+    expect(prepare).toContain('<summary className="min-h-11">{t.selectionHelp}</summary>');
+    expect(prepare).toContain('<summary className="min-h-11">{t.skeletonHelp}</summary>');
+    expect(prepare).toContain('<input type="checkbox" checked={checked}');
+    expect(editor).toContain('<details className="workspace-section policy-brief-disclosure">');
+    expect(review).toContain('<details className="policy-brief-disclosure">');
+    expect(review).toContain('<summary className="min-h-11">{t.scope}</summary>');
   });
 });
 

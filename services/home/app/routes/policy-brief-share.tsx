@@ -456,9 +456,7 @@ function ExternalSnapshot({ snapshot, expiresAt, language }: {
 }) {
   const t = copy[language];
   return <div>
-    <p>{t.externalBody}</p>
-    <p className="muted">{t.fixed} · {t.expires(formatDate(expiresAt, language))}</p>
-    {snapshot.asOf && <p className="muted">{t.asOf}: {formatDate(snapshot.asOf, language)}</p>}
+    <p className="muted">{t.fixed} · {t.expires(formatDate(expiresAt, language))}{snapshot.asOf && <> · {t.asOf}: {formatDate(snapshot.asOf, language)}</>}</p>
     {snapshot.references.length > 0 && <section className="workspace-section" aria-labelledby="brief-share-sources">
       <h2 id="brief-share-sources">{t.sources}</h2>
       <ol className="workspace-list">{snapshot.references.map(reference =>
@@ -478,9 +476,7 @@ function InternalSnapshot({ snapshot, expiresAt, language }: {
   const hasContent = sourcedSections.length + mixedSections.length + snapshot.notes.length
     + snapshot.references.length + snapshot.provisionChecks.length > 0;
   return <div>
-    <p>{t.internalBody}</p>
-    <p className="muted">{t.fixed} · {t.expires(formatDate(expiresAt, language))}</p>
-    {snapshot.asOf && <p className="muted">{t.asOf}: {formatDate(snapshot.asOf, language)}</p>}
+    <p className="muted">{t.fixed} · {t.expires(formatDate(expiresAt, language))}{snapshot.asOf && <> · {t.asOf}: {formatDate(snapshot.asOf, language)}</>}</p>
     {sourcedSections.length > 0 && <section className="workspace-section" aria-labelledby="brief-share-sourced">
       <h2 id="brief-share-sourced">{t.sourcedMaterial}</h2>
       {sourcedSections.map((section, index) => <div key={`${section.heading}-${index}`}>

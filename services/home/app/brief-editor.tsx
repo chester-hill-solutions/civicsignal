@@ -263,20 +263,16 @@ export function BriefEditor({ workspaceId, fileId, data, result }: {
     <header className="workspace-surface-header">
       <div className="min-w-0">
         <h2 id="brief-editor-title" className="policy-file-page-title">{t.title}</h2>
-        <p className="workspace-surface-description">{t.description}</p>
+        <p className="muted">{brief.title} · {t.version(brief.currentVersion)} ·{' '}
+          <time dateTime={new Date(brief.updatedAt).toISOString()}>{formatBriefEditorTime(brief.updatedAt, language)}</time> · {t.briefLanguage}: {t.languages[brief.language]}
+        </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={brief.status}>{t.statuses[brief.status]}</StatusBadge>
-        <StatusBadge tone="muted">{t.languages[brief.language]}</StatusBadge>
         <Link className="inline-flex min-h-11 items-center underline underline-offset-4"
           to={localeHref(savedBriefsHref(workspaceId, fileId), language)}>{t.backToList}</Link>
       </div>
     </header>
-
-    <p className="muted">{brief.title} · {t.version(brief.currentVersion)} ·{' '}
-      <time dateTime={new Date(brief.updatedAt).toISOString()}>{formatBriefEditorTime(brief.updatedAt, language)}</time>
-    </p>
-    <p className="muted">{t.briefLanguage}: {t.languages[brief.language]}</p>
 
     {readOnly && <div className="workspace-notice">
       <p>{brief.status === 'final' ? t.readOnlyFinal : t.readOnly}</p>
@@ -978,15 +974,15 @@ function VersionHistory({ versions, language, t }: {
   language: 'en' | 'fr';
   t: BriefEditorCopy;
 }) {
-  return <section className="workspace-section" aria-labelledby="brief-versions-title">
-    <h3 id="brief-versions-title">{t.versions}</h3>
+  return <details className="workspace-section policy-brief-disclosure">
+    <summary className="min-h-11">{t.versions}</summary>
     <ol className="grid gap-1">
       {versions.map(version => <li key={version.version}>
         {t.versionEntry(version.version, version.author)} ·{' '}
         <time dateTime={new Date(version.createdAt).toISOString()}>{formatBriefEditorTime(version.createdAt, language)}</time>
       </li>)}
     </ol>
-  </section>;
+  </details>;
 }
 
 function SourceRail({ rail, language, t, editable, onCiteSource, onCiteCheck, onAddNote }: {
@@ -1002,7 +998,7 @@ function SourceRail({ rail, language, t, editable, onCiteSource, onCiteCheck, on
     'gazette' in source ? source.gazette.observedAt : source.observedAt;
   return <section className="workspace-section" aria-labelledby="brief-sources-title">
     <h3 id="brief-sources-title">{t.sources}</h3>
-    <fieldset className="workspace-section policy-brief-picks">
+    <fieldset className="policy-brief-picks">
       <legend>{t.sourceGroups.evidence}</legend>
       {rail.evidence.length === 0 ? <p className="muted">{t.groupEmpty}</p> : <ul className="grid gap-2">
         {rail.evidence.map(source => <li key={`${source.sourceId}:${source.language}`} className="grid gap-1">
@@ -1013,7 +1009,7 @@ function SourceRail({ rail, language, t, editable, onCiteSource, onCiteCheck, on
         </li>)}
       </ul>}
     </fieldset>
-    <fieldset className="workspace-section policy-brief-picks">
+    <fieldset className="policy-brief-picks">
       <legend>{t.sourceGroups.gazette}</legend>
       {rail.gazette.length === 0 ? <p className="muted">{t.groupEmpty}</p> : <ul className="grid gap-2">
         {rail.gazette.map(source => <li key={source.sourceId} className="grid gap-1">
@@ -1023,7 +1019,7 @@ function SourceRail({ rail, language, t, editable, onCiteSource, onCiteCheck, on
         </li>)}
       </ul>}
     </fieldset>
-    <fieldset className="workspace-section policy-brief-picks">
+    <fieldset className="policy-brief-picks">
       <legend>{t.sourceGroups.checks}</legend>
       {rail.checks.length === 0 ? <p className="muted">{t.groupEmpty}</p> : <ul className="grid gap-2">
         {rail.checks.map(check => <li key={check.id} className="grid gap-1">
@@ -1033,7 +1029,7 @@ function SourceRail({ rail, language, t, editable, onCiteSource, onCiteCheck, on
         </li>)}
       </ul>}
     </fieldset>
-    <fieldset className="workspace-section policy-brief-picks">
+    <fieldset className="policy-brief-picks">
       <legend>{t.sourceGroups.notes}</legend>
       {rail.notes.length === 0 ? <p className="muted">{t.groupEmpty}</p> : <ul className="grid gap-2">
         {rail.notes.map(note => <li key={note.id} className="grid gap-1">

@@ -1,11 +1,9 @@
 .policy-setup-form,
 .policy-setup-review {
   display: grid;
-  gap: 1.25rem;
+  gap: 1rem;
   max-inline-size: 62rem;
   min-inline-size: 0;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid var(--border);
   overflow-wrap: break-word;
 }
 
@@ -24,15 +22,17 @@
 .policy-setup-progress {
   display: flex;
   flex-wrap: wrap;
-  gap: .25rem 1rem;
-  margin: 0 0 1rem;
-  padding-inline-start: 1.35rem;
+  gap: .2rem .85rem;
+  margin: 0 0 .85rem;
+  padding-inline-start: 1.25rem;
   list-style: decimal;
   color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
-.policy-setup-progress li { padding-inline-end: .4rem; }
-.policy-setup-progress li + li { margin-inline-start: .8rem; }
+.policy-setup-progress li { padding-inline-end: .25rem; }
+.policy-setup-progress li + li { margin-inline-start: .4rem; }
 .policy-setup-progress [aria-current='step'] { color: var(--primary); font-weight: 750; }
 
 .policy-setup-field {
@@ -76,31 +76,108 @@
 .policy-setup-language {
   display: grid;
   min-inline-size: 0;
-  gap: .85rem;
-  padding: .75rem .9rem .9rem;
-  border: 1px solid var(--border);
-  border-radius: .4rem;
-  background: var(--card);
+  gap: .6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .policy-setup-language legend {
   max-inline-size: 100%;
-  padding-inline: .28rem;
+  padding: 0;
   color: var(--foreground);
   font-family: var(--style-font-heading);
   font-size: 1.025rem;
   font-weight: 750;
 }
 
+.policy-setup-exclusions-field {
+  min-inline-size: 0;
+}
+
+.policy-setup-exclusions-field > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+}
+
+.policy-setup-exclusions-field > summary::-webkit-details-marker { display: none; }
+.policy-setup-exclusions-field > summary::before { content: '▸'; font-size: 10px; }
+.policy-setup-exclusions-field[open] > summary::before { content: '▾'; }
+
+.policy-setup-exclusions-field > summary:focus-visible,
+.policy-setup-note > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.policy-setup-exclusions-field > .policy-setup-field {
+  margin-block-start: .15rem;
+}
+
+.policy-setup-note {
+  min-inline-size: 0;
+}
+
+.policy-setup-note > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+}
+
+.policy-setup-note > summary::-webkit-details-marker { display: none; }
+.policy-setup-note > summary::before { content: '▸'; font-size: 10px; }
+.policy-setup-note[open] > summary::before { content: '▾'; }
+
+.policy-setup-note > p {
+  max-inline-size: 62ch;
+  margin: 0 0 .35rem;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.policy-setup-subtle {
+  margin: 0 0 .5rem;
+}
+
+.policy-setup-subtle > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 .policy-setup-status:not(:empty) {
   max-inline-size: 62rem;
   min-inline-size: 0;
-  margin-block-end: .65rem;
-  padding: .65rem .8rem;
-  border: 1px solid var(--border);
-  border-radius: .4rem;
-  background: var(--aqua-pale);
-  color: var(--foreground);
+  margin-block-end: .55rem;
+  padding: .1rem 0 .1rem .65rem;
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted-foreground);
   font-size: .875rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -108,19 +185,18 @@
 
 .policy-setup-status[data-state='saving'] {
   border-color: var(--border);
-  background: var(--muted);
   color: var(--muted-foreground);
 }
 
 .policy-setup-status[data-state='saved'] {
   border-color: color-mix(in oklab, var(--ui-success-text) 30%, var(--border));
-  background: var(--aqua-pale);
   color: var(--foreground);
 }
 
-.policy-setup-status[data-state='error'],
 .policy-setup-status[role='alert'] {
-  border-color: var(--ui-destructive-text);
+  padding: .65rem .8rem;
+  border: 1px solid var(--ui-destructive-text);
+  border-radius: .4rem;
   background: var(--card);
   color: var(--ui-destructive-text);
 }

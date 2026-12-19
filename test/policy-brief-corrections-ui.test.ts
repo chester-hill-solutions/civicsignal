@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'react-router';
@@ -5,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error Vitest transforms TSX; tooling's tsconfig leaves JSX disabled.
 import { BriefCorrectionReview } from '../services/home/app/brief-correction-review';
 import { policyFileEventHistoryCursor } from '../src/web/policy-file-events.server';
+import { savedBriefCopy } from '../services/home/app/saved-brief-copy';
 
 const filePath = '/workspaces/workspace/files/file';
 const savedPath = `${filePath}/briefs/saved`;
@@ -79,5 +81,16 @@ describe('saved-brief Gazette correction review', () => {
     expect(saved).toContain('name="correctionPosition" value="62"');
     expect(saved).toMatch(language === 'en' ? /role="status">Correction saved to the file\./ : /role="status">Correction enregistrée dans le dossier\./);
     expect(html).not.toContain('value="save-correction"');
+  });
+
+  it('keeps the plain-language review scope behind a quiet disclosure and the trace boundary visible', () => {
+    const source = readFileSync(new URL('../services/home/app/brief-correction-review.tsx', import.meta.url), 'utf8');
+    expect(source).toContain('<summary className="min-h-11">{t.scope}</summary>');
+    expect(source.indexOf('{t.limit}')).toBeGreaterThan(source.indexOf('{t.scope}'));
+    // Attestation is secondary: its form and candidate lists stay available behind the form-title disclosure.
+    expect(source).toContain('<summary className="min-h-11"><span id={`${id}-attest`}>{t.formTitle}</span></summary>');
+    expect(source.indexOf('{t.formTitle}')).toBeLessThan(source.indexOf('name="intent" value="attest-correction"'));
+    expect(source).toContain('<p>{t.boundary}</p>');
+    expect(savedBriefCopy.en.review.scope).not.toBe(savedBriefCopy.fr.review.scope);
   });
 });

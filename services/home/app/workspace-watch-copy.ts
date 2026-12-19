@@ -3,14 +3,14 @@ import { watchResultCopy, watchStateLabels, watchStateReasons } from './watch-st
 
 export const workspaceWatchCopy = {
   en: {
-    heading: 'Watchlist', description: 'Review the latest saved results for followed provisions and Gazette terms across your policy files.',
+    heading: 'Watchlist', description: 'Latest saved results for followed provisions and Gazette terms.',
     loading: 'Loading watchlist…', unavailableTitle: 'Watchlist unavailable',
     loadError: 'The watchlist could not load. Your followed provisions, saved results and policy files are unchanged. Try again.',
     deniedTitle: 'Workspace unavailable', denied: 'This workspace or page is not available to your account.',
     backToWorkspaces: 'Your workspaces', retry: 'Retry',
     items: 'Watch entries', provision: 'Followed provision', gazette: 'Gazette term', en: 'English', fr: 'French',
     columns: { term: 'Term', file: 'File', type: 'Type', language: 'Language', state: 'State', checked: 'Checked', result: 'Result' },
-    filterTitle: 'Filter watchlist', filterKind: 'Type', filterState: 'Check state', filterFile: 'Policy file',
+    filters: 'Filters', filterTitle: 'Filter watchlist', filterKind: 'Type', filterState: 'Check state', filterFile: 'Policy file',
     allKinds: 'All types', allStates: 'All check states', allFiles: 'All files', apply: 'Apply filters', reset: 'Clear filters',
     checkStates: { unchecked: 'Never checked', unavailable: 'Unavailable', completed: 'Completed' },
     emptyFiltered: 'No watch entries match these filters.',
@@ -36,14 +36,14 @@ export const workspaceWatchCopy = {
     matches: (count: number) => count === 1 ? '1 match in this saved page' : `${count} matches in this saved page`,
   },
   fr: {
-    heading: 'Liste de veille', description: 'Consultez les derniers résultats enregistrés pour les dispositions suivies et les termes de la Gazette dans vos dossiers.',
+    heading: 'Liste de veille', description: 'Derniers résultats enregistrés pour les dispositions suivies et les termes de la Gazette.',
     loading: 'Chargement de la liste de veille…', unavailableTitle: 'Liste de veille indisponible',
     loadError: 'La liste de veille n’a pas pu être chargée. Vos dispositions suivies, résultats enregistrés et dossiers sont inchangés. Réessayez.',
     deniedTitle: 'Espace de travail inaccessible', denied: 'Cet espace de travail ou cette page n’est pas accessible avec votre compte.',
     backToWorkspaces: 'Vos espaces de travail', retry: 'Réessayer',
     items: 'Entrées de veille', provision: 'Disposition suivie', gazette: 'Terme de la Gazette', en: 'Anglais', fr: 'Français',
     columns: { term: 'Terme', file: 'Dossier', type: 'Type', language: 'Langue', state: 'État', checked: 'Vérifié', result: 'Résultat' },
-    filterTitle: 'Filtrer la liste de veille', filterKind: 'Type', filterState: 'État de la vérification', filterFile: 'Dossier',
+    filters: 'Filtres', filterTitle: 'Filtrer la liste de veille', filterKind: 'Type', filterState: 'État de la vérification', filterFile: 'Dossier',
     allKinds: 'Tous les types', allStates: 'Tous les états de vérification', allFiles: 'Tous les dossiers', apply: 'Appliquer les filtres', reset: 'Effacer les filtres',
     checkStates: { unchecked: 'Jamais vérifié', unavailable: 'Indisponible', completed: 'Vérifié' },
     emptyFiltered: 'Aucune entrée de veille ne correspond à ces filtres.',

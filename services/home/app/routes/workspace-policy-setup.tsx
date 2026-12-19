@@ -367,6 +367,7 @@ function EditSetup({ language, setup, result, destination, busy, resumeHref }: E
       {locales.map(locale => {
         const term = locale === 'en' ? 'termEn' : 'termFr';
         const exclusions = locale === 'en' ? 'exclusionsEn' : 'exclusionsFr';
+        const exclusionsValue = fields?.[exclusions] ?? draft?.[exclusions].join('\n');
         return <fieldset className="policy-setup-language" key={locale}>
           <legend>{t[locale]}</legend>
           <div className="policy-setup-field">
@@ -375,15 +376,18 @@ function EditSetup({ language, setup, result, destination, busy, resumeHref }: E
               aria-invalid={invalid(term)} aria-describedby={invalid(term) ? `${term}-error` : undefined} />
             {invalid(term) && <p id={`${term}-error`} className="policy-setup-field-error">{t.termError}</p>}
           </div>
-          <div className="policy-setup-field">
-            <label htmlFor={exclusions}>{t.exclusions}</label>
-            <Textarea id={exclusions} name={exclusions} lang={locale} maxLength={1504} rows={3}
-              defaultValue={fields?.[exclusions] ?? draft?.[exclusions].join('\n')}
-              aria-invalid={invalid(exclusions)}
-              aria-describedby={invalid(exclusions) ? `${exclusions}-hint ${exclusions}-error` : `${exclusions}-hint`} />
-            <p id={`${exclusions}-hint`}>{t.exclusionsHint}</p>
-            {invalid(exclusions) && <p id={`${exclusions}-error`} className="policy-setup-field-error">{t.exclusionsError}</p>}
-          </div>
+          <details className="policy-setup-exclusions-field" open={Boolean(exclusionsValue) || Boolean(invalid(exclusions)) || undefined}>
+            <summary>{t.exclusions}</summary>
+            <div className="policy-setup-field">
+              <label className="sr-only" htmlFor={exclusions}>{t.exclusions}</label>
+              <Textarea id={exclusions} name={exclusions} lang={locale} maxLength={1504} rows={3}
+                defaultValue={exclusionsValue}
+                aria-invalid={invalid(exclusions)}
+                aria-describedby={invalid(exclusions) ? `${exclusions}-hint ${exclusions}-error` : `${exclusions}-hint`} />
+              <p id={`${exclusions}-hint`}>{t.exclusionsHint}</p>
+              {invalid(exclusions) && <p id={`${exclusions}-error`} className="policy-setup-field-error">{t.exclusionsError}</p>}
+            </div>
+          </details>
         </fieldset>;
       })}
     </section>
@@ -402,7 +406,6 @@ function ReviewSetup({ language, setup, result, destination, draftHref, busy }: 
   return <div className="policy-setup-review">
     <PolicySetupSummary draft={setup.saved.draft} language={language} state={{ stage: 'review', gazetteAvailable: setup.gazetteAvailable }} />
     <PolicySetupEvidence preview={setup.preview} workspaceId={setup.workspaceId} language={language} />
-    <p className="muted">{t.cost}</p>
     {result?.error !== 'conflict' && result?.error !== 'availabilityChanged' && <Form method="post" action={destination} className="policy-setup-actions" aria-busy={busy || undefined}
       onSubmit={event => { if (busy) event.preventDefault(); }}>
       <IdentityFields setup={setup} />
@@ -445,13 +448,12 @@ export default function WorkspacePolicySetup({ loaderData, actionData }: Route.C
       <div>
         <Link to={localeHref(workspaceFilesHref(setup.workspaceId), language)}>{t.fileList}</Link>
         <h1 id="workspace-title" tabIndex={-1} ref={heading}>{reviewing ? t.reviewTitle : t.editTitle}</h1>
-        <p className="workspace-surface-description">{reviewing ? t.reviewDescription : t.editDescription}</p>
       </div>
     </header>
     <SetupProgress language={language} stage={setup.stage} />
     {result ? <SetupResultAlert t={t} result={result} resumeHref={resumeHref} refreshHref={pathname + search} alertRef={alert} />
       : !reviewing && (setup.showSaved || setup.saved) && <p className="policy-setup-status" role="status">{setup.showSaved ? t.saved : t.resume}</p>}
-    {!reviewing && setup.saved && <p className="policy-setup-status"><Link to={newHref}>{t.startNew}</Link></p>}
+    {!reviewing && setup.saved && <p className="policy-setup-subtle"><Link to={newHref}>{t.startNew}</Link></p>}
     {reviewing
       ? <ReviewSetup {...{ language, setup, result, draftHref, busy }} destination={pathname + search} />
       : <EditSetup key={`${setup.draftId}:${setup.saved?.version}`} {...{ language, setup, result, busy, resumeHref }} destination={pathname + search} />}

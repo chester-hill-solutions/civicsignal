@@ -14,7 +14,7 @@ import {
   type ParlvuTranscriptWindow,
 } from '../../../src/parlvu/captions';
 import type { CaptionReadView } from '../../../src/parlvu/captions.server';
-import { liveCopy, liveState, displayStatus, type LiveStatus } from './calendar-live';
+import type { LiveStatus } from './calendar-live';
 
 // The window helpers live in the client-safe captions module so the server
 // route can bound loader data with the same implementation the panel renders.
@@ -46,13 +46,13 @@ export interface TranscriptSession {
 export const transcriptCopy = {
   en: {
     heading: 'Transcript',
-    unofficial: 'Machine transcript - unofficial',
-    officialNote: 'ParlVu audio transcribed automatically. This is not the official record; Hansard is.',
+    unofficial: 'Machine transcript - unofficial. Hansard is the official record.',
     follow: 'Following live',
     paused: 'Following paused',
     pause: 'Pause following',
     resume: 'Resume following',
     followHint: 'Scrolling the transcript pauses following. Use Resume following to catch up.',
+    help: 'Following help',
     language: 'Transcript language',
     languageName: { en: 'English', fr: 'French', fl: 'Floor' },
     announce: 'Announce new lines',
@@ -94,19 +94,18 @@ export const transcriptCopy = {
       label: 'Official record',
       published: 'Hansard published',
       open: 'Open the official Hansard record',
-      strip: 'Hansard is the official record of this sitting. The machine transcript below is secondary and unofficial.',
       unavailable: 'Hansard has published this sitting, but the citation link is unavailable.',
     },
   },
   fr: {
     heading: 'Transcription',
-    unofficial: 'Transcription automatique - non officielle',
-    officialNote: 'Audio de ParlVu transcrit automatiquement. Ce n\u2019est pas le compte rendu officiel; le hansard l\u2019est.',
+    unofficial: 'Transcription automatique - non officielle. Le hansard est le compte rendu officiel.',
     follow: 'Suivi en direct',
     paused: 'Suivi en pause',
     pause: 'Mettre le suivi en pause',
     resume: 'Reprendre le suivi',
     followHint: 'Faire défiler la transcription met le suivi en pause. Utilisez Reprendre le suivi pour rattraper.',
+    help: 'Aide sur le suivi',
     language: 'Langue de la transcription',
     languageName: { en: 'Anglais', fr: 'Français', fl: 'Parquet' },
     announce: 'Annoncer les nouvelles lignes',
@@ -148,7 +147,6 @@ export const transcriptCopy = {
       label: 'Compte rendu officiel',
       published: 'Hansard publié le',
       open: 'Ouvrir le compte rendu officiel du hansard',
-      strip: 'Le hansard est le compte rendu officiel de cette séance. La transcription automatique ci-dessous est secondaire et non officielle.',
       unavailable: 'Le hansard a publié cette séance, mais le lien de citation est indisponible.',
     },
   },
@@ -475,7 +473,6 @@ export function TranscriptPanel({ read, toggle = [], activeTrack, playerUrl, ses
   const [announce, setAnnounce] = useState(false);
   const [clockMs, setClockMs] = useState(nowMs);
   const canToggle = toggle.length > 1;
-  const state = liveState(session);
 
   useEffect(() => {
     try {
@@ -524,8 +521,7 @@ export function TranscriptPanel({ read, toggle = [], activeTrack, playerUrl, ses
           ? <a href={session.hansard.citationUrl} target="_blank" rel="noopener noreferrer">
               {t.official.open}<ExternalLink aria-hidden="true" size={13} />
             </a>
-          : <p>{t.official.unavailable}</p>}
-        <p className="parlvu-official-note">{t.official.strip}</p>
+          : <p className="parlvu-transcript-note">{t.official.unavailable}</p>}
       </section>
     : null;
 
@@ -544,7 +540,6 @@ export function TranscriptPanel({ read, toggle = [], activeTrack, playerUrl, ses
         </a>)}
       </div>}
     </header>
-    <p className="parlvu-transcript-note">{t.officialNote}</p>
     {official}
     {stateBlock}
     {read.state === 'ready' && <>
@@ -556,24 +551,29 @@ export function TranscriptPanel({ read, toggle = [], activeTrack, playerUrl, ses
         {' · '}{Math.floor(read.transcript.coverage.transcribedMs / 60_000)} {t.coverage.minutes}
         {!read.transcript.coverage.complete && ` · ${t.coverage.status[read.transcript.coverage.runStatus]}`}
       </p>
-      <div className="parlvu-follow-bar">
-        <span className="parlvu-follow-state" data-paused={follow === 'paused' || undefined}>
-          {follow === 'following' ? t.follow : t.paused}
-        </span>
-        <button type="button" className="parlvu-follow-button"
-          onClick={() => dispatch(follow === 'following' ? 'pause' : 'resume')}>
-          {follow === 'following' ? t.pause : t.resume}
-        </button>
+      <div className="parlvu-transcript-toolbar">
+        <div className="parlvu-follow-bar">
+          <span className="parlvu-follow-state" data-paused={follow === 'paused' || undefined}>
+            {follow === 'following' ? t.follow : t.paused}
+          </span>
+          <button type="button" className="parlvu-follow-button"
+            onClick={() => dispatch(follow === 'following' ? 'pause' : 'resume')}>
+            {follow === 'following' ? t.pause : t.resume}
+          </button>
+        </div>
+        <div className="parlvu-announce-bar">
+          <button type="button" className="parlvu-announce-button" aria-pressed={announce} onClick={toggleAnnounce}>
+            {t.announce}
+          </button>
+          <span className="parlvu-announce-state" role="status" data-active={announce || undefined}>
+            {announce ? t.announceOn : t.announceOff}
+          </span>
+        </div>
       </div>
-      <p className="parlvu-follow-hint">{t.followHint}</p>
-      <div className="parlvu-announce-bar">
-        <button type="button" className="parlvu-announce-button" aria-pressed={announce} onClick={toggleAnnounce}>
-          {t.announce}
-        </button>
-        <span className="parlvu-announce-state" role="status" data-active={announce || undefined}>
-          {announce ? t.announceOn : t.announceOff}
-        </span>
-      </div>
+      <details className="parlvu-transcript-help">
+        <summary>{t.help}</summary>
+        <p className="parlvu-follow-hint">{t.followHint}</p>
+      </details>
       {lagSeconds !== null && <p className="parlvu-lag" role="status">{t.lag(lagSeconds)}</p>}
       <TranscriptAside read={read} language={uiLanguage} />
       <SegmentList segments={read.transcript.segments} playerUrl={playerUrl} language={uiLanguage}
@@ -582,9 +582,5 @@ export function TranscriptPanel({ read, toggle = [], activeTrack, playerUrl, ses
         onUserScroll={() => dispatch('user-scroll')}
         sessionId={read.transcript.sessionId} transcriptWindow={read.window} />
     </>}
-    {state === 'hansard-published' && !session.hansard && <p className="parlvu-transcript-note">{t.official.unavailable}</p>}
-    <p className="parlvu-transcript-source">
-      {displayStatus(session) === 'live' ? liveCopy[uiLanguage].state.live : liveCopy[uiLanguage].source}
-    </p>
   </section>;
 }

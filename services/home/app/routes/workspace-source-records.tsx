@@ -26,7 +26,6 @@ const copy = {
     saveInvalid: 'This result can no longer be saved. You can open or copy the official citation.',
     saveUnavailable: 'Saving is unavailable right now.', openFile: 'Open policy file',
     excerptLabel: 'Published excerpt', attributionLabel: 'Source attribution',
-    copyFallbackHint: 'Select and copy the citation manually.',
   },
   fr: {
     ...workspaceStatuteCopy.fr,
@@ -42,7 +41,6 @@ const copy = {
     saveInvalid: 'Ce résultat ne peut plus être enregistré. Vous pouvez ouvrir ou copier la référence officielle.',
     saveUnavailable: 'L’enregistrement est temporairement indisponible.', openFile: 'Ouvrir le dossier',
     excerptLabel: 'Extrait publié', attributionLabel: 'Attribution de la source',
-    copyFallbackHint: 'Sélectionnez et copiez la référence manuellement.',
   },
 };
 
@@ -192,7 +190,7 @@ function CopyCitation({ value, sourceLanguage, language }: { value: string; sour
   return <div className="workspace-record-copy">
     <Button type="button" variant="outline" size="touch" onPress={copyRecord}>{t.copy}</Button>
     {copied !== null && <p className="workspace-record-status" role={copied ? 'status' : 'alert'}>
-      {copied ? t.copied : `${t.copyManual} ${t.copyFallbackHint}`}
+      {copied ? t.copied : t.copyManual}
     </p>}
     {copied === false && <Textarea ref={fallbackRef} aria-label={t.copy} lang={sourceLanguage} rows={3} readOnly value={value} />}
   </div>;

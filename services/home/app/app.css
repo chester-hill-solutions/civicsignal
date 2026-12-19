@@ -781,6 +781,9 @@ time { white-space: nowrap; }
 .policy-brief-skeleton-section { margin-top: 1rem; }
 .policy-brief-skeleton-section ul { margin: 0.5rem 0; padding-inline-start: 1.25rem; }
 .policy-brief-skeleton-section input { max-width: 100%; }
+.policy-brief-disclosure > summary { min-block-size: 2.75rem; align-content: center; cursor: pointer; color: var(--muted-foreground); }
+.policy-brief-disclosure > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.policy-brief-disclosure p, .policy-brief-disclosure ol { margin-block-start: .35rem; }
 
 /* Policy-file settings sub-route: configuration leaves the working surface. */
 .policy-file-header-actions {

@@ -254,6 +254,25 @@ describe('calendar live panel states', () => {
     expect(html).toContain('Live information is unavailable right now.');
     expect(html).not.toContain('No live proceedings are listed today.');
   });
+
+  it('keeps one Ottawa-time meta line and compact live rows with status and links', () => {
+    const html = render({ state: 'ready', sessions: [liveSession] });
+    expect(html.match(/id="calendar-live-timezone"/gu)).toHaveLength(1);
+    expect(html).toContain('Ottawa time');
+    expect(html).toContain('ParlVu live feed');
+    expect(html).toContain('class="workspace-calendar-live-links"');
+    expect(html).toContain('data-status="live"');
+    // A live row does not repeat a source strip beside the primary status.
+    expect(html).not.toContain('workspace-calendar-live-source');
+  });
+
+  it('keeps the ended status label primary and records the source detail once', () => {
+    const html = render({ state: 'ready', sessions: [adjournedSession] });
+    expect(html).toContain('Awaiting Hansard');
+    expect(html).toContain('ParlVu is the only record so far');
+    expect(html).toContain('checked');
+    expect(html).not.toContain('Ended - awaiting Hansard - ParlVu is the only record so far');
+  });
 });
 
 describe('calendar live copy', () => {

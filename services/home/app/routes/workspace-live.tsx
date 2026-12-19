@@ -49,8 +49,6 @@ export const copy = {
     loadError: 'Live proceedings could not load. The published schedule is unchanged. Try again.',
     deniedTitle: 'Workspace unavailable', denied: 'This workspace or live view is not available to your account.',
     backToWorkspaces: 'Your workspaces', retry: 'Retry',
-    description: 'Follow a live House of Commons sitting or committee meeting. Playback opens in the official ParlVu player; the transcript is machine-generated and unofficial.',
-    player: 'Official playback',
     openPlayer: 'Open the official ParlVu player',
     noPlayer: 'No validated ParlVu player link is available yet.',
     identity: 'Session details',
@@ -63,9 +61,8 @@ export const copy = {
     offlineBody: 'No sitting is live right now.',
     nextSitting: (date: string) => `Next sitting: ${date}.`,
     nextSittingUnknown: 'The next sitting date is not available.',
-    discoveryNote: 'The session, channel and date appear here once a live session is discovered. An empty live list does not mean the House is not sitting.',
-    transcript: 'Session transcript',
-    noSession: 'No live session is indexed right now. The transcript panel still reports its own state instead of claiming there were no proceedings.',
+    discoveryNote: 'No session is discovered yet. An empty live list does not mean the House is not sitting.',
+    noSession: 'No live session is indexed right now. The transcript reports its own state rather than claiming there were no proceedings.',
     channels: { chamber: 'House of Commons', committee: 'Committee', joint: 'Joint committee', other: 'Proceedings' },
   },
   fr: {
@@ -74,8 +71,6 @@ export const copy = {
     loadError: 'La séance en direct n’a pas pu être chargée. Le calendrier publié est inchangé. Réessayez.',
     deniedTitle: 'Espace de travail inaccessible', denied: 'Cet espace de travail ou cette vue en direct n’est pas accessible avec votre compte.',
     backToWorkspaces: 'Vos espaces de travail', retry: 'Réessayer',
-    description: 'Suivez une séance de la Chambre des communes ou une réunion de comité en direct. La lecture s’ouvre dans le lecteur ParlVu officiel; la transcription est automatique et non officielle.',
-    player: 'Lecture officielle',
     openPlayer: 'Ouvrir le lecteur ParlVu officiel',
     noPlayer: 'Aucun lien validé vers le lecteur ParlVu n’est disponible pour le moment.',
     identity: 'Détails de la séance',
@@ -88,9 +83,8 @@ export const copy = {
     offlineBody: 'Aucune séance n’est en direct pour le moment.',
     nextSitting: (date: string) => `Prochaine séance : ${date}.`,
     nextSittingUnknown: 'La date de la prochaine séance n’est pas disponible.',
-    discoveryNote: 'La séance, le canal et la date apparaîtront ici dès qu’une séance en direct sera détectée. Une liste vide ne signifie pas que la Chambre ne siège pas.',
-    transcript: 'Transcription de la séance',
-    noSession: 'Aucune séance en direct n’est indexée pour le moment. Le panneau de transcription indique son propre état au lieu d’affirmer qu’il n’y a pas eu de délibérations.',
+    discoveryNote: 'Aucune séance n’est encore détectée. Une liste vide ne signifie pas que la Chambre ne siège pas.',
+    noSession: 'Aucune séance en direct n’est indexée pour le moment. La transcription indique son propre état au lieu d’affirmer qu’il n’y a pas eu de délibérations.',
     channels: { chamber: 'Chambre des communes', committee: 'Comité', joint: 'Comité mixte', other: 'Délibérations' },
   },
 };
@@ -533,10 +527,9 @@ export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
     { key: 'status', label: t.status, value: stripState(session, language) },
   ] as const;
   return <section className="workspace-surface" aria-labelledby="parlvu-live-title" aria-busy={loading || undefined}>
-    <header className="workspace-surface-header"><div>
+    <header className="workspace-surface-header">
       <h1 id="parlvu-live-title">{t.title}</h1>
-      <p className="workspace-surface-description">{t.description}</p>
-    </div></header>
+    </header>
     {loading && <p className="workspace-live-loading" role="status">{t.loading}</p>}
     {!isLive && <section className="workspace-live-offline" aria-labelledby="parlvu-offline-title">
       <h2 id="parlvu-offline-title">{t.offline}</h2>
@@ -546,30 +539,26 @@ export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
     <SittingAnswerPanel initial={loaderData.answer} initialEtag={loaderData.answerEtag}
       workspaceId={loaderData.workspaceId} date={loaderData.answerDate}
       language={language} unavailable={loaderData.answerUnavailable} />
-    <section className="workspace-section" aria-labelledby="parlvu-player-title">
-      <h2 id="parlvu-player-title">{t.player}</h2>
-      {loaderData.playerUrl
-        ? <a href={loaderData.playerUrl} target="_blank" rel="noopener noreferrer">{t.openPlayer}<ExternalLink aria-hidden="true" size={13} /></a>
-        : <p>{t.noPlayer}</p>}
-    </section>
-    <section className="workspace-section" aria-labelledby="parlvu-identity-title">
+    <section className="workspace-section workspace-live-session" aria-labelledby="parlvu-identity-title">
       <h2 id="parlvu-identity-title">{t.identity}</h2>
-      <dl>
+      <dl className="workspace-live-identity">
         {identityRows.map(row => <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
       </dl>
-      {session === null && <p className="muted">{t.discoveryNote}</p>}
+      <div className="workspace-live-session-actions">
+        {loaderData.playerUrl
+          ? <a href={loaderData.playerUrl} target="_blank" rel="noopener noreferrer">{t.openPlayer}<ExternalLink aria-hidden="true" size={13} /></a>
+          : <p>{t.noPlayer}</p>}
+      </div>
+      {session === null && <p className="muted workspace-live-discovery">{t.discoveryNote}</p>}
     </section>
     <LiveMarkMoment workspaceId={loaderData.workspaceId} session={session}
       timelineStartMs={loaderData.timelineStartMs} nowMs={loaderData.nowMs} language={language}
       canWrite={loaderData.canWrite} canCiteToBrief={loaderData.canCiteToBrief}
       files={loaderData.files} playerUrl={loaderData.playerUrl} />
-    <section className="workspace-section" aria-labelledby="parlvu-transcript-section-title">
-      <h2 id="parlvu-transcript-section-title">{t.transcript}</h2>
-      {session === null && <p className="muted">{t.noSession}</p>}
-      <TranscriptPanel read={loaderData.read} toggle={loaderData.toggle} activeTrack={loaderData.activeTrack}
-        playerUrl={loaderData.playerUrl} session={transcriptSession}
-        timelineStartMs={loaderData.timelineStartMs} nowMs={loaderData.nowMs} uiLanguage={language} />
-    </section>
+    {session === null && <p className="muted workspace-live-no-session">{t.noSession}</p>}
+    <TranscriptPanel read={loaderData.read} toggle={loaderData.toggle} activeTrack={loaderData.activeTrack}
+      playerUrl={loaderData.playerUrl} session={transcriptSession}
+      timelineStartMs={loaderData.timelineStartMs} nowMs={loaderData.nowMs} uiLanguage={language} />
   </section>;
 }
 

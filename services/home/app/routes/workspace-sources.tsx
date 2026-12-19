@@ -21,7 +21,7 @@ import type { Route } from './+types/workspace-sources';
 const maxQueryLength = 160;
 export const copy = {
   en: {
-    title: 'Sources', description: 'Look up a federal provision, then find the sources saved to your policy files.',
+    title: 'Sources', description: 'Search saved sources or look up a federal provision to save evidence.',
     loading: 'Loading saved sources…', unavailableTitle: 'Sources unavailable',
     loadError: 'Sources could not load. Your saved sources and policy files are unchanged. Try again.',
     deniedTitle: 'Workspace unavailable', denied: 'This workspace or page is not available to your account.',
@@ -36,7 +36,7 @@ export const copy = {
     range: (start: number, end: number) => `Showing ${start}–${end}`,
   },
   fr: {
-    title: 'Sources', description: 'Recherchez une disposition fédérale, puis retrouvez les sources enregistrées dans vos dossiers.',
+    title: 'Sources', description: 'Recherchez dans les sources enregistrées ou recherchez une disposition fédérale à enregistrer comme preuve.',
     loading: 'Chargement des sources enregistrées…', unavailableTitle: 'Sources indisponibles',
     loadError: 'Les sources n’ont pas pu être chargées. Vos sources enregistrées et vos dossiers sont inchangés. Réessayez.',
     deniedTitle: 'Espace de travail inaccessible', denied: 'Cet espace de travail ou cette page n’est pas accessible avec votre compte.',
@@ -114,17 +114,20 @@ function SourceList({ items, language, workspaceId }: {
   const t = copy[language];
   return <ul className="workspace-editorial-list">{items.map(source => {
     const fileHref = `${localeHref(policyFileHref(workspaceId, source.fileId), language)}${source.kind === 'provision' ? '#policy-evidence-title' : ''}`;
+    const kindLabel = source.part ? `${t.gazette} ${source.part}` : t[source.kind];
     return <li className="workspace-editorial-row workspace-source-row" key={JSON.stringify([source.kind, source.fileId, source.id, source.language])}>
       <div className="workspace-source-row-body">
-        <h2 className="workspace-editorial-title" lang={source.language}>{source.label}</h2>
-        <dl className="workspace-source-attribution">
-          <div><dt>{t.sourceType}</dt><dd>{source.part ? `${t.gazette} ${source.part}` : t[source.kind]}</dd></div>
-          <div><dt>{t.sourceLanguage}</dt><dd>{t[source.language]}</dd></div>
-          <div><dt>{t.savedOn}</dt><dd><time dateTime={new Date(source.savedAt).toISOString()}>{formatSavedBriefTime(source.savedAt, language)}</time></dd></div>
-        </dl>
-        <p className="workspace-editorial-meta"><Link to={fileHref}>{source.fileTitle}</Link></p>
+        <h3 className="workspace-editorial-title" lang={source.language}>{source.label}</h3>
+        <p className="workspace-source-attribution">
+          <span><span className="sr-only">{t.sourceType}: </span>{kindLabel}</span>
+          <span aria-hidden="true">·</span>
+          <span><span className="sr-only">{t.sourceLanguage}: </span>{t[source.language]}</span>
+          <span aria-hidden="true">·</span>
+          <span>{t.savedOn} <time dateTime={new Date(source.savedAt).toISOString()}>{formatSavedBriefTime(source.savedAt, language)}</time></span>
+        </p>
       </div>
-      <div className="workspace-editorial-actions">
+      <div className="workspace-editorial-actions workspace-source-actions">
+        <Link to={fileHref}>{source.fileTitle}</Link>
         <a className="workspace-source-official" href={source.sourceUrl} target="_blank" rel="noopener noreferrer"
           aria-label={`${t.official} · ${source.label}`}>
           {t.official}<ExternalLink size={14} aria-hidden="true" />
@@ -144,7 +147,7 @@ export default function WorkspaceSources({ loaderData }: Route.ComponentProps) {
   const loading = navigation?.state === 'loading' || navigation?.state === 'submitting';
   const unfiltered = !query && !kind;
   const emptyMessage = page > 1 ? t.emptyPage : unfiltered ? (canWritePolicy ? t.empty : t.readEmpty) : t.noResults;
-  return <section className="workspace-surface" aria-labelledby="workspace-sources-title" aria-busy={loading || undefined}>
+  return <section className="workspace-surface workspace-sources-surface" aria-labelledby="workspace-sources-title" aria-busy={loading || undefined}>
     <header className="workspace-surface-header">
       <div>
         <h1 id="workspace-sources-title">{t.title}</h1>
@@ -152,11 +155,14 @@ export default function WorkspaceSources({ loaderData }: Route.ComponentProps) {
       </div>
     </header>
     {loading && <p className="workspace-source-loading" role="status">{t.loading}</p>}
-    <section className="workspace-surface-section workspace-source-lookup" aria-labelledby="workspace-lookup-title">
-      <h2 id="workspace-lookup-title">{t.lookup}</h2>
+    <section className="workspace-source-lookup" aria-labelledby="workspace-lookup-title">
       {canWritePolicy && lookupAvailable
-        ? <WorkspaceSourceRecordsLookup key={workspaceId} workspaceId={workspaceId} files={files} selectedFileId={selectedFileId} language={language} />
+        ? <details className="workspace-source-lookup-disclosure">
+            <summary id="workspace-lookup-title">{t.lookup}</summary>
+            <WorkspaceSourceRecordsLookup key={workspaceId} workspaceId={workspaceId} files={files} selectedFileId={selectedFileId} language={language} />
+          </details>
         : <div className="workspace-record-gate">
+            <h2 id="workspace-lookup-title">{t.lookup}</h2>
             <p>{canWritePolicy ? gate.gated : gate.forbidden}</p>
             <a href="#workspace-library">{gate.browseSaved}</a>
           </div>}

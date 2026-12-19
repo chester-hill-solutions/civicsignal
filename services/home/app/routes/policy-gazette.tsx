@@ -132,7 +132,7 @@ export default function PolicyGazette({ loaderData }: Route.ComponentProps) {
   const { workspace, file, watches, states, savedKeys, canCheck, canBrief, canAddToBrief } = loaderData;
   const t = copy[language];
   const destination = localeHref(policyGazetteHref(workspace.id, file.id), language);
-  return <>
+  return <div className="policy-gazette-surface">
     <header className="policy-file-page-header">
       <h2 id="gazette-title" className="policy-file-page-title">{t.title}</h2>
       <div className="policy-file-actions">
@@ -140,14 +140,12 @@ export default function PolicyGazette({ loaderData }: Route.ComponentProps) {
       </div>
     </header>
     {!canCheck && <div className="workspace-notice" role="status"><p>{t.inactive}</p></div>}
-    <div className="watch-grid" data-checker={workspace.canWritePolicy || undefined}>
-      {workspace.canWritePolicy && <GazetteTerms language={language} destination={destination} watches={watches} states={states}
-        disabled={!canCheck} />}
-      <section className="workspace-section" aria-labelledby="gazette-review-title">
-        <h3 id="gazette-review-title">{t.review}</h3>
-        {states.length ? <GazetteLanes language={language} destination={destination} watches={watches} states={states} savedKeys={savedKeys}
-          canCheck={canCheck} canSave={workspace.canWritePolicy} canAddToBrief={canAddToBrief} /> : <p className="muted">{t.empty}</p>}
-      </section>
-    </div>
-  </>;
+    <section className="workspace-section gazette-review" aria-labelledby="gazette-review-title">
+      <h3 id="gazette-review-title">{t.review}</h3>
+      {states.length ? <GazetteLanes language={language} destination={destination} watches={watches} states={states} savedKeys={savedKeys}
+        canCheck={canCheck} canSave={workspace.canWritePolicy} canAddToBrief={canAddToBrief} /> : <p className="muted">{t.empty}</p>}
+    </section>
+    {workspace.canWritePolicy && <GazetteTerms language={language} destination={destination} watches={watches} states={states}
+      disabled={!canCheck} />}
+  </div>;
 }

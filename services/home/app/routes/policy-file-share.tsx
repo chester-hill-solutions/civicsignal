@@ -110,8 +110,8 @@ function ShareStatePanel({ loaderData, language }: {
     : loaderData.view === 'invalid' ? s.invalidBody
     : loaderData.view === 'not-entitled' ? s.notEntitledBody : s.unavailableBody;
   return <section className="workspace-page" aria-labelledby="shared-preview-state">
-    <p className="muted">{t.membersOnly}</p>
     <h1 id="shared-preview-state">{heading}</h1>
+    <p className="muted">{t.membersOnly}</p>
     <p>{loaderData.view === 'expired' && language === 'fr'
       ? 'Cet aperçu a expiré le ' + formatDate(loaderData.expiresAt, language) + '. Demandez un nouveau lien à l’expéditeur.'
       : body}</p>
@@ -171,9 +171,8 @@ export default function PolicyFileShare({ loaderData }: Route.ComponentProps) {
   const gazetteNote = loaderData.coverage.find(item => item.source === 'gazette')?.note;
   return <section ref={containerRef} className="workspace-page policy-file" aria-labelledby="shared-preview-title">
     <header className="workspace-file-heading">
-      <p className="muted">{t.membersOnly} · {t.expires(formatDate(loaderData.expiresAt, language))}</p>
-      <p>{t.previewNotice}</p>
       <h1 id="shared-preview-title">{loaderData.file.title}</h1>
+      <p className="muted">{t.membersOnly} · {t.expires(formatDate(loaderData.expiresAt, language))} · {t.previewNotice}</p>
       <p><Link to={localeHref(policyFileHref(loaderData.workspaceId, loaderData.fileId), language)}>{t.openFile}</Link></p>
     </header>
     <section className="workspace-section" aria-labelledby="shared-feed-title">

@@ -29,7 +29,11 @@ export function PolicySetupEvidence({ preview, workspaceId, language }: { previe
     : preview.excluded.length ? t.previewExcludedOnly : t.previewNoMatches);
   return <section className="policy-setup-evidence" aria-labelledby="policy-setup-evidence">
     <h2 id="policy-setup-evidence">{t.preview}</h2>
-    <p className="muted">{t.previewScope}</p>
+    <details className="policy-setup-note">
+      <summary>{t.previewAbout}</summary>
+      <p className="muted">{t.previewScope}</p>
+      <p className="muted">{t.cost}</p>
+    </details>
     {preview ? <>
       <p>{t.evidenceCount(preview.count)} {preview.capped && <span>{t.capped}</span>}</p>
       {preview.matches.length ? <section aria-labelledby="policy-setup-matches">

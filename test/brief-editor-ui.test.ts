@@ -259,6 +259,22 @@ describe('brief editor UI contract', () => {
     expect(state).toContain('numberBriefCitations(briefEditorCitationKeys(document))');
     expect(editor).not.toMatch(/JSON\.stringify\(\[Boolean/);
   });
+
+  it('keeps the document primary and moves secondary editor chrome into quiet disclosures', () => {
+    // The instructional scaffold paragraph and duplicate language pill are gone.
+    expect(editor).not.toContain('<p className="workspace-surface-description">{t.description}</p>');
+    expect(editor).not.toContain('<StatusBadge tone="muted">');
+    expect(editor.match(/<StatusBadge status=\{brief\.status\}>/g) ?? []).toHaveLength(1);
+    // Title, version, saved time and brief language share one quiet metadata line.
+    expect(editor).toContain('{brief.title} · {t.version(brief.currentVersion)} ·{\' \'}');
+    expect(editor).toContain('{t.briefLanguage}: {t.languages[brief.language]}');
+    // Version history is a native disclosure with a 44px summary.
+    expect(editor).toContain('<details className="workspace-section policy-brief-disclosure">');
+    expect(editor).toContain('<summary className="min-h-11">{t.versions}</summary>');
+    // Source rail groups are quiet fieldsets, not nested cards.
+    expect(editor).not.toContain('<fieldset className="workspace-section policy-brief-picks">');
+    expect(editor.match(/<fieldset className="policy-brief-picks">/g) ?? []).toHaveLength(4);
+  });
 });
 
 describe('brief citation integrity surface', () => {

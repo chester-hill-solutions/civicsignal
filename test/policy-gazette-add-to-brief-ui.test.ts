@@ -52,6 +52,14 @@ describe('M15 Gazette Add to brief', () => {
     expect(briefCta).not.toContain('savedKeys.length');
   });
 
+  it('keeps Gazette review primary and watch terms in a quiet disclosure', () => {
+    expect(viewSource).toContain('<details className="gazette-terms-disclosure">');
+    expect(viewSource).toContain('<summary>{t.terms}</summary>');
+    expect(viewSource).not.toContain('watch-card');
+    expect(routeSource).toContain('className="policy-gazette-surface"');
+    expect(routeSource.indexOf('gazette-review-title')).toBeLessThan(routeSource.indexOf('<GazetteTerms'));
+  });
+
   it('preserves French locale while encoding the canonical key as the only Add query value', () => {
     const sourceKey = JSON.stringify(['gazette', 'native-record', 'a'.repeat(64),
       'source-feed-metadata-fingerprint-v1', 'fr']);

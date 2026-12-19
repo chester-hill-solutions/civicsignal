@@ -41,6 +41,16 @@ describe('saved brief share management UI contract', () => {
     expect(route).toContain('<option value="7">');
     expect(route).toContain('<option value="30">');
     expect(route).toContain('days === 7 || days === 30');
+    // The shared boundary stays available in a disclosure; existing links keep
+    // their actions in a per-link management disclosure.
+    expect(route).toContain('<summary className="min-h-11">{t.shareBoundary}</summary>');
+    expect(route).toContain('<summary className="min-h-11">{t.manageShare}</summary>');
+    // Replacement is a secondary workflow, opened automatically when a result arrives.
+    expect(route).toContain('<details className="workspace-section policy-brief-disclosure" open={Boolean(result)}>');
+    expect(route).toContain('<summary className="min-h-11" id={`${id}-title`}>{t.title}</summary>');
+    expect(savedBriefCopy.en.shareBoundary).toBeTruthy();
+    expect(savedBriefCopy.fr.shareBoundary).not.toBe(savedBriefCopy.en.shareBoundary);
+    expect(savedBriefCopy.en.manageShare).not.toBe(savedBriefCopy.fr.manageShare);
   });
 
   it('uses the separate M16 path and shows only a just-issued token for copying', () => {
@@ -151,10 +161,12 @@ describe('saved brief share management UI contract', () => {
       recipientRoute.indexOf('function InternalSnapshot'));
     expect(externalRenderer).not.toContain('snapshot.sections');
     expect(externalRenderer).not.toContain('snapshot.notes');
+    expect(externalRenderer).not.toContain('{t.externalBody}');
     expect(externalRenderer).toContain('snapshot.references');
     expect(externalRenderer).toContain('snapshot.provisionChecks');
     const internalRenderer = recipientRoute.slice(recipientRoute.indexOf('function InternalSnapshot'),
       recipientRoute.indexOf('export default function PolicyBriefShare'));
+    expect(internalRenderer).not.toContain('{t.internalBody}');
     expect(internalRenderer).toContain('snapshot.sections');
     expect(internalRenderer).toContain('snapshot.notes');
     expect(recipientRoute).not.toContain('data<RecipientView>({ workspaceId:');

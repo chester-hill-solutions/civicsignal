@@ -63,7 +63,10 @@ export function BriefCorrectionReview({ review, candidates, language, fileHref, 
   return <section className="workspace-section" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{t.title}</h2>
     {review.needsCorrection && <p>{t.notice}</p>}
-    <p>{t.limit}</p>
+    <details className="policy-brief-disclosure">
+      <summary className="min-h-11">{t.scope}</summary>
+      <p>{t.limit}</p>
+    </details>
     {review.corrections.length > 0 && <>
       <h3>{t.trace}</h3>
       <p>{t.boundary}</p>
@@ -93,42 +96,43 @@ export function BriefCorrectionReview({ review, candidates, language, fileHref, 
       <p role="alert">{!savePending && (saveState === 'invalid' ? t.saveInvalid
         : saveState === 'unavailable' ? t.saveUnavailable : saveState === 'forbidden' ? t.saveForbidden : '')}</p>
     </>}
-    {review.canAttest && (review.citedEvents.length === 0 ? <p>{t.noCitedEvents}</p> : <>
-      <details>
-        <summary>{t.original}</summary>
-        <ul>
-          {review.citedEvents.map(event => <li key={event.position}><EventLink event={event} fileHref={fileHref} language={language} /></li>)}
-        </ul>
-      </details>
-      <details>
-        <summary>{t.candidates}</summary>
-        <p>{t.candidateLimit}</p>
-        {candidates.length === 0 ? <p>{t.noCandidates}</p> : <ul>
-          {candidates.map(event => <li key={event.position}><EventLink event={event} fileHref={fileHref} language={language} /></li>)}
-        </ul>}
-      </details>
-      {candidates.length > 0 && <fetcher.Form method="post" action={destination} className="workspace-form" aria-labelledby={`${id}-attest`}>
-        <h3 id={`${id}-attest`}>{t.formTitle}</h3>
-        <p id={`${id}-hint`}>{t.formHint}</p>
-        <input type="hidden" name="intent" value="attest-correction" />
-        <label htmlFor={`${id}-original`}>{t.original} ({t.required.toLowerCase()})</label>
-        <NativeSelect id={`${id}-original`} name="oldPosition" defaultValue="" required size="touch">
-          <option value="" disabled>{t.selectOriginal}</option>
-          {review.citedEvents.map(event => <option key={event.position} value={event.position}>{eventLabel(event, language)}</option>)}
-        </NativeSelect>
-        <label htmlFor={`${id}-correction`}>{t.candidates} ({t.required.toLowerCase()})</label>
-        <NativeSelect id={`${id}-correction`} name="correctionPosition" defaultValue="" required size="touch">
-          <option value="" disabled>{t.selectCorrection}</option>
-          {candidates.map(event => <option key={event.position} value={event.position}>{eventLabel(event, language)}</option>)}
-        </NativeSelect>
-        <label htmlFor={`${id}-proof`}>{t.proofLabel}</label>
-        <Input id={`${id}-proof`} name="proofUrl" type="url" required autoCapitalize="none" spellCheck={false}
-          maxLength={1500} size="touch" aria-describedby={`${id}-hint`} />
-        <label htmlFor={`${id}-reason`}>{t.reasonLabel}</label>
-        <Input id={`${id}-reason`} name="reason" required maxLength={500} size="touch" aria-describedby={`${id}-hint`} />
-        <Button type="submit" size="touch" pending={pending} pendingLabel={t.pending}>{t.submit}</Button>
-      </fetcher.Form>}
-    </>)}
+    {review.canAttest && (review.citedEvents.length === 0 ? <p>{t.noCitedEvents}</p> :
+      <details className="policy-brief-disclosure">
+        <summary className="min-h-11"><span id={`${id}-attest`}>{t.formTitle}</span></summary>
+        <details>
+          <summary className="min-h-11">{t.original}</summary>
+          <ul>
+            {review.citedEvents.map(event => <li key={event.position}><EventLink event={event} fileHref={fileHref} language={language} /></li>)}
+          </ul>
+        </details>
+        <details>
+          <summary className="min-h-11">{t.candidates}</summary>
+          <p>{t.candidateLimit}</p>
+          {candidates.length === 0 ? <p>{t.noCandidates}</p> : <ul>
+            {candidates.map(event => <li key={event.position}><EventLink event={event} fileHref={fileHref} language={language} /></li>)}
+          </ul>}
+        </details>
+        {candidates.length > 0 && <fetcher.Form method="post" action={destination} className="workspace-form" aria-labelledby={`${id}-attest`}>
+          <p id={`${id}-hint`}>{t.formHint}</p>
+          <input type="hidden" name="intent" value="attest-correction" />
+          <label htmlFor={`${id}-original`}>{t.original} ({t.required.toLowerCase()})</label>
+          <NativeSelect id={`${id}-original`} name="oldPosition" defaultValue="" required size="touch">
+            <option value="" disabled>{t.selectOriginal}</option>
+            {review.citedEvents.map(event => <option key={event.position} value={event.position}>{eventLabel(event, language)}</option>)}
+          </NativeSelect>
+          <label htmlFor={`${id}-correction`}>{t.candidates} ({t.required.toLowerCase()})</label>
+          <NativeSelect id={`${id}-correction`} name="correctionPosition" defaultValue="" required size="touch">
+            <option value="" disabled>{t.selectCorrection}</option>
+            {candidates.map(event => <option key={event.position} value={event.position}>{eventLabel(event, language)}</option>)}
+          </NativeSelect>
+          <label htmlFor={`${id}-proof`}>{t.proofLabel}</label>
+          <Input id={`${id}-proof`} name="proofUrl" type="url" required autoCapitalize="none" spellCheck={false}
+            maxLength={1500} size="touch" aria-describedby={`${id}-hint`} />
+          <label htmlFor={`${id}-reason`}>{t.reasonLabel}</label>
+          <Input id={`${id}-reason`} name="reason" required maxLength={500} size="touch" aria-describedby={`${id}-hint`} />
+          <Button type="submit" size="touch" pending={pending} pendingLabel={t.pending}>{t.submit}</Button>
+        </fetcher.Form>}
+      </details>)}
     <p role="status">{!pending && success ? state === 'attested' ? t.attested : t.alreadyAttested : ''}</p>
     <p role="alert">{!pending && state && !success ? t[state] : ''}</p>
   </section>;

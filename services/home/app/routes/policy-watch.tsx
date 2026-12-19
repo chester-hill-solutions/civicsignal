@@ -37,7 +37,7 @@ export const copy = {
     uncertain: 'The check could not be confirmed. It may have used a retrieval unit.', operation: 'Operation ID', month: 'Usage month',
     unrecorded: 'The check completed, but its result could not be saved.', recent: 'Last completed check',
     partialTitle: 'Partial results', first: 'Showing the first', matching: 'matching records.', results: 'Recorded changes',
-    window: 'Recording window', dataAsOf: 'Source data as of', revision: 'Revision',
+    window: 'Recording window', dataAsOf: 'Source data as of', revision: 'Revision', details: 'Check details',
     checkedAt: 'Checked', revised: 'Source revision date', recorded: 'Recorded in feed', open: 'Open official source',
     coverage: 'The feed records published corpus differences, including parser changes. It may miss changes between snapshots. Dates describe observations.',
     added: 'Added', changed: 'Changed', removed: 'Removed', en: 'English source', fr: 'French source',
@@ -56,7 +56,7 @@ export const copy = {
     uncertain: 'La vérification n’a pas pu être confirmée. Elle a peut-être utilisé une unité de consultation.', operation: 'Identifiant de l’opération', month: 'Mois de facturation',
     unrecorded: 'La vérification est terminée, mais le résultat n’a pas pu être enregistré.', recent: 'Dernière vérification complète',
     partialTitle: 'Résultats partiels', first: 'Affichage des', matching: 'premiers enregistrements correspondants.', results: 'Changements enregistrés',
-    window: 'Période d’enregistrement', dataAsOf: 'Données source au', revision: 'Révision',
+    window: 'Période d’enregistrement', dataAsOf: 'Données source au', revision: 'Révision', details: 'Détails de la vérification',
     checkedAt: 'Vérifié', revised: 'Date de révision de la source', recorded: 'Enregistré dans le fil', open: 'Ouvrir la source officielle',
     coverage: 'Le fil présente les différences enregistrées dans le corpus, y compris celles liées à son traitement. Des changements peuvent survenir entre les publications.',
     added: 'Ajout', changed: 'Modification', removed: 'Retrait', en: 'Source en anglais', fr: 'Source en français',
@@ -127,14 +127,20 @@ function ChangeCheck({ check, language }: { check: SavedWatchCheck; language: La
   const time = (value: string) => <time dateTime={value}>{watchTime(value, language)}</time>;
   return <div className="watch-check-result">
     <p className="muted">{t.checkedAt} {time(check.checkedAt)}</p>
-    <p>{t.window} {time(check.recordedWindow.since)} – {time(check.recordedWindow.until)}</p>
-    <p>{t.dataAsOf} {time(check.coverage.asOf)} · {t.revision} <code>{check.coverage.revision.slice(0, 8)}</code></p>
     {check.items.length ? <ul className="watch-events" aria-label={t.results}>{check.items.map(item => <li key={item.id}>
-      <strong>{t[item.change]}</strong>
-      <p>{t.revised} {time(item.occurredAt)} · {t.recorded} {time(item.recordedAt)}</p>
-      {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>}
+      <p className="watch-event-head">
+        <strong>{t[item.change]}</strong>
+        {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>}
+      </p>
+      <p className="muted workspace-watch-event-meta">{t.revised} {time(item.occurredAt)} · {t.recorded} {time(item.recordedAt)}</p>
     </li>)}</ul> : <WatchResultText state={publicationPredatesWatchWindow(check) ? 'predates' : 'quiet'} language={language} />}
-    <p className="muted">{t.coverage}</p>
+    <details className="watch-check-details">
+      <summary>{t.details}</summary>
+      <div className="watch-check-details-body">
+        <p>{t.window} {time(check.recordedWindow.since)} – {time(check.recordedWindow.until)}</p>
+        <p>{t.dataAsOf} {time(check.coverage.asOf)} · {t.revision} <code>{check.coverage.revision.slice(0, 8)}</code></p>
+      </div>
+    </details>
   </div>;
 }
 
@@ -147,9 +153,9 @@ function WatchForm({ language, watches, destination }: { language: Language; wat
   const partial = result?.state === 'partial' ? result.check : null;
   const partialWatch = partial && watches.find(watch => sameWatchScope(partial.scope, watch));
   const alert = result && ['invalid', 'quota', 'uncertain', 'unavailable', 'inactive'].includes(result.state);
-  return <section className="workspace-section" aria-labelledby={`${id}-title`}>
+  return <section className="workspace-section policy-watch-check" aria-labelledby={`${id}-title`}>
     <h3 id={`${id}-title`}>{t.checkHeading}</h3>
-    <fetcher.Form method="post" action={destination} className="workspace-form" aria-labelledby={`${id}-title`}
+    <fetcher.Form method="post" action={destination} className="workspace-form policy-watch-form" aria-labelledby={`${id}-title`}
       aria-busy={busy || undefined} onSubmit={event => { if (busy) event.preventDefault(); }}>
       <label htmlFor={`${id}-provision`}>{t.provision}</label>
       <NativeSelect id={`${id}-provision`} name="watchId" size="touch" required>
@@ -159,14 +165,14 @@ function WatchForm({ language, watches, destination }: { language: Language; wat
       <NativeSelect id={`${id}-period`} name="days" defaultValue="7" size="touch" required>
         {watchPeriods.map(period => <option key={period} value={period}>{t.periods[period]}</option>)}
       </NativeSelect>
-      <p className="muted">{t.charge}</p>
+      <p className="muted policy-watch-charge">{t.charge}</p>
       <Button type="submit" size="touch" aria-disabled={busy || undefined}>{busy ? t.checking : t.check}</Button>
     </fetcher.Form>
     {result && <p role={alert ? 'alert' : 'status'}>{t[result.state]}{result.state === 'uncertain' && <>
       {result.operationId && <> {t.operation} <code>{result.operationId}</code></>}
       {result.month && <> · {t.month} <code>{result.month}</code></>}
     </>}</p>}
-    {partial && <div className="watch-card">
+    {partial && <div className="policy-watch-partial">
       <h4>{t.partialTitle}</h4>
       {partialWatch && <p lang={partialWatch.language}>{partialWatch.citation}</p>}
       <p>{t.first} {watchCheckLimit} {t.matching}</p><ChangeCheck check={partial} language={language} />
@@ -182,23 +188,29 @@ export default function PolicyWatch({ loaderData }: Route.ComponentProps) {
   const navigation = useContext(UNSAFE_DataRouterNavigationContext)?.navigation;
   const loading = navigation?.state === 'loading' || navigation?.state === 'submitting';
   const evidenceHref = `${localeHref(policyFileHref(workspace.id, file.id), language)}#policy-evidence-title`;
-  return <>
+  return <div className="policy-watch-surface">
     <h2 id="watch-title" className="policy-file-page-title">{t.title}</h2>
     {loading && <p className="muted" role="status">{t.loading}</p>}
-    {watches.length ? <div className="watch-grid" data-checker={canCheck || undefined}>
+    {watches.length ? <div className="policy-watch-layout" data-checker={canCheck || undefined}>
       {canCheck && <WatchForm language={language} watches={watches} destination={localeHref(policyWatchHref(workspace.id, file.id), language)} />}
-      <section className="workspace-section" aria-labelledby="watch-results-title">
+      <section className="workspace-section policy-watch-results" aria-labelledby="watch-results-title">
         <h3 id="watch-results-title">{t.recent}</h3>
         {!canCheck && workspace.canWritePolicy && <p className="muted">{t.inactive}</p>}
-        {watches.map(watch => <article className="watch-card" key={watch.id}>
-          <div><h4 lang={watch.language}><a href={watch.sourceUrl} target="_blank" rel="noopener noreferrer">{watch.citation}</a></h4><p className="muted">{t[watch.language]}</p></div>
-          {watch.lastCheck ? <ChangeCheck check={watch.lastCheck} language={language} /> : <WatchResultText state="never" language={language} className="muted" />}
-        </article>)}
+        <div className="policy-watch-list">
+          {watches.map(watch => <article className="policy-watch-item" key={watch.id}>
+            <div className="policy-watch-item-head">
+              <h4 lang={watch.language}><a href={watch.sourceUrl} target="_blank" rel="noopener noreferrer">{watch.citation}</a></h4>
+              <p className="muted">{t[watch.language]}</p>
+            </div>
+            {watch.lastCheck ? <ChangeCheck check={watch.lastCheck} language={language} /> : <WatchResultText state="never" language={language} className="muted" />}
+          </article>)}
+        </div>
+        <p className="muted workspace-watch-caveat">{t.coverage}</p>
       </section>
-    </div> : <div className="workspace-section"><p>{t.empty}</p>
+    </div> : <div className="workspace-section policy-watch-empty"><p>{t.empty}</p>
       {workspace.canWritePolicy && <p className="muted">{t.start} <Link to={evidenceHref}>{t.openEvidence}</Link></p>}
     </div>}
-  </>;
+  </div>;
 }
 
 export function ErrorBoundary({ error }: { error: unknown }) {

@@ -87,6 +87,19 @@ describe('saved brief share manager UX', () => {
     expect(savedBriefCopy.en.deliveryNotice).not.toMatch(/will receive|has been emailed|sent by email/i);
   });
 
+  it('keeps share boundaries and per-link management behind quiet disclosures', () => {
+    // The audience boundary stays in the DOM and still reacts to the audience
+    // choice, but it no longer occupies the primary share canvas.
+    expect(route).toContain('<details className="policy-brief-disclosure">');
+    expect(route).toContain('<summary className="min-h-11">{t.shareBoundary}</summary>');
+    expect(route).toContain("t.shareSnapshotInternal : t.shareSnapshotExternal");
+    // Correction status and revocation share one disclosure and one reason hint.
+    expect(route).toContain('<summary className="min-h-11">{t.manageShare}</summary>');
+    expect(route.match(/t\.reasonRequired/g) ?? []).toHaveLength(1);
+    expect(route).toContain('window.confirm(t.revokeConfirm)');
+    expect(route).toContain('shares.setCorrection');
+  });
+
   it('mounts row feedback only with a message, focuses it and reports failures as alerts', () => {
     expect(route).toContain('const resultMessage = shareRowMessage(t, result);');
     expect(route).toContain('if (resultMessage) resultRef.current?.focus();');
@@ -127,6 +140,7 @@ describe('saved brief list and workspace briefings states', () => {
     const briefings = source('routes/workspace-briefings.tsx');
     expect(briefings).toContain('<ul className="workspace-editorial-list" aria-label={t.listLabel}>');
     expect(briefings).toContain('<StatusBadge tone="muted">{t.savedSnapshot}</StatusBadge>');
+    expect(briefings).toContain('<p className="workspace-editorial-meta muted">{versions.counts(brief.sourceCount, brief.noteCount)}');
     expect(briefings).toContain('action={<Link to={localeHref(workspaceBriefingsHref(workspaceId), language)}>{t.firstPage}</Link>}');
     expect(briefings).toContain('export function ErrorBoundary()');
     expect(briefings).toContain('<h1 id="workspace-briefings-error-title">{t.errorTitle}</h1>');
@@ -158,6 +172,17 @@ describe('prepare brief selection clarity', () => {
     expect(route).toContain("sourceKind === 'empty' ? t.blocked : sourceKind === 'gazette' ? t.selectGazette : t.selectSource");
     expect(route).toContain('name="selection" value={JSON.stringify(selection)}');
     expect(route).toContain('briefEditorDocumentForSave(seed)');
+  });
+
+  it('keeps explicit selection controls visible while moving help prose into quiet disclosures', () => {
+    expect(route).toContain('<details className="policy-brief-disclosure">');
+    expect(route).toContain('<summary className="min-h-11">{t.selectionHelp}</summary>');
+    expect(route).toContain('<summary className="min-h-11">{t.skeletonHelp}</summary>');
+    expect(route).toContain('<p className="muted">{t.skeletonHint}</p>');
+    // Both selected items and the selection checkboxes stay on the primary canvas.
+    expect(route).toContain('<label className="policy-brief-choice">');
+    expect(route).toContain('<input type="checkbox" checked={checked} onChange={event => onChange(event.currentTarget.checked)} />');
+    expect(route).toContain('t.groupSelected(selectedSourceCount, sources.length)');
   });
 });
 
@@ -195,6 +220,9 @@ describe('recipient share view legibility and language', () => {
     expect(html).toContain('<span>[1]</span>');
     expect(html).toContain('aria-label="Reference 1"');
     expect(html).toContain('<h1 id="brief-share-title" lang="fr">Shared brief</h1>');
+    // The redaction boundary is rendered once at the top, not repeated inside the snapshot.
+    expect(html.match(/Only notes selected in this saved brief are included/gu) ?? []).toHaveLength(1);
+    expect(html.match(/This is a fixed, view-only snapshot/gu) ?? []).toHaveLength(1);
   });
 
   it('keeps UI copy in the viewer language instead of the snapshot language', () => {
@@ -202,6 +230,7 @@ describe('recipient share view legibility and language', () => {
       title: 'Shared snapshot', language: 'fr', references: [], provisionChecks: [],
     } }, '/brief-share/token?lang=en');
     expect(html).toContain('Only rights-cleared federal statute excerpts may appear below');
+    expect(html.match(/Only rights-cleared federal statute excerpts may appear below/gu) ?? []).toHaveLength(1);
     expect(html).not.toContain('lang="fr"><p>Only rights-cleared');
     expect(html).toContain('No shared sources, notes or checks are included in this snapshot.');
   });

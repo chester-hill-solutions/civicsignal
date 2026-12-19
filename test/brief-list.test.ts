@@ -170,6 +170,12 @@ describe('authored brief list route contract', () => {
     }
   });
 
+  it('makes status and date primary and keeps language, version and author as one quiet metadata line', () => {
+    expect(list).toContain('<p className="muted">{t.languages[brief.language]} · {t.version(brief.currentVersion)} · {t.authoredBy(brief.author)}</p>');
+    // Language is no longer a second equal-weight pill beside the status badge.
+    expect(list).not.toContain('<StatusBadge tone="muted">');
+  });
+
   it('offers New brief only with write capability and leaves the row filter to the repositories', () => {
     expect(list).toContain('const { workspace, file, canWrite } = access;');
     expect(list).toContain('{canWrite && <div className="policy-file-header-actions">');

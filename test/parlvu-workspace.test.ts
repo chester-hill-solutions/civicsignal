@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { RouterContextProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { appEnv, type AppEnv } from '../services/home/app/env.server';
@@ -14,6 +15,10 @@ type LiveModule = {
 // The route is a .tsx module and the tooling tsconfig cannot typecheck JSX from
 // a .ts test, so import it at runtime through Vite without a static specifier.
 const live = await vi.importActual('../services/home/app/routes/workspace-live.tsx') as LiveModule;
+
+const liveSource = readFileSync(new URL('../services/home/app/routes/workspace-live.tsx', import.meta.url), 'utf8');
+const transcriptSource = readFileSync(new URL('../services/home/app/parlvu-transcript.tsx', import.meta.url), 'utf8');
+const marksSource = readFileSync(new URL('../services/home/app/parlvu-marks-panel.tsx', import.meta.url), 'utf8');
 
 type AnswerProxyModule = {
   loader: (args: { context: RouterContextProvider; request: Request; url: URL; params: { workspaceId: string } }) => Promise<Response>;
@@ -128,6 +133,41 @@ describe('live route loader', () => {
     expect(payload(await live.loader(loaderArgs(blocked))).canCiteToBrief).toBe(false);
     const allowed = context({ PARLVU_PREVIEW: 'on' }, gate({ 'workspace.parlvu': allowedLive }));
     expect(payload(await live.loader(loaderArgs(allowed))).canCiteToBrief).toBe(true);
+  });
+});
+
+describe('live and transcript reduced hierarchy', () => {
+  it('keeps availability, session facts and the official player together without duplicate headings', () => {
+    expect(liveSource).toContain('className="workspace-surface" aria-labelledby="parlvu-live-title"');
+    expect(liveSource).not.toContain('workspace-surface-description');
+    expect(liveSource).not.toContain('parlvu-player-title');
+    expect(liveSource).toContain('className="workspace-live-offline"');
+    expect(liveSource).toContain('className="workspace-live-next-sitting"');
+    expect(liveSource).toContain('className="workspace-live-identity"');
+    expect(liveSource).toContain('className="workspace-live-session-actions"');
+    expect(liveSource).not.toContain('parlvu-transcript-section-title');
+    expect(liveSource).toContain('<TranscriptPanel');
+    expect(liveSource).toContain('{loading && <p className="workspace-live-loading" role="status">{t.loading}</p>}');
+  });
+
+  it('states the transcript caveat once and keeps controls and help accessible', () => {
+    expect(transcriptSource).toContain("unofficial: 'Machine transcript - unofficial. Hansard is the official record.'");
+    expect(transcriptSource).toContain('className="parlvu-transcript-toolbar"');
+    expect(transcriptSource).toContain('className="parlvu-transcript-help"');
+    expect(transcriptSource).toContain('<summary>{t.help}</summary>');
+    expect(transcriptSource).not.toContain('officialNote');
+    expect(transcriptSource).not.toContain('parlvu-official-note');
+    expect(transcriptSource).toContain('className="parlvu-language-toggle"');
+    expect(transcriptSource).toContain('className="parlvu-skip"');
+    expect(transcriptSource).toContain('className="parlvu-downloads"');
+    expect(transcriptSource).toContain('aria-pressed={announce}');
+  });
+
+  it('keeps mark, clip-save and permission controls intact', () => {
+    expect(marksSource).toContain('aria-keyshortcuts="M"');
+    expect(marksSource).toContain('{draft !== null && <p className="parlvu-mark-status" role="status" aria-live="polite"');
+    expect(marksSource).toContain("(save.status === 'saved' || save.status === 'duplicate') && canCiteToBrief");
+    expect(marksSource).toContain('<p className="parlvu-mark-permission">{t.save.permission}</p>');
   });
 });
 

@@ -499,7 +499,10 @@ function SkeletonPanel({ t, language, allowed, revising, sourceKeys, noteIds, re
     <legend>{t.skeletonTitle}</legend>
     {allowed || revising ? <>
       {!revising && <>
-        <p className="muted">{t.skeletonHint}</p>
+        <details className="policy-brief-disclosure">
+          <summary className="min-h-11">{t.skeletonHelp}</summary>
+          <p className="muted">{t.skeletonHint}</p>
+        </details>
         <fetcher.Form method="post" action={localeHref(policyBriefHref(workspaceId, fileId), language)} onSubmit={onDraftSubmit}>
           <input type="hidden" name="intent" value="skeleton" />
           <input type="hidden" name="language" value={language} />
@@ -658,8 +661,11 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, revis
       </>}
       {!hasSelection && <>
         <strong>{t.noSelectionTitle}</strong>
-        <p>{hasChoices ? t.noSelectionWithChoices : t.noSelectionWithoutChoices}</p>
         {!hasChoices && <Link to={fileHref}>{t.backToFile}</Link>}
+        <details className="policy-brief-disclosure">
+          <summary className="min-h-11">{t.selectionHelp}</summary>
+          <p>{hasChoices ? t.noSelectionWithChoices : t.noSelectionWithoutChoices}</p>
+        </details>
       </>}
     </div>}
     <div className={hasChoices ? 'policy-brief-grid' : 'policy-brief-empty'}>

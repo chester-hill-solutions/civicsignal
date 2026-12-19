@@ -11,23 +11,26 @@ import { policyFileHref, policySetupHref, workspaceFilesHref } from '../workspac
 import { WorkspaceOnboardingNotice } from '../workspace-onboarding';
 import { discardWorkspacePolicySetupDraft } from '../workspace-draft-discard.server';
 import { workspaceReadError } from '../workspace.server';
+import '../workspace-files.css';
 import type { Route } from './+types/workspace-files';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.policy_files')];
 
 export const copy = {
   en: { files: 'Policy files', description: 'Open a file to review its notes, evidence and briefings.', empty: 'No policy files yet.',
-    drafts: 'Drafts', draftsDescription: 'Saved setups that have not become shared files yet.', sharedFiles: 'Shared files', draftStep: 'Step', draftEdit: 'Draft', draftReview: 'Review',
+    drafts: 'Drafts', sharedFiles: 'Shared files', draftEdit: 'Draft', draftReview: 'Review',
     lastSaved: 'Last saved', resume: 'Resume', discard: 'Discard', discarding: 'Discarding…', discarded: 'Draft discarded.',
     discardConfirm: 'Discard this draft?', discardFailed: 'This draft changed or was already used. Reload the page.', reload: 'Reload',
+    about: 'About monitoring and access', readOnly: 'You have read-only access to this workspace.',
     feature_unavailable: 'Policy files are not available for this workspace.',
     plan_upgrade_required: 'Policy files are not included in the current plan.',
     workspace_disabled: 'This workspace is disabled.',
     quota_exhausted: 'This workspace has reached its plan limit.' },
   fr: { files: 'Dossiers', description: 'Ouvrez un dossier pour consulter ses notes, ses sources et ses notes de breffage.', empty: 'Aucun dossier pour le moment.',
-    drafts: 'Brouillons', draftsDescription: 'Configurations enregistrées qui ne sont pas encore devenues des dossiers partagés.', sharedFiles: 'Dossiers partagés', draftStep: 'Étape', draftEdit: 'Brouillon', draftReview: 'Vérification',
+    drafts: 'Brouillons', sharedFiles: 'Dossiers partagés', draftEdit: 'Brouillon', draftReview: 'Vérification',
     lastSaved: 'Dernier enregistrement', resume: 'Reprendre', discard: 'Supprimer', discarding: 'Suppression…', discarded: 'Brouillon supprimé.',
     discardConfirm: 'Supprimer ce brouillon ?', discardFailed: 'Ce brouillon a changé ou a déjà été utilisé. Rechargez la page.', reload: 'Recharger',
+    about: 'Sur la surveillance et l’accès', readOnly: 'Vous disposez d’un accès en lecture seule à cet espace de travail.',
     feature_unavailable: 'Les dossiers ne sont pas disponibles dans cet espace.',
     plan_upgrade_required: 'Les dossiers ne font pas partie du forfait actuel.',
     workspace_disabled: 'Cet espace est désactivé.',
@@ -112,7 +115,7 @@ function DraftRow({ draft, language, workspaceId, destination }: {
 
 function FeatureDenied({ denial, language }: { denial: 'feature_unavailable' | 'plan_upgrade_required' | 'workspace_disabled' | 'quota_exhausted'; language: Language }) {
   const t = copy[language];
-  return <section className="workspace-surface" aria-labelledby="workspace-title">
+  return <section className="workspace-surface" data-surface="workspace-files" aria-labelledby="workspace-title">
     <header className="workspace-surface-header"><div>
       <h1 id="workspace-title">{t.files}</h1>
       <p className="workspace-surface-description">{t.description}</p>
@@ -128,7 +131,7 @@ export default function WorkspaceFiles({ loaderData }: Route.ComponentProps) {
   const { workspace, files, drafts } = loaderData;
   const t = copy[language];
   const path = workspaceFilesHref(workspace.id);
-  return <section className="workspace-surface" aria-labelledby="workspace-title">
+  return <section className="workspace-surface" data-surface="workspace-files" aria-labelledby="workspace-title">
     <header className="workspace-surface-header">
       <div><h1 id="workspace-title">{t.files}</h1><p className="workspace-surface-description">{t.description}</p></div>
       {workspace.canWritePolicy && <Link id="create-policy-file" to={localeHref(policySetupHref(workspace.id), language)} data-slot="button"
@@ -137,29 +140,27 @@ export default function WorkspaceFiles({ loaderData }: Route.ComponentProps) {
     {workspace.canWritePolicy && drafts.length > 0 && <section className="workspace-files-drafts" aria-labelledby="workspace-drafts-title">
       <div className="workspace-files-section-head">
         <h2 id="workspace-drafts-title">{t.drafts}</h2>
-        <p className="muted">{t.draftsDescription}</p>
       </div>
       <ul className="workspace-draft-list">
         {drafts.map(draft => <DraftRow key={draft.id} draft={draft} language={language}
           workspaceId={workspace.id} destination={localeHref(path, language)} />)}
       </ul>
     </section>}
-    <div className={workspace.canWritePolicy ? 'workspace-files-layout' : undefined}>
-      {files.length ? <section aria-labelledby="workspace-shared-title">
-        <div className="workspace-files-section-head"><h2 id="workspace-shared-title">{t.sharedFiles}</h2></div>
-        <ul className="workspace-editorial-list">{files.map(file => <li className="workspace-editorial-row" key={file.id}>
-          <Link className="workspace-editorial-title workspace-file-list-link" to={localeHref(policyFileHref(workspace.id, file.id), language)}>
-            {file.title}<ArrowRight aria-hidden="true" size={16} />
-          </Link>
-        </li>)}</ul>
-      </section> : <>
-        <div className="workspace-files-empty-main">
-          <div className="workspace-files-section-head"><h2>{t.sharedFiles}</h2></div>
-          <WorkspaceEmpty title={t.empty} />
-        </div>
+    {files.length ? <section aria-labelledby="workspace-shared-title">
+      <div className="workspace-files-section-head"><h2 id="workspace-shared-title">{t.sharedFiles}</h2></div>
+      <ul className="workspace-editorial-list">{files.map(file => <li className="workspace-editorial-row" key={file.id}>
+        <Link className="workspace-editorial-title workspace-file-list-link" to={localeHref(policyFileHref(workspace.id, file.id), language)}>
+          {file.title}<ArrowRight aria-hidden="true" size={16} />
+        </Link>
+      </li>)}</ul>
+    </section> : <div className="workspace-files-empty-main">
+      <WorkspaceEmpty title={t.empty} />
+      {!workspace.canWritePolicy && <p className="muted" data-files-readonly>{t.readOnly}</p>}
+      <details data-disclosure="files-about">
+        <summary>{t.about}</summary>
         <WorkspaceOnboardingNotice kind="files-empty" language={language}
           workspaceId={workspace.id} canWrite={workspace.canWritePolicy} />
-      </>}
-    </div>
+      </details>
+    </div>}
   </section>;
 }

@@ -85,6 +85,30 @@ describe('Gazette page truthfulness copy', () => {
     }
   });
 
+  it('keeps Gazette lanes flat with coverage and check details disclosed, and states the feed boundary once per surface', () => {
+    for (const language of ['en', 'fr'] as const) {
+      const html = renderPage(language, samplePage(language, { gapCount: 0 }));
+      expect(html).toContain('class="gazette-lanes"');
+      expect(html).toContain('class="gazette-lane"');
+      expect(html).toContain('class="gazette-feed-only"');
+      expect(html).toContain('class="gazette-editions"');
+      expect(html).not.toContain('watch-card');
+      expect(html.match(/role="note"/g) ?? []).toHaveLength(1);
+    }
+    const watches: GazetteWatch[] = [
+      { language: 'en', term: 'turkey', version: 'v-en', pageId: 'page-en', page: samplePage('en') },
+      { language: 'fr', term: 'dindon', version: 'v-fr', pageId: 'page-fr', page: samplePage('fr') },
+    ];
+    const states: PolicyWatchState[] = watches.map(watch => ({ language: watch.language, term: watch.term,
+      exclusions: [], kind: 'watching', laneVersion: watch.version, lanePresent: true, createdBySetup: true,
+      acknowledgementRequired: false }));
+    const html = renderToStaticMarkup(createElement(GazetteLanes, { watches, states, savedKeys: [],
+      language: 'en', destination: '/gazette', canCheck: false, canSave: false, canAddToBrief: false }));
+    expect(html.match(/role="note"/g) ?? []).toHaveLength(1);
+    expect(html.match(/class="gazette-lane"/g) ?? []).toHaveLength(2);
+    expect(html).toContain('aria-label="Editions returned by this check"');
+  });
+
   it('shows safe gap counts and suppresses empty all-clear text while retaining visible results', () => {
     const phrases = {
       en: { gap: '2 known observation gaps', gapOne: '1 known observation gap', empty: 'No matches in the pages checked so far; this is not proof nothing changed', event: 'Source feed reported corrected' },

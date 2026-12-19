@@ -145,6 +145,39 @@ describe('on-demand earlier lines', () => {
   });
 });
 
+describe('reduced transcript chrome', () => {
+  it('states the unofficial caveat once and keeps the official strip and data links', () => {
+    const html = render({
+      session: {
+        status: 'adjourned', live: false, stale: true, actualEndAt: null,
+        hansard: {
+          chamber: 'house', sittingId: '45-1-181', sittingDate: '2026-12-08', language: 'en',
+          citationUrl: 'https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-181/hansard',
+        },
+      },
+    });
+    expect(html.match(/Hansard is the official record/gu)).toHaveLength(1);
+    expect(html).toContain('class="parlvu-transcript-caveat"');
+    expect(html).toContain('class="parlvu-official"');
+    expect(html).toContain('Open the official Hansard record');
+    expect(html).not.toContain('parlvu-official-note');
+    expect(html).toContain('class="parlvu-transcript-toolbar"');
+    expect(html).toContain('class="parlvu-transcript-help"');
+    expect(html).toContain('Scrolling the transcript pauses following');
+    expect(html).toContain('class="parlvu-downloads"');
+    expect(html).toContain('WebVTT');
+    expect(html).toContain('JSON');
+  });
+
+  it('keeps transcript language options selectable with their current state', () => {
+    const html = render({ toggle: ['en', 'fl'], activeTrack: 'en' });
+    expect(html.match(/class="parlvu-language-option"/gu)).toHaveLength(2);
+    expect(html).toContain('href="?track=en"');
+    expect(html).toContain('href="?track=fl"');
+    expect(html).toContain('aria-current="true"');
+  });
+});
+
 describe('served-track notice', () => {
   it('says which track is served when the requested one is absent', () => {
     const base = pageRead();

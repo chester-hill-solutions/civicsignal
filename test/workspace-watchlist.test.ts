@@ -340,6 +340,24 @@ describe('watchlist copy', () => {
     expect(parseWorkspaceWatchlistFilters(new URLSearchParams(`file=${'a'.repeat(400)}`)).fileId).toHaveLength(240);
   });
 
+  it('keeps filters and add-to-watchlist paths in quiet disclosures while watched rows stay primary', async () => {
+    const source = await readFile(new URL('../services/home/app/routes/workspace-watchlist.tsx', import.meta.url), 'utf8');
+    expect(source).toContain('<details className="workspace-watchlist-filters" open={active || undefined}>');
+    expect(source).toContain('<summary>');
+    expect(source).toContain('<span>{t.filters}</span>');
+    expect(source).toContain('<details className="workspace-watchlist-add">');
+    expect(source).toContain('<summary>{t.addTitle}</summary>');
+    expect(source).toContain('<WatchStateBadge state={entry.state} language={language} />');
+    expect(source).toContain('summarizeWorkspaceWatch(entry.result, t, { state: entry.state, canCheck })');
+    expect(source).not.toContain('t.columns.type');
+    expect(source).not.toContain('t.columns.language');
+    expect(source).toContain('{t[entry.kind]} · {t[entry.language]}');
+    expect(source).toContain('<TableCell data-label={t.columns.term}>');
+    expect(source).toContain('<TableCell data-label={t.columns.file}>');
+    expect(workspaceWatchCopy.en.filters).toBeTruthy();
+    expect(workspaceWatchCopy.fr.filters).toBeTruthy();
+  });
+
   it('keeps honest loading, unavailable and retry copy in both languages', () => {
     for (const language of ['en', 'fr'] as const) {
       const t = workspaceWatchCopy[language];

@@ -132,11 +132,10 @@ export default function PolicySavedBriefs({ loaderData }: Route.ComponentProps) 
                 <Link to={localeHref(briefEditorHref(workspaceId, file.id, brief.id), language)}>{brief.title}</Link>
                 <p className="muted">
                   <StatusBadge status={brief.status}>{t[brief.status]}</StatusBadge>{' '}
-                  <StatusBadge tone="muted">{t.languages[brief.language]}</StatusBadge>{' '}
-                  · {t.version(brief.currentVersion)} · {t.updated}{' '}
+                  · {t.updated}{' '}
                   <time dateTime={new Date(brief.updatedAt).toISOString()}>{formatSavedBriefTime(brief.updatedAt, language)}</time>
-                  {' '}· {t.authoredBy(brief.author)}
                 </p>
+                <p className="muted">{t.languages[brief.language]} · {t.version(brief.currentVersion)} · {t.authoredBy(brief.author)}</p>
               </li>)}
             </ul> : <p className="muted">{t.authoredEmpty}</p>}
             {(authored || page.nextCursor) && <div className="policy-file-actions">
@@ -155,9 +154,10 @@ export default function PolicySavedBriefs({ loaderData }: Route.ComponentProps) 
             {page.briefs.length ? <ul className="workspace-list policy-saved-brief-list" aria-labelledby="saved-snapshots-title">
               {page.briefs.map(brief => <li key={brief.id}>
                 <Link to={localeHref(savedBriefHref(workspaceId, file.id, brief.id), language)}>{brief.firstLine || brief.title}</Link>
-                <p className="muted">{t.counts(brief.sourceCount, brief.noteCount)} ·{' '}
+                <p className="muted">
                   <time dateTime={new Date(brief.savedAt).toISOString()}>{formatSavedBriefTime(brief.savedAt, language)}</time>
-                  {' '}· {t.authorship(brief.author)} · {t[brief.language]}</p>
+                </p>
+                <p className="muted">{t.counts(brief.sourceCount, brief.noteCount)} · {t.authorship(brief.author)} · {t[brief.language]}</p>
               </li>)}
             </ul> : <p className="muted">{t.empty}</p>}
             {(before || page.nextCursor) && <div className="policy-file-actions">

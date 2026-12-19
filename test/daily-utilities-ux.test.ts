@@ -215,6 +215,10 @@ describe('daily utilities: saved sources and source records', () => {
     expect(sourceRecordsCss).toContain('.workspace-record-quote');
     expect(sourceRecordsCss).toContain('outline: 2px solid var(--ring)');
     expect(sourceRecordsCss).toContain('max-inline-size: 100%');
+    expect(sourceRecordsCss).toContain('.workspace-source-lookup-disclosure > summary');
+    expect(rule(sourceRecordsCss, '.workspace-source-actions > a:not([data-slot=\'button\'])')).toContain('min-block-size: 2.75rem');
+    expect(sourcesSource).toContain('<details className="workspace-source-lookup-disclosure">');
+    expect(recordsSource).not.toContain('copyFallbackHint');
   });
 });
 
@@ -265,5 +269,8 @@ describe('daily utilities: live, transcript, marks, clips and public ParlVu', ()
     expect(policyWatchSource).toContain('openEvidence');
     expect(policyWatchSource).toContain('export function ErrorBoundary');
     expect(policyWatchSource).not.toMatch(/all[- ]clear|opt[- ]in|subscribe/iu);
+    expect(policyWatchSource).toContain('<details className="watch-check-details">');
+    expect(policyWatchSource).not.toContain('watch-card');
+    expect(policyWatchSource.match(/\{t\.coverage\}/g) ?? []).toHaveLength(1);
   });
 });

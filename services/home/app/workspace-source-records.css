@@ -6,6 +6,28 @@
   scroll-margin-block-start: 4.5rem;
 }
 
+.workspace-source-lookup {
+  margin-block-end: 1.25rem;
+  min-inline-size: 0;
+}
+
+.workspace-source-lookup-disclosure {
+  min-inline-size: 0;
+}
+
+.workspace-source-lookup-disclosure > summary {
+  color: var(--foreground);
+  font-size: 13px;
+}
+
+.workspace-source-lookup-disclosure > summary + * {
+  margin-block-start: .15rem;
+}
+
+.workspace-source-library {
+  margin-block-start: 0;
+}
+
 .workspace-source-loading {
   margin: 0 0 .75rem;
   color: var(--muted-foreground);
@@ -30,30 +52,17 @@
 .workspace-source-attribution {
   display: flex;
   flex-wrap: wrap;
-  gap: .15rem .9rem;
-  margin: .25rem 0 0;
+  align-items: baseline;
+  gap: .1rem .45rem;
+  margin: .15rem 0 0;
   color: var(--muted-foreground);
   font-size: 12px;
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
-.workspace-source-attribution > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .2rem .35rem;
+.workspace-source-attribution > span {
   min-inline-size: 0;
-}
-
-.workspace-source-attribution dt {
-  font-weight: 700;
-}
-
-.workspace-source-attribution dt::after {
-  content: ':';
-}
-
-.workspace-source-attribution dd {
-  margin: 0;
   overflow-wrap: anywhere;
 }
 
@@ -61,6 +70,17 @@
 .workspace-source-library [data-slot='button']:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+.workspace-source-actions {
+  gap: .35rem .9rem;
+  min-inline-size: 0;
+}
+
+.workspace-source-actions > a:not([data-slot='button']) {
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 
 .workspace-source-official {
@@ -87,8 +107,8 @@
   align-items: start;
   gap: .8rem 1rem;
   max-inline-size: 68rem;
-  padding-block: 1rem 1.1rem;
-  border-block: 1px solid var(--border);
+  padding-block: .8rem .35rem;
+  border-block-start: 1px solid var(--border);
 }
 
 .workspace-record-field {
@@ -158,9 +178,9 @@
 }
 
 .workspace-record-result {
-  margin-block-start: 1.25rem;
-  padding-block: .9rem 1rem;
-  border-block-end: 1px solid var(--border);
+  margin-block-start: .65rem;
+  padding-block: .75rem .2rem;
+  border-block-start: 1px solid var(--border);
 }
 
 .workspace-record-result h2,
@@ -207,8 +227,15 @@
 
 .workspace-record-gate {
   justify-items: start;
-  padding-block: 1rem;
-  border-block: 1px solid var(--border);
+  padding-block: .2rem .4rem;
+}
+
+.workspace-sources-surface .workspace-record-gate h2 {
+  max-inline-size: 60ch;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
 }
 
 .workspace-record-gate p {

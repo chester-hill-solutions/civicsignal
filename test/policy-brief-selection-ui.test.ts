@@ -181,4 +181,21 @@ describe('policy brief selection defaults', () => {
     expect(route).toContain('Save to file alone never selects an item.');
     expect(route).toContain('« Enregistrer dans le dossier » ne sélectionne jamais un élément.');
   });
+
+  it('puts long selection and structure help into quiet disclosures while keeping every selection control visible', () => {
+    const route = readFileSync(new URL('../services/home/app/routes/policy-brief.tsx', import.meta.url), 'utf8');
+
+    expect(route).toContain('<details className="policy-brief-disclosure">');
+    expect(route).toContain('<summary className="min-h-11">{t.selectionHelp}</summary>');
+    expect(route).toContain('<summary className="min-h-11">{t.skeletonHelp}</summary>');
+    expect(route).toContain('<p>{hasChoices ? t.noSelectionWithChoices : t.noSelectionWithoutChoices}</p>');
+    expect(route).toContain('<p className="muted">{t.skeletonHint}</p>');
+    // The four explicit selection groups, their counts and the native checkbox
+    // label stay on the primary prepare canvas.
+    expect(route.match(/<fieldset className="workspace-section policy-brief-picks">/g) ?? []).toHaveLength(4);
+    expect(route).toContain('<label className="policy-brief-choice">');
+    expect(route).toContain('<input type="checkbox" checked={checked}');
+    expect(route).toContain('t.groupSelected(selectedSourceCount, sources.length)');
+    expect(route).toContain('t.groupSelected(selectedNoteCount, notes.length)');
+  });
 });

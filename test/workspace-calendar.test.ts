@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import houseCalendars from '../src/web/house-sitting-calendar.json';
 import { readWorkspaceCalendar } from '../src/web/workspace-calendar';
+
+const calendarSource = readFileSync(new URL('../services/home/app/routes/workspace-calendar.tsx', import.meta.url), 'utf8');
 
 const now = new Date('2026-12-04T15:53:51Z');
 const calendar = (week?: string) => readWorkspaceCalendar({ week, now });
@@ -46,6 +49,23 @@ describe('workspace calendar weeks from the published House schedule', () => {
     expect(unavailable.houseSources).toEqual([]);
     expect(unavailable.senateSource.url).toBe('https://sencanada.ca/en/calendar/');
     expect(unavailable.houseIndexUrl).toBe('https://www.ourcommons.ca/en/sitting-calendar');
+  });
+
+  it('keeps week, date and live status primary and moves source coverage into a quiet disclosure', () => {
+    expect(calendarSource).toContain('<details className="workspace-calendar-coverage">');
+    expect(calendarSource).toContain('<summary>{t.coverage}</summary>');
+    expect(calendarSource).not.toContain('workspace-surface-description');
+    expect(calendarSource).toContain('className="workspace-calendar-status"');
+    expect(calendarSource).toContain('className="workspace-calendar-live-head"');
+    expect(calendarSource).toContain('className="workspace-calendar-live-links"');
+    // Preserved controls and states: week nav, today, live retry, loading, error/denied.
+    expect(calendarSource).toContain('aria-label={t.weeks}');
+    expect(calendarSource).toContain('aria-current={today ? \'date\' : undefined}');
+    expect(calendarSource).toContain('id="calendar-live-timezone"');
+    expect(calendarSource).toContain('aria-describedby="calendar-live-timezone"');
+    expect(calendarSource).toContain('aria-label={t.retryLive}');
+    expect(calendarSource).toContain('{loading && <p className="workspace-calendar-loading" role="status">{t.loading}</p>}');
+    expect(calendarSource).toContain('export function ErrorBoundary');
   });
 
   it('preserves the counted, disjoint date sets and source hashes of both language editions', () => {

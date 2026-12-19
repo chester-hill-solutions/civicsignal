@@ -32,6 +32,7 @@ const copy = {
     notCheckedYet: 'Not checked yet — saved terms are not being watched.',
     partialCheck: 'Partial check — some source-feed observations may not be fully represented. Saved references are unaffected. Try again.',
     checkedAt: 'Checked', part: 'Part', edition: 'edition listed locally', editions: 'editions listed locally', latest: 'latest date listed locally', coverage: 'Editions returned by this check',
+    coverageToggle: 'Editions checked',
     added: 'Source feed reported added', firstObserved: 'First observed in this source-feed baseline (Source feed reported added; not a new publication)',
     corrected: 'Source feed reported corrected', removed: 'Source feed reported removed', sourcePublicationDate: 'Source publication date', published: 'Published',
     observed: 'Feed observed', matched: 'Updated metadata matches', previous: 'Previously matched', both: 'Earlier and updated metadata match',
@@ -63,6 +64,7 @@ const copy = {
     notCheckedYet: 'Aucune consultation — les termes enregistrés ne sont pas suivis.',
     partialCheck: 'Consultation partielle — certaines observations du fil source peuvent être incomplètement représentées. Les références enregistrées ne sont pas touchées. Réessayez.',
     checkedAt: 'Consultation', part: 'Partie', edition: 'édition répertoriée localement', editions: 'éditions répertoriées localement', latest: 'dernière date indiquée localement', coverage: 'Éditions retournées lors de cette vérification',
+    coverageToggle: 'Éditions consultées',
     added: 'Le fil source signale : ajouté', firstObserved: 'Première observation dans le relevé de référence de ce fil source (le fil source signale : ajouté; pas une nouvelle publication)',
     corrected: 'Le fil source signale : corrigé', removed: 'Le fil source signale : retiré', sourcePublicationDate: 'Date de publication indiquée par la source', published: 'Publié',
     observed: 'Observé par le fil source', matched: 'Les métadonnées mises à jour correspondent à', previous: 'Correspondait à', both: 'Les deux versions des métadonnées correspondent à',
@@ -87,14 +89,7 @@ export function GazetteTerms({ language, watches, states, destination, disabled 
   const busy = fetcher.state !== 'idle';
   const [confirming, setConfirming] = useState(false);
   useEffect(() => { if (fetcher.data?.state === 'termsSaved') setConfirming(false); }, [fetcher.data]);
-  if (disabled) return <section className="workspace-section" aria-labelledby={`${id}-title`}>
-    <h2 id={`${id}-title`}>{t.terms}</h2>
-    {states.length ? <dl className="gazette-saved-terms">
-      {states.map(state => <div key={state.language}>
-        <dt>{t[state.language]}</dt><dd lang={state.language}>{state.term}</dd>
-      </div>)}
-    </dl> : <p className="muted">{t.noTerms}</p>}
-  </section>;
+  if (disabled) return null;
   const submittedTerm = (form: FormData, language: 'en' | 'fr') => String(form.get(language === 'en' ? 'termEn' : 'termFr') ?? '').trim();
   function submit(event: React.FormEvent<HTMLFormElement>) {
     if (busy) { event.preventDefault(); return; }
@@ -106,32 +101,34 @@ export function GazetteTerms({ language, watches, states, destination, disabled 
     });
     if (changed) { event.preventDefault(); setConfirming(true); }
   }
-  return <section className="workspace-section" aria-labelledby={`${id}-title`}>
-    <h2 id={`${id}-title`}>{t.terms}</h2>
-    <p className="muted" id={`${id}-hint`}>{t.termsHint}</p>
-    <fetcher.Form method="post" action={destination} className="workspace-form" aria-labelledby={`${id}-title`}
-      onSubmit={submit}>
-      <input type="hidden" name="intent" value="terms" />
-      <div className="workspace-note-fields" key={JSON.stringify(watches.map(watch => watch.version))}>
-        <label htmlFor={`${id}-en`}>{t.enTerm}</label>
-        <Input id={`${id}-en`} name="termEn" lang="en"
-          defaultValue={states.find(state => state.language === 'en')?.term}
-          maxLength={300} size="touch" aria-describedby={`${id}-hint`} />
-        <label htmlFor={`${id}-fr`}>{t.frTerm}</label>
-        <Input id={`${id}-fr`} name="termFr" lang="fr"
-          defaultValue={states.find(state => state.language === 'fr')?.term}
-          maxLength={300} size="touch" aria-describedby={`${id}-hint`} />
-      </div>
-      {confirming && <div className="gazette-confirm" role="alert">
-        <p>{t.confirmReplace}</p>
-        <Button type="button" variant="outline" size="touch" onPress={() => setConfirming(false)}>{t.cancel}</Button>
-      </div>}
-      <Button type="submit" size="touch" aria-disabled={busy || undefined}>
-        {busy ? t.saving : confirming ? t.confirm : t.saveTerms}
-      </Button>
-    </fetcher.Form>
-    {!busy && fetcher.data && <p role="status">{t[fetcher.data.state]}</p>}
-  </section>;
+  return <details className="gazette-terms-disclosure">
+    <summary>{t.terms}</summary>
+    <div className="gazette-terms-body">
+      <p className="muted" id={`${id}-hint`}>{t.termsHint}</p>
+      <fetcher.Form method="post" action={destination} className="workspace-form gazette-terms-form" aria-label={t.terms}
+        onSubmit={submit}>
+        <input type="hidden" name="intent" value="terms" />
+        <div className="workspace-note-fields" key={JSON.stringify(watches.map(watch => watch.version))}>
+          <label htmlFor={`${id}-en`}>{t.enTerm}</label>
+          <Input id={`${id}-en`} name="termEn" lang="en"
+            defaultValue={states.find(state => state.language === 'en')?.term}
+            maxLength={300} size="touch" aria-describedby={`${id}-hint`} />
+          <label htmlFor={`${id}-fr`}>{t.frTerm}</label>
+          <Input id={`${id}-fr`} name="termFr" lang="fr"
+            defaultValue={states.find(state => state.language === 'fr')?.term}
+            maxLength={300} size="touch" aria-describedby={`${id}-hint`} />
+        </div>
+        {confirming && <div className="gazette-confirm" role="alert">
+          <p>{t.confirmReplace}</p>
+          <Button type="button" variant="outline" size="touch" onPress={() => setConfirming(false)}>{t.cancel}</Button>
+        </div>}
+        <Button type="submit" size="touch" aria-disabled={busy || undefined}>
+          {busy ? t.saving : confirming ? t.confirm : t.saveTerms}
+        </Button>
+      </fetcher.Form>
+      {!busy && fetcher.data && <p role="status">{t[fetcher.data.state]}</p>}
+    </div>
+  </details>;
 }
 
 function LaneInputs({ watch, intent }: { watch: GazetteWatch; intent: string }) {
@@ -148,7 +145,6 @@ function CheckLane({ language, watch, destination }: { language: Language; watch
   const busy = fetcher.state !== 'idle';
   const result = busy ? undefined : fetcher.data;
   return <div className="gazette-check">
-    <p className="muted">{t.charge}</p>
     <fetcher.Form method="post" action={destination} onSubmit={event => { if (busy) event.preventDefault(); }}>
       <LaneInputs watch={watch} intent="check" />
       <Button type="submit" size="touch" aria-disabled={busy || undefined}>{busy ? t.checking : watch.page?.hasMore ? t.next : t.check}</Button>
@@ -197,6 +193,11 @@ function AddToBrief({ destination, watch, pageId, eventKey, language }: {
   </fetcher.Form>;
 }
 
+function eventCanBeAddedToBrief(event: GazettePage['events'][number], watch: GazetteWatch, page: GazettePage, canAddToBrief: boolean) {
+  return canAddToBrief && page.language === watch.language && watch.pageId !== null && watch.pageId.length > 0 && watch.version.length > 0
+    && event.eventKey.length > 0 && event.durableIdentity !== undefined && event.durableIdentity.position > 0;
+}
+
 function GazetteResults({ watch, page, language, canSave, canAddToBrief, savedKeys, destination }: {
   watch: GazetteWatch; page: GazettePage; language: Language; canSave: boolean; canAddToBrief: boolean;
   savedKeys: string[]; destination: string;
@@ -204,26 +205,31 @@ function GazetteResults({ watch, page, language, canSave, canAddToBrief, savedKe
   const t = copy[language];
   const gapCount = page.gapCount ?? 0;
   return <div className="gazette-results">
-    <p role="note">{t.feedOnly}</p>
-    <p>{t.checkedAt} <time dateTime={page.checkedAt}>{watchTime(page.checkedAt, language)}</time></p>
-    {page.baseline && <p>{t.baseline}</p>}
-    {page.hasMore && <p>{t.partial}</p>}
-    {gapCount > 0 && <p role="status">{t.gapCount(gapCount)}</p>}
-    <dl className="gazette-coverage" aria-label={t.coverage}>{page.editions.map(edition => <div key={edition.part}>
-      <dt>{t.part} {edition.part}</dt><dd>{edition.editionCount} {edition.editionCount === 1 ? t.edition : t.editions} · {t.latest} <time dateTime={edition.latest}>{watchTime(edition.latest, language)}</time></dd>
-    </div>)}</dl>
-    {page.events.length ? <ul className="watch-events">{page.events.map(event => <li key={event.eventKey}>
-      <p><strong>{page.baseline && event.kind === 'added' ? t.firstObserved : t[event.kind]}</strong> · {t.part} {event.part}</p>
-      <p lang={page.language}><a href={event.citationUrl} target="_blank" rel="noopener noreferrer">{event.label}</a></p>
-      <p>{t.sourcePublicationDate} <time dateTime={event.publicationDate}>{watchTime(event.publicationDate, language)}</time> · {t.observed} <time dateTime={event.observedAt}>{watchTime(event.observedAt, language)}</time></p>
-      <p>{t.why} · {event.matches.before ? event.matches.after ? t.both : t.previous : t.matched} <q lang={watch.language}>{watch.term}</q>.
-        {event.kind === 'corrected' && event.matches.before && !event.matches.after && ` ${t.lost}`}</p>
-      {canSave && <SaveReference destination={destination} watch={watch} eventKey={event.eventKey} language={language} saved={savedKeys.includes(event.eventKey)} />}
-      {canAddToBrief && page.language === watch.language && watch.pageId !== null && watch.pageId.length > 0 && watch.version.length > 0
-        && event.eventKey.length > 0 && event.durableIdentity !== undefined && event.durableIdentity.position > 0
-        && <AddToBrief destination={destination} watch={watch} pageId={watch.pageId} eventKey={event.eventKey} language={language} />}
-    </li>)}</ul> : gapCount === 0 ? <p>{t.noMatches}</p> : null}
-    <p className="muted" lang="en">{page.attribution}</p>
+    <p className="gazette-checked">{t.checkedAt} <time dateTime={page.checkedAt}>{watchTime(page.checkedAt, language)}</time></p>
+    {page.baseline && <p className="gazette-baseline">{t.baseline}</p>}
+    {page.hasMore && <p className="gazette-partial">{t.partial}</p>}
+    {gapCount > 0 && <p role="status" className="gazette-gap">{t.gapCount(gapCount)}</p>}
+    <details className="gazette-editions">
+      <summary>{t.coverageToggle}</summary>
+      <dl className="gazette-coverage" aria-label={t.coverage}>{page.editions.map(edition => <div key={edition.part}>
+        <dt>{t.part} {edition.part}</dt><dd>{edition.editionCount} {edition.editionCount === 1 ? t.edition : t.editions} · {t.latest} <time dateTime={edition.latest}>{watchTime(edition.latest, language)}</time></dd>
+      </div>)}</dl>
+    </details>
+    {page.events.length ? <ul className="watch-events">{page.events.map(event => {
+      const addable = eventCanBeAddedToBrief(event, watch, page, canAddToBrief);
+      return <li key={event.eventKey}>
+        <p className="gazette-event-head"><strong>{page.baseline && event.kind === 'added' ? t.firstObserved : t[event.kind]}</strong> · {t.part} {event.part}</p>
+        <p className="gazette-event-title" lang={page.language}><a href={event.citationUrl} target="_blank" rel="noopener noreferrer">{event.label}</a></p>
+        <p className="muted gazette-event-meta">{t.sourcePublicationDate} <time dateTime={event.publicationDate}>{watchTime(event.publicationDate, language)}</time> · {t.observed} <time dateTime={event.observedAt}>{watchTime(event.observedAt, language)}</time></p>
+        <p className="muted gazette-event-why">{t.why} · {event.matches.before ? event.matches.after ? t.both : t.previous : t.matched} <q lang={watch.language}>{watch.term}</q>.
+          {event.kind === 'corrected' && event.matches.before && !event.matches.after && ` ${t.lost}`}</p>
+        {(canSave || addable) && <div className="gazette-event-actions">
+          {canSave && <SaveReference destination={destination} watch={watch} eventKey={event.eventKey} language={language} saved={savedKeys.includes(event.eventKey)} />}
+          {addable && watch.pageId !== null && <AddToBrief destination={destination} watch={watch} pageId={watch.pageId} eventKey={event.eventKey} language={language} />}
+        </div>}
+      </li>;
+    })}</ul> : gapCount === 0 ? <p className="gazette-no-matches">{t.noMatches}</p> : null}
+    <p className="muted gazette-attribution" lang="en">{page.attribution}</p>
   </div>;
 }
 
@@ -232,17 +238,30 @@ export function GazetteLanes({ watches, states, savedKeys, language, destination
   canCheck: boolean; canSave: boolean; canAddToBrief: boolean;
 }) {
   const t = copy[language];
-  return states.map(state => {
-    const watch = watches.find(item => item.language === state.language);
-    const effective: PolicyWatchStateKind = !canCheck && state.kind === 'watching' ? 'saved-not-watching' : state.kind;
-    return <article className="watch-card" key={`${state.language}:${state.laneVersion ?? 'saved'}`}>
-      <div><h3>{t[state.language]}</h3><p lang={state.language}><q>{state.term}</q></p>
-        <WatchStateBadge state={effective} language={language} /></div>
-      {effective === 'watching' && canCheck && watch && !watch.page && <p className="muted">{t.notCheckedYet}</p>}
-      {effective === 'saved-not-watching' && <p className="muted">{t.notCheckedYet}</p>}
-      {effective === 'watching' && canCheck && watch && <CheckLane language={language} watch={watch} destination={destination} />}
-      {watch?.page && <GazetteResults watch={watch} page={watch.page} language={language} canSave={canSave}
-        canAddToBrief={canAddToBrief} savedKeys={savedKeys} destination={destination} />}
-    </article>;
-  });
+  const checkable = canCheck && states.some(state => state.kind === 'watching'
+    && watches.some(watch => watch.language === state.language));
+  return <div className="gazette-lanes">
+    <p role="note" className="gazette-feed-only">{t.feedOnly}</p>
+    {checkable && <p className="muted gazette-charge">{t.charge}</p>}
+    {states.map(state => {
+      const watch = watches.find(item => item.language === state.language);
+      const effective: PolicyWatchStateKind = !canCheck && state.kind === 'watching' ? 'saved-not-watching' : state.kind;
+      const exclusionState = effective === 'not-watching-exclusions' || effective === 'watching-with-exclusions';
+      return <article className="gazette-lane" key={`${state.language}:${state.laneVersion ?? 'saved'}`}>
+        <header className="gazette-lane-head">
+          <div>
+            <h3>{t[state.language]}</h3>
+            <p className="gazette-lane-term" lang={state.language}><q>{state.term}</q></p>
+          </div>
+          <WatchStateBadge state={effective} language={language} />
+        </header>
+        {exclusionState && <p className="muted gazette-lane-reason">{t.blocked}</p>}
+        {effective === 'watching' && canCheck && watch && !watch.page && <p className="muted">{t.notCheckedYet}</p>}
+        {effective === 'saved-not-watching' && canCheck && <p className="muted">{t.notCheckedYet}</p>}
+        {effective === 'watching' && canCheck && watch && <CheckLane language={language} watch={watch} destination={destination} />}
+        {watch?.page && <GazetteResults watch={watch} page={watch.page} language={language} canSave={canSave}
+          canAddToBrief={canAddToBrief} savedKeys={savedKeys} destination={destination} />}
+      </article>;
+    })}
+  </div>;
 }

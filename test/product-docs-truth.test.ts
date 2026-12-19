@@ -864,6 +864,95 @@ describe('product docs truth', () => {
     expect(docsCorpus).not.toMatch(/source\/record\/briefing lists remain secondary/i);
   });
 
+  it('states the monitoring-surface IA reductions truthfully in EN/FR content and docs', () => {
+    for (const language of ['en', 'fr'] as const) {
+      const text = surfaceText(productSurface[language]);
+      expect(text).toMatch(language === 'en'
+        ? /Policy files is a flat canvas with a compact header[^.]*About monitoring and access disclosure/i
+        : /Dossiers est une surface plane avec un en-tête compact[^.]*« Sur la surveillance et l’accès »/i);
+      expect(text).toMatch(language === 'en'
+        ? /file list shows titles only and does not show per-file monitoring status/i
+        : /liste des dossiers n’affiche que les titres et ne montre pas l’état de surveillance par dossier/i);
+      expect(text).toMatch(language === 'en'
+        ? /one primary action per step[^.]*exclusions fields[^.]*native disclosures[^.]*exclusions open automatically when a saved value or validation error is present/i
+        : /une seule action principale par étape[^.]*champs facultatifs d’exclusions[^.]*panneaux natifs[^.]*exclusions s’ouvrent automatiquement lorsqu’une valeur enregistrée ou une erreur de validation est présente/i);
+      expect(text).toMatch(language === 'en'
+        ? /zero-retrieval-unit copy live in native disclosures/i
+        : /zéro unité de consultation se trouvent dans des panneaux natifs/i);
+      expect(text).toMatch(language === 'en'
+        ? /Saved sources keeps its library, search and filters primary[^.]*provision lookup in a quiet disclosure above the saved library[^.]*saved rows do not show excerpts because the existing API does not return them/i
+        : /Sources enregistrées garde la bibliothèque, la recherche et les filtres au premier plan[^.]*recherche d’une disposition fédérale dans un panneau discret au-dessus de la bibliothèque enregistrée[^.]*lignes enregistrées n’affichent pas d’extraits parce que l’API existante ne les renvoie pas/i);
+      expect(text).toMatch(language === 'en'
+        ? /Watchlist keeps items, state, last check, result, file and official link primary[^.]*filters and add-to-watchlist in disclosures, five compact columns[^.]*follow form preserved/i
+        : /liste de veille garde les éléments, l’état, la dernière vérification, le résultat, le dossier et le lien officiel au premier plan[^.]*filtres et l’ajout à la liste de veille dans des panneaux, cinq colonnes compactes[^.]*formulaire de suivi conservé/i);
+      expect(text).toMatch(language === 'en'
+        ? /Check details disclosure[^.]*coverage caveat stated once per view/i
+        : /panneau « Détails de la vérification »[^.]*mise en garde de couverture indiquée une seule fois par vue/i);
+      expect(text).toMatch(language === 'en'
+        ? /terms editor sits in a quiet disclosure[^.]*Editions checked disclosure[^.]*blocked or exclusion explanations remain visible[^.]*feed boundary and charge are stated once per surface/i
+        : /éditeur de termes se trouve dans un panneau discret[^.]*panneau « Éditions consultées »[^.]*explications de blocage ou d’exclusion restent visibles[^.]*limite du fil et les frais sont indiqués une seule fois par surface/i);
+    }
+    for (const text of [journeys, friction, experience]) {
+      expect(text).toMatch(/About monitoring and access/i);
+      expect(text).toMatch(/Check details/);
+      expect(text).toMatch(/Editions checked/);
+    }
+    expect(experience).toMatch(/watch\/check\/add-to-brief\/save\/conversion gates/i);
+    expect(journeys).toMatch(/Monitoring-surface IA reductions \(19 December 2026\)/);
+    expect(journeys).toMatch(/no per-file monitoring status/i);
+    expect(journeys).toMatch(/Saved sources[\s\S]{0,420}no excerpts in saved rows because the existing API does not return them/i);
+    expect(friction).toMatch(/flat rows[^\n]{0,260}no excerpts/i);
+  });
+
+  it('states brief, share and Calendar/Live/ParlVu IA reductions truthfully in EN/FR content and docs', () => {
+    for (const language of ['en', 'fr'] as const) {
+      const text = surfaceText(productSurface[language]);
+      expect(text).toMatch(language === 'en'
+        ? /brief document and explicit selection of evidence, notes and checks remain primary/i
+        : /document de la note et la sélection explicite des preuves, notes et vérifications restent au premier plan/i);
+      expect(text).toMatch(language === 'en'
+        ? /Selection and skeleton help prose sit in quiet disclosures, and brief-editor scaffolding and version history are disclosed/i
+        : /textes d’aide sur la sélection et la structure se trouvent dans des panneaux discrets, et l’échafaudage et l’historique des versions de l’éditeur de note sont repliés/i);
+      expect(text).toMatch(language === 'en'
+        ? /correction scope and limits, Gazette attestation form and candidate lists sit in native disclosures/i
+        : /portée et les limites de l’examen, le formulaire d’attestation de la Gazette et les listes de candidats se trouvent dans des panneaux natifs/i);
+      expect(text).toMatch(language === 'en'
+        ? /replacement workflow opening automatically when an action result is present and one shared reason hint/i
+        : /flux de remplacement s’ouvrant automatiquement lorsqu’un résultat d’action est présent et un indice de motif commun/i);
+      expect(text).toMatch(language === 'en'
+        ? /Saved-brief lists lead with title, status, date and action/i
+        : /listes de notes enregistrées mènent par le titre, l’état, la date et l’action/i);
+      expect(text).toMatch(language === 'en'
+        ? /recipient share page states its audience, fixed-snapshot and redaction boundary once at the top, with one quiet line for fixed snapshot, expiry and as-of date/i
+        : /page de partage destinataire indique une seule fois en haut la limite d’audience, d’instantané fixe et de caviardage, avec une ligne discrète/i);
+      expect(text).toMatch(language === 'en'
+        ? /explicit selection and initialSelection[^.]*immutable snapshots[^.]*RBAC-gated internal and external links[^.]*manual copy-only external delivery with no external email[^.]*one-time token display[^.]*external redaction and no rights expansion are preserved/i
+        : /sélection explicite et initialSelection[^.]*instantanés immuables[^.]*liens internes et externes contrôlés par RBAC[^.]*livraison externe manuelle par copie sans courriel externe[^.]*affichage unique du jeton[^.]*caviardage externe et l’absence d’extension des droits sont conservés/i);
+      expect(text).toMatch(language === 'en'
+        ? /day status text and agenda are primary[^.]*official chamber link secondary/i
+        : /texte d’état du jour et l’ordre du jour sont principaux[^.]*lien officiel de la Chambre est secondaire/i);
+      expect(text).toMatch(language === 'en'
+        ? /Live merges the official ParlVu player into session details[^.]*compact offline availability strip/i
+        : /direct intègre le lecteur ParlVu officiel aux détails de la séance[^.]*bande compacte de disponibilité hors ligne/i);
+      expect(text).toMatch(language === 'en'
+        ? /unofficial machine-transcript and official Hansard caveat once[^.]*follow and announce controls in one toolbar/i
+        : /transcription automatique non officielle et de hansard officiel[^.]*contrôles de suivi et d’annonce dans une seule barre d’outils/i);
+      expect(text).toMatch(language === 'en'
+        ? /Public ParlVu chrome is de-emphasized with scoped styling only/i
+        : /habillage public de ParlVu est atténué par style limité seulement/i);
+      expect(text).toMatch(language === 'en'
+        ? /no hosted, complete or all-clear claim is made/i
+        : /aucune affirmation d’hébergement, de complétude ou d’absence de changements n’est faite/i);
+    }
+    for (const text of [journeys, friction, experience]) {
+      expect(text).toMatch(/About this preview/i);
+      expect(text).toMatch(/auto-opens|opening automatically|s’ouvrant automatiquement/i);
+      expect(text).toMatch(/shared reason hint|indice de motif commun/i);
+    }
+    expect(journeys).toMatch(/recipient share states audience\/fixed-snapshot\/redaction boundary once at top/i);
+    expect(friction).toMatch(/Preview and confirmation use zero retrieval units[\s\S]{0,220}About this preview[\s\S]{0,80}fact retained, de-emphasized/i);
+  });
+
   it('keeps the docs page reduced and scannable while preserving every section and touch target', () => {
     expect(cssSource).not.toContain('counter-reset: docs-boundary');
     expect(cssSource).not.toContain('counter-reset');

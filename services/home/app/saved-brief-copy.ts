@@ -26,6 +26,7 @@ export const savedBriefCopy = {
     invalid: 'Check the selected options and required reason, then try again.',
     unavailable: 'The share change could not be completed. Try again.',
     shares: 'Share links', noShares: 'No share links have been issued for this saved brief.',
+    shareBoundary: 'What this link shares', manageShare: 'Manage link',
     active: 'Active', expired: 'Expired', revoked: 'Revoked', past: 'Past links',
     audienceLabel: (value: 'internal' | 'external') => value === 'internal' ? 'Workspace members' : 'External recipients',
     created: 'Issued', expires: 'Expires', correction: 'Snapshot status',
@@ -39,6 +40,7 @@ export const savedBriefCopy = {
     openRevision: 'Open editable revision',
     review: {
       title: 'Gazette correction review', needsReview: 'Needs review',
+      scope: 'Review scope and limits',
       notice: 'This saved brief cites an event with a reviewer-attested correction. Review the citation before relying on the brief.',
       limit: 'Review covers only exact Gazette events retained in this file. An unlinked event alone cannot establish a correction. Older citations without an exact event record cannot be attested here. The absence of an attestation does not mean the brief is current.',
       trace: 'Reviewer-attested correction trace',
@@ -107,6 +109,7 @@ export const savedBriefCopy = {
     invalid: 'Vérifiez les options et le motif obligatoire, puis réessayez.',
     unavailable: 'La modification du partage n’a pas pu être effectuée. Réessayez.',
     shares: 'Liens de partage', noShares: 'Aucun lien de partage n’a été créé pour cette note enregistrée.',
+    shareBoundary: 'Ce que ce lien partage', manageShare: 'Gérer le lien',
     active: 'Actif', expired: 'Expiré', revoked: 'Révoqué', past: 'Anciens liens',
     audienceLabel: (value: 'internal' | 'external') => value === 'internal' ? 'Membres de l’espace' : 'Destinataires externes',
     created: 'Créé', expires: 'Expire', correction: 'État de l’instantané',
@@ -120,6 +123,7 @@ export const savedBriefCopy = {
     openRevision: 'Ouvrir la révision modifiable',
     review: {
       title: 'Examen des corrections de la Gazette', needsReview: 'À examiner',
+      scope: 'Portée et limites de l’examen',
       notice: 'Cette note enregistrée cite un événement visé par une correction attestée. Examinez la référence avant de vous fier à la note.',
       limit: 'L’examen porte uniquement sur les événements précis de la Gazette conservés dans ce dossier. Un événement non lié ne suffit pas à établir une correction. Une ancienne référence sans événement précis ne peut pas être attestée ici. L’absence d’attestation ne signifie pas que la note est à jour.',
       trace: 'Trace des corrections attestées',

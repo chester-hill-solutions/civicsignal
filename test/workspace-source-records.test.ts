@@ -208,4 +208,26 @@ describe('Sources page composition', () => {
     expect(sourcesSource).toContain('id="workspace-library"');
     expect(sourcesSource.indexOf('<WorkspaceSourceRecordsLookup')).toBeLessThan(sourcesSource.indexOf('id="workspace-library"'));
   });
+
+  it('keeps search and saved source rows primary, with lookup in a compact disclosure and one concise row meta line', async () => {
+    const recordsSource = await readFile(new URL('../services/home/app/routes/workspace-source-records.tsx', import.meta.url), 'utf8');
+    const sourcesSource = await readFile(new URL('../services/home/app/routes/workspace-sources.tsx', import.meta.url), 'utf8');
+    const css = await readFile(new URL('../services/home/app/workspace-source-records.css', import.meta.url), 'utf8');
+    expect(sourcesSource).toContain('<details className="workspace-source-lookup-disclosure">');
+    expect(sourcesSource).toContain('<summary id="workspace-lookup-title">{t.lookup}</summary>');
+    expect(sourcesSource).toContain('<h2 id="workspace-library-title">{t.library}</h2>');
+    expect(sourcesSource).toContain('<h3 className="workspace-editorial-title" lang={source.language}>{source.label}</h3>');
+    expect(sourcesSource).toContain('<p className="workspace-source-attribution">');
+    expect(sourcesSource).not.toContain('<dl className="workspace-source-attribution">');
+    expect(sourcesSource).toContain('sourceType');
+    expect(sourcesSource).toContain('sourceLanguage');
+    expect(sourcesSource).toContain('source.sourceUrl');
+    expect(sourcesSource).toContain('policy-evidence-title');
+    expect(recordsSource).not.toContain('copyFallbackHint');
+    expect(recordsSource).toContain('<figure className="workspace-record-quote">');
+    expect(css).toContain('.workspace-source-lookup-disclosure > summary');
+    expect(css).toContain('.workspace-record-form');
+    expect(css).toContain('.workspace-source-actions > a:not([data-slot=\'button\'])');
+    expect(css).toContain('min-block-size: 2.75rem');
+  });
 });

@@ -49,6 +49,8 @@ function copyStrings(value: unknown): string[] {
 const routeSource = readFileSync(new URL('../services/home/app/routes/workspace-policy-setup.tsx', import.meta.url), 'utf8');
 const serverSource = readFileSync(new URL('../services/home/app/workspace-policy-setup.server.ts', import.meta.url), 'utf8');
 const filesSource = readFileSync(new URL('../services/home/app/routes/workspace-files.tsx', import.meta.url), 'utf8');
+const filesCss = readFileSync(new URL('../services/home/app/workspace-files.css', import.meta.url), 'utf8');
+const evidenceSource = readFileSync(new URL('../services/home/app/policy-setup-evidence.tsx', import.meta.url), 'utf8');
 const setupCss = readFileSync(new URL('../services/home/app/policy-setup.css', import.meta.url), 'utf8');
 
 describe('policy setup autosave copy and UI contract', () => {
@@ -118,6 +120,46 @@ describe('policy setup autosave copy and UI contract', () => {
     expect(setupCss).toContain('font-size: 13px;');
     expect(setupCss).toContain('overflow-wrap: anywhere;');
     expect(routeSource).toContain('policy-setup-form');
+  });
+
+  it('strips repeated header guidance and moves exclusions and preview scope into quiet disclosures', () => {
+    expect(routeSource).not.toContain('editDescription');
+    expect(routeSource).not.toContain('reviewDescription');
+    expect(routeSource).not.toContain('className="workspace-surface-description"');
+    expect(routeSource).toContain('<details className="policy-setup-exclusions-field" open={Boolean(exclusionsValue) || Boolean(invalid(exclusions)) || undefined}>');
+    expect(routeSource).toContain('<summary>{t.exclusions}</summary>');
+    expect(routeSource).toContain('<label className="sr-only" htmlFor={exclusions}>{t.exclusions}</label>');
+    expect(routeSource).toContain('name="intent" value="review"');
+    expect(routeSource).toContain('name="intent" value="save"');
+    expect(routeSource).toContain('name="intent" value="confirm"');
+    expect(routeSource).toContain('name="draftId" value={setup.draftId}');
+    expect(routeSource).toContain('name="reviewedGazette"');
+    expect(routeSource).toContain('htmlFor="setup-title"');
+    expect(routeSource).toContain('htmlFor="setup-question"');
+    expect(evidenceSource).toContain('<details className="policy-setup-note">');
+    expect(evidenceSource).toContain('<summary>{t.previewAbout}</summary>');
+    expect(evidenceSource).toContain('<p className="muted">{t.previewScope}</p>');
+    expect(evidenceSource).toContain('<p className="muted">{t.cost}</p>');
+    expect(evidenceSource).toContain('t.evidenceCount(preview.count)');
+    expect(evidenceSource).toContain('t.capped');
+    expect(routeSource).not.toContain('t.cost');
+    expect(setupCss).toContain('.policy-setup-exclusions-field > summary {');
+    expect(setupCss).toContain('.policy-setup-note > summary {');
+    expect(setupCss).toContain('min-block-size: 44px;');
+  });
+
+  it('keeps the Files empty guidance in one quiet disclosure and flattens draft chrome', () => {
+    expect(filesSource).toContain("import '../workspace-files.css';");
+    expect(filesSource).toContain('<details data-disclosure="files-about">');
+    expect(filesSource).toContain('<summary>{t.about}</summary>');
+    expect(filesSource).not.toContain('workspace-files-layout');
+    expect(filesSource).not.toContain('draftsDescription');
+    expect(filesSource).toContain('<WorkspaceEmpty title={t.empty} />');
+    expect(filesSource).toContain('id="create-policy-file"');
+    expect(filesCss).toContain("[data-disclosure='files-about'] > summary {");
+    expect(filesCss).toContain("[data-surface='workspace-files'] .workspace-draft-strip {");
+    expect(filesCss).toContain('min-block-size: 44px;');
+    expect(filesCss).toContain('overflow-wrap: anywhere;');
   });
 });
 

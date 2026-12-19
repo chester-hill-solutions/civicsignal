@@ -1,0 +1,124 @@
+/* Policy files list: flat rows and a quiet, accessible monitoring disclosure. */
+[data-surface='workspace-files'] .workspace-draft-list {
+  border-block-start: 1px solid var(--border);
+  gap: 0;
+}
+
+[data-surface='workspace-files'] .workspace-draft-strip {
+  min-block-size: 56px;
+  padding: .35rem .25rem;
+  border: 0;
+  border-block-end: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+
+[data-surface='workspace-files'] .workspace-draft-main {
+  gap: .05rem;
+}
+
+[data-surface='workspace-files'] .workspace-draft-title {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+[data-surface='workspace-files'] .workspace-draft-meta {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+[data-surface='workspace-files'] .workspace-draft-actions {
+  gap: .25rem .75rem;
+}
+
+.workspace-files-empty-main {
+  display: grid;
+  gap: .75rem;
+  max-inline-size: 62rem;
+}
+
+[data-files-readonly] {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+[data-disclosure='files-about'] {
+  padding-block-start: .25rem;
+  border-block-start: 1px solid var(--border);
+}
+
+[data-disclosure='files-about'] > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  list-style: none;
+}
+
+[data-disclosure='files-about'] > summary::-webkit-details-marker { display: none; }
+[data-disclosure='files-about'] > summary::before { content: '▸'; font-size: 10px; }
+[data-disclosure='files-about'][open] > summary::before { content: '▾'; }
+
+[data-disclosure='files-about'] > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+[data-disclosure='files-about'] .workspace-onboarding {
+  gap: .35rem;
+  margin: 0 0 .5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+[data-disclosure='files-about'] .workspace-onboarding h2 {
+  font-size: .95rem;
+}
+
+[data-disclosure='files-about'] .workspace-onboarding-boundaries {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+@media (max-width: 40rem) {
+  [data-surface='workspace-files'] .workspace-draft-strip {
+    min-block-size: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .1rem;
+    padding: .35rem .25rem;
+  }
+
+  [data-surface='workspace-files'] .workspace-draft-main { inline-size: 100%; }
+
+  [data-surface='workspace-files'] .workspace-draft-title,
+  [data-surface='workspace-files'] .workspace-draft-meta {
+    overflow: visible;
+    max-inline-size: 100%;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  [data-surface='workspace-files'] .workspace-draft-actions {
+    inline-size: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
