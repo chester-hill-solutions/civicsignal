@@ -9,7 +9,7 @@ import { workflowCopy } from '../services/home/app/policy-file-workflow';
 import type { PolicyFileEvent, PolicyFileEventPage } from '../src/web/policy-file-events.server';
 import type { PolicyEventWorkflowState, PolicyWorkflowMember, PolicyWorkflowReadResult } from '../src/web/policy-file-workflow.server';
 // @ts-expect-error Vitest transforms TSX; tooling's tsconfig leaves JSX disabled.
-import { PolicyFileHistory, policyFileEventPositionFromHash } from '../services/home/app/policy-file-history';
+import { PolicyFileHistory, historyComparisonCopy, policyFileEventPositionFromHash } from '../services/home/app/policy-file-history';
 
 function copyShape(value: unknown): unknown {
   if (typeof value === 'function') return 'fn:' + value.length;
@@ -18,6 +18,19 @@ function copyShape(value: unknown): unknown {
       .map(([key, nested]) => [key, copyShape(nested)]));
   }
   return typeof value;
+}
+
+function stripMarkup(value: string) {
+  return value.replace(/<[^>]*>/gu, '').replace(/&amp;/gu, '&').replace(/&lt;/gu, '<')
+    .replace(/&gt;/gu, '>').replace(/&quot;/gu, '"').replace(/&#x27;/gu, "'");
+}
+
+function visualText(value: string) {
+  return stripMarkup(value.replace(/<span class="sr-only">[\s\S]*?<\/span>/gu, ''));
+}
+
+function comparisonMarkup(html: string) {
+  return /<section class="policy-file-history-comparison"[\s\S]*?<\/section>/u.exec(html)?.[0] ?? '';
 }
 
 describe('durable file-event history UI contract', () => {
@@ -144,18 +157,22 @@ async function renderHistory(page: PolicyFileEventPage, language: 'en' | 'fr' = 
 describe('file-event history comparison and deep-link rendering', () => {
   const routeSource = readFileSync(new URL('../services/home/app/routes/policy-file.tsx', import.meta.url), 'utf8');
   const historySource = readFileSync(new URL('../services/home/app/policy-file-history.tsx', import.meta.url), 'utf8');
-  it('renders field-level before/after values as del/ins with accessible labels instead of raw JSON', async () => {
+  it('renders field-level before/after values as del/ins with word-level marks and accessible labels instead of raw JSON', async () => {
     const html = await renderHistory(historyPage([historyEvent()]), 'en');
+    const comparison = comparisonMarkup(html);
+    const text = visualText(comparison);
     expect(html).toContain('Source-reported before/after comparison');
-    expect(html).toContain('<dt>Title</dt>');
-    expect(html).toContain('<del class="policy-file-history-diff-side policy-file-history-diff-before">');
-    expect(html).toContain('<ins class="policy-file-history-diff-side policy-file-history-diff-after">');
-    expect(html).toContain('Removed — previous value');
-    expect(html).toContain('Added — current value');
-    expect(html).toContain('Old title');
-    expect(html).toContain('New title');
-    expect(html).not.toContain('&quot;title&quot;');
-    expect(html).not.toContain('"officialTitle"');
+    expect(comparison).toContain('<dt>Title</dt>');
+    expect(comparison).toContain('<del class="policy-file-history-diff-side policy-file-history-diff-before">');
+    expect(comparison).toContain('<ins class="policy-file-history-diff-side policy-file-history-diff-after">');
+    expect(comparison).toContain('Removed — previous value');
+    expect(comparison).toContain('Added — current value');
+    expect(comparison).toContain('<del class="policy-file-history-diff-mark policy-file-history-diff-mark--removed"><span class="sr-only">Removed text: </span>Old</del> title');
+    expect(comparison).toContain('<ins class="policy-file-history-diff-mark policy-file-history-diff-mark--added"><span class="sr-only">Added text: </span>New</ins> title');
+    expect(text).toContain('Old title');
+    expect(text).toContain('New title');
+    expect(comparison).not.toContain('&quot;title&quot;');
+    expect(comparison).not.toContain('"officialTitle"');
     for (const match of html.matchAll(/<pre>([\s\S]*?)<\/pre>/gu)) {
       expect(match[1]).not.toContain('Old title');
       expect(match[1]).not.toContain('New title');
@@ -166,17 +183,196 @@ describe('file-event history comparison and deep-link rendering', () => {
     const html = await renderHistory(historyPage([historyEvent()]), 'en');
     const pairs = [...html.matchAll(/<div class="policy-file-history-diff-pair">([\s\S]*?)<\/div>/gu)].map(match => match[1] ?? '');
     expect(pairs.length).toBeGreaterThan(0);
-    const titlePair = pairs.find(pair => pair.includes('Old title') && pair.includes('New title'));
+    const titlePair = pairs.find(pair => visualText(pair).includes('Old title') && visualText(pair).includes('New title'));
     if (!titlePair) throw new Error('Expected a side-by-side title pair');
-    expect(titlePair).toContain('<del');
-    expect(titlePair).toContain('<ins');
+    expect(titlePair).toContain('<del class="policy-file-history-diff-side policy-file-history-diff-before">');
+    expect(titlePair).toContain('<ins class="policy-file-history-diff-side policy-file-history-diff-after">');
+    expect(titlePair).toContain('policy-file-history-diff-mark--removed');
+    expect(titlePair).toContain('policy-file-history-diff-mark--added');
     expect(titlePair.indexOf('<del')).toBeLessThan(titlePair.indexOf('<ins'));
     const text = await renderHistory(historyPage([historyEvent({ before: 'Original wording', after: 'Revised wording' })]), 'en');
-    expect(text).toContain('Original wording');
-    expect(text).toContain('Revised wording');
-    expect(text).toContain('<dt>Value</dt>');
-    expect(text).toContain('<del');
-    expect(text).toContain('<ins');
+    const comparison = comparisonMarkup(text);
+    const plain = visualText(comparison);
+    expect(plain).toContain('Original wording');
+    expect(plain).toContain('Revised wording');
+    expect(comparison).toContain('<dt>Value</dt>');
+    expect(comparison).toContain('<del');
+    expect(comparison).toContain('<ins');
+  });
+
+  it('marks only changed string segments inline and preserves non-string added, removed and changed sides', async () => {
+    const html = await renderHistory(historyPage([historyEvent({
+      eventKind: 'corrected',
+      before: { body: 'The quick brown fox\njumps over the lazy dog', count: 3, flag: true, removed: 'gone' },
+      after: { body: 'The slow brown fox\njumps over the sleepy dog', count: 4, flag: true, added: 'new' },
+    })]), 'en');
+    const comparison = comparisonMarkup(html);
+    const removedMarks = [...comparison.matchAll(/<del class="policy-file-history-diff-mark policy-file-history-diff-mark--removed">([\s\S]*?)<\/del>/gu)]
+      .map(match => stripMarkup(match[1] ?? ''));
+    const addedMarks = [...comparison.matchAll(/<ins class="policy-file-history-diff-mark policy-file-history-diff-mark--added">([\s\S]*?)<\/ins>/gu)]
+      .map(match => stripMarkup(match[1] ?? ''));
+    expect(removedMarks).toEqual(['Removed text: quick', 'Removed text: lazy']);
+    expect(addedMarks).toEqual(['Added text: slow', 'Added text: sleepy']);
+    expect(comparison).toContain(' brown fox\njumps over the ');
+    const plain = visualText(comparison);
+    expect(plain).toContain('The quick brown fox\njumps over the lazy dog');
+    expect(plain).toContain('The slow brown fox\njumps over the sleepy dog');
+    expect(comparison).toContain('<dt>Count</dt>');
+    expect(comparison).toContain('<span class="policy-file-history-diff-text" lang="en">3</span>');
+    expect(comparison).toContain('<span class="policy-file-history-diff-text" lang="en">4</span>');
+    expect(comparison).toContain('<dt>Removed</dt>');
+    expect(comparison).toContain('<dt>Added</dt>');
+    expect(comparison).not.toContain('Flag');
+  });
+
+  it('bounds very long changed strings while keeping the full value accessible', async () => {
+    const longBefore = 'start ' + 'alpha '.repeat(600) + 'end';
+    const longAfter = 'start ' + 'beta '.repeat(600) + 'end';
+    const html = await renderHistory(historyPage([historyEvent({ before: { body: longBefore }, after: { body: longAfter } })]), 'en');
+    const comparison = comparisonMarkup(html);
+    expect(comparison).toContain('policy-file-history-diff-text policy-file-history-diff-text--long');
+    expect(comparison).toContain('tabindex="0"');
+    expect(comparison).toContain('role="group"');
+    expect(comparison).toContain('aria-label="Scrollable full value"');
+    expect(comparison).toContain(longBefore);
+    expect(comparison).toContain(longAfter);
+    expect(comparison).not.toContain('policy-file-history-diff-mark--removed');
+    expect(comparison).not.toContain('policy-file-history-diff-mark--added');
+    const cssSource = readFileSync(new URL('../services/home/app/workspace-surfaces.css', import.meta.url), 'utf8');
+    expect(cssSource).toContain('.policy-file-history-diff-text--long {');
+    expect(cssSource).toContain('max-block-size: 12rem;');
+    expect(cssSource).toContain('overflow: auto;');
+    expect(cssSource).toContain('white-space: pre-wrap;');
+    expect(cssSource).toContain('overflow-wrap: anywhere;');
+  });
+
+  it('tags compared source values with the source language rather than the UI language', async () => {
+    const frEvent = historyEvent({ language: 'fr', before: { title: 'Ancien titre' }, after: { title: 'Nouveau titre' } });
+    const enUi = await renderHistory(historyPage([frEvent]), 'en');
+    const enComparison = comparisonMarkup(enUi);
+    expect(enComparison).toContain('data-source-language="fr"');
+    expect(enComparison).toContain('policy-file-history-diff-text" lang="fr"');
+    expect(enComparison).toContain('Removed text: ');
+    expect(enComparison).toContain('Ancien');
+    expect(enUi).toContain('<dt>Source language</dt><dd><span lang="fr">fr</span></dd>');
+    const frUi = comparisonMarkup(await renderHistory(historyPage([historyEvent({
+      language: 'en', before: { title: 'Old title' }, after: { title: 'New title' },
+    })]), 'fr'));
+    expect(frUi).toContain('data-source-language="en"');
+    expect(frUi).toContain('policy-file-history-diff-text" lang="en"');
+    expect(frUi).toContain('Texte retiré: ');
+    const unknown = comparisonMarkup(await renderHistory(historyPage([historyEvent({ language: 'unknown' })]), 'en'));
+    expect(unknown).toContain('data-source-language="unknown"');
+    expect(unknown).not.toContain('lang=');
+  });
+
+  it('shows explicit comparison-unavailable notes for both-null events without inferring from payload', async () => {
+    for (const eventKind of ['corrected', 'changed', 'translated', 'removed', 'withdrawn', 'status-change'] as const) {
+      const html = await renderHistory(historyPage([historyEvent({
+        eventKind, before: null, after: null, payload: { title: 'payload-only-marker', changed: true },
+      })]), 'en');
+      const comparison = comparisonMarkup(html);
+      expect(comparison).toContain('Source-reported before/after comparison');
+      expect(comparison).toContain('Comparison unavailable: no previous value was captured for this event. Check the official source.');
+      expect(comparison).toContain('href="https://gazette.example/notice-11"');
+      expect(comparison).toContain('Open the official source');
+      expect(comparison).toContain('not an assessment of legal effect');
+      expect(comparison).toContain('data-comparison-state="unavailable"');
+      expect(comparison).not.toContain('payload-only-marker');
+      expect(comparison).not.toContain('<del');
+      expect(comparison).not.toContain('<ins');
+      expect(comparison).not.toContain('policy-file-history-diff');
+    }
+    for (const eventKind of ['added', 'published'] as const) {
+      const html = await renderHistory(historyPage([historyEvent({
+        eventKind, predecessorFingerprint: null, before: null, after: null, payload: { title: 'payload-only-marker' },
+      })]), 'en');
+      const comparison = comparisonMarkup(html);
+      expect(comparison).toContain('Not available in this event.');
+      expect(comparison).not.toContain('Comparison unavailable');
+      expect(comparison).toContain('data-comparison-state="not-available"');
+      expect(comparison).toContain('Open the official source');
+      expect(comparison).not.toContain('payload-only-marker');
+      expect(comparison).not.toContain('<del');
+      expect(comparison).not.toContain('<ins');
+    }
+    const fr = await renderHistory(historyPage([historyEvent({ eventKind: 'changed', before: null, after: null, sourceUrl: null })]), 'fr');
+    const frComparison = comparisonMarkup(fr);
+    expect(frComparison).toContain('Comparaison indisponible');
+    expect(frComparison).toContain('ne constitue pas une évaluation de l’effet juridique');
+    expect(frComparison).not.toContain('Ouvrir la source officielle');
+    expect(frComparison).not.toContain('payload-only-marker');
+  });
+
+  it('keeps truthful no-changes copy when both sides serialize identically', async () => {
+    const same = { title: 'Same', nested: { a: 1, b: [true, null] } };
+    const comparison = comparisonMarkup(await renderHistory(historyPage([historyEvent({ before: same, after: same })]), 'en'));
+    expect(comparison).toContain('data-comparison-state="no-changes"');
+    expect(comparison).toContain('The source-reported previous and current values match.');
+    expect(comparison).toContain('not an assessment of legal effect');
+    expect(comparison).not.toContain('<del');
+    expect(comparison).not.toContain('<ins');
+    const fr = comparisonMarkup(await renderHistory(historyPage([historyEvent({ before: same, after: same })]), 'fr'));
+    expect(fr).toContain('Les valeurs précédente et actuelle déclarées par la source correspondent.');
+  });
+
+  it('shows removed values with the official source link when no current side was captured', async () => {
+    const comparison = comparisonMarkup(await renderHistory(historyPage([historyEvent({
+      eventKind: 'removed', before: { title: 'Old title' }, after: null,
+    })]), 'en'));
+    expect(comparison).toContain('data-comparison-state="missing-current"');
+    expect(comparison).toContain('Not available in this event.');
+    expect(comparison).toContain('href="https://gazette.example/notice-11"');
+    expect(comparison).toContain('Open the official source');
+    expect(comparison).toContain('<del class="policy-file-history-diff-side policy-file-history-diff-before">');
+    expect(comparison).toContain('Old title');
+    expect(comparison).not.toContain('<ins');
+    expect(comparison).not.toContain('payload-only-marker');
+  });
+
+  it('preserves source, native ID, source language and official citation context around comparisons', async () => {
+    const html = await renderHistory(historyPage([historyEvent({ language: 'fr' })]), 'en');
+    expect(html).toContain('<dt>Source</dt><dd>gazette</dd>');
+    expect(html).toContain('<dt>Source record ID</dt><dd>SOR/2026-1</dd>');
+    expect(html).toContain('<dt>Source language</dt><dd><span lang="fr">fr</span></dd>');
+    expect(html).toContain('<dt>Official source citation</dt><dd><a href="https://gazette.example/notice-11">https://gazette.example/notice-11</a></dd>');
+    expect(html).toContain('This label is source-reported and is not an assessment of legal effect.');
+    const comparison = comparisonMarkup(html);
+    expect(comparison).toContain('Values are shown as source-reported event data. This comparison is not an assessment of legal effect.');
+    expect(comparison).toContain('lang="fr"');
+  });
+
+  it('keeps local comparison copy EN/FR parity with no legal-effect, all-clear or hosted claims', async () => {
+    expect(copyShape(historyComparisonCopy.fr)).toEqual(copyShape(historyComparisonCopy.en));
+    expect(historyComparisonCopy.en.inlineRemoved).toBe('Removed text');
+    expect(historyComparisonCopy.fr.inlineRemoved).toBe('Texte retiré');
+    expect(historyComparisonCopy.en.inlineAdded).toBe('Added text');
+    expect(historyComparisonCopy.fr.inlineAdded).toBe('Texte ajouté');
+    const localCopy = [...Object.values(historyComparisonCopy.en), ...Object.values(historyComparisonCopy.fr)].join(' ');
+    expect(localCopy).not.toMatch(/legal effect|all clear|all-clear|hosted|in force|binding|proves/iu);
+    expect(historySource).toContain('historyCopy[language]');
+    expect(historySource).toContain('t.comparisonBoundary');
+    expect(historySource).toContain('t.noLegalEffect');
+    const frComparison = comparisonMarkup(await renderHistory(historyPage([historyEvent({
+      language: 'fr', before: { title: 'Ancien titre' }, after: { title: 'Nouveau titre' },
+    })]), 'fr'));
+    expect(frComparison).toContain('Texte retiré: ');
+    expect(frComparison).toContain('Texte ajouté: ');
+    expect(frComparison).toContain('lang="fr"');
+  });
+
+  it('stacks comparison sides on narrow viewports and styles word-level marks with accessible wrapping', () => {
+    const cssSource = readFileSync(new URL('../services/home/app/workspace-surfaces.css', import.meta.url), 'utf8');
+    expect(cssSource).toContain('.policy-file-history-diff-pair {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));');
+    expect(cssSource).toContain('@media (width <= 40rem) {\n  .policy-file-history-diff-pair { grid-template-columns: minmax(0, 1fr); }\n}');
+    expect(cssSource).toContain('@container workspace-main (width < 40rem) {\n  .policy-file-history-diff-pair { grid-template-columns: minmax(0, 1fr); }\n}');
+    expect(cssSource).toContain('.policy-file-history-diff del.policy-file-history-diff-mark--removed');
+    expect(cssSource).toContain('text-decoration: line-through;');
+    expect(cssSource).toContain('.policy-file-history-diff ins.policy-file-history-diff-mark--added');
+    expect(cssSource).toContain('text-decoration: underline;');
+    expect(cssSource).toContain('@media (width <= 24rem) {\n  .policy-file-history-diff-row { grid-template-columns: minmax(0, 1fr); }');
+    expect(historySource).toContain('aria-labelledby={headingId}');
+    expect(historySource).toContain('tabIndex={0} role="group" aria-label={c.scrollableValue}');
   });
 
   it('shows an explicit comparison-unavailable state with the official source link when no predecessor exists', async () => {

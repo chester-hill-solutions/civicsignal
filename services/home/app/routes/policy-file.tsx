@@ -26,12 +26,15 @@ import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, featureState, requireFeature, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { PolicyFileFeed } from '../policy-file-feed';
-import { PolicyFileClips, type ClipListState } from '../policy-file-clips';
+import type { ClipListState } from '../policy-file-clips';
 import { PolicyFileCriteriaEditor, PolicyFileCriteriaSummary, type CriteriaActionResult } from '../policy-file-criteria';
 import { PolicyFileHistory, policyFileEventPositionFromHash } from '../policy-file-history';
 import { isPolicyWorkflowIntent, runPolicyFileWorkflowIntent } from '../policy-file-workflow-actions.server';
 import { listPolicyFileHistoryPage, markPolicyFileHistoryPageRead, type PolicyFileHistoryReadResult } from '../policy-file-history.server';
-import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
+import {
+  parseEvidenceLanguageFilter, parseEvidenceTypeFilter, PolicyFileEvidence,
+  type EvidenceLanguageFilter, type EvidenceTypeFilter, type FollowResponse,
+} from '../policy-file-evidence';
 import { PolicySetupSummary } from '../policy-setup-summary';
 import { languageFromParams, localeHref, useAppLanguage, useLocationHash } from '../root';
 import { policyBriefHref, policyFileHref, policyFileSettingsHref, policySetupHref } from '../workspace-paths';
@@ -41,6 +44,7 @@ import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { statuteLookupForm, workspaceStatuteLookup } from '../workspace-statute.server';
 import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/policy-file';
+import '../policy-evidence.css';
 
 export const middleware: Route.MiddlewareFunction[] = [
   featureMiddleware('workspace.policy_files'),
@@ -868,6 +872,18 @@ function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCr
   const settingsHref = localeHref(policyFileSettingsHref(workspace.id, file.id), language);
   const setupHref = localeHref(policySetupHref(workspace.id), language);
   const feedCriteria = fileCriteria?.revision.criteria ?? setup?.draft;
+  const evidenceSearch = new URLSearchParams(search);
+  const initialEvidenceType = parseEvidenceTypeFilter(evidenceSearch.get('evidenceType'));
+  const initialEvidenceLanguage = parseEvidenceLanguageFilter(evidenceSearch.get('evidenceLang'));
+  function changeEvidenceFilters(type: EvidenceTypeFilter, evidenceLanguage: EvidenceLanguageFilter) {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (type === 'all') params.delete('evidenceType'); else params.set('evidenceType', type);
+    if (evidenceLanguage === 'all') params.delete('evidenceLang'); else params.set('evidenceLang', evidenceLanguage);
+    const query = params.toString();
+    window.history.replaceState(window.history.state, '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+  }
   const criteriaParams = new URLSearchParams(search);
   criteriaParams.set('criteria', 'edit');
   const criteriaEditHref = `${pathname}?${criteriaParams.toString()}`;
@@ -919,7 +935,10 @@ function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCr
     {!criteriaEditMode && <>
       <div className="policy-file-grid policy-file-band">
         <PolicyFileEvidence language={language} evidence={typedSources} canFind={lookupAvailable} destination={destination}
-          onCite={workspace.canWritePolicy ? cite : undefined} finder={finder} />
+          onCite={workspace.canWritePolicy ? cite : undefined} finder={finder}
+          clips={clips} canWriteClips={workspace.canWritePolicy} canCiteClipsToBrief={canCiteToBrief}
+          initialTypeFilter={initialEvidenceType} initialLanguageFilter={initialEvidenceLanguage}
+          onFilterChange={changeEvidenceFilters} />
         <PolicyNotes language={language} notes={notes} canWrite={workspace.canWritePolicy} open={noteOpen}
           onOpen={openNote} onCancel={() => setNoteOpen(false)} draft={draft} bodyRef={bodyRef} triggerRef={noteTriggerRef}
           fetcher={noteFetcher} destination={destination} time={time} />
@@ -934,8 +953,6 @@ function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCr
           {fileCriteria || setup ? t.editWatchTerms : t.setWatchTerms}
         </Link>
       </section>}
-      {clips && <PolicyFileClips language={language} clips={clips} canWrite={workspace.canWritePolicy}
-        canCiteToBrief={canCiteToBrief} destination={destination} />}
     </>}
   </>;
 }

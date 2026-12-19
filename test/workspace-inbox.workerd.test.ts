@@ -19,6 +19,8 @@ import {
   encodeWorkspaceInboxCursor,
   parseWorkspaceInboxCursor,
   readWorkspaceInbox,
+  reviewWorkspaceInboxShown,
+  undoWorkspaceInboxReview,
   type WorkspaceInbox,
   type WorkspaceInboxCursor,
   type WorkspaceInboxFile,
@@ -1200,5 +1202,690 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace inbox i
       expect(freshItemQueries[0]?.sql).not.toContain('event.first_observed_at < ?4');
       expect(records.every(record => record.bindCount <= 16 && record.placeholderMax <= 16)).toBe(true);
     }, 30_000);
+  });
+});
+
+describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace inbox shown-set review and undo in local Workerd D1', () => {
+  let worker: Miniflare;
+  let database: D1Database;
+  let store: ReturnType<typeof createPolicyFileEventStore>;
+  let clock = Date.parse('2026-12-16T12:00:00.000Z');
+
+  const ownerId = 'review-owner';
+  const memberId = 'review-member';
+  const outsiderId = 'review-outsider';
+
+  type SeededEvent = {
+    fileId: string;
+    position: number;
+    eventId: string;
+    firstObservedAt: string;
+    nativeId?: string;
+  };
+
+  async function createReviewWorkspace(id: string, files: string[]) {
+    await database.batch([
+      database.prepare('INSERT INTO workspace(id, name) VALUES (?1, ?2)').bind(id, `Review ${id}`),
+      database.prepare(`INSERT INTO workspace_member(id, workspace_id, user_id, role_id) VALUES
+        (?1, ?3, ?4, 'owner'), (?2, ?3, ?5, 'member')`)
+        .bind(`${id}-owner`, `${id}-member`, id, ownerId, memberId),
+      ...files.map(fileId => database.prepare(
+        'INSERT INTO policy_file(workspace_id, id, title, created_by) VALUES (?1, ?2, ?3, ?4)')
+        .bind(id, fileId, `Review file ${fileId}`, ownerId)),
+    ]);
+  }
+
+  async function createOtherWorkspace(id: string, files: string[]) {
+    await database.batch([
+      database.prepare('INSERT INTO workspace(id, name) VALUES (?1, ?2)').bind(id, `Review other ${id}`),
+      database.prepare(`INSERT INTO workspace_member(id, workspace_id, user_id, role_id) VALUES
+        (?1, ?2, ?3, 'owner')`).bind(`${id}-outsider`, id, outsiderId),
+      ...files.map(fileId => database.prepare(
+        'INSERT INTO policy_file(workspace_id, id, title, created_by) VALUES (?1, ?2, ?3, ?4)')
+        .bind(id, fileId, `Other review file ${fileId}`, outsiderId)),
+    ]);
+  }
+
+  async function seedEvents(workspaceId: string, events: readonly SeededEvent[]) {
+    if (events.length === 0) return;
+    await database.batch(events.map(event => database.prepare(`INSERT INTO policy_file_event (
+        event_id, workspace_id, file_id, position, source, native_id, language,
+        revision_fingerprint, event_kind, first_observed_at, payload_json, provenance_json
+      ) VALUES (?1, ?2, ?3, ?4, 'gazette', ?5, 'en', ?6, 'added', ?7, '{"fixture":true}', '{"adapter":"review-test"}')`)
+      .bind(event.eventId, workspaceId, event.fileId, event.position,
+        event.nativeId ?? event.eventId, `fingerprint-${event.eventId}`, event.firstObservedAt)));
+  }
+
+  async function insertCriterionRevision(workspaceId: string, fileId: string, revisionId: string) {
+    await database.prepare(`INSERT INTO policy_file_criteria_revision
+      (workspace_id, file_id, revision_id, sequence, previous_revision_id, criteria_json, origin,
+        actor_user_id, created_at, reason, operation_id)
+      VALUES (?1, ?2, ?3, 1, NULL, ?4, 'setup', ?5, ?6, 'Review fixture', ?3)`)
+      .bind(workspaceId, fileId, revisionId, JSON.stringify({ termEn: 'clean', termFr: '' }),
+        ownerId, '2026-12-16T12:00:00.000Z').run();
+  }
+
+  async function commitLive(workspaceId: string, fileId: string, nativeIds: string[], ruleRevisionId: string) {
+    const lane: PolicyFileSourceLane = {
+      workspaceId, fileId, source: 'gazette', language: 'en', partition: 'regular',
+    };
+    const state = await store.readSourceLane(lane);
+    const now = clock;
+    const lease = await store.reserveSourcePage({ ...lane, expectedCursor: state?.cursor ?? null,
+      expectedLaneVersion: state?.laneVersion ?? 0, ruleVersion: state?.ruleVersion ?? 1,
+      now, leaseMilliseconds: 60_000 });
+    if (!lease) throw new Error('Expected a review fixture source lease.');
+    const nextCursor = `review-live-cursor-${now}`;
+    const firstObservedAt = new Date(now + 500).toISOString();
+    const events: PolicyFileEventInput[] = nativeIds.map(nativeId => ({
+      source: 'gazette', nativeId, language: 'en', revisionFingerprint: `fingerprint-${nativeId}`,
+      eventKind: 'added', jurisdiction: 'federal', session: '45-1',
+      sourceUrl: `https://example.test/${nativeId}`,
+      published: { value: '2026-12-10', precision: 'day', timezone: null },
+      effective: null, event: null, firstObservedAt, predecessorFingerprint: null,
+      payload: { label: `Source item ${nativeId}` }, before: null, after: null,
+      provenance: { adapter: 'review-test' },
+    }));
+    const matches: PolicyFileEventMatchInput[] = nativeIds.map(nativeId => ({
+      workspaceId, fileId, source: 'gazette', language: 'en', nativeId,
+      revisionFingerprint: `fingerprint-${nativeId}`, eventKind: 'added',
+      ruleRevisionId, reasonCodes: ['watch-term-after'], origin: 'live',
+    }));
+    await store.commitSourcePage({
+      lease, nextCursor, events, matches,
+      observation: {
+        runId: `review-run-${now}`, pageId: `review-page-${now}`,
+        cursorStart: state?.cursor ?? null, cursorEnd: nextCursor,
+        startedAt: new Date(now).toISOString(), endedAt: new Date(now + 1000).toISOString(),
+        outcome: 'success', coverageThrough: '2026-12-16', knownGaps: [],
+        officialHeadEvidence: { fixture: 'source-reported head' }, runComplete: true,
+      },
+      now: now + 1,
+    });
+    clock += 60_000;
+  }
+
+  async function pageThrough(workspaceId: string, userId: string, limit: number) {
+    const pages: WorkspaceInbox[] = [];
+    let cursor: WorkspaceInboxCursor | null = null;
+    for (let guard = 0; guard < 50; guard += 1) {
+      const page = await readWorkspaceInbox(database, { workspaceId, userId }, cursor
+        ? { limit, cursor: parseWorkspaceInboxCursor(encodeWorkspaceInboxCursor(cursor), workspaceId) }
+        : { limit });
+      pages.push(page);
+      if (!page.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+    return pages;
+  }
+
+  function trackingDatabase(records: Array<{ sql: string; bindCount: number; placeholderMax: number }>) {
+    const actualFor = new WeakMap<object, D1PreparedStatement>();
+    const wrap = (sql: string, statement: D1PreparedStatement): D1PreparedStatement => {
+      const proxy = new Proxy(statement, {
+        get(target, property) {
+          if (property === 'bind') {
+            return (...values: unknown[]) => {
+              const placeholders = [...sql.matchAll(/\?(\d+)/gu)].map(match => Number(match[1]));
+              records.push({
+                sql,
+                bindCount: values.length,
+                placeholderMax: placeholders.length ? Math.max(...placeholders) : 0,
+              });
+              const bound = target.bind(...values);
+              const boundProxy = wrap(sql, bound);
+              actualFor.set(boundProxy, bound);
+              return boundProxy;
+            };
+          }
+          const value = Reflect.get(target, property, target);
+          return typeof value === 'function' ? value.bind(target) : value;
+        },
+      });
+      actualFor.set(proxy, statement);
+      return proxy;
+    };
+    return new Proxy(database, {
+      get(target, property, receiver) {
+        if (property === 'prepare') return (sql: string) => wrap(sql, target.prepare(sql));
+        if (property === 'batch') return (statements: D1PreparedStatement[]) =>
+          target.batch(statements.map(statement => actualFor.get(statement) ?? statement));
+        const value: unknown = Reflect.get(target, property, receiver);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    }) as D1Database;
+  }
+
+  function missingReviewTablesProxy() {
+    return new Proxy(database, {
+      get(target, property, receiver) {
+        if (property === 'prepare') return (sql: string) => {
+          if (sql.includes('policy_file_event_read_review')) {
+            throw new Error('D1_ERROR: no such table: policy_file_event_read_review: SQLITE_ERROR');
+          }
+          return target.prepare(sql);
+        };
+        const value: unknown = Reflect.get(target, property, receiver);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    }) as D1Database;
+  }
+
+  beforeAll(async () => {
+    const name = 'workspace-inbox-review-workerd-test';
+    worker = new Miniflare({ telemetry: { enabled: false }, workers: [{ config: {
+      name, compatibilityDate: '2026-10-22', env: { DB: { type: 'd1', id: name, dev: { remote: false } } },
+      manifest: { mainModule: 'worker.js', modules: { 'worker.js': {
+        type: 'esm', contents: 'export default { fetch() { return new Response(null); } };',
+      } } },
+    } }] });
+    database = await worker.getD1Database('DB', name);
+    await applyHomeAuthMigrations(database);
+    store = createPolicyFileEventStore(database);
+    await database.prepare(`INSERT INTO user(id, name, email, email_verified) VALUES
+      (?1, 'Review owner', 'review-owner@example.test', 1),
+      (?2, 'Review member', 'review-member@example.test', 1),
+      (?3, 'Review outsider', 'review-outsider@example.test', 1)`)
+      .bind(ownerId, memberId, outsiderId).run();
+  }, 120_000);
+
+  afterAll(async () => { await worker?.dispose(); });
+
+  it('marks only the exact shown set read without writing legacy receipts and counts already-read events truthfully', async () => {
+    const workspaceId = 'rw-exact';
+    const fa = 'rw-exact-a';
+    const fb = 'rw-exact-b';
+    await createReviewWorkspace(workspaceId, [fa, fb]);
+    await seedEvents(workspaceId, [
+      { fileId: fa, position: 1, eventId: 'exact-a1', firstObservedAt: '2026-12-10T10:00:00.000Z' },
+      { fileId: fa, position: 2, eventId: 'exact-a2', firstObservedAt: '2026-12-11T10:00:00.000Z' },
+      { fileId: fa, position: 3, eventId: 'exact-a3', firstObservedAt: '2026-12-12T10:00:00.000Z' },
+      { fileId: fa, position: 4, eventId: 'exact-a4', firstObservedAt: '2026-12-13T10:00:00.000Z' },
+      { fileId: fb, position: 1, eventId: 'exact-b1', firstObservedAt: '2026-12-10T11:00:00.000Z' },
+      { fileId: fb, position: 2, eventId: 'exact-b2', firstObservedAt: '2026-12-11T11:00:00.000Z' },
+    ]);
+    const aPage = await store.listPage({ workspaceId, fileId: fa, userId: ownerId, limit: 50 });
+    await store.markRead({ userId: ownerId, snapshot: aPage.snapshot, positions: [1],
+      readAt: '2026-12-14T00:00:00.000Z' });
+    const receiptRows = () => database.prepare(`SELECT * FROM policy_file_event_read_receipt
+      WHERE workspace_id = ?1 ORDER BY user_id, file_id, position`).bind(workspaceId).all();
+    const receiptsBefore = await receiptRows();
+
+    const ownerActor = { workspaceId, userId: ownerId };
+    const before = await readWorkspaceInbox(database, ownerActor);
+    expect(before.reviewAvailable).toBe(true);
+    expect(before.unreadTotal).toBe(5);
+    expect(file(before, fa).unreadCount).toBe(3);
+    expect(file(before, fb).unreadCount).toBe(2);
+
+    const first = await reviewWorkspaceInboxShown(database, ownerActor, {
+      items: [
+        { fileId: fa, position: 3, eventId: 'exact-a3' },
+        { fileId: fb, position: 2, eventId: 'exact-b2' },
+      ],
+    }, { now: '2026-12-18T10:00:00.000Z', reviewId: 'review-exact-1' });
+    expect(first).toEqual({
+      state: 'success', reviewId: 'review-exact-1', capturedAt: '2026-12-18T10:00:00.000Z',
+      shownCount: 2, newlyReadCount: 2, alreadyReadCount: 0,
+    });
+
+    const after = await readWorkspaceInbox(database, ownerActor);
+    expect(after.unreadTotal).toBe(3);
+    expect(after.unreadFileCount).toBe(2);
+    expect(file(after, fa).unreadCount).toBe(2);
+    expect(file(after, fb).unreadCount).toBe(1);
+    expect(after.items.map(item => item.eventId).sort()).toEqual(['exact-a2', 'exact-a4', 'exact-b1']);
+    expect((await receiptRows()).results).toEqual(receiptsBefore.results);
+    const reviewRows = await database.prepare(`SELECT review_id, kind, shown_count, captured_at
+      FROM policy_file_event_read_review WHERE review_id = 'review-exact-1'`).all();
+    expect(reviewRows.results).toEqual([{
+      review_id: 'review-exact-1', kind: 'inbox-shown', shown_count: 2, captured_at: '2026-12-18T10:00:00.000Z',
+    }]);
+    const eventRows = await database.prepare(`SELECT file_id, position, event_id
+      FROM policy_file_event_read_review_event WHERE review_id = 'review-exact-1'
+      ORDER BY file_id, position`).all();
+    expect(eventRows.results).toEqual([
+      { file_id: fa, position: 3, event_id: 'exact-a3' },
+      { file_id: fb, position: 2, event_id: 'exact-b2' },
+    ]);
+
+    const second = await reviewWorkspaceInboxShown(database, ownerActor, {
+      items: [
+        { fileId: fa, position: 1, eventId: 'exact-a1' },
+        { fileId: fb, position: 1, eventId: 'exact-b1' },
+      ],
+    }, { now: '2026-12-18T10:05:00.000Z', reviewId: 'review-exact-2' });
+    expect(second).toEqual({
+      state: 'success', reviewId: 'review-exact-2', capturedAt: '2026-12-18T10:05:00.000Z',
+      shownCount: 2, newlyReadCount: 1, alreadyReadCount: 1,
+    });
+    const afterSecond = await readWorkspaceInbox(database, ownerActor);
+    expect(afterSecond.unreadTotal).toBe(2);
+    expect(file(afterSecond, fa).unreadCount).toBe(2);
+    expect(file(afterSecond, fb).unreadCount).toBe(0);
+    expect(afterSecond.items.map(item => item.eventId).sort()).toEqual(['exact-a2', 'exact-a4']);
+    expect((await receiptRows()).results).toEqual(receiptsBefore.results);
+
+    const member = await readWorkspaceInbox(database, { workspaceId, userId: memberId });
+    expect(member.unreadTotal).toBe(6);
+    expect(file(member, fa).unreadCount).toBe(4);
+    expect(file(member, fb).unreadCount).toBe(2);
+  });
+
+  it('keeps events arriving after capture unread and restores only reviewed events on undo', async () => {
+    const workspaceId = 'rw-arrive';
+    const fa = 'rw-arrive-a';
+    const fb = 'rw-arrive-b';
+    await createReviewWorkspace(workspaceId, [fa, fb]);
+    await seedEvents(workspaceId, [
+      { fileId: fa, position: 1, eventId: 'arrive-a1', firstObservedAt: '2026-12-10T10:00:00.000Z' },
+      { fileId: fa, position: 2, eventId: 'arrive-a2', firstObservedAt: '2026-12-12T10:00:00.000Z' },
+      { fileId: fb, position: 1, eventId: 'arrive-b1', firstObservedAt: '2026-12-11T10:00:00.000Z' },
+    ]);
+    const actor = { workspaceId, userId: ownerId };
+    const capturedPage = await readWorkspaceInbox(database, actor, { limit: 2 });
+    expect(capturedPage.items.map(item => item.eventId)).toEqual(['arrive-a2', 'arrive-b1']);
+    const capturedCursor = capturedPage.nextCursor;
+    expect(capturedCursor).not.toBeNull();
+    const capturedItems = capturedPage.items.map(item => ({
+      fileId: item.fileId, position: item.position, eventId: item.eventId,
+    }));
+
+    await assignPolicyEvent(database, { ...actor, fileId: fa }, {
+      eventId: 'arrive-a2', position: 2, assigneeUserId: memberId, dueDate: '2026-12-31',
+    });
+    const workflowRows = () => database.prepare(`SELECT sequence, workspace_id, file_id, event_id, position, action,
+      assignee_user_id, backup_user_id, due_date, outcome, actor_user_id, created_at
+      FROM policy_file_event_workflow WHERE workspace_id = ?1 ORDER BY sequence`).bind(workspaceId).all();
+    const workflowBefore = await workflowRows();
+
+    await seedEvents(workspaceId, [
+      { fileId: fa, position: 3, eventId: 'arrive-a3', firstObservedAt: '2026-12-13T10:00:00.000Z' },
+      { fileId: fb, position: 2, eventId: 'arrive-b2', firstObservedAt: '2026-12-09T10:00:00.000Z' },
+    ]);
+    const reviewed = await reviewWorkspaceInboxShown(database, actor, { items: capturedItems }, {
+      now: '2026-12-18T10:00:00.000Z', reviewId: 'review-arrive-1',
+    });
+    expect(reviewed).toMatchObject({ state: 'success', shownCount: 2, newlyReadCount: 2, alreadyReadCount: 0 });
+
+    const after = await readWorkspaceInbox(database, actor);
+    expect(after.unreadTotal).toBe(3);
+    expect(after.unreadFileCount).toBe(2);
+    expect(file(after, fa).unreadCount).toBe(2);
+    expect(file(after, fb).unreadCount).toBe(1);
+    expect(after.items.map(item => item.eventId).sort()).toEqual(['arrive-a1', 'arrive-a3', 'arrive-b2']);
+
+    const freshPages = await pageThrough(workspaceId, ownerId, 2);
+    expect(freshPages.flatMap(page => page.items.map(item => item.eventId)))
+      .toEqual(['arrive-a3', 'arrive-a1', 'arrive-b2']);
+    expect(freshPages.every(page => page.unreadTotal === 3 && page.unreadFileCount === 2)).toBe(true);
+    const continued = await readWorkspaceInbox(database, actor, {
+      limit: 2, cursor: parseWorkspaceInboxCursor(encodeWorkspaceInboxCursor(capturedCursor!), workspaceId),
+    });
+    expect(continued.items.map(item => item.eventId)).toEqual(['arrive-a1', 'arrive-b2']);
+    expect(continued.nextCursor).toBeNull();
+
+    const historyA = await store.listPage({ workspaceId, fileId: fa, userId: ownerId, limit: 100 });
+    expect(historyA.events.find(event => event.eventId === 'arrive-a2')?.readAt).toBe('2026-12-18T10:00:00.000Z');
+    expect(historyA.events.find(event => event.eventId === 'arrive-a3')?.readAt).toBeNull();
+    expect(historyA.events.find(event => event.eventId === 'arrive-a1')?.readAt).toBeNull();
+    const historyB = await store.listPage({ workspaceId, fileId: fb, userId: ownerId, limit: 100 });
+    expect(historyB.events.find(event => event.eventId === 'arrive-b1')?.readAt).toBe('2026-12-18T10:00:00.000Z');
+    expect(historyB.events.find(event => event.eventId === 'arrive-b2')?.readAt).toBeNull();
+
+    const undone = await undoWorkspaceInboxReview(database, actor, 'review-arrive-1', {
+      now: '2026-12-18T10:05:00.000Z',
+    });
+    expect(undone).toEqual({
+      state: 'undone', reviewId: 'review-arrive-1', undoneAt: '2026-12-18T10:05:00.000Z', restoredCount: 2,
+    });
+    const restored = await readWorkspaceInbox(database, actor);
+    expect(restored.unreadTotal).toBe(5);
+    expect(restored.unreadFileCount).toBe(2);
+    expect(file(restored, fa).unreadCount).toBe(3);
+    expect(file(restored, fb).unreadCount).toBe(2);
+    expect(restored.items.map(item => item.eventId).sort())
+      .toEqual(['arrive-a1', 'arrive-a2', 'arrive-a3', 'arrive-b1', 'arrive-b2']);
+    const restoredItem = restored.items.find(item => item.eventId === 'arrive-a2');
+    expect(restoredItem?.workflow).toMatchObject({
+      eventId: 'arrive-a2', position: 2, status: 'open', dueDate: '2026-12-31',
+      assignee: { userId: memberId, name: 'Review member' },
+    });
+    expect((await workflowRows()).results).toEqual(workflowBefore.results);
+    expect((await store.listPage({ workspaceId, fileId: fa, userId: ownerId, limit: 100 }))
+      .events.find(event => event.eventId === 'arrive-a2')?.readAt).toBeNull();
+    expect((await store.listPage({ workspaceId, fileId: fb, userId: ownerId, limit: 100 }))
+      .events.find(event => event.eventId === 'arrive-b1')?.readAt).toBeNull();
+
+    const again = await undoWorkspaceInboxReview(database, actor, 'review-arrive-1', {
+      now: '2026-12-18T10:10:00.000Z',
+    });
+    expect(again).toEqual({
+      state: 'already-undone', reviewId: 'review-arrive-1', undoneAt: '2026-12-18T10:05:00.000Z', restoredCount: 0,
+    });
+    const undoRows = await database.prepare(
+      `SELECT COUNT(*) AS count FROM policy_file_event_read_review_undo WHERE review_id = 'review-arrive-1'`,
+    ).first<{ count: number }>();
+    expect(Number(undoRows?.count ?? 0)).toBe(1);
+  });
+
+  it('reviews only shown cursor pages without clearing other pages or files and keeps totals exact', async () => {
+    const workspaceId = 'rw-cursor';
+    const ca = 'rw-cursor-a';
+    const cb = 'rw-cursor-b';
+    await createReviewWorkspace(workspaceId, [ca, cb]);
+    await seedEvents(workspaceId, [
+      { fileId: ca, position: 3, eventId: 'cursor-e1', firstObservedAt: '2026-12-16T12:00:00.000Z' },
+      { fileId: cb, position: 2, eventId: 'cursor-e2', firstObservedAt: '2026-12-16T11:00:00.000Z' },
+      { fileId: ca, position: 2, eventId: 'cursor-e3', firstObservedAt: '2026-12-16T10:00:00.000Z' },
+      { fileId: cb, position: 1, eventId: 'cursor-e4', firstObservedAt: '2026-12-16T09:00:00.000Z' },
+      { fileId: ca, position: 1, eventId: 'cursor-e5', firstObservedAt: '2026-12-16T08:00:00.000Z' },
+    ]);
+    const actor = { workspaceId, userId: ownerId };
+    const pages = await pageThrough(workspaceId, ownerId, 2);
+    expect(pages.map(page => page.items.map(item => item.eventId))).toEqual([
+      ['cursor-e1', 'cursor-e2'], ['cursor-e3', 'cursor-e4'], ['cursor-e5'],
+    ]);
+    expect(pages.every(page => page.unreadTotal === 5 && page.unreadFileCount === 2)).toBe(true);
+    const page1Cursor = pages[0]?.nextCursor;
+    if (!page1Cursor) throw new Error('Expected cursor review page one cursor.');
+    const page2Items = pages[1]!.items.map(item => ({
+      fileId: item.fileId, position: item.position, eventId: item.eventId,
+    }));
+
+    const reviewed = await reviewWorkspaceInboxShown(database, actor, { items: page2Items }, {
+      now: '2026-12-18T10:00:00.000Z', reviewId: 'review-cursor-1',
+    });
+    expect(reviewed).toMatchObject({ state: 'success', shownCount: 2, newlyReadCount: 2, alreadyReadCount: 0 });
+
+    const after = await readWorkspaceInbox(database, actor);
+    expect(after.unreadTotal).toBe(3);
+    expect(after.unreadFileCount).toBe(2);
+    expect(file(after, ca).unreadCount).toBe(2);
+    expect(file(after, cb).unreadCount).toBe(1);
+    expect(after.items.map(item => item.eventId)).toEqual(['cursor-e1', 'cursor-e2', 'cursor-e5']);
+
+    const continuedPages = await pageThrough(workspaceId, ownerId, 2);
+    const continuedItems = continuedPages.flatMap(page => page.items.map(item => item.eventId));
+    expect(continuedItems).toEqual(['cursor-e1', 'cursor-e2', 'cursor-e5']);
+    expect(new Set(continuedItems).size).toBe(continuedItems.length);
+    expect(continuedPages.every(page => page.unreadTotal === 3 && page.unreadFileCount === 2)).toBe(true);
+
+    const oldContinuation = await readWorkspaceInbox(database, actor, {
+      limit: 2, cursor: parseWorkspaceInboxCursor(encodeWorkspaceInboxCursor(page1Cursor), workspaceId),
+    });
+    expect(oldContinuation.items.map(item => item.eventId)).toEqual(['cursor-e5']);
+    expect(oldContinuation.nextCursor).toBeNull();
+
+    await undoWorkspaceInboxReview(database, actor, 'review-cursor-1', { now: '2026-12-18T10:05:00.000Z' });
+    const restoredPages = await pageThrough(workspaceId, ownerId, 2);
+    expect(restoredPages.flatMap(page => page.items.map(item => item.eventId))).toEqual([
+      'cursor-e1', 'cursor-e2', 'cursor-e3', 'cursor-e4', 'cursor-e5',
+    ]);
+  });
+
+  it('prefers the latest active read timestamp and respects legacy and overlapping review coverage on undo', async () => {
+    const workspaceId = 'rw-multi';
+    const fa = 'rw-multi-a';
+    await createReviewWorkspace(workspaceId, [fa]);
+    await seedEvents(workspaceId, [
+      { fileId: fa, position: 1, eventId: 'multi-e1', firstObservedAt: '2026-12-10T10:00:00.000Z' },
+      { fileId: fa, position: 2, eventId: 'multi-e2', firstObservedAt: '2026-12-11T10:00:00.000Z' },
+      { fileId: fa, position: 3, eventId: 'multi-e3', firstObservedAt: '2026-12-12T10:00:00.000Z' },
+    ]);
+    const actor = { workspaceId, userId: ownerId };
+    const page = await store.listPage({ workspaceId, fileId: fa, userId: ownerId, limit: 50 });
+    await store.markRead({ userId: ownerId, snapshot: page.snapshot, positions: [1],
+      readAt: '2026-12-14T00:00:00.000Z' });
+
+    const reviewA = await reviewWorkspaceInboxShown(database, actor, {
+      items: [{ fileId: fa, position: 1, eventId: 'multi-e1' }, { fileId: fa, position: 2, eventId: 'multi-e2' }],
+    }, { now: '2026-12-18T10:00:00.000Z', reviewId: 'review-multi-a' });
+    expect(reviewA).toMatchObject({ state: 'success', shownCount: 2, newlyReadCount: 1, alreadyReadCount: 1 });
+    const reviewB = await reviewWorkspaceInboxShown(database, actor, {
+      items: [{ fileId: fa, position: 2, eventId: 'multi-e2' }, { fileId: fa, position: 3, eventId: 'multi-e3' }],
+    }, { now: '2026-12-18T11:00:00.000Z', reviewId: 'review-multi-b' });
+    expect(reviewB).toMatchObject({ state: 'success', shownCount: 2, newlyReadCount: 1, alreadyReadCount: 1 });
+
+    const history = await store.listPage({ workspaceId, fileId: fa, userId: ownerId, limit: 100 });
+    const readAt = (id: string) => history.events.find(event => event.eventId === id)?.readAt;
+    expect(readAt('multi-e1')).toBe('2026-12-18T10:00:00.000Z');
+    expect(readAt('multi-e2')).toBe('2026-12-18T11:00:00.000Z');
+    expect(readAt('multi-e3')).toBe('2026-12-18T11:00:00.000Z');
+    expect((await readWorkspaceInbox(database, actor)).unreadTotal).toBe(0);
+
+    const undoB = await undoWorkspaceInboxReview(database, actor, 'review-multi-b', {
+      now: '2026-12-18T12:00:00.000Z',
+    });
+    expect(undoB).toEqual({
+      state: 'undone', reviewId: 'review-multi-b', undoneAt: '2026-12-18T12:00:00.000Z', restoredCount: 1,
+    });
+    const afterUndoB = await readWorkspaceInbox(database, actor);
+    expect(afterUndoB.unreadTotal).toBe(1);
+    expect(afterUndoB.items.map(item => item.eventId)).toEqual(['multi-e3']);
+    const historyAfterB = await store.listPage({ workspaceId, fileId: fa, userId: ownerId, limit: 100 });
+    expect(historyAfterB.events.find(event => event.eventId === 'multi-e2')?.readAt).toBe('2026-12-18T10:00:00.000Z');
+    expect(historyAfterB.events.find(event => event.eventId === 'multi-e3')?.readAt).toBeNull();
+
+    const undoA = await undoWorkspaceInboxReview(database, actor, 'review-multi-a', {
+      now: '2026-12-18T12:05:00.000Z',
+    });
+    expect(undoA).toEqual({
+      state: 'undone', reviewId: 'review-multi-a', undoneAt: '2026-12-18T12:05:00.000Z', restoredCount: 1,
+    });
+    const afterUndoA = await readWorkspaceInbox(database, actor);
+    expect(afterUndoA.unreadTotal).toBe(2);
+    expect(afterUndoA.items.map(item => item.eventId).sort()).toEqual(['multi-e2', 'multi-e3']);
+    const historyAfterA = await store.listPage({ workspaceId, fileId: fa, userId: ownerId, limit: 100 });
+    expect(historyAfterA.events.find(event => event.eventId === 'multi-e1')?.readAt).toBe('2026-12-14T00:00:00.000Z');
+    expect(historyAfterA.events.find(event => event.eventId === 'multi-e2')?.readAt).toBeNull();
+
+    await expect(database.prepare(
+      "UPDATE policy_file_event_read_review SET captured_at = 'changed' WHERE review_id = 'review-multi-a'",
+    ).run()).rejects.toThrow(/append-only/iu);
+    await expect(database.prepare(
+      "DELETE FROM policy_file_event_read_review_event WHERE review_id = 'review-multi-a'",
+    ).run()).rejects.toThrow(/append-only/iu);
+    await expect(database.prepare(
+      "UPDATE policy_file_event_read_review_undo SET undone_at = 'changed' WHERE review_id = 'review-multi-a'",
+    ).run()).rejects.toThrow(/append-only/iu);
+  });
+
+  it('excludes actively reviewed events from digest preview and includes them again after undo', async () => {
+    const workspaceId = 'rw-digest';
+    const da = 'rw-digest-a';
+    const db = 'rw-digest-b';
+    await createReviewWorkspace(workspaceId, [da, db]);
+    await insertCriterionRevision(workspaceId, da, 'rule-rw-digest-a');
+    await insertCriterionRevision(workspaceId, db, 'rule-rw-digest-b');
+    clock = Date.parse('2026-12-16T12:00:00.000Z');
+    await commitLive(workspaceId, da, ['digest-a1', 'digest-a2'], 'rule-rw-digest-a');
+    await commitLive(workspaceId, db, ['digest-b1'], 'rule-rw-digest-b');
+    const actor = { workspaceId, userId: ownerId };
+
+    const before = await readWorkspaceInbox(database, actor, { includeDigestPreview: true });
+    expect(before.digestPreview).toMatchObject({ state: 'ready', truncated: false });
+    const top = before.items[0];
+    if (!top) throw new Error('Expected a digest fixture inbox item.');
+    expect(top.fileId).toBe(db);
+
+    const reviewed = await reviewWorkspaceInboxShown(database, actor, {
+      items: [{ fileId: top.fileId, position: top.position, eventId: top.eventId }],
+    }, { now: '2026-12-18T10:00:00.000Z', reviewId: 'review-digest-1' });
+    expect(reviewed).toMatchObject({ state: 'success', shownCount: 1, newlyReadCount: 1 });
+
+    const after = await readWorkspaceInbox(database, actor, { includeDigestPreview: true });
+    expect(after.unreadTotal).toBe(2);
+    expect(after.digestPreview).toMatchObject({ state: 'ready' });
+    if (after.digestPreview?.state !== 'ready') throw new Error('Expected ready digest preview');
+    expect(after.digestPreview.groups.map(group => ({
+      fileId: group.fileId, nativeIds: group.items.map(item => item.nativeId),
+    }))).toEqual([{ fileId: da, nativeIds: ['digest-a2', 'digest-a1'] }]);
+    expect(after.digestPreview.groups.some(group => group.fileId === db)).toBe(false);
+
+    await undoWorkspaceInboxReview(database, actor, 'review-digest-1', { now: '2026-12-18T10:05:00.000Z' });
+    const restored = await readWorkspaceInbox(database, actor, { includeDigestPreview: true });
+    expect(restored.unreadTotal).toBe(3);
+    if (restored.digestPreview?.state !== 'ready') throw new Error('Expected restored digest preview');
+    expect(restored.digestPreview.groups.map(group => ({
+      fileId: group.fileId, nativeIds: group.items.map(item => item.nativeId),
+    }))).toEqual([
+      { fileId: db, nativeIds: ['digest-b1'] },
+      { fileId: da, nativeIds: ['digest-a2', 'digest-a1'] },
+    ]);
+  });
+
+  it('keeps legacy read behavior and reports review unavailable when migration 0030 tables are absent', async () => {
+    const workspaceId = 'rw-fallback';
+    const fa = 'rw-fallback-a';
+    await createReviewWorkspace(workspaceId, [fa]);
+    await seedEvents(workspaceId, [
+      { fileId: fa, position: 1, eventId: 'fallback-e1', firstObservedAt: '2026-12-10T10:00:00.000Z' },
+      { fileId: fa, position: 2, eventId: 'fallback-e2', firstObservedAt: '2026-12-11T10:00:00.000Z' },
+    ]);
+    const page = await store.listPage({ workspaceId, fileId: fa, userId: ownerId, limit: 50 });
+    await store.markRead({ userId: ownerId, snapshot: page.snapshot, positions: [1],
+      readAt: '2026-12-14T00:00:00.000Z' });
+    const actor = { workspaceId, userId: ownerId };
+    const missing = missingReviewTablesProxy();
+    const fallbackStore = createPolicyFileEventStore(missing);
+
+    const inbox = await readWorkspaceInbox(missing, actor, { includeDigestPreview: true });
+    expect(inbox.reviewAvailable).toBe(false);
+    expect(inbox.assignmentsAvailable).toBe(true);
+    expect(inbox.workflowAvailable).toBe(true);
+    expect(inbox.unreadTotal).toBe(1);
+    expect(inbox.unreadFileCount).toBe(1);
+    expect(file(inbox, fa).unreadCount).toBe(1);
+    expect(inbox.items.map(item => item.eventId)).toEqual(['fallback-e2']);
+    expect(inbox.digestPreview).toMatchObject({ state: 'ready', groups: [] });
+
+    const normal = await readWorkspaceInbox(database, actor);
+    expect(normal.reviewAvailable).toBe(true);
+    expect(normal.unreadTotal).toBe(inbox.unreadTotal);
+    expect(normal.items.map(item => item.eventId)).toEqual(inbox.items.map(item => item.eventId));
+
+    const review = await reviewWorkspaceInboxShown(missing, actor, {
+      items: [{ fileId: fa, position: 2, eventId: 'fallback-e2' }],
+    }, { now: '2026-12-18T10:00:00.000Z', reviewId: 'review-fallback-1' });
+    expect(review).toEqual({ state: 'unavailable' });
+    expect(await undoWorkspaceInboxReview(missing, actor, 'review-fallback-1', {
+      now: '2026-12-18T10:05:00.000Z',
+    })).toEqual({ state: 'unavailable' });
+
+    const history = await fallbackStore.listPage({ workspaceId, fileId: fa, userId: ownerId, limit: 50 });
+    expect(history.events.find(event => event.eventId === 'fallback-e1')?.readAt).toBe('2026-12-14T00:00:00.000Z');
+    expect(history.events.find(event => event.eventId === 'fallback-e2')?.readAt).toBeNull();
+  });
+
+  it('validates exact identities, unique input, tenant isolation, access, review ids and bounded binds', async () => {
+    const workspaceId = 'rw-validate';
+    const otherWorkspaceId = 'rw-validate-other';
+    const fa = 'rw-validate-a';
+    const fb = 'rw-validate-b';
+    await createReviewWorkspace(workspaceId, [fa, fb]);
+    await createOtherWorkspace(otherWorkspaceId, ['rw-validate-foreign']);
+    await seedEvents(workspaceId, [
+      { fileId: fa, position: 1, eventId: 'validate-a1', firstObservedAt: '2026-12-10T10:00:00.000Z' },
+      { fileId: fa, position: 2, eventId: 'validate-a2', firstObservedAt: '2026-12-11T10:00:00.000Z' },
+      { fileId: fb, position: 1, eventId: 'validate-b1', firstObservedAt: '2026-12-12T10:00:00.000Z' },
+    ]);
+    await seedEvents(otherWorkspaceId, [
+      { fileId: 'rw-validate-foreign', position: 1, eventId: 'validate-foreign-1',
+        firstObservedAt: '2026-12-12T10:00:00.000Z' },
+    ]);
+    const actor = { workspaceId, userId: ownerId };
+    const validItem = { fileId: fa, position: 1, eventId: 'validate-a1' };
+    const valid = await reviewWorkspaceInboxShown(database, actor, { items: [validItem] }, {
+      now: '2026-12-18T10:00:00.000Z', reviewId: 'review-validate-1',
+    });
+    expect(valid).toMatchObject({ state: 'success', shownCount: 1, newlyReadCount: 1, alreadyReadCount: 0 });
+
+    await expect(reviewWorkspaceInboxShown(database, actor, {
+      items: [{ fileId: fb, position: 1, eventId: 'validate-b1' }],
+    }, { now: '2026-12-18T10:01:00.000Z', reviewId: 'review-validate-1' }))
+      .resolves.toEqual({ state: 'invalid' });
+    const reviewEventCount = await database.prepare(
+      `SELECT COUNT(*) AS count FROM policy_file_event_read_review_event WHERE review_id = 'review-validate-1'`,
+    ).first<{ count: number }>();
+    expect(Number(reviewEventCount?.count ?? 0)).toBe(1);
+    expect((await readWorkspaceInbox(database, actor)).items.map(item => item.eventId).sort())
+      .toEqual(['validate-a2', 'validate-b1']);
+
+    const invalidInputs: unknown[] = [
+      null,
+      { items: [] },
+      { items: Array.from({ length: 51 }, (_, index) => ({
+        fileId: `bounded-${index}`, position: index + 1, eventId: `bounded-e-${index}`,
+      })) },
+      { items: [validItem, validItem] },
+      { items: [
+        { fileId: fa, position: 2, eventId: 'validate-a2' },
+        { fileId: fb, position: 1, eventId: 'validate-a2' },
+      ] },
+      { items: [{ fileId: fa, position: 0, eventId: 'validate-a1' }] },
+      { items: [{ fileId: fa, position: 1.5, eventId: 'validate-a1' }] },
+      { items: [{ fileId: fa, position: 1, eventId: 'wrong-event-id' }] },
+      { items: [{ fileId: 'missing-file', position: 1, eventId: 'validate-a1' }] },
+      { items: [{ fileId: 'rw-validate-foreign', position: 1, eventId: 'validate-foreign-1' }] },
+    ];
+    for (const input of invalidInputs) {
+      await expect(reviewWorkspaceInboxShown(database, actor,
+        input as Parameters<typeof reviewWorkspaceInboxShown>[2],
+        { now: '2026-12-18T10:02:00.000Z', reviewId: `review-invalid-${Math.random().toString(36).slice(2)}` }))
+        .resolves.toEqual({ state: 'invalid' });
+    }
+    await expect(reviewWorkspaceInboxShown(database, actor, { items: [validItem] }, {
+      now: '2026-12-18 10:00', reviewId: 'review-bad-time',
+    })).resolves.toEqual({ state: 'invalid' });
+    await expect(reviewWorkspaceInboxShown(database, actor, { items: [validItem] }, {
+      now: '2026-12-18T10:00:00.000Z', reviewId: ' bad-review-id ',
+    })).resolves.toEqual({ state: 'invalid' });
+
+    await expect(reviewWorkspaceInboxShown(database, { workspaceId, userId: outsiderId }, {
+      items: [validItem],
+    }, { now: '2026-12-18T10:03:00.000Z', reviewId: 'review-outsider' }))
+      .rejects.toMatchObject({ code: 'not-found' });
+    await expect(undoWorkspaceInboxReview(database, { workspaceId, userId: memberId }, 'review-validate-1'))
+      .resolves.toEqual({ state: 'not-found' });
+    await expect(undoWorkspaceInboxReview(database, { workspaceId: otherWorkspaceId, userId: outsiderId },
+      'review-validate-1')).resolves.toEqual({ state: 'not-found' });
+    await expect(undoWorkspaceInboxReview(database, actor, 'unknown-review-id'))
+      .resolves.toEqual({ state: 'not-found' });
+    await expect(undoWorkspaceInboxReview(database, actor, ''))
+      .resolves.toEqual({ state: 'invalid' });
+    await expect(undoWorkspaceInboxReview(database, actor, 'review-validate-1', { now: 'not-a-time' }))
+      .resolves.toEqual({ state: 'invalid' });
+
+    const foreign = await reviewWorkspaceInboxShown(database,
+      { workspaceId: otherWorkspaceId, userId: outsiderId },
+      { items: [{ fileId: 'rw-validate-foreign', position: 1, eventId: 'validate-foreign-1' }] },
+      { now: '2026-12-18T10:04:00.000Z', reviewId: 'review-foreign-1' });
+    expect(foreign).toMatchObject({ state: 'success', shownCount: 1 });
+    await expect(undoWorkspaceInboxReview(database, actor, 'review-foreign-1'))
+      .resolves.toEqual({ state: 'not-found' });
+    const foreignInbox = await readWorkspaceInbox(database,
+      { workspaceId: otherWorkspaceId, userId: outsiderId });
+    expect(foreignInbox.unreadTotal).toBe(0);
+
+    const bindWorkspace = 'rw-bind';
+    const bindFile = 'rw-bind-a';
+    await createReviewWorkspace(bindWorkspace, [bindFile]);
+    const bindEvents: SeededEvent[] = Array.from({ length: 50 }, (_, index) => ({
+      fileId: bindFile, position: index + 1, eventId: `bind-e${index + 1}`,
+      firstObservedAt: new Date(Date.parse('2026-12-10T10:00:00.000Z') + index * 60_000).toISOString(),
+    }));
+    await seedEvents(bindWorkspace, bindEvents);
+    const records: Array<{ sql: string; bindCount: number; placeholderMax: number }> = [];
+    const counted = trackingDatabase(records);
+    const bindResult = await reviewWorkspaceInboxShown(counted,
+      { workspaceId: bindWorkspace, userId: ownerId },
+      { items: bindEvents.map(event => ({
+        fileId: event.fileId, position: event.position, eventId: event.eventId,
+      })) },
+      { now: '2026-12-18T10:00:00.000Z', reviewId: 'review-bind-1' });
+    expect(bindResult).toMatchObject({ state: 'success', shownCount: 50, newlyReadCount: 50, alreadyReadCount: 0 });
+    expect(records.length).toBeGreaterThan(0);
+    expect(records.every(record => record.bindCount <= 16 && record.placeholderMax <= 16)).toBe(true);
   });
 });

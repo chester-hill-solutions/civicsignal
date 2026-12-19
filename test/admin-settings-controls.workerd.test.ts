@@ -5,7 +5,7 @@ import { testUtils } from 'better-auth/plugins';
 import { drizzle } from 'drizzle-orm/d1';
 import { Miniflare } from 'miniflare';
 import { RouterContextProvider } from 'react-router';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ControlActionData, ControlLoaderData } from '../services/home/app/admin-settings-controls.server';
 import { appEnv, type AppEnv } from '../services/home/app/env.server';
 import { resolveRuntimeGate } from '../services/home/app/gates.server';
@@ -35,6 +35,9 @@ const expectation: QualificationExpectation = {
   effectiveAt: '2026-12-19T09:15:00-05:00',
 };
 type Scope = typeof workspace;
+
+// Local Workerd D1 pays a cold start per file; individual cases stay well under this.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('authenticated runtime gate and template settings route with local Workerd D1', () => {
   let worker: Miniflare;

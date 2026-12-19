@@ -667,6 +667,7 @@
   border-radius: .35rem;
   text-decoration: none;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .policy-file-history-diff-before {
@@ -694,7 +695,45 @@
 }
 
 .policy-file-history-diff :is(del, ins) { text-decoration: none; }
+
+.policy-file-history-diff-text--long {
+  display: block;
+  max-block-size: 12rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.policy-file-history-diff-text--long:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.policy-file-history-diff-mark {
+  border-radius: .2rem;
+  padding-inline: .12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.policy-file-history-diff del.policy-file-history-diff-mark--removed {
+  background: color-mix(in oklab, var(--ui-destructive-text) 16%, transparent);
+  text-decoration: line-through;
+}
+
+.policy-file-history-diff ins.policy-file-history-diff-mark--added {
+  background: color-mix(in oklab, var(--ui-success-text) 16%, transparent);
+  text-decoration: underline;
+}
+
 .policy-file-history-disclosure > pre { max-inline-size: 100%; overflow-x: auto; }
+
+@media (width <= 40rem) {
+  .policy-file-history-diff-pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container workspace-main (width < 40rem) {
+  .policy-file-history-diff-pair { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (width <= 24rem) {
   .policy-file-history-diff-row { grid-template-columns: minmax(0, 1fr); }

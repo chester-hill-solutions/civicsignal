@@ -1,0 +1,182 @@
+/* Unified policy-file evidence: filters, grouped lists and embedded saved clips. */
+#policy-file-evidence .policy-evidence {
+  min-inline-size: 0;
+}
+
+#policy-file-evidence .policy-evidence > li {
+  min-inline-size: 0;
+}
+
+#policy-file-evidence [data-evidence-filters] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  align-items: end;
+  gap: .6rem .9rem;
+  min-inline-size: 0;
+  margin: 0 0 .85rem;
+  padding: 0;
+  border: 0;
+}
+
+#policy-file-evidence [data-evidence-filters] > legend {
+  grid-column: 1 / -1;
+  margin-block-end: .45rem;
+  padding: 0;
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+#policy-file-evidence [data-evidence-filter] {
+  display: grid;
+  gap: .25rem;
+  min-inline-size: 0;
+}
+
+#policy-file-evidence [data-evidence-filter] > label {
+  color: var(--muted-foreground);
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+#policy-file-evidence [data-evidence-filter] > select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: .6rem;
+  border: 1px solid var(--input);
+  border-radius: .45rem;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: .9rem;
+}
+
+#policy-file-evidence [data-evidence-filters] > [data-slot='button'] {
+  justify-self: start;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  white-space: normal;
+}
+
+#policy-file-evidence [data-evidence-status] {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+
+#policy-file-evidence [data-evidence-filter] > select:focus-visible,
+#policy-file-evidence [data-evidence-filters] > [data-slot='button']:focus-visible,
+#policy-file-evidence a:focus-visible,
+#policy-file-evidence summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+#policy-file-evidence [data-evidence-group] {
+  display: grid;
+  gap: .45rem;
+  min-inline-size: 0;
+  margin-block-start: .9rem;
+}
+
+#policy-file-evidence [data-evidence-group] > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem;
+  margin: 0;
+  font-size: .95rem;
+  overflow-wrap: anywhere;
+}
+
+#policy-file-evidence [data-evidence-count] {
+  color: var(--muted-foreground);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#policy-file-evidence .policy-evidence h4 {
+  margin: 0;
+  font-size: .95rem;
+  overflow-wrap: anywhere;
+}
+
+#policy-file-evidence .policy-evidence h4 a,
+#policy-file-evidence .policy-evidence p,
+#policy-file-evidence [data-evidence-revision-basis] {
+  overflow-wrap: anywhere;
+}
+
+#policy-file-evidence .policy-evidence p { margin-block: .15rem; }
+
+#policy-file-evidence .policy-evidence code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+#policy-file-evidence [data-evidence-revision] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .4rem;
+  align-items: baseline;
+  min-inline-size: 0;
+}
+
+#policy-file-evidence .policy-evidence details > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+#policy-file-evidence .policy-evidence-actions :is(button, [data-slot='button']) {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+#policy-file-evidence .policy-evidence-empty {
+  margin-block-start: .75rem;
+  overflow-wrap: anywhere;
+}
+
+#policy-file-evidence [data-evidence-group='clip'] {
+  margin-block-start: 1rem;
+  padding-block-start: .75rem;
+  border-block-start: 1px solid var(--border);
+}
+
+#policy-file-evidence [data-evidence-group='clip'] > .policy-clips {
+  margin-block-start: .35rem;
+}
+
+#policy-file-evidence [data-evidence-group='clip'] > .policy-clips > li.policy-clip {
+  min-inline-size: 0;
+}
+
+@media (max-width: 22rem) {
+  #policy-file-evidence [data-evidence-filters] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #policy-file-evidence [data-evidence-filters] > [data-slot='button'] {
+    inline-size: 100%;
+  }
+
+  #policy-file-evidence [data-evidence-group] > h3,
+  #policy-file-evidence .policy-evidence h4,
+  #policy-file-evidence [data-evidence-revision],
+  #policy-file-evidence .policy-evidence-meta {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (forced-colors: active) {
+  #policy-file-evidence [data-evidence-filter] > select:focus-visible,
+  #policy-file-evidence [data-evidence-filters] > [data-slot='button']:focus-visible,
+  #policy-file-evidence a:focus-visible,
+  #policy-file-evidence summary:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

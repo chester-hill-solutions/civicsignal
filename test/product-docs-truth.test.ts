@@ -156,9 +156,6 @@ function expectM05InboxFacts(language: 'en' | 'fr', text: string) {
     : /boîte de réception inter-dossiers durable et paginée par curseur/i);
   expect(text).toContain('policy_file_event');
   expect(text).toContain('policy_file_event_read_receipt');
-  expect(text).toMatch(language === 'en'
-    ? /no migration, backfill or persisted snapshot/i
-    : /sans migration, rattrapage ni instantané persisté/i);
   expect(text).toMatch(language === 'en' ? /default page size 20 \(max 50\)/i : /par défaut 20 \(max 50\)/i);
   expect(text).toMatch(language === 'en'
     ? /newest-first keyset cursor bound to the workspace/i
@@ -169,22 +166,131 @@ function expectM05InboxFacts(language: 'en' | 'fr', text: string) {
     : /totaux exacts des éléments non lus et par dossier sur toutes les pages/i);
   expect(text).toMatch(language === 'en'
     ? /Paging writes no read receipts and marks nothing read/i
-    : /n’écrit aucun accusé de lecture et ne marque rien comme lu/i);
+    : /La pagination n’écrit aucun accusé de lecture et ne marque rien comme lu/i);
+  expect(text).toMatch(language === 'en' ? /Mark shown read/i : /Mark shown read/i);
   expect(text).toMatch(language === 'en'
-    ? /personal unread remains separate from shared assignment, backup, due and resolve workflow \(migration 0028\)/i
-    : /l’état non lu personnel reste distinct du flux de travail partagé d’attribution, de suppléant, d’échéance et de résolution \(migration 0028\)/i);
+    ? /personal Mark shown read action over the exact captured visible set/i
+    : /action personnelle Mark shown read sur l’ensemble visible exact capturé/i);
+  expect(text).toMatch(language === 'en'
+    ? /names the exact shown count/i
+    : /indique le nombre exact affiché/i);
+  expect(text).toMatch(language === 'en'
+    ? /submits the exact shown event identities and positions for the current page \(max 50\)/i
+    : /transmet les identités et positions exactes des événements affichés pour la page courante \(max 50\)/i);
+  expect(text).toMatch(language === 'en'
+    ? /server validates them against readable files and events before storing a server-time captured review snapshot/i
+    : /serveur les valide par rapport aux dossiers et événements lisibles avant d’enregistrer un instantané d’examen capturé à l’heure serveur/i);
+  expect(text).toMatch(language === 'en'
+    ? /events arriving afterward or not shown stay unread/i
+    : /les événements arrivés après ou non affichés restent non lus/i);
+  expect(text).toMatch(language === 'en'
+    ? /Filtered, partial or cursor pages never imply a whole-file clear/i
+    : /Les pages filtrées, partielles ou à curseur n’impliquent jamais un effacement du dossier entier/i);
+  expect(text).toMatch(language === 'en' ? /no whole-file clear-all is offered/i : /aucun effacement complet n’est proposé/i);
+  expect(text).toMatch(language === 'en'
+    ? /Undo restores those reviewed changes to unread for that member unless covered by an earlier permanent legacy read receipt/i
+    : /Annuler rétablit ces modifications examinées comme non lues pour ce membre, sauf si un accusé de lecture hérité permanent antérieur les couvre/i);
+  expect(text).toMatch(language === 'en'
+    ? /One member’s review never clears another member’s Inbox/i
+    : /L’examen d’un membre n’efface jamais la boîte de réception d’un autre membre/i);
+  expect(text).toMatch(language === 'en'
+    ? /personal unread\/review remains separate from shared assignment, backup, due and resolve workflow \(migration 0028\)/i
+    : /l’état non lu\/examiné personnel reste distinct du flux de travail partagé d’attribution, de suppléant, d’échéance et de résolution \(migration 0028\)/i);
   expect(text).toMatch(language === 'en' ? /no shared Reviewed baseline/i : /aucune référence partagée « Examiné »/i);
+  expect(text).toMatch(language === 'en'
+    ? /Legacy receipt and file-history mark-page-read behavior is preserved; history readAt and digest preview reflect active review state/i
+    : /comportement des accusés hérités et du marquage page-lue de l’historique est conservé; readAt de l’historique et l’aperçu du résumé reflètent l’état d’examen actif/i);
+  expect(text).toContain('0030_policy_file_event_review.sql');
+  for (const table of ['policy_file_event_read_review', 'policy_file_event_read_review_event', 'policy_file_event_read_review_undo']) {
+    expect(text, table).toContain(table);
+  }
+  expect(text).toMatch(language === 'en'
+    ? /append-only policy_file_event_read_review, policy_file_event_read_review_event and policy_file_event_read_review_undo tables; the existing append-only policy_file_event_read_receipt table is untouched/i
+    : /tables en ajout seul policy_file_event_read_review, policy_file_event_read_review_event et policy_file_event_read_review_undo; la table existante en ajout seul policy_file_event_read_receipt reste intacte/i);
+  expect(text).toMatch(language === 'en'
+    ? /Hosted use requires an operator to apply migration 0030 \(plus existing 0028\/0029 status\)/i
+    : /L’utilisation hébergée exige qu’un opérateur applique la migration 0030 \(en plus de l’état des migrations 0028\/0029 existantes\)/i);
+  expect(text).toMatch(language === 'en'
+    ? /without 0030 the Inbox still reads with legacy semantics and reports review actions temporarily unavailable \(reviewAvailable: false\)/i
+    : /sans 0030, la boîte de réception reste lisible avec la sémantique héritée et signale les actions d’examen temporairement indisponibles \(reviewAvailable: false\)/i);
   expect(text).toMatch(language === 'en' ? /M05 remains partial/i : /M05 reste partielle/i);
   expect(text).toMatch(language === 'en'
-    ? /durable source cursors and complete monitoring\/replay guarantees for the cross-file Feed are not built \(the Feed stays a bounded live preview\)/i
-    : /curseurs sources durables et les garanties complètes de surveillance et de rejeu du flux inter-dossiers ne sont pas construits \(le flux inter-dossiers reste un aperçu en direct borné\)/i);
+    ? /durable cross-file Feed read, paging and read history are not built/i
+    : /lecture, la pagination et l’historique de lecture durables du flux inter-dossiers ne sont pas construits/i);
   expect(text).toMatch(language === 'en'
-    ? /review snapshot-position semantics beyond the personal visit baseline and explicit filtered\/selected-set truth are not built/i
-    : /position d’instantané de révision au-delà de la référence personnelle de visite et la vérité explicite sur les ensembles filtrés\/sélectionnés ne sont pas construites/i);
-  expect(text).toMatch(language === 'en' ? /257 revisions, interrupt page 3, replay twice, older insert and correction/i : /257 révisions, interruption page 3, rejeu deux fois, insertion plus ancienne et correction/i);
+    ? /cross-file Feed stays a bounded live preview: 12 files, 60 rows, 20 per file/i
+    : /flux inter-dossiers reste un aperçu en direct borné : 12 dossiers, 60 lignes, 20 par dossier/i);
   expect(text).toMatch(language === 'en'
-    ? /unified evidence list and full revision comparison remain outstanding/i
-    : /liste de preuves unifiée et la comparaison complète des révisions restent à faire/i);
+    ? /durable source cursors and complete monitoring\/replay guarantees across lanes are not built \(source lanes and observations exist; Gazette manual checks are single-page and always incomplete by construction; other sources remain preview-only\)/i
+    : /curseurs sources durables et les garanties complètes de surveillance et de rejeu entre les voies ne sont pas construits \(les voies sources et les observations existent; la vérification manuelle de la Gazette porte sur une seule page et est toujours incomplète par construction; les autres sources restent en aperçu seulement\)/i);
+  expect(text).toMatch(language === 'en'
+    ? /explicit filtered\/selected-set truth for the Feed is not built/i
+    : /vérité explicite sur les ensembles filtrés\/sélectionnés du flux n’est pas construite/i);
+  expect(text).toMatch(language === 'en'
+    ? /257 matching revisions across three lanes and both languages, interrupt page 3, replay twice, insert an older item, correct one, exact identities with zero lost or duplicated matches, unfinished lanes never complete/i
+    : /257 révisions correspondantes sur trois voies et les deux langues, interruption page 3, rejeu deux fois, insertion d’un élément plus ancien, correction d’un élément, identités exactes sans correspondance perdue ni dupliquée, les voies inachevées ne se terminent jamais/i);
+  expect(text).toMatch(language === 'en'
+    ? /M15 Stage 1 is delivered in this source tree/i
+    : /La phase 1 M15 est livrée dans cet arbre source/i);
+  expect(text).toMatch(language === 'en'
+    ? /all synchronously loaded typed saved evidence families \(statutes, Gazette, committees, Hansard, bills, consultations\/source evidence\)/i
+    : /toutes les familles de preuves enregistrées typées chargées de manière synchrone \(lois, Gazette, comités, Hansard, projets de loi, consultations\/preuves sources\)/i);
+  expect(text).toMatch(language === 'en'
+    ? /one accessible grouped list with source-type and language filters/i
+    : /une liste groupée accessible avec filtres par type de source et par langue/i);
+  expect(text).toContain('evidenceType');
+  expect(text).toContain('evidenceLang');
+  expect(text).toContain('replaceState');
+  expect(text).toMatch(language === 'en'
+    ? /streamed saved clips are embedded as a grouped section inside the same evidence landmark, and notes remain a separate interpretation section/i
+    : /extraits enregistrés diffusés sont intégrés comme section groupée dans le même repère de preuves, et les notes restent une section d’interprétation distincte/i);
+  expect(text).toMatch(language === 'en'
+    ? /Saved state, author, time, revision id and basis, language, official links, attribution and excerpt disclosures are preserved/i
+    : /L’état enregistré, l’auteur, l’heure, l’identifiant et la base de révision, la langue, les liens officiels, l’attribution et les divulgations d’extraits sont conservés/i);
+  expect(text).toMatch(language === 'en'
+    ? /bills and consultations remain metadata-only under D-08 with no invented excerpt or description/i
+    : /projets de loi et les consultations restent limités aux métadonnées en vertu de D-08, sans extrait ni description inventés/i);
+  expect(text).toMatch(language === 'en'
+    ? /statute follow\/unfollow, cite-to-note, cite and prepare-brief actions and proofs are unchanged/i
+    : /suivi\/arrêt du suivi des lois existant, les actions citer-vers-note, citer et préparer-une-note ainsi que leurs preuves restent inchangés/i);
+  expect(text).toMatch(language === 'en'
+    ? /streamed clip loading, unavailable and empty states are preserved/i
+    : /états de chargement, d’indisponibilité et de vide des extraits diffusés sont conservés/i);
+  expect(text).toMatch(language === 'en' ? /no duplicate store or API is added/i : /aucun magasin ni API en double n’est ajouté/i);
+  expect(text).toMatch(language === 'en'
+    ? /Filtering is client-side over saved evidence, and clips without transcript excerpts do not match a specific language filter; empty and filtered-empty copy is truthful/i
+    : /Le filtrage s’effectue côté client sur les preuves enregistrées, et les extraits sans extrait de transcription ne correspondent pas à un filtre de langue précis; les textes d’état vides et filtrés vides sont exacts/i);
+  expect(text).toMatch(language === 'en'
+    ? /bounded revision comparison Stage 1 is delivered in this source tree/i
+    : /phase 1 bornée de comparaison des révisions est livrée dans cet arbre source/i);
+  expect(text).toContain('<del>/<ins>');
+  expect(text).toMatch(language === 'en'
+    ? /word\/segment-level <del>\/<ins> for changed string values \(bounded LCS; very long strings fall back to a focusable bounded scrollable full value\)/i
+    : /au niveau des mots\/segments pour les valeurs de chaîne modifiées \(LCS borné; les chaînes très longues basculent vers la valeur complète défilable bornée et focalisable\)/i);
+  expect(text).toMatch(language === 'en'
+    ? /field-level path labels and semantic <del>\/<ins> for added, removed or changed non-string values/i
+    : /libellés de chemin par champ et des <del>\/<ins> sémantiques pour les valeurs non-chaîne ajoutées, retirées ou modifiées/i);
+  expect(text).toMatch(language === 'en'
+    ? /tag compared values with source language where known/i
+    : /étiquette les valeurs comparées avec la langue source lorsqu’elle est connue/i);
+  expect(text).toMatch(language === 'en'
+    ? /preserve source, native ID, official citation and revision context/i
+    : /préserve la source, l’identifiant natif, la citation officielle et le contexte de révision/i);
+  expect(text).toMatch(language === 'en'
+    ? /stack responsively side-by-side down to 320px/i
+    : /empile de façon réactive le côte à côte jusqu’à 320 px/i);
+  expect(text).toMatch(language === 'en'
+    ? /When a side is missing, or both sides are null for meaningful event kinds, it shows an explicit comparison unavailable state with the official source link instead of inferring/i
+    : /Lorsqu’un côté manque, ou que les deux côtés sont nuls pour des types d’événement significatifs, elle affiche explicitement l’état comparaison indisponible avec le lien vers la source officielle plutôt que d’inférer/i);
+  expect(text).toMatch(language === 'en'
+    ? /added and published events with both sides null use not available in this event/i
+    : /événements ajoutés et publiés avec les deux côtés nuls utilisent « non disponible dans cet événement »/i);
+  expect(text).toMatch(language === 'en'
+    ? /never infers from payload and makes no legal-effect claims/i
+    : /n’infère jamais à partir de la charge utile et ne fait aucune affirmation d’effet juridique/i);
+  expect(text).toMatch(language === 'en'
+    ? /Full unified timeline and full revision comparison remain bounded \(comparison only where before and after are retained; no full timeline\)/i
+    : /La chronologie unifiée complète et la comparaison complète des révisions restent bornées \(comparaison uniquement lorsque l’avant et l’après sont conservés; pas de chronologie complète\)/i);
 }
 
 function expectWorkflowAndBoundaryFacts(language: 'en' | 'fr', text: string) {
@@ -312,7 +418,21 @@ describe('product docs truth', () => {
     expect(journeys).toMatch(/paging writes no read receipts and marks nothing read/i);
     expect(journeys).toMatch(/M05 remains partial/i);
     expect(journeys).toMatch(/Feed durable source cursors|durable source cursors/i);
-    expect(journeys).toMatch(/review snapshot position beyond the personal visit baseline/i);
+    expect(journeys).toMatch(/personal Mark shown read shown-set review over the exact captured visible set with Undo/i);
+    expect(journeys).toContain('0030_policy_file_event_review.sql');
+    expect(journeys).toMatch(/hosted use requires (?:an )?operator migration 0030/i);
+    expect(journeys).toMatch(/reviewAvailable: false/);
+    expect(journeys).toMatch(/no shared Reviewed baseline/i);
+    expect(journeys).toMatch(/Undo/);
+    expect(journeys).toMatch(/unified (?:grouped )?saved-evidence list/i);
+    expect(journeys).toMatch(/bounded revision comparison/i);
+    expect(journeys).toContain('<del>/<ins>');
+    expect(journeys).toMatch(/bills and consultations metadata-only under D-08/i);
+    expect(journeys).toMatch(/durable cross-file Feed read\/paging\/history|durable cross-file Feed read\/paging\/read history/i);
+    expect(journeys).toMatch(/full M05 replay acceptance scenario/i);
+    expect(journeys).toMatch(/full unified timeline(?: and|\/)full revision comparison|full unified timeline\/full revision comparison/i);
+    expect(journeys).not.toMatch(/review snapshot[- ]position/i);
+    expect(journeys).not.toMatch(/unified evidence list and full revision comparison remain outstanding/i);
     expect(journeys).toMatch(/filtered\/selected-set truth/i);
     expect(journeys).toMatch(/12 policy files, 60 rows and 20 rows per file/i);
     expect(journeys).toMatch(/proof-backed rows offer Save to file \/ Add to brief/i);
@@ -392,6 +512,20 @@ describe('product docs truth', () => {
     expect(friction).toMatch(/0029_policy_file_consultation_evidence\.sql/);
     expect(friction).toMatch(/API worker and Home redeploy/i);
     expect(friction).toMatch(/funding evidence, publications, written questions/i);
+    expect(friction).toMatch(/partially resolved in tree\.\*\* Policy-file Evidence now presents/i);
+    expect(friction).toMatch(/personal Mark shown read shown-set review over the exact captured visible set with Undo/i);
+    expect(friction).toContain('0030_policy_file_event_review.sql');
+    expect(friction).toMatch(/hosted use requires (?:an )?operator migration 0030/i);
+    expect(friction).toMatch(/reviewAvailable: false/);
+    expect(friction).toMatch(/no shared Reviewed baseline/i);
+    expect(friction).toMatch(/unified (?:grouped )?saved-evidence list/i);
+    expect(friction).toMatch(/bounded revision comparison/i);
+    expect(friction).toContain('<del>/<ins>');
+    expect(friction).toMatch(/bills and consultations metadata-only under D-08/i);
+    expect(friction).toMatch(/durable cross-file Feed read\/paging\/history|durable cross-file Feed read\/paging\/read history/i);
+    expect(friction).toMatch(/full M05 replay acceptance scenario/i);
+    expect(friction).toMatch(/full unified timeline (?:and|\/) full revision comparison remain bounded/i);
+    expect(friction).not.toMatch(/review snapshot[- ]position/i);
   });
 
   it('keeps the licence register honest about consultation metadata-only evidence and deferred sources', () => {
@@ -425,8 +559,26 @@ describe('product docs truth', () => {
     expect(experience).toMatch(/durable, cursor-paged cross-file personal unread Inbox/i);
     expect(experience).toMatch(/M05 is \*\*partial \/ Stage 1 only\*\*/i);
     expect(experience).toMatch(/the Feed stays a bounded live preview/i);
-    expect(experience).toMatch(/review snapshot-position semantics/i);
+    expect(experience).toMatch(/M15 is \*\*partial \/ Stage 1 only\*\*/i);
+    expect(experience).toMatch(/0030_policy_file_event_review\.sql/);
+    expect(experience).toMatch(/hosted use requires an operator to apply migration 0030/i);
+    expect(experience).toMatch(/reviewAvailable: false/);
+    expect(experience).toMatch(/exact captured visible set/i);
+    expect(experience).toMatch(/Undo restores those reviewed changes to unread/i);
+    expect(experience).toMatch(/one member’s review never clears another member’s Inbox/i);
+    expect(experience).toMatch(/no shared Reviewed baseline/i);
+    expect(experience).toMatch(/no whole-file clear-all is offered/i);
+    expect(experience).toMatch(/Policy-file Evidence section presents all synchronously loaded typed saved evidence families/i);
+    expect(experience).toMatch(/unified saved-evidence list/i);
+    expect(experience).toMatch(/bills and consultations metadata-only under D-08/i);
+    expect(experience).toContain('<del>/<ins>');
+    expect(experience).toMatch(/explicit comparison unavailable/i);
+    expect(experience).toMatch(/durable cross-file Feed read\/paging\/read history/i);
+    expect(experience).toMatch(/durable source cursors and complete monitoring\/replay guarantees/i);
     expect(experience).toMatch(/full M05 replay acceptance scenario/i);
+    expect(experience).toMatch(/full unified timeline and full revision comparison remain bounded/i);
+    expect(experience).not.toMatch(/review snapshot[- ]position/i);
+    expect(experience).not.toMatch(/a unified evidence list, and full revision comparison\/timeline remain outstanding/i);
     expect(experience).not.toMatch(/Still \*\*target, not implemented\*\*: durable inbox paging/i);
     expect(experience).toMatch(/procurement V5\.3\/FIN-15\/FIN-16 rules are unchanged/i);
   });
@@ -442,21 +594,58 @@ describe('product docs truth', () => {
     expect(docsCorpus).not.toMatch(/durable inbox paging \(M05\) is built/i);
     expect(docsCorpus).not.toMatch(/boîte de réception[^.\n]*reste limité tant que la pagination durable \(M05\)/i);
     expect(docsCorpus).not.toMatch(/preview remains bounded/i);
-    // Never claim M05 is complete; remaining gaps stay explicit.
+    // Retired "review snapshot position / unified evidence list / full comparison outstanding" wording.
+    expect(docsCorpus).not.toMatch(/review snapshot[- ]position/i);
+    expect(docsCorpus).not.toMatch(/review snapshot-position semantics beyond the personal visit baseline/i);
+    expect(docsCorpus).not.toMatch(/unified evidence list and full revision comparison remain outstanding/i);
+    expect(docsCorpus).not.toMatch(/a unified evidence list, and full revision comparison\/timeline remain outstanding/i);
+    expect(docsCorpus).not.toMatch(/one unified evidence list is still unbuilt/i);
+    expect(docsCorpus).not.toMatch(/one typed Evidence list[^.\n]*not built/i);
+    expect(docsCorpus).not.toMatch(/no migration, backfill or persisted snapshot/i);
+    expect(docsCorpus).not.toMatch(/existing tables with no migration/i);
+    expect(docsCorpus).not.toMatch(/existing tables \(no migration\)/i);
+    // Never claim M05 or M15 is complete, an all-clear, or complete monitoring; remaining gaps stay explicit.
     expect(docsCorpus).not.toMatch(/\bM05(?:\s+(?:is|now|has))?\s+(?:fully\s+)?complete(?:d)?\b/i);
     expect(docsCorpus).not.toMatch(/\bM05 complete\b/i);
+    expect(docsCorpus).not.toMatch(/\bM15(?:\s+(?:is|now|has))?\s+(?:fully\s+)?complete(?:d)?\b/i);
+    expect(docsCorpus).not.toMatch(/\bM15 complete\b/i);
+    expect(docsCorpus).not.toMatch(/\b(?:is|are|provides?|delivers?|shows?|confirms?|means?)\s+(?:a\s+|an\s+)?(?:verified\s+|blanket\s+|complete\s+)?all-clear\b/i);
+    expect(docsCorpus).not.toMatch(/\bconfirme(?:r)?\s+l’absence de changements\b/i);
+    for (const match of docsCorpus.matchAll(/\bcomplete monitoring(?: and replay)?\b/gi)) {
+      const from = Math.max(0, (match.index ?? 0) - 220);
+      const to = Math.min(docsCorpus.length, (match.index ?? 0) + match[0].length + 260);
+      const context = docsCorpus.slice(from, to);
+      expect(context, context).toMatch(/\b(?:not|no|never|without|unbuilt|bounded|remain|remaining)\b/i);
+    }
     for (const text of [journeys, friction, experience, contentSource]) {
       expect(text).toMatch(/M05/);
+      expect(text).toMatch(/M15/);
       expect(text).toMatch(/durable[^.\n]*(?:cursor-paged|paginée par curseur)[^.\n]*(?:Inbox|boîte de réception)/i);
       expect(text).toMatch(/M05 (?:Stage 1|phase 1)|M05 (?:remains partial|reste partielle)|M05 is \*\*partial/i);
       expect(text).toMatch(/Feed[^.\n]*(?:bounded live preview|aperçu en direct borné)|(?:bounded live preview|aperçu en direct borné)[^.\n]*Feed/i);
+      expect(text).toMatch(/0030_policy_file_event_review\.sql/);
+      expect(text).toMatch(/Mark shown read/);
+      expect(text).toMatch(/reviewAvailable: false/);
+      expect(text).toMatch(/Undo|Annuler/i);
+      expect(text).toMatch(/no shared Reviewed baseline|aucune référence partagée « Examiné »/i);
+      expect(text).toMatch(/exact captured visible set|ensemble visible exact capturé/i);
+      expect(text).toMatch(/durable cross-file Feed read|lecture, la pagination et l’historique de lecture durables/i);
+      expect(text).toMatch(/durable source cursors|curseurs sources durables/i);
+      expect(text).toMatch(/complete monitoring\/replay guarantees|garanties complètes de surveillance et de rejeu/i);
+      expect(text).toMatch(/filtered\/selected-set|ensembles filtrés\/sélectionnés/i);
+      expect(text).toMatch(/full M05 (?:replay )?acceptance scenario|scénario d’acceptation complet M05/i);
+      expect(text).toMatch(/unified (?:grouped )?saved-evidence list|liste groupée accessible|Policy-file Evidence|section Preuves/i);
+      expect(text).toMatch(/metadata-only under D-08|métadonnées en vertu de D-08/i);
+      expect(text).toMatch(/bounded revision comparison|phase 1 bornée de comparaison des révisions/i);
+      expect(text).toContain('<del>/<ins>');
+      expect(text).toMatch(/comparison unavailable|comparaison indisponible/i);
+      expect(text).toMatch(/full unified timeline|chronologie unifiée complète/i);
     }
     for (const text of [journeys, friction, experience]) {
       expect(text).toMatch(/M05 remains partial|M05 is \*\*partial \/ Stage 1 only\*\*|M05 reste partielle/i);
-      expect(text).toMatch(/review snapshot[- ]position/i);
+      expect(text).toMatch(/M15 remains partial|M15 is \*\*partial \/ Stage 1 only\*\*|M15 reste partielle/i);
       expect(text).toMatch(/filtered\/selected-set|ensembles filtrés\/sélectionnés/i);
-      expect(text).toMatch(/unified evidence list|liste de preuves unifiée/i);
-      expect(text).toMatch(/full revision comparison|comparaison complète des révisions|full revision comparison\/timeline/i);
+      expect(text).toMatch(/full revision comparison|comparaison complète des révisions/i);
     }
     // /docs and shared docs content must not imply the Inbox preview is still bounded.
     expect(docsSource).not.toMatch(/preview remains bounded/i);
@@ -465,5 +654,6 @@ describe('product docs truth', () => {
     expect(surfaceText(productSurface.fr)).not.toMatch(/aperçu[^.\n]*reste limité/i);
     // No hosted deployment claim attached to this Stage 1 slice.
     expect(docsCorpus).not.toMatch(/M05[^.\n]*deployed/i);
+    expect(docsCorpus).not.toMatch(/M15[^.\n]*deployed/i);
   });
 });

@@ -45,6 +45,26 @@ export const clipCiteCopy = {
   },
 } as const;
 
+// Copy for the embedded saved-clip group inside the unified evidence list.
+export const clipEvidenceCopy = {
+  en: {
+    title: 'Saved clips',
+    filteredEmpty: 'No clips match these filters.',
+  },
+  fr: {
+    title: 'Extraits enregistrés',
+    filteredEmpty: 'Aucun extrait ne correspond à ces filtres.',
+  },
+} as const;
+
+export type ClipLanguageFilter = 'all' | 'en' | 'fr';
+
+/** A language filter keeps clips whose saved transcript excerpts include that language. */
+export function clipMatchesLanguage(clip: ClipRecord, language: ClipLanguageFilter) {
+  if (language === 'all') return true;
+  return clip.excerpts.some(excerpt => excerpt.language === language);
+}
+
 /** Cite the spoken language when it is known; otherwise the interface language. */
 function citationLanguage(clip: ClipRecord, interfaceLanguage: Language): ClipCitationLanguage {
   const spoken = clip.excerpts.find(excerpt => excerpt.language === 'en' || excerpt.language === 'fr')?.language;
@@ -135,9 +155,9 @@ function CiteClipToBrief({ clip, language, destination }: {
   </fetcher.Form>;
 }
 
-function ClipItem({ clip, language, highlighted, canWrite, canCiteToBrief, destination }: {
+function ClipItem({ clip, language, highlighted, canWrite, canCiteToBrief, destination, embedded }: {
   clip: ClipRecord; language: Language; highlighted: boolean; canWrite: boolean;
-  canCiteToBrief: boolean; destination: string;
+  canCiteToBrief: boolean; destination: string; embedded: boolean;
 }) {
   const t = clipListCopy[language];
   const cite = clipCiteCopy[language];
@@ -154,7 +174,9 @@ function ClipItem({ clip, language, highlighted, canWrite, canCiteToBrief, desti
   return <li ref={itemRef} id={`clip-${clip.id}`} tabIndex={-1}
     className={highlighted ? 'policy-clip policy-clip-target' : 'policy-clip'}>
     <div className="policy-clip-head">
-      <h3 className="workspace-editorial-title">{clip.channel}</h3>
+      {embedded
+        ? <h4 className="workspace-editorial-title">{clip.channel}</h4>
+        : <h3 className="workspace-editorial-title">{clip.channel}</h3>}
       <p className="policy-clip-range">
         <span className="sr-only">{t.range}: </span>{clipSection(clip.inMs, clip.outMs)}
       </p>
@@ -199,27 +221,40 @@ function ClipItem({ clip, language, highlighted, canWrite, canCiteToBrief, desti
  * so this section never blocks the file itself; a rejected read renders the
  * honest unavailable state through the Await error element as well.
  */
-export function PolicyFileClips({ language, clips, canWrite, canCiteToBrief = true, destination }: {
+export function PolicyFileClips({ language, clips, canWrite, canCiteToBrief = true, destination,
+  embedded = false, languageFilter = 'all', emptyMessage }: {
   language: Language; clips: Promise<ClipListState>; canWrite: boolean;
   canCiteToBrief?: boolean; destination: string;
+  embedded?: boolean; languageFilter?: ClipLanguageFilter; emptyMessage?: string;
 }) {
   const t = clipListCopy[language];
+  const embeddedCopy = clipEvidenceCopy[language];
   const { hash } = useLocation();
-  return <section className="workspace-section policy-clips-section" aria-labelledby="policy-clips-title">
-    <h2 id="policy-clips-title">{t.title}</h2>
+  const content = <>
     {!canWrite && <p className="muted">{t.viewer}</p>}
     <Suspense fallback={<p className="muted" role="status">{t.loading}</p>}>
       <Await resolve={clips} errorElement={<p className="muted" role="alert">{t.unavailable}</p>}>
-        {read => read.state === 'unavailable'
-          ? <p className="muted" role="alert">{t.unavailable}</p>
-          : read.clips.length === 0
-            ? <p className="muted">{t.empty}</p>
-            : <ul className="workspace-list policy-clips">
-              {read.clips.map(clip => <ClipItem key={clip.id} clip={clip} language={language}
-                highlighted={hash === `#clip-${clip.id}`} canWrite={canWrite}
-                canCiteToBrief={canCiteToBrief} destination={destination} />)}
-            </ul>}
+        {read => {
+          if (read.state === 'unavailable') return <p className="muted" role="alert">{t.unavailable}</p>;
+          if (read.clips.length === 0) return <p className="muted">{embedded && emptyMessage ? emptyMessage : t.empty}</p>;
+          const visibleClips = languageFilter === 'all'
+            ? read.clips : read.clips.filter(clip => clipMatchesLanguage(clip, languageFilter));
+          if (visibleClips.length === 0) return <p className="muted">{embeddedCopy.filteredEmpty}</p>;
+          return <ul className="workspace-list policy-clips">
+            {visibleClips.map(clip => <ClipItem key={clip.id} clip={clip} language={language}
+              highlighted={hash === `#clip-${clip.id}`} canWrite={canWrite}
+              canCiteToBrief={canCiteToBrief} destination={destination} embedded={embedded} />)}
+          </ul>;
+        }}
       </Await>
     </Suspense>
+  </>;
+  if (!embedded) return <section className="workspace-section policy-clips-section" aria-labelledby="policy-clips-title">
+    <h2 id="policy-clips-title">{t.title}</h2>
+    {content}
+  </section>;
+  return <section data-evidence-group="clip" aria-labelledby="policy-clips-title">
+    <h3 id="policy-clips-title">{embeddedCopy.title}</h3>
+    {content}
   </section>;
 }

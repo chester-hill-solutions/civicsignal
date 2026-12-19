@@ -615,6 +615,94 @@ function matchInsert(db: D1Database, context: SourcePageMatchContext, match: Pol
       nextCursor, lease.expectedLaneVersion + 1, observation.runId, observation.pageId, pageFingerprint);
 }
 
+function reviewErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    const cause = error.cause instanceof Error ? error.cause.message : '';
+    return `${error.message} ${cause}`;
+  }
+  return String(error);
+}
+
+function isMissingReviewTable(error: unknown): boolean {
+  const message = reviewErrorMessage(error);
+  return /no such table/iu.test(message) && message.includes('policy_file_event_read_review');
+}
+
+/**
+ * True only when all three additive migration 0030 review tables exist and
+ * are readable. Callers keep legacy receipt behavior when false.
+ */
+export async function policyFileEventReviewTablesAvailable(database: D1Database): Promise<boolean> {
+  try {
+    await database.prepare(`SELECT
+      (SELECT 1 FROM policy_file_event_read_review LIMIT 1) AS review,
+      (SELECT 1 FROM policy_file_event_read_review_event LIMIT 1) AS review_event,
+      (SELECT 1 FROM policy_file_event_read_review_undo LIMIT 1) AS review_undo`).first();
+    return true;
+  } catch (error) {
+    if (isMissingReviewTable(error)) return false;
+    throw error;
+  }
+}
+
+/** Active (not undone) exact shown-set review coverage for one event alias. */
+export function activeReviewEventSql(eventAlias: string, workspaceParam: string, userParam: string): string {
+  return `EXISTS (
+    SELECT 1 FROM policy_file_event_read_review_event AS review_event
+    JOIN policy_file_event_read_review AS review
+      ON review.review_id = review_event.review_id
+      AND review.workspace_id = review_event.workspace_id
+      AND review.user_id = review_event.user_id
+    WHERE review_event.workspace_id = ${workspaceParam}
+      AND review_event.user_id = ${userParam}
+      AND review_event.file_id = ${eventAlias}.file_id
+      AND review_event.position = ${eventAlias}.position
+      AND review_event.event_id = ${eventAlias}.event_id
+      AND NOT EXISTS (
+        SELECT 1 FROM policy_file_event_read_review_undo AS review_undo
+        WHERE review_undo.review_id = review.review_id
+          AND review_undo.workspace_id = review.workspace_id
+          AND review_undo.user_id = review.user_id
+      )
+  )`;
+}
+
+/** Latest active shown-set review capture time for one event alias, or null. */
+export function activeReviewReadTimestampSql(eventAlias: string, workspaceParam: string, userParam: string): string {
+  return `(SELECT review.captured_at
+    FROM policy_file_event_read_review_event AS review_event
+    JOIN policy_file_event_read_review AS review
+      ON review.review_id = review_event.review_id
+      AND review.workspace_id = review_event.workspace_id
+      AND review.user_id = review_event.user_id
+    WHERE review_event.workspace_id = ${workspaceParam}
+      AND review_event.user_id = ${userParam}
+      AND review_event.file_id = ${eventAlias}.file_id
+      AND review_event.position = ${eventAlias}.position
+      AND review_event.event_id = ${eventAlias}.event_id
+      AND NOT EXISTS (
+        SELECT 1 FROM policy_file_event_read_review_undo AS review_undo
+        WHERE review_undo.review_id = review.review_id
+          AND review_undo.workspace_id = review.workspace_id
+          AND review_undo.user_id = review.user_id
+      )
+    ORDER BY julianday(review.captured_at) DESC, review.captured_at DESC, review.review_id DESC
+    LIMIT 1)`;
+}
+
+function latestEventReadAt(legacy: unknown, review: unknown): string | null {
+  const values = [legacy, review].filter((value): value is string => typeof value === 'string');
+  if (values.length === 0) return null;
+  return values.reduce((latest, candidate) => {
+    const latestMs = Date.parse(latest);
+    const candidateMs = Date.parse(candidate);
+    if (Number.isFinite(latestMs) && Number.isFinite(candidateMs) && candidateMs !== latestMs) {
+      return candidateMs > latestMs ? candidate : latest;
+    }
+    return candidate > latest ? candidate : latest;
+  });
+}
+
 function rowToEvent(row: Record<string, unknown>): PolicyFileEvent {
   const date = (prefix: string): PolicyFileEventDate => {
     const value = row[`${prefix}_at`];
@@ -638,7 +726,7 @@ function rowToEvent(row: Record<string, unknown>): PolicyFileEvent {
     before: row.before_json == null ? null : JSON.parse(String(row.before_json)) as PolicyFileEventJson,
     after: row.after_json == null ? null : JSON.parse(String(row.after_json)) as PolicyFileEventJson,
     provenance: JSON.parse(String(row.provenance_json)) as PolicyFileEventJson,
-    readAt: typeof row.read_at === 'string' ? row.read_at : null,
+    readAt: latestEventReadAt(row.read_at, row.review_read_at),
   };
 }
 
@@ -708,16 +796,19 @@ async function listMatchObservations(
   return { matchObservations, matchObservationsTruncatedPositions: [...truncatedPositions].sort((a, b) => b - a) };
 }
 
-const EVENT_SELECT = `SELECT event.event_id,event.workspace_id,event.file_id,event.position,event.source,event.native_id,
+function eventSelect(reviewAvailable: boolean): string {
+  return `SELECT event.event_id,event.workspace_id,event.file_id,event.position,event.source,event.native_id,
   event.language,event.revision_fingerprint,event.event_kind,event.jurisdiction,event.session,event.source_url,
   event.published_at,event.published_precision,event.published_timezone,event.effective_at,event.effective_precision,
   event.effective_timezone,event.event_at,event.event_precision,event.event_timezone,event.first_observed_at,
   event.predecessor_fingerprint,event.payload_json,event.before_json,event.after_json,event.provenance_json,
-  receipt.read_at AS read_at
+  receipt.read_at AS read_at,
+  ${reviewAvailable ? `${activeReviewReadTimestampSql('event', '?1', '?2')} AS review_read_at` : 'NULL AS review_read_at'}
   FROM policy_file_event AS event
   LEFT JOIN policy_file_event_read_receipt AS receipt
     ON receipt.workspace_id=event.workspace_id AND receipt.file_id=event.file_id
       AND receipt.position=event.position AND receipt.user_id=?2`;
+}
 
 async function lookupPositions(db: D1Database, lane: PolicyFileSourceLane, events: PolicyFileEventInput[]) {
   if (events.length === 0) return [];
@@ -920,7 +1011,8 @@ export function createPolicyFileEventStore(db: D1Database): PolicyFileEventStore
       if (filters.eventKind != null) { bindings.push(filters.eventKind); conditions.push(`event.event_kind=?${bindings.length}`); }
       if (afterPosition != null) { bindings.push(afterPosition); conditions.push(`event.position<?${bindings.length}`); }
       bindings.push(limit + 1);
-      const result = await db.prepare(`${EVENT_SELECT} WHERE ${conditions.join(' AND ')} ORDER BY event.position DESC LIMIT ?${bindings.length}`)
+      const reviewAvailable = await policyFileEventReviewTablesAvailable(db);
+      const result = await db.prepare(`${eventSelect(reviewAvailable)} WHERE ${conditions.join(' AND ')} ORDER BY event.position DESC LIMIT ?${bindings.length}`)
         .bind(...bindings).all<Record<string, unknown>>();
       const rows = result.results ?? [];
       const hasMore = rows.length > limit;

@@ -103,7 +103,7 @@ function makeInbox(overrides: Partial<WorkspaceInbox> = {}): WorkspaceInbox {
     files: [fileA, fileB], fileCount: 2, unreadTotal: 3, unreadFileCount: 2,
     items: [itemA2, itemA1], limit: 20, truncated: true, nextCursor,
     filesTruncated: false, coverageTruncated: false,
-    assignmentsAvailable: true, workflowAvailable: true,
+    assignmentsAvailable: true, workflowAvailable: true, reviewAvailable: true,
     ...overrides,
   };
 }

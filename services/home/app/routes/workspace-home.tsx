@@ -1,11 +1,14 @@
-import { Suspense, useContext, useEffect, useId, useRef, useState } from 'react';
+import { Fragment, Suspense, useContext, useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { Await, data, isRouteErrorResponse, Link, redirect, useLocation, UNSAFE_DataRouterNavigationContext } from 'react-router';
+import { useFetcher } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { briefCheckTime } from '../../../../src/web/policy-brief';
 import { markVisited, readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
-import { parseWorkspaceInboxCursor, readWorkspaceInbox } from '../../../../src/web/workspace-inbox.server';
+import { parseWorkspaceInboxCursor, readWorkspaceInbox, reviewWorkspaceInboxShown, undoWorkspaceInboxReview } from '../../../../src/web/workspace-inbox.server';
 import type { WorkspaceInbox, WorkspaceInboxFile, WorkspaceInboxItem,
-  WorkspaceInboxLane } from '../../../../src/web/workspace-inbox.server';
+  WorkspaceInboxLane, WorkspaceInboxReviewItem, WorkspaceInboxReviewUndoResult,
+  WorkspaceInboxShownReviewResult } from '../../../../src/web/workspace-inbox.server';
+import { WorkspaceAccessError } from '../../../../src/web/workspace-access.server';
 import { encodeWorkspaceInboxCursor, type WorkspaceInboxCursor } from '../../../../src/web/workspace-inbox-cursor';
 import { listAssignableMembers } from '../../../../src/web/policy-file-workflow.server';
 import { appEnv } from '../env.server';
@@ -66,6 +69,29 @@ export const copy = {
     unreadSummary: (total: number, files: number) => total + ' unread ' + (total === 1 ? 'change' : 'changes') + ' across ' + files + ' ' + (files === 1 ? 'file' : 'files'),
     unreadEmpty: 'No unread changes in stored observations. This does not mean nothing changed at a source: changes appear only after configured checks record them, and coverage may be incomplete. Review coverage below.',
     unreadForYou: 'Unread for you',
+    reviewGroupLabel: 'Mark shown changes read',
+    reviewShownLabel: (count: number) => count === 1 ? 'Mark 1 shown change read for me'
+      : 'Mark ' + count + ' shown changes read for me',
+    reviewPending: 'Marking shown changes read…',
+    reviewOnlyShown: (count: number) => 'Applies only to the ' + count + ' ' + (count === 1 ? 'change' : 'changes') + ' shown on this page, not other pages or the whole file. This changes only your personal read state, not shared workflow; new or later changes stay unread, and you can undo.',
+    reviewUnavailable: 'Reviewing shown changes is temporarily unavailable. Unread state remains personal to you, and this view does not mean nothing changed at a source.',
+    reviewSuccess: (newlyRead: number, alreadyRead: number) => newlyRead === 0
+      ? 'All ' + alreadyRead + ' shown ' + (alreadyRead === 1 ? 'change was' : 'changes were') + ' already read for you. Nothing new was marked.'
+      : 'Marked ' + newlyRead + ' shown ' + (newlyRead === 1 ? 'change' : 'changes') + ' read for you'
+        + (alreadyRead > 0 ? '; ' + alreadyRead + ' ' + (alreadyRead === 1 ? 'was' : 'were') + ' already read' : '')
+        + '. This changes only your read state.',
+    reviewError: 'Couldn’t mark the shown changes read. Nothing was changed. Try again.',
+    reviewErrorUnavailable: 'Reviewing shown changes is temporarily unavailable. Nothing was changed. Your shown changes are still here; try again.',
+    reviewUndoLabel: 'Undo',
+    reviewUndoAria: 'Undo marking these shown changes read',
+    reviewUndoing: 'Undoing…',
+    reviewUndone: (restoredCount: number) => restoredCount === 0
+      ? 'Review undone; those changes were already read by your earlier receipt.'
+      : 'Undid review: ' + restoredCount + ' ' + (restoredCount === 1 ? 'change is' : 'changes are') + ' unread again for you.',
+    reviewUndoAlready: 'Review was already undone. No further changes were made.',
+    reviewUndoNotFound: 'That review could not be found for your account. Nothing was changed.',
+    reviewUndoInvalid: 'Couldn’t undo that review. Nothing was changed. Try again.',
+    reviewUndoUnavailable: 'Undoing a review is temporarily unavailable. Nothing was changed; try again.',
     pageSummary: (shown: number, total: number) => 'Showing ' + shown + ' of ' + total + ' unread ' + (total === 1 ? 'change' : 'changes') + '.',
     pageSummaryLater: (shown: number, total: number) => 'Showing ' + shown + ' unread ' + (shown === 1 ? 'change' : 'changes') + ' on this page · ' + total + ' unread ' + (total === 1 ? 'change' : 'changes') + ' in total.',
     paginationLabel: 'Unread inbox pages',
@@ -140,6 +166,30 @@ export const copy = {
     unreadSummary: (total: number, files: number) => total + ' ' + (total === 1 ? 'changement non lu' : 'changements non lus') + ' dans ' + files + ' ' + (files === 1 ? 'dossier' : 'dossiers'),
     unreadEmpty: 'Aucun changement non lu dans les observations enregistrées. Cela ne signifie pas que rien n’a changé à la source : les changements n’apparaissent qu’après leur consignation par les vérifications configurées, et la couverture peut être incomplète. Consultez la couverture ci-dessous.',
     unreadForYou: 'Non lu pour vous',
+    reviewGroupLabel: 'Marquer les changements affichés comme lus',
+    reviewShownLabel: (count: number) => count === 1 ? 'Marquer 1 changement affiché comme lu pour moi'
+      : 'Marquer ' + count + ' changements affichés comme lus pour moi',
+    reviewPending: 'Marquage des changements affichés comme lus…',
+    reviewOnlyShown: (count: number) => 'S’applique seulement ' + (count === 1 ? 'au ' + count + ' changement affiché sur cette page' : 'aux ' + count + ' changements affichés sur cette page') + ', et non aux autres pages ni au dossier entier. Cela change uniquement votre état de lecture personnel, pas le flux de travail partagé; les changements nouveaux ou ultérieurs restent non lus, et vous pouvez annuler.',
+    reviewUnavailable: 'La révision des changements affichés est temporairement indisponible. L’état non lu demeure personnel et cette vue ne signifie pas que rien n’a changé à la source.',
+    reviewSuccess: (newlyRead: number, alreadyRead: number) => newlyRead === 0
+      ? (alreadyRead === 1 ? 'Le changement affiché était déjà lu pour vous. Rien de nouveau n’a été marqué.'
+        : 'Les ' + alreadyRead + ' changements affichés étaient déjà lus pour vous. Rien de nouveau n’a été marqué.')
+      : 'Marqué ' + newlyRead + ' ' + (newlyRead === 1 ? 'changement affiché comme lu' : 'changements affichés comme lus') + ' pour vous'
+        + (alreadyRead > 0 ? '; ' + alreadyRead + (alreadyRead === 1 ? ' était déjà lu' : ' étaient déjà lus') : '')
+        + '. Cela change uniquement votre état de lecture.',
+    reviewError: 'Impossible de marquer les changements affichés comme lus. Rien n’a été modifié. Réessayez.',
+    reviewErrorUnavailable: 'La révision des changements affichés est temporairement indisponible. Rien n’a été modifié. Vos changements affichés sont toujours là; réessayez.',
+    reviewUndoLabel: 'Annuler',
+    reviewUndoAria: 'Annuler le marquage de ces changements affichés comme lus',
+    reviewUndoing: 'Annulation…',
+    reviewUndone: (restoredCount: number) => restoredCount === 0
+      ? 'Révision annulée; ces changements étaient déjà lus par votre reçu précédent.'
+      : 'Révision annulée : ' + restoredCount + ' ' + (restoredCount === 1 ? 'changement est de nouveau non lu' : 'changements sont de nouveau non lus') + ' pour vous.',
+    reviewUndoAlready: 'La révision avait déjà été annulée. Aucune autre modification n’a été apportée.',
+    reviewUndoNotFound: 'Cette révision est introuvable pour votre compte. Rien n’a été modifié.',
+    reviewUndoInvalid: 'Impossible d’annuler cette révision. Rien n’a été modifié. Réessayez.',
+    reviewUndoUnavailable: 'L’annulation d’une révision est temporairement indisponible. Rien n’a été modifié; réessayez.',
     pageSummary: (shown: number, total: number) => 'Affichage de ' + shown + ' sur ' + total + ' ' + (total === 1 ? 'changement non lu' : 'changements non lus') + '.',
     pageSummaryLater: (shown: number, total: number) => 'Affichage de ' + shown + ' ' + (shown === 1 ? 'changement non lu' : 'changements non lus') + ' sur cette page · ' + total + ' ' + (total === 1 ? 'changement non lu' : 'changements non lus') + ' au total.',
     paginationLabel: 'Pages des changements non lus',
@@ -241,6 +291,45 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
   }
 }
 
+const MAX_SHOWN_REVIEW_ITEMS = 50;
+const MAX_REVIEW_ID_LENGTH = 200;
+
+function parseShownReviewItems(form: FormData): WorkspaceInboxReviewItem[] | null {
+  const fileIds = form.getAll('fileId');
+  const positions = form.getAll('position');
+  const eventIds = form.getAll('eventId');
+  if (fileIds.length < 1 || fileIds.length > MAX_SHOWN_REVIEW_ITEMS
+    || positions.length !== fileIds.length || eventIds.length !== fileIds.length) return null;
+  const items: WorkspaceInboxReviewItem[] = [];
+  for (let index = 0; index < fileIds.length; index += 1) {
+    const fileId = fileIds[index];
+    const rawPosition = positions[index];
+    const eventId = eventIds[index];
+    if (typeof fileId !== 'string' || typeof rawPosition !== 'string' || typeof eventId !== 'string') return null;
+    if (!/^\d+$/u.test(rawPosition)) return null;
+    const position = Number(rawPosition);
+    if (!Number.isSafeInteger(position) || position < 1) return null;
+    items.push({ fileId, position, eventId });
+  }
+  return items;
+}
+
+function parseReviewId(form: FormData): string | null {
+  const values = form.getAll('reviewId');
+  if (values.length !== 1) return null;
+  const [value] = values;
+  if (typeof value !== 'string' || value.length === 0 || value.length > MAX_REVIEW_ID_LENGTH || value.trim().length === 0) return null;
+  return value;
+}
+
+function shownReviewStatus(state: WorkspaceInboxShownReviewResult['state']) {
+  return state === 'invalid' ? 400 : state === 'unavailable' ? 503 : 200;
+}
+
+function undoReviewStatus(state: WorkspaceInboxReviewUndoResult['state']) {
+  return state === 'invalid' ? 400 : state === 'unavailable' ? 503 : state === 'not-found' ? 404 : 200;
+}
+
 export async function action({ context, request, url }: Route.ActionArgs) {
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const gate = workspaceGate(context);
@@ -258,6 +347,32 @@ export async function action({ context, request, url }: Route.ActionArgs) {
       actor: { workspaceId: gate.workspaceId, userId: gate.userId },
       resolved: resolvedWorkspace(gate),
     });
+  }
+  if (intent === 'review-shown') {
+    const items = parseShownReviewItems(form);
+    if (!items) return data<WorkspaceInboxShownReviewResult>({ state: 'invalid' }, { status: 400, headers });
+    const actor = { workspaceId: gate.workspaceId, userId: gate.userId };
+    try {
+      const result = await reviewWorkspaceInboxShown(database, actor, { items });
+      return data(result, { status: shownReviewStatus(result.state), headers });
+    } catch (error) {
+      if (error instanceof RequestInputError) return data<WorkspaceInboxShownReviewResult>({ state: 'invalid' }, { status: 400, headers });
+      if (error instanceof WorkspaceAccessError) return workspaceReadError(error, headers);
+      return data<WorkspaceInboxShownReviewResult>({ state: 'unavailable' }, { status: 503, headers });
+    }
+  }
+  if (intent === 'undo-review') {
+    const reviewId = parseReviewId(form);
+    if (!reviewId) return data<WorkspaceInboxReviewUndoResult>({ state: 'invalid' }, { status: 400, headers });
+    const actor = { workspaceId: gate.workspaceId, userId: gate.userId };
+    try {
+      const result = await undoWorkspaceInboxReview(database, actor, reviewId);
+      return data(result, { status: undoReviewStatus(result.state), headers });
+    } catch (error) {
+      if (error instanceof RequestInputError) return data<WorkspaceInboxReviewUndoResult>({ state: 'invalid' }, { status: 400, headers });
+      if (error instanceof WorkspaceAccessError) return workspaceReadError(error, headers);
+      return data<WorkspaceInboxReviewUndoResult>({ state: 'unavailable' }, { status: 503, headers });
+    }
   }
   // Only the Reviewed action moves the visit baseline; a page load never does.
   if (intent !== 'review') return data(null, { status: 400, headers });
@@ -554,6 +669,122 @@ export function inboxPageHref(location: { pathname: string; search: string }, af
   return location.pathname + (query ? '?' + query : '');
 }
 
+type InboxReviewCopy = typeof copy['en'];
+type InboxReviewFeedback =
+  | { kind: 'review-success'; newlyRead: number; alreadyRead: number; reviewId: string }
+  | { kind: 'review-error'; message: string }
+  | { kind: 'undo-status'; message: string }
+  | { kind: 'undo-error'; message: string }
+  | null;
+
+function inboxReviewFeedback(latest: 'review' | 'undo' | null,
+  reviewData: WorkspaceInboxShownReviewResult | undefined,
+  undoData: WorkspaceInboxReviewUndoResult | undefined,
+  t: InboxReviewCopy): InboxReviewFeedback {
+  if (latest === 'review' && reviewData?.state === 'success') {
+    return { kind: 'review-success', newlyRead: reviewData.newlyReadCount, alreadyRead: reviewData.alreadyReadCount, reviewId: reviewData.reviewId };
+  }
+  if (latest === 'review' && reviewData) {
+    return { kind: 'review-error', message: reviewData.state === 'unavailable' ? t.reviewErrorUnavailable : t.reviewError };
+  }
+  if (latest !== 'undo' || !undoData) return null;
+  if (undoData.state === 'undone' || undoData.state === 'already-undone') {
+    return { kind: 'undo-status', message: undoData.state === 'undone' ? t.reviewUndone(undoData.restoredCount) : t.reviewUndoAlready };
+  }
+  const message = undoData.state === 'unavailable' ? t.reviewUndoUnavailable
+    : undoData.state === 'not-found' ? t.reviewUndoNotFound : t.reviewUndoInvalid;
+  return { kind: 'undo-error', message };
+}
+
+function reviewButtonLabel(reviewPending: boolean, count: number, t: InboxReviewCopy) {
+  return reviewPending ? t.reviewPending : t.reviewShownLabel(count);
+}
+
+function undoButtonLabel(undoPending: boolean, t: InboxReviewCopy) {
+  return undoPending ? t.reviewUndoing : t.reviewUndoLabel;
+}
+
+function undoButtonAria(undoPending: boolean, t: InboxReviewCopy) {
+  return undoPending ? t.reviewUndoing : t.reviewUndoAria;
+}
+
+function initialInboxReviewIntent(reviewData: WorkspaceInboxShownReviewResult | undefined,
+  undoData: WorkspaceInboxReviewUndoResult | undefined): 'review' | 'undo' | null {
+  if (undoData) return 'undo';
+  return reviewData ? 'review' : null;
+}
+
+function InboxReviewShown({ inbox, destination, language, headingRef }: {
+  inbox: WorkspaceInbox; destination: string; language: Language;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+}) {
+  const t = copy[language];
+  const reviewFetcher = useFetcher<WorkspaceInboxShownReviewResult>({ key: 'inbox-review-shown' });
+  const undoFetcher = useFetcher<WorkspaceInboxReviewUndoResult>({ key: 'inbox-review-undo' });
+  const [latest, setLatest] = useState<'review' | 'undo' | null>(
+    () => initialInboxReviewIntent(reviewFetcher.data, undoFetcher.data));
+  const lastUndo = useRef(undoFetcher.data);
+  useEffect(() => {
+    if (undoFetcher.data === lastUndo.current) return;
+    lastUndo.current = undoFetcher.data;
+    if (undoFetcher.data?.state === 'undone' || undoFetcher.data?.state === 'already-undone') {
+      headingRef.current?.focus();
+    }
+  }, [undoFetcher.data, headingRef]);
+  useEffect(() => {
+    // Keep the failed/successful review feedback and the pending Undo form visible
+    // until the undo result arrives; only then switch the announced outcome.
+    if (undoFetcher.data) setLatest('undo');
+  }, [undoFetcher.data]);
+  const reviewPending = reviewFetcher.state !== 'idle';
+  const undoPending = undoFetcher.state !== 'idle';
+  const feedback = inboxReviewFeedback(latest, reviewFetcher.data, undoFetcher.data, t);
+  const count = inbox.items.length;
+  return <div className="workspace-home-inbox-review">
+    {!inbox.reviewAvailable && <p className="workspace-editorial-meta workspace-home-bound-note">
+      {t.reviewUnavailable}
+    </p>}
+    {inbox.reviewAvailable && count > 0 && <reviewFetcher.Form method="post" action={destination}
+      className="workspace-home-inbox-review-form" onSubmit={() => setLatest('review')}>
+      <fieldset className="workspace-home-inbox-review-group">
+        <legend className="workspace-home-inbox-review-legend">{t.reviewGroupLabel}</legend>
+        <p className="workspace-editorial-meta workspace-home-inbox-review-note">{t.reviewOnlyShown(count)}</p>
+        <input type="hidden" name="intent" value="review-shown" />
+        {inbox.items.map(item => <Fragment key={item.eventId}>
+          <input type="hidden" name="fileId" value={item.fileId} />
+          <input type="hidden" name="position" value={String(item.position)} />
+          <input type="hidden" name="eventId" value={item.eventId} />
+        </Fragment>)}
+        <button type="submit" disabled={reviewPending}>
+          {reviewButtonLabel(reviewPending, count, t)}
+        </button>
+      </fieldset>
+    </reviewFetcher.Form>}
+    {feedback?.kind === 'review-success' && <div className="workspace-home-inbox-review-feedback">
+      <p role="status" aria-live="polite">
+        {t.reviewSuccess(feedback.newlyRead, feedback.alreadyRead)}
+      </p>
+      {feedback.reviewId && <undoFetcher.Form method="post" action={destination}
+        className="workspace-home-inbox-undo">
+        <input type="hidden" name="intent" value="undo-review" />
+        <input type="hidden" name="reviewId" value={feedback.reviewId} />
+        <button type="submit" disabled={undoPending} aria-label={undoButtonAria(undoPending, t)}>
+          {undoButtonLabel(undoPending, t)}
+        </button>
+      </undoFetcher.Form>}
+    </div>}
+    {feedback?.kind === 'review-error' && <p className="workspace-home-inbox-review-alert" role="alert">
+      {feedback.message}
+    </p>}
+    {feedback?.kind === 'undo-status' && <p className="workspace-home-inbox-review-status" role="status" aria-live="polite">
+      {feedback.message}
+    </p>}
+    {feedback?.kind === 'undo-error' && <p className="workspace-home-inbox-review-alert" role="alert">
+      {feedback.message}
+    </p>}
+  </div>;
+}
+
 function InboxItem({ item, workspaceId, language, workflowAvailable, canWrite, assignableMembers, destination }: {
   item: WorkspaceInboxItem; workspaceId: string; language: Language; workflowAvailable: boolean;
   canWrite: boolean; assignableMembers: Awaited<ReturnType<typeof listAssignableMembers>>;
@@ -709,6 +940,7 @@ export function UnreadInbox({ inbox, workspaceId, language, canWrite, assignable
     <InboxCursorAlert inboxCursorInvalid={inboxCursorInvalid} newestHref={newestHref} language={language} />
     <p className="workspace-watch-summary workspace-home-summary">{t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)}</p>
     <InboxPageSummary inbox={inbox} onCursorPage={onCursorPage} language={language} />
+    <InboxReviewShown inbox={inbox} destination={destination} language={language} headingRef={headingRef} />
     <UnreadInboxEntries inbox={inbox} groups={groups} filesById={filesById} workspaceId={workspaceId} language={language}
       canWrite={canWrite} assignableMembers={assignableMembers} destination={destination}
       onCursorPage={onCursorPage} newestHref={newestHref} />

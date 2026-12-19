@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../components/ui/empty';
 import { Button, buttonVariants } from '../components/ui/button';
 import { Link, useFetcher, useLocation, useNavigation } from 'react-router';
@@ -98,6 +98,108 @@ function displayJsonValue(value: PolicyFileEventJson | undefined, t: HistoryText
   return keys.map(key => `${fieldLabel([key], key)}: ${displayJsonValue(value[key] ?? null, t)}`).join('; ');
 }
 
+export const historyComparisonCopy = {
+  en: {
+    inlineRemoved: 'Removed text',
+    inlineAdded: 'Added text',
+    scrollableValue: 'Scrollable full value',
+  },
+  fr: {
+    inlineRemoved: 'Texte retiré',
+    inlineAdded: 'Texte ajouté',
+    scrollableValue: 'Valeur complète défilable',
+  },
+} as const;
+
+const comparisonExpectedPreviousKinds: readonly PolicyFileEvent['eventKind'][] = [
+  'corrected', 'changed', 'translated', 'removed', 'withdrawn', 'status-change',
+];
+const maxInlineDiffLength = 2000;
+const maxLcsCells = 120_000;
+const wordTokenPattern = /[\p{L}\p{N}]+|\s+|[^\s\p{L}\p{N}]+/gu;
+
+type TextDiffSegment = { kind: 'same' | 'removed' | 'added'; text: string };
+
+function tokenizeText(value: string): string[] {
+  return value.match(wordTokenPattern) ?? [];
+}
+
+function mergeDiffSegments(segments: TextDiffSegment[]): TextDiffSegment[] {
+  const merged: TextDiffSegment[] = [];
+  for (const segment of segments) {
+    const last = merged[merged.length - 1];
+    if (last && last.kind === segment.kind) last.text += segment.text;
+    else merged.push({ ...segment });
+  }
+  return merged;
+}
+
+function lcsDiff(before: string[], after: string[]): TextDiffSegment[] {
+  const width = after.length + 1;
+  const table = new Int32Array((before.length + 1) * width);
+  for (let row = 1; row <= before.length; row++) {
+    for (let column = 1; column <= after.length; column++) {
+      const index = row * width + column;
+      table[index] = before[row - 1] === after[column - 1]
+        ? (table[(row - 1) * width + column - 1] ?? 0) + 1
+        : Math.max(table[(row - 1) * width + column] ?? 0, table[row * width + column - 1] ?? 0);
+    }
+  }
+  const middle: TextDiffSegment[] = [];
+  let row = before.length;
+  let column = after.length;
+  while (row > 0 || column > 0) {
+    if (row > 0 && column > 0 && before[row - 1] === after[column - 1]) {
+      middle.push({ kind: 'same', text: String(before[row - 1]) });
+      row--;
+      column--;
+    } else if (row > 0 && (column === 0 || (table[(row - 1) * width + column] ?? 0) >= (table[row * width + column - 1] ?? 0))) {
+      middle.push({ kind: 'removed', text: String(before[row - 1]) });
+      row--;
+    } else {
+      middle.push({ kind: 'added', text: String(after[column - 1]) });
+      column--;
+    }
+  }
+  return middle.reverse();
+}
+
+function tokenDiff(beforeTokens: string[], afterTokens: string[]): TextDiffSegment[] {
+  let prefix = 0;
+  while (prefix < beforeTokens.length && prefix < afterTokens.length && beforeTokens[prefix] === afterTokens[prefix]) prefix++;
+  let beforeEnd = beforeTokens.length;
+  let afterEnd = afterTokens.length;
+  while (beforeEnd > prefix && afterEnd > prefix && beforeTokens[beforeEnd - 1] === afterTokens[afterEnd - 1]) {
+    beforeEnd--;
+    afterEnd--;
+  }
+  const ops: TextDiffSegment[] = beforeTokens.slice(0, prefix).map(text => ({ kind: 'same' as const, text }));
+  const beforeMiddle = beforeTokens.slice(prefix, beforeEnd);
+  const afterMiddle = afterTokens.slice(prefix, afterEnd);
+  if (beforeMiddle.length > 0 || afterMiddle.length > 0) {
+    if (beforeMiddle.length * afterMiddle.length <= maxLcsCells) {
+      ops.push(...lcsDiff(beforeMiddle, afterMiddle));
+    } else {
+      ops.push(...beforeMiddle.map(text => ({ kind: 'removed' as const, text })));
+      ops.push(...afterMiddle.map(text => ({ kind: 'added' as const, text })));
+    }
+  }
+  ops.push(...beforeTokens.slice(beforeEnd).map(text => ({ kind: 'same' as const, text })));
+  return mergeDiffSegments(ops);
+}
+
+function sideDiffSegments(segments: TextDiffSegment[], side: 'before' | 'after'): TextDiffSegment[] {
+  const changedKind = side === 'before' ? 'removed' : 'added';
+  return mergeDiffSegments(segments.filter(segment => segment.kind === 'same' || segment.kind === changedKind));
+}
+
+function stringDiffSegments(before: PolicyFileEventJson | undefined, after: PolicyFileEventJson | undefined) {
+  if (typeof before !== 'string' || typeof after !== 'string') return null;
+  if (before.length > maxInlineDiffLength || after.length > maxInlineDiffLength) return null;
+  const ops = tokenDiff(tokenizeText(before), tokenizeText(after));
+  return { before: sideDiffSegments(ops, 'before'), after: sideDiffSegments(ops, 'after') };
+}
+
 export function policyFileEventPositionFromHash(hash: string): number | null {
   const match = /^#policy-file-event-(\d+)$/u.exec(hash);
   if (!match) return null;
@@ -125,6 +227,67 @@ function jsonText(value: unknown) {
   return JSON.stringify(value, null, 2);
 }
 
+function PlainDiffText({ value, t, language, sourceLang }: {
+  value: PolicyFileEventJson | undefined;
+  t: HistoryText;
+  language: Language;
+  sourceLang: Language | undefined;
+}) {
+  const c = historyComparisonCopy[language];
+  const text = displayJsonValue(value, t);
+  if (text.length > maxInlineDiffLength) {
+    return <span className="policy-file-history-diff-text policy-file-history-diff-text--long" lang={sourceLang}
+      tabIndex={0} role="group" aria-label={c.scrollableValue}>{text}</span>;
+  }
+  return <span className="policy-file-history-diff-text" lang={sourceLang}>{text}</span>;
+}
+
+function InlineDiffText({ segments, side, t, language, sourceLang }: {
+  segments: TextDiffSegment[];
+  side: 'before' | 'after';
+  t: HistoryText;
+  language: Language;
+  sourceLang: Language | undefined;
+}) {
+  const c = historyComparisonCopy[language];
+  const markedKind = side === 'before' ? 'removed' : 'added';
+  const label = side === 'before' ? c.inlineRemoved : c.inlineAdded;
+  const text = segments.map(segment => segment.text).join('');
+  return <span className="policy-file-history-diff-text" lang={sourceLang}>
+    {text.length === 0 ? t.emptyValue : segments.map((segment, index) => {
+      if (segment.kind !== markedKind) return <Fragment key={index}>{segment.text}</Fragment>;
+      return side === 'before'
+        ? <del key={index} className="policy-file-history-diff-mark policy-file-history-diff-mark--removed">
+          <span className="sr-only">{label}: </span>{segment.text}
+        </del>
+        : <ins key={index} className="policy-file-history-diff-mark policy-file-history-diff-mark--added">
+          <span className="sr-only">{label}: </span>{segment.text}
+        </ins>;
+    })}
+  </span>;
+}
+
+function ComparisonSide({ side, label, value, diff, t, language, sourceLang }: {
+  side: 'before' | 'after';
+  label: string;
+  value: PolicyFileEventJson | undefined;
+  diff?: TextDiffSegment[];
+  t: HistoryText;
+  language: Language;
+  sourceLang: Language | undefined;
+}) {
+  const className = `policy-file-history-diff-side ${side === 'before' ? 'policy-file-history-diff-before' : 'policy-file-history-diff-after'}`;
+  const content = <>
+    <span className="policy-file-history-diff-label">{label}</span>
+    {diff
+      ? <InlineDiffText segments={diff} side={side} t={t} language={language} sourceLang={sourceLang} />
+      : <PlainDiffText value={value} t={t} language={language} sourceLang={sourceLang} />}
+  </>;
+  return side === 'before'
+    ? <del className={className}>{content}</del>
+    : <ins className={className}>{content}</ins>;
+}
+
 function HistoryComparison({ event, language, citation }: {
   event: PolicyFileEvent;
   language: Language;
@@ -133,69 +296,95 @@ function HistoryComparison({ event, language, citation }: {
   const t = historyCopy[language];
   const before = event.before ?? null;
   const after = event.after ?? null;
-  if (before === null && after === null) return null;
   const headingId = `policy-file-comparison-${event.position}`;
-  const beforeEntries = before === null ? null : [...flattenJson(before).values()];
-  const afterEntries = after === null ? null : [...flattenJson(after).values()];
-  const rows: ComparisonRow[] = before !== null && after !== null
-    ? comparisonRows(before, after).filter(row => row.state !== 'unchanged')
-    : beforeEntries?.map(entry => ({ path: entry.path, before: entry.value, after: undefined, state: 'removed' as const })) ?? [];
-  return <section className="policy-file-history-comparison" aria-labelledby={headingId}>
-    <h4 id={headingId}>{t.comparison}</h4>
-    <p className="muted">{t.comparisonBoundary}</p>
-    {before === null ? <div className="policy-file-history-comparison-unavailable">
-      <p>{t.comparisonUnavailable}</p>
-      {citation && <p><a href={citation}>{t.viewOfficialSource}</a></p>}
-      {afterEntries && <div className="policy-file-history-current">
-        <h5>{t.after}</h5>
+  const sourceLang = event.language === 'en' || event.language === 'fr' ? event.language : undefined;
+  const officialLink = citation && <p><a href={citation}>{t.viewOfficialSource}</a></p>;
+  if (before === null) {
+    if (after === null) {
+      const expectedPrevious = comparisonExpectedPreviousKinds.includes(event.eventKind);
+      return <section className="policy-file-history-comparison" aria-labelledby={headingId}
+        data-event-kind={event.eventKind} data-source-language={event.language}>
+        <h4 id={headingId}>{t.comparison}</h4>
+        <p className="muted">{t.comparisonBoundary}</p>
+        <div className="policy-file-history-comparison-unavailable"
+          data-comparison-state={expectedPrevious ? 'unavailable' : 'not-available'}>
+          <p>{expectedPrevious ? t.comparisonUnavailable : t.unavailableSide}</p>
+          {officialLink}
+        </div>
+      </section>;
+    }
+    const afterEntries = [...flattenJson(after).values()];
+    return <section className="policy-file-history-comparison" aria-labelledby={headingId}
+      data-event-kind={event.eventKind} data-source-language={event.language}
+      data-comparison-state="missing-previous">
+      <h4 id={headingId}>{t.comparison}</h4>
+      <p className="muted">{t.comparisonBoundary}</p>
+      <div className="policy-file-history-comparison-unavailable">
+        <p>{t.comparisonUnavailable}</p>
+        {officialLink}
+        <div className="policy-file-history-current">
+          <h5>{t.after}</h5>
+          <dl className="policy-file-history-diff">
+            {afterEntries.map(entry => <div key={JSON.stringify(entry.path)} className="policy-file-history-diff-row">
+              <dt>{fieldLabel(entry.path, t.comparisonValueField)}</dt>
+              <dd className="policy-file-history-diff-values">
+                <PlainDiffText value={entry.value} t={t} language={language} sourceLang={sourceLang} />
+              </dd>
+            </div>)}
+          </dl>
+        </div>
+      </div>
+    </section>;
+  }
+  if (after === null) {
+    const removedRows: ComparisonRow[] = [...flattenJson(before).values()]
+      .map(entry => ({ path: entry.path, before: entry.value, after: undefined, state: 'removed' as const }));
+    return <section className="policy-file-history-comparison" aria-labelledby={headingId}
+      data-event-kind={event.eventKind} data-source-language={event.language}
+      data-comparison-state="missing-current">
+      <h4 id={headingId}>{t.comparison}</h4>
+      <p className="muted">{t.comparisonBoundary}</p>
+      <div className="policy-file-history-comparison-unavailable">
+        <p>{t.unavailableSide}</p>
+        {officialLink}
         <dl className="policy-file-history-diff">
-          {afterEntries.map(entry => <div key={JSON.stringify(entry.path)} className="policy-file-history-diff-row">
-            <dt>{fieldLabel(entry.path, t.comparisonValueField)}</dt>
-            <dd className="policy-file-history-diff-values"><span className="policy-file-history-diff-text">{displayJsonValue(entry.value, t)}</span></dd>
+          {removedRows.map(row => <div key={JSON.stringify(row.path)} className="policy-file-history-diff-row policy-file-history-diff-row--removed">
+            <dt>{fieldLabel(row.path, t.comparisonValueField)}</dt>
+            <dd className="policy-file-history-diff-values">
+              <ComparisonSide side="before" label={t.removedValue} value={row.before}
+                t={t} language={language} sourceLang={sourceLang} />
+            </dd>
           </div>)}
         </dl>
-      </div>}
-    </div>
-    : after === null ? <div className="policy-file-history-comparison-unavailable">
-      <p>{t.unavailableSide}</p>
-      <dl className="policy-file-history-diff">
-        {rows.map(row => <div key={JSON.stringify(row.path)} className="policy-file-history-diff-row policy-file-history-diff-row--removed">
+      </div>
+    </section>;
+  }
+  const rows = comparisonRows(before, after).filter(row => row.state !== 'unchanged');
+  return <section className="policy-file-history-comparison" aria-labelledby={headingId}
+    data-event-kind={event.eventKind} data-source-language={event.language}
+    data-comparison-state={rows.length === 0 ? 'no-changes' : 'changes'}>
+    <h4 id={headingId}>{t.comparison}</h4>
+    <p className="muted">{t.comparisonBoundary}</p>
+    {rows.length === 0 ? <p>{t.noComparisonChanges}</p> : <dl className="policy-file-history-diff">
+      {rows.map(row => {
+        const diff = row.state === 'changed' ? stringDiffSegments(row.before, row.after) : null;
+        return <div key={JSON.stringify(row.path)} className={`policy-file-history-diff-row policy-file-history-diff-row--${row.state}`}>
           <dt>{fieldLabel(row.path, t.comparisonValueField)}</dt>
           <dd className="policy-file-history-diff-values">
-            <del className="policy-file-history-diff-side policy-file-history-diff-before">
-              <span className="policy-file-history-diff-label">{t.removedValue}</span>
-              <span className="policy-file-history-diff-text">{displayJsonValue(row.before, t)}</span>
-            </del>
+            {row.state === 'changed' ? <div className="policy-file-history-diff-pair">
+              <ComparisonSide side="before" label={t.removedValue} value={row.before} diff={diff?.before}
+                t={t} language={language} sourceLang={sourceLang} />
+              <ComparisonSide side="after" label={t.addedValue} value={row.after} diff={diff?.after}
+                t={t} language={language} sourceLang={sourceLang} />
+            </div>
+            : row.state === 'removed'
+              ? <ComparisonSide side="before" label={t.removedValue} value={row.before}
+                t={t} language={language} sourceLang={sourceLang} />
+              : <ComparisonSide side="after" label={t.addedValue} value={row.after}
+                t={t} language={language} sourceLang={sourceLang} />}
           </dd>
-        </div>)}
-      </dl>
-    </div>
-    : rows.length === 0 ? <p>{t.noComparisonChanges}</p>
-    : <dl className="policy-file-history-diff">
-      {rows.map(row => <div key={JSON.stringify(row.path)} className={`policy-file-history-diff-row policy-file-history-diff-row--${row.state}`}>
-        <dt>{fieldLabel(row.path, t.comparisonValueField)}</dt>
-        <dd className="policy-file-history-diff-values">
-          {row.state === 'changed' ? <div className="policy-file-history-diff-pair">
-            <del className="policy-file-history-diff-side policy-file-history-diff-before">
-              <span className="policy-file-history-diff-label">{t.removedValue}</span>
-              <span className="policy-file-history-diff-text">{displayJsonValue(row.before, t)}</span>
-            </del>
-            <ins className="policy-file-history-diff-side policy-file-history-diff-after">
-              <span className="policy-file-history-diff-label">{t.addedValue}</span>
-              <span className="policy-file-history-diff-text">{displayJsonValue(row.after, t)}</span>
-            </ins>
-          </div>
-          : row.state === 'removed'
-            ? <del className="policy-file-history-diff-side policy-file-history-diff-before">
-              <span className="policy-file-history-diff-label">{t.removedValue}</span>
-              <span className="policy-file-history-diff-text">{displayJsonValue(row.before, t)}</span>
-            </del>
-            : <ins className="policy-file-history-diff-side policy-file-history-diff-after">
-              <span className="policy-file-history-diff-label">{t.addedValue}</span>
-              <span className="policy-file-history-diff-text">{displayJsonValue(row.after, t)}</span>
-            </ins>}
-        </dd>
-      </div>)}
+        </div>;
+      })}
     </dl>}
   </section>;
 }
