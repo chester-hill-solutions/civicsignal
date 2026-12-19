@@ -465,7 +465,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
     expect(mixed.coverage).toEqual(mixedCoverage);
 
     const failed = await call('matrix failed', async () => new Response('unavailable', { status: 503 }));
-    expect(failed.observation).toMatchObject({ outcome: 'failed', lastSuccessAt: null });
+    expect(failed.observation).toMatchObject({ outcome: 'unknown', lastSuccessAt: null, previewUnavailable: true });
     expect(failed.coverage).toEqual(defaultFeedCoverage());
     expect(failed.coverage.every(item => item.languages === undefined)).toBe(true);
     expect(feedCoverageCell(failed.coverage[0], 'fr'))
@@ -474,9 +474,17 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1').sequential('worksp
     const invalidCell = await call('matrix invalid', async () => Response.json({ records: [],
       coverage: [{ source: 'bill', state: 'covered', languages: { en: { state: 'definitely-covered' } } }],
       hiddenExclusionCount: 0, checkedAt: null }));
-    expect(invalidCell.observation.outcome).toBe('failed');
+    expect(invalidCell.observation).toMatchObject({ outcome: 'unknown', lastSuccessAt: null, previewUnavailable: true });
     expect(invalidCell.coverage).toEqual(defaultFeedCoverage());
     expect(invalidCell.coverage.every(item => item.languages === undefined)).toBe(true);
+
+    const explicitFailed = await call('matrix explicit failed', async () => Response.json({ records: [],
+      coverage: [{ source: 'bill', state: 'unavailable', languages: {
+        en: { state: 'failed', reason: 'failed-attempt' },
+        fr: { state: 'failed', reason: 'failed-attempt' },
+      } }], hiddenExclusionCount: 0, checkedAt: null }));
+    expect(explicitFailed.observation).toMatchObject({ outcome: 'failed', lastSuccessAt: null });
+    expect(explicitFailed.observation.previewUnavailable).toBeUndefined();
   }, 30_000);
 });
 

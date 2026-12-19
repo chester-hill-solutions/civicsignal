@@ -7,6 +7,7 @@ import { safeHttpsSourceUrl } from './policy-reader';
 import { createWorkspaceAccess } from './workspace-access.server';
 import {
   compareWorkspaceFeedRows,
+  compareWorkspaceFeedText,
   workspaceFeedRowDate,
   type WorkspaceFeedFile,
   type WorkspaceFeedLanguage,
@@ -29,6 +30,8 @@ export type WorkspaceFeedOptions = {
   evidenceSecret?: string;
   fileLimit?: number;
   rowLimit?: number;
+  /** Bounded backoff between preview GET attempts; tests may set 0. */
+  previewRetryDelayMs?: number;
 };
 
 function boundedLimit(value: number | undefined, fallback: number, maximum: number) {
@@ -159,6 +162,7 @@ export async function readWorkspaceFeed(
       language,
       evidenceSecret: options.evidenceSecret,
       criteria: criteria?.revision.criteria,
+      previewRetryDelayMs: options.previewRetryDelayMs,
     });
     // Mirror the dismissal action's term source so rows without a usable term
     // never offer a Dismiss control that the server must reject.
@@ -198,8 +202,12 @@ export async function readWorkspaceFeed(
     const notExcluded = feed.rows.filter(record => !record.excludedBy && !record.flags.includes('irrelevant'));
     const dismissedCount = notExcluded.filter(record => dismissedRecordKeys.has(record.recordKey)).length;
     const eligible = notExcluded.filter(record => !dismissedRecordKeys.has(record.recordKey));
-    const selected = eligible.slice(0, WORKSPACE_FEED_PER_FILE_ROW_LIMIT)
+    // Sort eligible rows by newest source-reported updated date BEFORE the
+    // per-file collection cap so newer records beyond the cap are not dropped.
+    const eligibleRows = eligible
       .map(record => workspaceFeedRow(file, record, dismissedRecordKeys.has(record.recordKey), dismissible));
+    eligibleRows.sort(compareWorkspaceFeedRows);
+    const selected = eligibleRows.slice(0, WORKSPACE_FEED_PER_FILE_ROW_LIMIT);
     for (const row of selected) {
       collected.push(row);
       const date = workspaceFeedRowDate(row);
@@ -228,12 +236,18 @@ export async function readWorkspaceFeed(
   const rows = collected.slice(0, rowLimit);
   const rowsTruncated = totalRowCount > rows.length;
 
+  // Files rail: unavailable files first, then available files by latest
+  // source-reported updated date (undated last), then title and id deterministically.
   files.sort((left, right) => {
     if (left.state !== right.state) return left.state === 'unavailable' ? -1 : 1;
     const leftDate = latestDateByFile.get(left.id) ?? '';
     const rightDate = latestDateByFile.get(right.id) ?? '';
-    if (leftDate !== rightDate) return rightDate.localeCompare(leftDate);
-    return left.title.localeCompare(right.title) || left.id.localeCompare(right.id);
+    if (leftDate !== rightDate) {
+      if (!leftDate) return 1;
+      if (!rightDate) return -1;
+      return compareWorkspaceFeedText(rightDate, leftDate);
+    }
+    return compareWorkspaceFeedText(left.title, right.title) || compareWorkspaceFeedText(left.id, right.id);
   });
 
   return {

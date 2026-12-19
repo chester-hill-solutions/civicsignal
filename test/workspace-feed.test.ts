@@ -13,6 +13,9 @@ import {
   workspaceFeedFilterParams,
   workspaceFeedFilterSearchParams,
   workspaceFeedFilterUpdates,
+  workspaceFeedRowDate,
+  workspaceFeedRowUpdatedDate,
+  workspaceFeedRowUpdatedSortKey,
   workspaceFeedSourceCell,
   workspaceFeedSourceStates,
   type WorkspaceFeedFile,
@@ -118,6 +121,69 @@ describe('workspace feed sorting and filtering', () => {
     const sorted = [...rows].sort(compareWorkspaceFeedRows);
     expect(sorted.map(item => item.recordKey)).toEqual(['saved', 'alpha', 'term', 'old', 'undated']);
     expect(rows[0]?.recordKey).toBe('undated');
+  });
+
+  it('uses the truthful source-reported updated date as sort key, updates order when dates change, and falls back to filter semantics', () => {
+    const earlier = row({ recordKey: 'earlier', meta: { type: 'Notice', date: '2026-11-28', dateISO: '2026-11-28' } });
+    const later = row({ recordKey: 'later', meta: { type: 'Notice', date: '2026-12-02', dateISO: '2026-12-02' } });
+    expect(workspaceFeedRowUpdatedDate(earlier)).toBe('2026-11-28');
+    expect(workspaceFeedRowDate(earlier)).toBe('2026-11-28');
+    expect(workspaceFeedRowUpdatedDate(row({ meta: { type: 'Notice', date: 'December 5, 2026' } }))).toBe('2026-12-05');
+    expect(workspaceFeedRowUpdatedDate(row({ meta: { type: 'Study' } }))).toBeNull();
+    expect(workspaceFeedRowUpdatedSortKey(earlier)).toMatchObject({
+      updatedDate: '2026-11-28', title: 'A note', fileId: 'file-a', fileTitle: 'Alpha', recordKey: 'earlier',
+    });
+    expect([earlier, later].sort(compareWorkspaceFeedRows).map(item => item.recordKey)).toEqual(['later', 'earlier']);
+    const movedLater = { ...earlier, recordKey: 'moved', meta: { ...earlier.meta, date: '2026-12-10', dateISO: '2026-12-10' } };
+    expect([earlier, later, movedLater].sort(compareWorkspaceFeedRows).map(item => item.recordKey))
+      .toEqual(['moved', 'later', 'earlier']);
+    // Sorting never mutates the input array.
+    const input = [earlier, later];
+    [...input].sort(compareWorkspaceFeedRows);
+    expect(input.map(item => item.recordKey)).toEqual(['earlier', 'later']);
+  });
+
+  it('sorts every source family and both languages by newest source date with deterministic ties and undated rows last', () => {
+    const familyRows: WorkspaceFeedRow[] = [
+      row({ recordKey: 'committee:old', source: 'committee', title: 'Old committee', meta: { type: 'Meeting', date: '2026-12-01', dateISO: '2026-12-01', language: 'en' } }),
+      row({ recordKey: 'committee-report:1', source: 'committee-report', title: 'Report', meta: { type: 'Report', date: '2026-12-13', dateISO: '2026-12-13', language: 'en' } }),
+      row({ recordKey: 'hansard:fr', source: 'hansard', title: 'Débat', meta: { type: 'Hansard', date: '2026-12-14', dateISO: '2026-12-14', language: 'fr' } }),
+      row({ recordKey: 'committee:tie', source: 'committee', title: 'Committee tie', meta: { type: 'Meeting', date: '2026-12-14', dateISO: '2026-12-14', language: 'en' } }),
+      row({ recordKey: 'gazette:1', source: 'gazette', title: 'Gazette notice', meta: { type: 'Notice', date: '2026-12-12', dateISO: '2026-12-12', language: 'fr' } }),
+      row({ recordKey: 'evidence:statute', source: 'evidence', kind: 'Provision', title: 'Statute provision', meta: { type: 'Provision', date: '2026-12-09', dateISO: '2026-12-09', language: 'en' } }),
+      row({ recordKey: 'evidence:tracked', source: 'evidence', kind: 'Followed provision', title: 'Tracked provision', meta: { type: 'Followed provision', date: '2026-12-09', dateISO: '2026-12-09', language: 'fr' }, saved: false, tracked: true }),
+      row({ recordKey: 'note:1', source: 'note', title: 'Saved note', meta: { type: 'Note', date: '2026-12-08', dateISO: '2026-12-08', language: 'en' } }),
+      row({ recordKey: 'bill:en', source: 'bill', kind: 'bill', title: 'Bill EN', meta: { type: 'Bill', date: '2026-12-11', dateISO: '2026-12-11', language: 'en' } }),
+      row({ recordKey: 'bill:fr', source: 'bill', kind: 'bill', title: 'Projet de loi FR', meta: { type: 'Bill', date: '2026-12-11', dateISO: '2026-12-11', language: 'fr' } }),
+      row({ recordKey: 'consultation:1', source: 'consultation', title: 'Consultation', meta: { type: 'Consultation', date: '2026-12-10', dateISO: '2026-12-10', language: 'en' } }),
+      row({ recordKey: 'funding:1', source: 'funding', title: 'Funding', meta: { type: 'Funding opportunity', date: '2026-12-07', dateISO: '2026-12-07', language: 'fr' } }),
+      row({ recordKey: 'publication:1', source: 'publication', title: 'Publication', meta: { type: 'Publication', date: '2026-12-06', dateISO: '2026-12-06', language: 'en' } }),
+      row({ recordKey: 'written:1', source: 'written-question', title: 'Written question', meta: { type: 'Written question', date: '2026-12-05', dateISO: '2026-12-05', language: 'en' } }),
+      row({ recordKey: 'structural:1', source: 'bill', kind: 'study', title: 'Structural link', matchReasons: ['structural-link'], saved: false, meta: { type: 'Committee study', date: '2026-12-04', dateISO: '2026-12-04', language: 'fr' } }),
+      row({ recordKey: 'undated:fr', source: 'committee', title: 'Sans date', meta: { type: 'Meeting', language: 'fr' } }),
+      row({ recordKey: 'undated:en', source: 'committee', title: 'No date', meta: { type: 'Meeting', language: 'en' } }),
+    ];
+    const expected = [
+      'committee:tie', 'hansard:fr', 'committee-report:1', 'gazette:1', 'bill:en', 'bill:fr',
+      'consultation:1', 'evidence:statute', 'evidence:tracked', 'note:1', 'funding:1', 'publication:1',
+      'written:1', 'structural:1', 'committee:old', 'undated:en', 'undated:fr',
+    ];
+    const sorted = [...familyRows].sort(compareWorkspaceFeedRows);
+    // Same date prefers relevance (saved/tracked/structural before term before none), then title code-unit.
+    expect(sorted.map(item => item.recordKey)).toEqual(expected);
+    expect([...familyRows].reverse().sort(compareWorkspaceFeedRows).map(item => item.recordKey)).toEqual(expected);
+    // Rotated/shuffled permutations preserve the same order.
+    const rotated = [...familyRows.slice(7), ...familyRows.slice(0, 7)];
+    expect([...rotated].sort(compareWorkspaceFeedRows).map(item => item.recordKey)).toEqual(expected);
+    // Source language toggling does not alter date-first ordering.
+    const toggled = familyRows.map(item => ({ ...item, meta: { ...item.meta, language: item.meta.language === 'fr' ? 'en' as const : 'fr' as const } }));
+    expect([...toggled].sort(compareWorkspaceFeedRows).map(item => item.recordKey)).toEqual(expected);
+    const dated = sorted.filter(item => workspaceFeedRowUpdatedDate(item) !== null);
+    expect(sorted.slice(dated.length).map(item => item.recordKey)).toEqual(['undated:en', 'undated:fr']);
+    expect(new Set(sorted.map(item => item.source))).toEqual(new Set([
+      'committee', 'committee-report', 'hansard', 'gazette', 'evidence', 'note', 'bill', 'consultation',
+      'publication', 'funding', 'written-question',
+    ]));
   });
 
   it('filters by file, source family and source language without mutating the input', () => {
@@ -356,6 +422,73 @@ describe('readWorkspaceFeed aggregation', () => {
     expect(result.rowLimit).toBe(3);
     expect(result.rowsTruncated).toBe(true);
     expect(result.totalRowCount).toBe(WORKSPACE_FEED_PER_FILE_ROW_LIMIT + 1);
+  });
+
+  it('sorts per-file eligible rows before the per-file cap and combined rows before the global cap', async () => {
+    createFiles.mockReturnValue({
+      list: vi.fn(async () => files({ id: 'a', title: 'A' }, { id: 'b', title: 'B' })),
+    } as never);
+    const oldRows = Array.from({ length: WORKSPACE_FEED_PER_FILE_ROW_LIMIT }, (_, index) => record({
+      recordKey: 'a:old:' + index, title: 'Old ' + String(index).padStart(2, '0'), saved: false,
+      matchReasons: ['term'],
+      meta: { type: 'Note', dateISO: '2026-01-01', language: 'en', saved: true },
+    }));
+    const newerA = record({
+      recordKey: 'a:new:1', title: 'A newest', saved: false, matchReasons: ['term'],
+      meta: { type: 'Note', dateISO: '2026-12-11', language: 'en' },
+    });
+    const newerA2 = record({
+      recordKey: 'a:new:2', title: 'A second', saved: false, matchReasons: ['term'],
+      meta: { type: 'Note', dateISO: '2026-12-10', language: 'fr' },
+    });
+    const bRows = [
+      record({ recordKey: 'b:1', title: 'B newest', saved: false, matchReasons: ['term'],
+        meta: { type: 'Note', dateISO: '2026-12-12', language: 'en' } }),
+      record({ recordKey: 'b:2', title: 'B older', saved: false, matchReasons: ['term'],
+        meta: { type: 'Note', dateISO: '2026-12-05', language: 'en' } }),
+    ];
+    // The newer A records sit after the per-file cap in the feed's unsorted input.
+    readFeed.mockImplementation(async (_database, fileActor) => feedResult(fileActor.fileId === 'a'
+      ? [...oldRows, newerA2, newerA]
+      : bRows));
+    const result = await readWorkspaceFeed(noDirectDatabase, actor, { rowLimit: 4 });
+    expect(result.rows.map(item => item.recordKey)).toEqual(['b:1', 'a:new:1', 'a:new:2', 'b:2']);
+    expect(result.rowsTruncated).toBe(true);
+    expect(result.totalRowCount).toBe(WORKSPACE_FEED_PER_FILE_ROW_LIMIT + 2);
+    expect(result.files.find(file => file.id === 'a')).toMatchObject({
+      rowCount: WORKSPACE_FEED_PER_FILE_ROW_LIMIT + 2, truncated: true,
+    });
+    expect(result.files.find(file => file.id === 'b')).toMatchObject({ rowCount: 2, truncated: false });
+    expect(result.files.map(file => file.id)).toEqual(['b', 'a']);
+  });
+
+  it('returns a stable order across refresh generations and filters preserve server order', async () => {
+    createFiles.mockReturnValue({
+      list: vi.fn(async () => files({ id: 'a', title: 'A' }, { id: 'b', title: 'B' })),
+    } as never);
+    const rowsA = [
+      record({ recordKey: 'a:z', source: 'funding', title: 'Zeta funding', saved: false, matchReasons: ['term'],
+        meta: { type: 'Funding opportunity', dateISO: '2026-12-10', language: 'fr' } }),
+      record({ recordKey: 'a:a', source: 'bill', title: 'Alpha bill', saved: false, matchReasons: ['term'],
+        meta: { type: 'Bill', dateISO: '2026-12-10', language: 'en' } }),
+      record({ recordKey: 'a:u', source: 'committee', title: 'Undated', saved: false, matchReasons: ['question'],
+        meta: { type: 'Meeting', language: 'en' } }),
+    ];
+    const rowsB = [
+      record({ recordKey: 'b:m', source: 'gazette', title: 'Middle gazette', saved: false, matchReasons: ['term'],
+        meta: { type: 'Notice', dateISO: '2026-12-11', language: 'en' } }),
+      record({ recordKey: 'b:s', source: 'gazette', title: 'Same-date gazette', saved: false, matchReasons: ['term'],
+        meta: { type: 'Notice', dateISO: '2026-12-10', language: 'fr' } }),
+    ];
+    readFeed.mockImplementation(async (_database, fileActor) => feedResult(fileActor.fileId === 'a' ? rowsA : rowsB));
+    const first = await readWorkspaceFeed(noDirectDatabase, actor, { rowLimit: 100 });
+    const refreshed = await readWorkspaceFeed(noDirectDatabase, actor, { rowLimit: 100 });
+    expect(first.rows.map(item => item.recordKey)).toEqual(['b:m', 'a:a', 'b:s', 'a:z', 'a:u']);
+    expect(refreshed.rows.map(item => item.recordKey)).toEqual(first.rows.map(item => item.recordKey));
+    expect(filterWorkspaceFeedRows(first.rows, { ...defaultWorkspaceFeedFilters, source: 'gazette' })
+      .map(item => item.recordKey)).toEqual(['b:m', 'b:s']);
+    expect(filterWorkspaceFeedRows(first.rows, { ...defaultWorkspaceFeedFilters, from: '2026-12-10', to: '2026-12-10' })
+      .map(item => item.recordKey)).toEqual(['a:a', 'b:s', 'a:z']);
   });
 
   it('excludes dismissed rows using feed dismissal keys and keeps flags, hidden counts and truncation honest', async () => {

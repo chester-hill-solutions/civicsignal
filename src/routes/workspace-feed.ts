@@ -13,7 +13,7 @@ import { gazetteExtraRecordBelongsToIssue } from '../corpora/gazette-extra';
 import { GazetteSupplementRecordSchema, isVerifiedGazetteSupplementRecord,
   type GazetteSupplementRecord } from '../corpora/gazette-supplement';
 import { billFeedOfficialUrl, billFeedRecordKey, defaultFeedCoverage, feedCoverageLanguagesFor, feedDeadlineMeta,
-  feedRecordSchema, isoDateOnly, normalizeFeedRecordDates,
+  feedRecordSchema, feedRecordUpdatedDate, isoDateOnly, normalizeFeedRecordDates,
   type FeedCoverage, type FeedCoverageCell, type FeedCoverageLanguage, type FeedCoverageLanguages, type FeedRecord } from '../web/policy-file-feed';
 import { detectLanguage } from '../language';
 import { listParliamentCatalogue, parliamentCatalogueDatabase } from './parliament-catalogue';
@@ -629,6 +629,22 @@ function gazetteCoverage(input: GazetteCoverageInput): FeedCoverage {
       + ' Saved Gazette references are shown separately. ' + gazettePartThreeNote, languages };
 }
 
+/**
+ * Sort preview records newest source-reported updated date first (undated
+ * after dated). Stable for equal dates so existing source/language grouping
+ * stays deterministic; no stored pipeline/check timestamp is invented.
+ */
+function sortFeedRecordsByUpdatedDate(records: FeedRecord[]) {
+  return records.sort((left, right) => {
+    const leftDate = feedRecordUpdatedDate(left);
+    const rightDate = feedRecordUpdatedDate(right);
+    if (leftDate === rightDate) return 0;
+    if (!leftDate) return 1;
+    if (!rightDate) return -1;
+    return leftDate < rightDate ? 1 : -1;
+  });
+}
+
 function boundedFeed(input: {
   supporting: FeedRecord[]; committee: FeedRecord[]; hansard: FeedRecord[];
   gazette: FeedRecord[]; bills: FeedRecord[]; funding: FeedRecord[]; consultation: FeedRecord[]; limit: number;
@@ -1155,10 +1171,19 @@ export function prepareWorkspaceFeed(url: URL): ((env: Env, workspaceId?: string
         supporting.push(...await supportingRecords(committeeDb, committeeIds, query.session, language));
       }
     }
-    const records = boundedFeed({ supporting, committee: committeeRecords, hansard: hansardRecords,
-      gazette: gazetteResult?.records ?? [], bills: bills.records, funding: funding.records,
-      consultation: consultations.records, limit: query.limit })
-      .map(normalizeFeedRecordDates);
+    // Each source group is sorted newest-first before boundedFeed applies its
+    // per-source budget slices, and the combined result is sorted newest-first
+    // before returning from the API worker.
+    const records = sortFeedRecordsByUpdatedDate(boundedFeed({
+      supporting: sortFeedRecordsByUpdatedDate(supporting),
+      committee: sortFeedRecordsByUpdatedDate(committeeRecords),
+      hansard: sortFeedRecordsByUpdatedDate(hansardRecords),
+      gazette: sortFeedRecordsByUpdatedDate(gazetteResult?.records ?? []),
+      bills: sortFeedRecordsByUpdatedDate(bills.records),
+      funding: sortFeedRecordsByUpdatedDate(funding.records),
+      consultation: sortFeedRecordsByUpdatedDate(consultations.records),
+      limit: query.limit,
+    })).map(normalizeFeedRecordDates);
     coverage = withCommitteeCoverage(coverage, records);
     return { records, coverage, hiddenExclusionCount, checkedAt: new Date().toISOString() };
   };

@@ -95,23 +95,25 @@ function copyShape(value: unknown): unknown {
 
 describe('workspace feed UI rendering', () => {
   it.each([
-    { language: 'en', title: 'Feed', texts: ['Bounded live preview', 'Coverage and availability', 'Partial check — no all-clear',
+    { language: 'en', title: 'Feed', texts: ['Bounded live preview', 'Coverage and availability', 'Partial',
       'Not covered', 'Unavailable', 'French not monitored', 'Monitored languages: English',
       'Source and language coverage: Clean electricity', 'Source and language coverage',
-      'This file’s feed could not be loaded', 'Source language: ', 'French', 'Source-reported date',
-      'Deadline', 'Official source', 'No official source link provided', 'Tracked', 'Clear filters',
-      'Showing 2 of 3 readable policy files', 'Showing the newest 2 of 3 records', 'this is not an all-clear',
+      'This file’s feed could not be loaded', 'Language', 'French', 'Source-reported',
+      'Deadline', 'Official source', 'No official link', 'Tracked', 'Clear filters',
+      'Showing 2 of 3 readable policy files', 'Showing the newest 2 of 3 records', 'never an all-clear',
       '2 records hidden by file exclusions', '1 dismissed record hidden', 'Priority',
-      'All flags', 'Saved / tracked', 'From date', 'To date'] },
-    { language: 'fr', title: 'Fil', texts: ['Aperçu en direct limité', 'Couverture et disponibilité', 'Vérification partielle',
+      'All flags', 'Saved / tracked', 'From date', 'To date', 'Why it matched',
+      'Newest first · source-reported date'] },
+    { language: 'fr', title: 'Fil', texts: ['Aperçu en direct limité', 'Couverture et disponibilité', 'Partiel',
       'Non connecté', 'Indisponible', 'Le français n’est pas surveillé', 'Langues surveillées : Anglais',
       'Couverture par source et langue : Clean electricity',
-      'Le fil de ce dossier n’a pas pu être chargé', 'Langue de la source', 'Français', 'Date déclarée par la source',
-      'Échéance', 'Source officielle', 'Aucun lien vers la source officielle fourni', 'Suivi', 'Effacer les filtres',
+      'Le fil de ce dossier n’a pas pu être chargé', 'Langue', 'Français', 'Déclarée par la source',
+      'Échéance', 'Source officielle', 'Aucun lien officiel', 'Suivi', 'Effacer les filtres',
       'Affichage de 2 des 3 dossiers consultables', 'Affichage des 2 documents les plus récents sur 3',
-      'ce n’est pas une confirmation d’absence de nouveautés',
+      'ne confirme jamais l’absence de changements',
       '2 documents masqués par les exclusions du dossier', '1 document écarté masqué', 'Priorité',
-      'Tous les drapeaux', 'Enregistré / suivi', 'Date de début', 'Date de fin'] },
+      'Tous les drapeaux', 'Enregistré / suivi', 'Date de début', 'Date de fin', 'Pourquoi cela correspond',
+      'Plus récent d’abord · date déclarée par la source'] },
   ] as const)('renders records, source state, metadata, links and bounded preview honestly ($language)', ({ language, title, texts }) => {
     const html = render(createElement(WorkspaceFeedView, { workspaceId, data, language }));
     expect(html).toContain(`<h1 id="workspace-feed-title">${title}</h1>`);
@@ -179,14 +181,14 @@ describe('workspace feed UI rendering', () => {
     expect(filtered).toContain('role="search"');
     expect(filtered).toContain('Effacer les filtres');
     expect(filtered).toContain('Couverture et disponibilité');
-    expect(filtered).toContain('ce n’est pas une confirmation d’absence de nouveautés');
+    expect(filtered).toContain('ne confirme jamais l’absence de changements');
 
     const noMatch = renderAt('?file=alpha&flag=review', 'en');
     expect(noMatch).toContain('No matching records');
     expect(noMatch).toContain('Clear filters');
     expect(noMatch).toContain('Coverage and availability');
     expect(noMatch).toContain('Not covered');
-    expect(noMatch).toContain('this is not an all-clear');
+    expect(noMatch).toContain('never an all-clear');
   });
 
   it('offers only connected source families as selectable filters while keeping coverage visible', () => {
@@ -459,34 +461,53 @@ describe('workspace feed row explanation, actions and in-place reader', () => {
   it('explains why each row matched, names file membership and labels source/language/date/deadline', async () => {
     const whyData = feedDataWith([whyRow]);
     const english = await renderDataFeed('', { data: whyData, language: 'en' });
-    expect(english).toContain('Why this matched:');
+    expect(english).toContain('Why it matched:');
+    expect(english).not.toContain('Why matched:');
     expect(english).toContain('Matched a watch term · Matched the policy question · Linked to a study · Linked to this file · Saved to this file · Flagged');
     expect(english).not.toContain('No watch criteria');
     expect(english).not.toContain('filterWorkspaceFeedRows');
 
     const french = await renderDataFeed('?lang=fr', { data: whyData, language: 'fr' });
-    expect(french).toContain('Pourquoi ce résultat correspond :');
+    expect(french).toContain('Pourquoi cela correspond :');
+    expect(french).not.toContain('Pourquoi :');
     expect(french).toContain('Correspond à un terme de veille · Correspond à la question de politique · Lié à une étude · Lié à ce dossier · Enregistré dans ce dossier · Signalé');
     expect(french).not.toContain('Matched a watch term');
 
     const englishLabels = renderAt('', 'en');
-    for (const label of ['Policy file:', 'Source family: Gazette', 'Source language: ', 'Source-reported date:', 'Deadline']) {
+    for (const label of ['Source-reported:', 'Deadline', 'Why it matched:', 'No official link', 'Official source']) {
       expect(englishLabels).toContain(label);
     }
+    expect(englishLabels).toContain('>Gazette<');
+    expect(englishLabels).toContain('>English<');
+    expect(englishLabels).toContain('>French<');
+    expect(englishLabels).not.toContain('Policy file:');
+    expect(englishLabels).not.toContain('Source family');
+    expect(englishLabels).not.toContain('Source language');
+    expect(englishLabels).not.toContain('Why this matched');
+    expect(englishLabels).not.toContain('No official source link provided');
     const frenchLabels = renderAt('?lang=fr', 'fr');
-    for (const label of ['Dossier :', 'Famille de source :', 'Langue de la source :', 'Date déclarée par la source :', 'Échéance']) {
+    for (const label of ['Déclarée par la source :', 'Échéance', 'Pourquoi cela correspond :', 'Aucun lien officiel', 'Source officielle']) {
       expect(frenchLabels).toContain(label);
     }
+    expect(frenchLabels).toContain('>Gazette<');
+    expect(frenchLabels).toContain('>Anglais<');
+    expect(frenchLabels).toContain('>Français<');
+    expect(frenchLabels).not.toContain('Famille de source');
+    expect(frenchLabels).not.toContain('Langue de la source');
+    expect(frenchLabels).not.toContain('Pourquoi ce résultat correspond');
+    expect(frenchLabels).not.toContain('Aucun lien vers la source officielle fourni');
     expect(workspaceFeedWhyReasons(['term', 'question', 'study-link', 'structural-link', 'saved', 'flagged', 'excluded'], 'en'))
       .toEqual(['Matched a watch term', 'Matched the policy question', 'Linked to a study', 'Linked to this file', 'Saved to this file', 'Flagged']);
     expect(workspaceFeedWhyText(['excluded', 'unknown' as never], 'en')).toBe('');
-    expect(workspaceFeedCopy.en.whyLabel).toBe('Why this matched');
-    expect(workspaceFeedCopy.fr.whyLabel).toBe('Pourquoi ce résultat correspond');
-    expect(workspaceFeedCopy.en.sourceFamily).toBe('Source family');
-    expect(workspaceFeedCopy.fr.sourceFamily).toBe('Famille de source');
+    expect(workspaceFeedCopy.en.whyLabel).toBe('Why it matched');
+    expect(workspaceFeedCopy.fr.whyLabel).toBe('Pourquoi cela correspond');
+    expect(workspaceFeedCopy.en.filterSource).toBe('Source');
+    expect(workspaceFeedCopy.fr.filterSource).toBe('Source');
+    expect(workspaceFeedCopy.en.sourceDate).toBe('Source-reported');
+    expect(workspaceFeedCopy.fr.sourceDate).toBe('Déclarée par la source');
 
     const noWhy = await renderDataFeed('', { data: feedDataWith([{ ...whyRow, matchReasons: [] }]), language: 'en' });
-    expect(noWhy).not.toContain('Why this matched:');
+    expect(noWhy).not.toContain('Why it matched:');
   });
 
   it('renders proof-backed Save and Add forms only from server proof fields and preserves filters and language', async () => {
@@ -549,7 +570,8 @@ describe('workspace feed row explanation, actions and in-place reader', () => {
     expect(french).toContain('Enregistrer dans le dossier');
     expect(french).toContain('Ajouter à la note de breffage');
     expect(french).toContain('Métadonnées seulement — aucune description, aucun rapport de résultats, avis de participation ni mémoire n’est enregistré ici. Consultez l’avis officiel.');
-    expect(french).toContain('Famille de source : Consultations');
+    expect(french).toContain('>Consultations<');
+    expect(french).not.toContain('Famille de source');
 
     const readOnlyData = feedDataWith([readOnlyConsultationRow]);
     const readOnly = await renderDataFeed('?file=alpha', {
@@ -798,20 +820,20 @@ describe('feed-first rich stream redesign', () => {
     expect(html).toContain('data-source="evidence"');
   });
 
-  it('renders a Feed hero with counts, last stored check, Inbox triage link and bounded copy', () => {
+  it('renders a compact Feed hero with counts, last stored check, Inbox triage link and bounded copy', () => {
     const english = renderAt('', 'en', crossData);
-    expect(english).toContain('What changed across your files');
-    expect(english).toContain('3 files · 3 records in this preview');
-    expect(english).toContain('Latest stored file check:');
+    expect(english).toContain('New developments across the policy files you follow.');
+    expect(english).toContain('3 files · 3 records');
+    expect(english).toContain('Last stored check:');
     expect(english).toContain('Triage unread in Inbox');
     expect(english).toContain('href="/workspaces/ws"');
     expect(english).toContain('Policy files');
     expect(english).toContain('Bounded live preview');
 
     const french = renderAt('?lang=fr', 'fr', crossData);
-    expect(french).toContain('Ce qui a changé dans vos dossiers');
-    expect(french).toContain('3 dossiers · 3 documents dans cet aperçu');
-    expect(french).toContain('Dernière vérification enregistrée d’un dossier :');
+    expect(french).toContain('Les nouveautés dans les dossiers que vous suivez.');
+    expect(french).toContain('3 dossiers · 3 documents');
+    expect(french).toContain('Dernière vérification enregistrée :');
     expect(french).toContain('Trier les non-lus dans la boîte de réception');
     expect(french).toContain('href="/workspaces/ws?lang=fr"');
     expect(french).not.toContain('All updates');
@@ -821,7 +843,7 @@ describe('feed-first rich stream redesign', () => {
     const all = renderAt('', 'en');
     const chipsStart = all.indexOf('class="workspace-feed-chips"');
     const chips = all.slice(chipsStart, all.indexOf('<details', chipsStart));
-    expect(chips).toContain('aria-label="Filter by source family"');
+    expect(chips).toContain('aria-label="Filter by source"');
     expect(chips).toContain('All updates');
     expect(chips).toContain('Gazette');
     expect(chips).toContain('Notes');

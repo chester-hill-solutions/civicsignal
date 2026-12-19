@@ -104,8 +104,20 @@ export const defaultWorkspaceFeedFilters: WorkspaceFeedFilters = {
 export const workspaceFeedFilterParamKeys = ['file', 'source', 'language', 'flag', 'saved', 'from', 'to'] as const;
 export type WorkspaceFeedFilterParamKey = typeof workspaceFeedFilterParamKeys[number];
 
-export function workspaceFeedRowDate(row: Pick<WorkspaceFeedRow, 'meta'>): string | null {
+/**
+ * Truthful updated ordering key for a Feed row: the source-reported metadata
+ * date reduced to an ISO calendar date. The source feed has no stored
+ * pipeline/check/updated-at timestamp, so this source publication, event,
+ * deadline or note date is the explicit updated-date key; it is never a
+ * first-seen or check time. Returns null for undated source records.
+ */
+export function workspaceFeedRowUpdatedDate(row: Pick<WorkspaceFeedRow, 'meta'>): string | null {
   return row.meta.dateISO ?? isoDateOnly(row.meta.date) ?? null;
+}
+
+/** Filtering/date-range view of the same truthful source-reported date. */
+export function workspaceFeedRowDate(row: Pick<WorkspaceFeedRow, 'meta'>): string | null {
+  return workspaceFeedRowUpdatedDate(row);
 }
 
 function dateParam(params: URLSearchParams, key: string) {
@@ -208,27 +220,59 @@ function relevanceRank(row: Pick<WorkspaceFeedRow, 'saved' | 'tracked' | 'matchR
   return 0;
 }
 
+/** Locale-independent code-unit order so sorting is identical in every runtime. */
+export function compareWorkspaceFeedText(left: string, right: string) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+/** Explicit deterministic sort key: updated date, relevance, exact date, title, file, key. */
+export type WorkspaceFeedRowUpdatedSortKey = {
+  updatedDate: string | null;
+  relevance: number;
+  exactDate: string;
+  title: string;
+  fileTitle: string;
+  fileId: string;
+  recordKey: string;
+};
+
+export function workspaceFeedRowUpdatedSortKey(row: WorkspaceFeedRow): WorkspaceFeedRowUpdatedSortKey {
+  return {
+    updatedDate: workspaceFeedRowUpdatedDate(row),
+    relevance: relevanceRank(row),
+    exactDate: row.meta.date ?? '',
+    title: row.title,
+    fileTitle: row.fileTitle,
+    fileId: row.fileId,
+    recordKey: row.recordKey,
+  };
+}
+
 /**
- * Newest source-stated date first; undated records stay after dated ones.
- * Ties prefer saved/tracked/linked records, then exact date, title, file and key
- * so the bounded preview order is deterministic across requests.
+ * Newest source-reported updated date first; undated records stay after dated
+ * ones. Ties prefer saved/tracked/linked records, then exact raw date, title,
+ * file title, file id and record key, all in locale-independent code-unit
+ * order, so every bounded preview/filter/refresh path is deterministic.
  */
-export function compareWorkspaceFeedRows(left: WorkspaceFeedRow, right: WorkspaceFeedRow) {
-  const leftDate = workspaceFeedRowDate(left);
-  const rightDate = workspaceFeedRowDate(right);
-  if (leftDate !== rightDate) {
-    if (!leftDate) return 1;
-    if (!rightDate) return -1;
-    return rightDate.localeCompare(leftDate);
+export function compareWorkspaceFeedUpdatedSortKeys(
+  left: WorkspaceFeedRowUpdatedSortKey, right: WorkspaceFeedRowUpdatedSortKey,
+) {
+  if (left.updatedDate !== right.updatedDate) {
+    if (!left.updatedDate) return 1;
+    if (!right.updatedDate) return -1;
+    return compareWorkspaceFeedText(right.updatedDate, left.updatedDate);
   }
-  const relevance = relevanceRank(right) - relevanceRank(left);
-  if (relevance !== 0) return relevance;
-  const exact = (right.meta.date ?? '').localeCompare(left.meta.date ?? '');
-  if (exact !== 0) return exact;
-  return left.title.localeCompare(right.title)
-    || left.fileTitle.localeCompare(right.fileTitle)
-    || left.fileId.localeCompare(right.fileId)
-    || left.recordKey.localeCompare(right.recordKey);
+  return right.relevance - left.relevance
+    || compareWorkspaceFeedText(right.exactDate, left.exactDate)
+    || compareWorkspaceFeedText(left.title, right.title)
+    || compareWorkspaceFeedText(left.fileTitle, right.fileTitle)
+    || compareWorkspaceFeedText(left.fileId, right.fileId)
+    || compareWorkspaceFeedText(left.recordKey, right.recordKey);
+}
+
+export function compareWorkspaceFeedRows(left: WorkspaceFeedRow, right: WorkspaceFeedRow) {
+  return compareWorkspaceFeedUpdatedSortKeys(
+    workspaceFeedRowUpdatedSortKey(left), workspaceFeedRowUpdatedSortKey(right));
 }
 
 /** Trimmed watch term to store for a dismissal; empty when criteria supply no usable term. */

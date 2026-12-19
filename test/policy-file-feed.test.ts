@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { coverageFor, defaultFeedCoverage, feedCoverageCell, feedCoverageMatrixAllClear, feedCoverageMatrixCells,
-  feedCoverageMatrixStates, feedCoverageReasonCodes, feedFilterParams, feedObservationSchema, feedResponseSchema,
-  feedState, feedSourceKeys, readFeedFilters, upcomingRecordKeys, relevanceFor, containsTermStem,
+  feedCoverageMatrixStates, feedCoverageReasonCodes, feedFilterParams, feedObservationSchema, feedRecordUpdatedDate,
+  feedResponseSchema, feedState, feedSourceKeys, readFeedFilters, upcomingRecordKeys, relevanceFor, containsTermStem,
   type FeedCoverage, type FeedRecord } from '../src/web/policy-file-feed';
 import { readerRecordKey, readerSearchParams } from '../src/web/policy-reader';
 
@@ -38,6 +38,24 @@ describe('policy file feed contract', () => {
       outcome: 'unknown', attemptedAt: null, lastSuccessAt: null, coverageThrough: null,
       latestDocumentAt: '2026-11-18', monitoredLanguages: ['en', 'fr'],
     });
+  });
+
+  it('keeps the transient previewUnavailable observation field additive and optional', () => {
+    const base = feedObservationSchema.parse({ outcome: 'partial', attemptedAt: '2026-12-19T18:24:20.000Z',
+      lastSuccessAt: '2026-12-19T18:24:23.000Z', coverageThrough: null, latestDocumentAt: '2026-12-18',
+      monitoredLanguages: ['en', 'fr'] });
+    expect(base.previewUnavailable).toBeUndefined();
+    const unavailable = feedObservationSchema.parse({ ...base, previewUnavailable: true });
+    expect(unavailable).toMatchObject({ outcome: 'partial', lastSuccessAt: '2026-12-19T18:24:23.000Z',
+      previewUnavailable: true });
+  });
+
+  it('uses the source-reported metadata date as the truthful updated ordering key', () => {
+    expect(feedRecordUpdatedDate({ meta: { type: 'Notice', date: '2026-12-01', dateISO: '2026-12-01' } }))
+      .toBe('2026-12-01');
+    expect(feedRecordUpdatedDate({ meta: { type: 'Notice', date: 'December 5, 2026' } })).toBe('2026-12-05');
+    expect(feedRecordUpdatedDate({ meta: { type: 'Meeting', date: '2026-12-10T15:00:00Z' } })).toBe('2026-12-10');
+    expect(feedRecordUpdatedDate({ meta: { type: 'Study' } })).toBeNull();
   });
 
   it('accepts enriched committee meta on normalized records', () => {

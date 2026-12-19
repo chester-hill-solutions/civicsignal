@@ -113,6 +113,13 @@ export const feedObservationSchema = z.object({
   coverageThrough: z.iso.date().nullable(),
   latestDocumentAt: z.iso.date().nullable(),
   monitoredLanguages: z.array(z.enum(['en', 'fr'])),
+  /**
+   * Additive read-time signal for a transient preview-fetch failure. When
+   * true, outcome/lastSuccessAt/attemptedAt still describe the durable
+   * observation (prior outcome preserved; attemptedAt is the latest attempt)
+   * and coverage must not be treated as an all-clear. Absent on normal reads.
+   */
+  previewUnavailable: z.boolean().optional(),
 });
 export type FeedObservation = z.infer<typeof feedObservationSchema>;
 
@@ -561,6 +568,17 @@ export function normalizeFeedRecordDates(record: FeedRecord): FeedRecord {
     meta.deadline = undefined; meta.deadlineAt = undefined; meta.deadlineDateISO = undefined;
   }
   return { ...record, meta };
+}
+
+/**
+ * Truthful updated ordering key for a source record: the source-reported
+ * metadata date reduced to an ISO calendar date. Feed records carry no
+ * stored pipeline/check/updated-at timestamp; this source publication,
+ * event, deadline or note date is the only available update-date signal and
+ * is never a first-seen or check time. Returns null when no date was stated.
+ */
+export function feedRecordUpdatedDate(record: Pick<FeedRecord, 'meta'>): string | null {
+  return record.meta.dateISO ?? isoDateOnly(record.meta.date) ?? null;
 }
 
 export function latestFeedDateISO(rows: readonly FeedRecord[]): string | undefined {

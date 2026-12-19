@@ -8,7 +8,7 @@ import { createPolicyGazette } from './policy-gazette.server';
 import { createPolicySetups } from './policy-setup.server';
 import { detectLanguage } from '../language';
 import type { ResolvedWorkspace } from './workspace-access.server';
-import { buildFeedWeekChange, defaultFeedCoverage, feedCoverageMatrixAllClear, feedCoverageMatrixCells, latestFeedDateISO, normalizeFeedRecordDates, relevanceFor, upcomingRecordKeys, feedResponseSchema, feedObservationSchema, type FeedObservation, type FeedCoverage, type FeedMatchReason, type FeedMeta, type FeedRecord, type FeedWeekChange } from './policy-file-feed';
+import { buildFeedWeekChange, defaultFeedCoverage, feedCoverageMatrixAllClear, feedCoverageMatrixCells, feedRecordUpdatedDate, latestFeedDateISO, normalizeFeedRecordDates, relevanceFor, upcomingRecordKeys, feedResponseSchema, feedObservationSchema, type FeedObservation, type FeedCoverage, type FeedMatchReason, type FeedMeta, type FeedRecord, type FeedWeekChange } from './policy-file-feed';
 import type { GazetteReference } from './policy-gazette';
 import type { SavedGazetteReference } from './policy-gazette.server';
 import type { WatchedProvision } from './policy-watch';
@@ -187,7 +187,11 @@ async function feedCriteriaHash(scope: FeedScope, monitoredLanguages: readonly (
 
 type StoredObservation = Omit<FeedObservation, 'monitoredLanguages' | 'latestDocumentAt'> & { criteriaHash: string };
 
-/** Reserve before network I/O; the generation remains ordered when timestamps tie. */
+/**
+ * Reserve before network I/O. Only attempt metadata/generation advance: a
+ * prior durable outcome, last_success_at and coverage_through stay intact
+ * while the request is in flight or if the transient preview fails.
+ */
 async function reserveFeedAttempt(database: D1Database, actor: FileActor, criteriaHash: string,
   monitoredLanguages: readonly ('en' | 'fr')[], attemptedAt: string) {
   const reserved = await database.prepare(`INSERT INTO policy_file_feed_observation
@@ -196,7 +200,6 @@ async function reserveFeedAttempt(database: D1Database, actor: FileActor, criter
     VALUES (?1,?2,?3,?4,'unknown',?5,NULL,NULL,1,0)
     ON CONFLICT(workspace_id,file_id,criteria_hash) DO UPDATE SET
       monitored_languages=excluded.monitored_languages,
-      outcome='unknown',
       attempted_at=excluded.attempted_at,
       attempt_generation=policy_file_feed_observation.attempt_generation+1
     RETURNING attempt_generation AS attemptGeneration`)
@@ -206,13 +209,19 @@ async function reserveFeedAttempt(database: D1Database, actor: FileActor, criter
   return reserved.attemptGeneration;
 }
 
-/** Older completions cannot replace the latest outcome or a newer success. */
+/**
+ * Write a definitive outcome only. Older completions cannot replace the latest
+ * outcome or a newer success; callers must not call this for transient preview
+ * fetch/parse failures (those preserve the prior durable row untouched).
+ */
 async function finishFeedAttempt(database: D1Database, actor: FileActor, criteriaHash: string,
   attemptGeneration: number, outcome: FeedObservation['outcome'], lastSuccessAt: string | null) {
-  return await database.prepare(`UPDATE policy_file_feed_observation SET
+  return database.prepare(`UPDATE policy_file_feed_observation SET
     outcome=CASE WHEN attempt_generation=?4 THEN ?5 ELSE outcome END,
-    last_success_at=CASE WHEN ?6=1 AND ?4>last_success_generation THEN ?7 ELSE last_success_at END,
-    last_success_generation=CASE WHEN ?6=1 AND ?4>last_success_generation THEN ?4 ELSE last_success_generation END
+    last_success_at=CASE WHEN ?6=1 AND attempt_generation=?4 AND ?4>last_success_generation
+      THEN ?7 ELSE last_success_at END,
+    last_success_generation=CASE WHEN ?6=1 AND attempt_generation=?4 AND ?4>last_success_generation
+      THEN ?4 ELSE last_success_generation END
     WHERE workspace_id=?1 AND file_id=?2 AND criteria_hash=?3
     RETURNING criteria_hash AS criteriaHash,outcome,attempted_at AS attemptedAt,
       last_success_at AS lastSuccessAt,coverage_through AS coverageThrough`)
@@ -221,42 +230,106 @@ async function finishFeedAttempt(database: D1Database, actor: FileActor, criteri
     .first<StoredObservation>();
 }
 
+async function readStoredFeedObservation(database: D1Database, actor: FileActor, criteriaHash: string) {
+  return database.prepare(`SELECT criteria_hash AS criteriaHash,outcome,
+    attempted_at AS attemptedAt,last_success_at AS lastSuccessAt,coverage_through AS coverageThrough
+    FROM policy_file_feed_observation WHERE workspace_id=?1 AND file_id=?2 AND criteria_hash=?3`)
+    .bind(actor.workspaceId, actor.fileId, criteriaHash).first<StoredObservation>();
+}
+
+const previewMaxAttempts = 2;
+const previewDefaultRetryDelayMs = 150;
+
+function previewRetryableStatus(status: number) {
+  return status === 408 || status === 429 || status >= 500;
+}
+
+async function waitForPreviewRetry(delayMs: number) {
+  if (delayMs <= 0) return;
+  await new Promise<void>(resolve => setTimeout(resolve, delayMs));
+}
+
+async function cancelPreviewBody(response: Response) {
+  try { await response.body?.cancel(); } catch { /* best effort: body may already be disturbed */ }
+}
+
+type PreviewReadResult = {
+  records: FeedRecord[];
+  coverage?: FeedCoverage[];
+  hidden: number;
+  checkedAt: string | null;
+  attemptedAt: string | null;
+  /** Definitive outcome only; null means transient preview-unavailable. */
+  outcome: FeedObservation['outcome'] | null;
+  lastSuccessAt: string | null;
+  /** True only when the HTTP 200 response parsed as a valid feed contract. */
+  definitive: boolean;
+  /** Transient preview fetch/parse failure; never written as a durable outcome. */
+  previewUnavailable: boolean;
+};
+
+/**
+ * Read the one bounded preview GET. A single short retry is allowed for
+ * transient transport/timeout/429/5xx failures; malformed or invalid 200
+ * responses are treated as preview-unavailable without inventing failure.
+ */
 async function readPreviewFeed(
   request: ((path: string, query: Record<string, string | number>) => Promise<Response>) | undefined,
   query: ReturnType<typeof previewQuery>, byKey: Map<string, FeedRecord['flags']>, attemptedAt: string | null,
-): Promise<{ records: FeedRecord[]; coverage?: FeedCoverage[]; hidden: number; checkedAt: string | null;
-  attemptedAt: string | null; outcome: FeedObservation['outcome']; lastSuccessAt: string | null }> {
+  retryDelayMs = previewDefaultRetryDelayMs,
+): Promise<PreviewReadResult> {
   if (!request || !query) return { records: [], hidden: 0, checkedAt: null, attemptedAt: null,
-    outcome: 'unknown', lastSuccessAt: null };
+    outcome: 'unknown', lastSuccessAt: null, definitive: false, previewUnavailable: false };
   const startedAt = attemptedAt ?? new Date().toISOString();
-  try {
-    const response = await request('/api/workspace/feed', query);
-    if (response.status !== 200) { await response.body?.cancel(); return { records: [], hidden: 0,
-      checkedAt: null, attemptedAt: startedAt, outcome: 'failed', lastSuccessAt: null }; }
-    const body = await response.json();
+  const unavailable = (): PreviewReadResult => ({ records: [], hidden: 0, checkedAt: null,
+    attemptedAt: startedAt, outcome: null, lastSuccessAt: null, definitive: false, previewUnavailable: true });
+  const delay = Math.max(0, Math.min(Number.isFinite(retryDelayMs) ? retryDelayMs : previewDefaultRetryDelayMs, 1000));
+  for (let attempt = 1; attempt <= previewMaxAttempts; attempt += 1) {
+    let response: Response;
+    try {
+      response = await request('/api/workspace/feed', query);
+    } catch {
+      if (attempt < previewMaxAttempts) { await waitForPreviewRetry(delay); continue; }
+      return unavailable();
+    }
+    if (response.status !== 200) {
+      await cancelPreviewBody(response);
+      if (previewRetryableStatus(response.status) && attempt < previewMaxAttempts) {
+        await waitForPreviewRetry(delay);
+        continue;
+      }
+      return unavailable();
+    }
+    let body: unknown;
+    try { body = await response.json(); } catch { return unavailable(); }
     const parsed = feedResponseSchema.safeParse(body);
-    if (!parsed.success) return { records: [], hidden: 0,
-      checkedAt: null, attemptedAt: startedAt, outcome: 'failed', lastSuccessAt: null };
+    if (!parsed.success) return unavailable();
     const available = parsed.data.coverage.some(item => item.state === 'covered' || item.state === 'partial');
     // Success requires an explicit, complete per-language matrix all-clear.
     // Legacy aggregate-only or permissive coverage without checked cells is partial.
     const complete = feedCoverageMatrixAllClear(feedCoverageMatrixCells(parsed.data.coverage));
-    const outcome = !available ? 'unknown' : complete ? 'success' : 'partial';
+    // An explicit failed per-language cell from a valid response is a genuine
+    // durable failure signal; transport/parse failures never reach this branch.
+    const explicitFailure = parsed.data.coverage.some(item =>
+      item.languages?.en?.state === 'failed' || item.languages?.fr?.state === 'failed');
+    const outcome: FeedObservation['outcome'] = available ? (complete ? 'success' : 'partial')
+      : explicitFailure ? 'failed' : 'unknown';
     const completedAt = available ? new Date().toISOString() : null;
     return {
       checkedAt: completedAt,
       attemptedAt: startedAt,
       outcome,
       lastSuccessAt: completedAt,
+      definitive: true,
+      previewUnavailable: false,
       coverage: parsed.data.coverage,
       hidden: parsed.data.hiddenExclusionCount,
       records: parsed.data.records.map(record => ({ ...record, hiddenExclusionCount: 0,
         flags: byKey.get(record.recordKey) ?? record.flags,
         reader: { ...record.reader, path: `?reader=${encodeURIComponent(record.recordKey)}` } })),
     };
-  } catch {
-    return { records: [], hidden: 0, checkedAt: null, attemptedAt: startedAt, outcome: 'failed', lastSuccessAt: null };
   }
+  return unavailable();
 }
 
 function feedScore(item: FeedRecord) {
@@ -367,6 +440,8 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   /** Server-resolved current criteria revision; overrides a stale setup snapshot. */
   criteria?: PolicyCriteria;
   resolved?: ResolvedWorkspace;
+  /** Bounded backoff between the at-most-two preview GET attempts (tests may set 0). */
+  previewRetryDelayMs?: number;
 } = {}): Promise<{
   rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
   comingUpKeys: string[]; dismissals: PolicyFileFeedDismissal[]; dismissedRecordKeys: string[]; checkedAt: string | null;
@@ -434,7 +509,8 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
     : null;
 
   let coverage = defaultFeedCoverage();
-  const preview = await readPreviewFeed(options.committeeRequest, query, byKey, attemptedAt);
+  const preview = await readPreviewFeed(options.committeeRequest, query, byKey, attemptedAt,
+    options.previewRetryDelayMs);
   coverage = preview.coverage ?? coverage;
   hiddenExclusionCount += preview.hidden;
   rows.push(...await attachEvidenceProofs(preview.records, files, actor));
@@ -445,30 +521,50 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   // did not return that record for the current terms.
   addStructuralLinks(rows, linkRows, byKey, options.language ?? 'en');
 
-  // Emission boundary: normalize every row's date/deadline to ISO dates.
+  // Emission boundary: normalize every row's date/deadline to ISO dates, then
+  // sort newest source-reported updated date first (undated after dated) with
+  // deterministic tie-breaks: relevance, exact raw date, title, source, key.
   const finalRows = rows.map(normalizeFeedRecordDates);
-  finalRows.sort((left, right) => feedScore(right) - feedScore(left) || right.meta.date?.localeCompare(left.meta.date ?? '') || left.title.localeCompare(right.title));
+  const textOrder = (left: string, right: string) => left < right ? -1 : left > right ? 1 : 0;
+  finalRows.sort((left, right) => {
+    const leftDate = feedRecordUpdatedDate(left) ?? '';
+    const rightDate = feedRecordUpdatedDate(right) ?? '';
+    if (leftDate !== rightDate) {
+      if (!leftDate) return 1;
+      if (!rightDate) return -1;
+      return textOrder(rightDate, leftDate);
+    }
+    return feedScore(right) - feedScore(left)
+      || textOrder(right.meta.date ?? '', left.meta.date ?? '')
+      || textOrder(left.title, right.title)
+      || textOrder(left.source, right.source)
+      || textOrder(left.recordKey, right.recordKey);
+  });
   const hasCriteria = Boolean(scope.draft?.question || scope.draft?.termEn || scope.draft?.termFr);
   const comingUpKeys = upcomingRecordKeys(finalRows, Date.now());
   const latestDate = latestFeedDateISO(finalRows.filter(item => item.source !== 'note'));
   let storedObservation: StoredObservation | null = null;
   if (attemptGeneration !== null) {
-    storedObservation = await finishFeedAttempt(database, actor, criteriaHash, attemptGeneration,
-      preview.outcome, preview.lastSuccessAt);
+    // Transient preview failures never write a definitive outcome; keep the
+    // prior durable row (reserve already updated attempt metadata/generation).
+    storedObservation = preview.definitive && preview.outcome
+      ? await finishFeedAttempt(database, actor, criteriaHash, attemptGeneration,
+        preview.outcome, preview.lastSuccessAt)
+      : await readStoredFeedObservation(database, actor, criteriaHash);
   } else if (monitoredLanguages.length) {
-    storedObservation = await database.prepare(`SELECT criteria_hash AS criteriaHash,outcome,
-      attempted_at AS attemptedAt,last_success_at AS lastSuccessAt,coverage_through AS coverageThrough
-      FROM policy_file_feed_observation WHERE workspace_id=?1 AND file_id=?2 AND criteria_hash=?3`)
-      .bind(actor.workspaceId, actor.fileId, criteriaHash).first<StoredObservation>();
+    storedObservation = await readStoredFeedObservation(database, actor, criteriaHash);
   }
   const requestStarted = Boolean(options.committeeRequest && query);
+  const previewUnavailable = requestStarted && preview.previewUnavailable;
   const observation = feedObservationSchema.parse({
-    outcome: monitoredLanguages.length && requestStarted ? storedObservation?.outcome ?? preview.outcome : 'unknown',
+    outcome: monitoredLanguages.length && requestStarted
+      ? storedObservation?.outcome ?? preview.outcome ?? 'unknown' : 'unknown',
     attemptedAt: requestStarted ? storedObservation?.attemptedAt ?? preview.attemptedAt : null,
     lastSuccessAt: storedObservation?.lastSuccessAt ?? null,
     coverageThrough: storedObservation?.coverageThrough ?? null,
     latestDocumentAt: latestDate ?? null,
     monitoredLanguages,
+    ...(previewUnavailable ? { previewUnavailable: true } : {}),
   });
   const checkedAt = (observation.outcome === 'success' || observation.outcome === 'partial')
     && storedObservation && (storedObservation.outcome === 'success' || storedObservation.outcome === 'partial')

@@ -68,6 +68,56 @@ function expectFeedFacts(language: 'en' | 'fr', text: string) {
   expect(text).toMatch(language === 'en' ? /not an all-clear/i : /pas une confirmation d’absence de changements/i);
 }
 
+function expectFeedRemediationFacts(language: 'en' | 'fr', text: string) {
+  expect(text).toMatch(language === 'en'
+    ? /newest source-reported date first/i
+    : /du plus récent au plus ancien selon la date déclarée par la source/i);
+  expect(text).toMatch(language === 'en'
+    ? /No stored pipeline or check timestamp exists or is invented/i
+    : /Aucun horodatage de pipeline ou de vérification n’est stocké ni inventé/i);
+  expect(text).toMatch(language === 'en'
+    ? /per-file eligible rows sort before the 50-row file selection, combined rows sort before the global 60-row cap and truncation, and API worker source budgets sort groups date-first/i
+    : /lignes admissibles par dossier sont triées avant la sélection de 50 lignes par dossier, les lignes combinées sont triées avant le plafond global de 60 lignes et la troncature, et les budgets de sources du travailleur API trient aussi les groupes par date/i);
+  expect(text).toMatch(language === 'en'
+    ? /flattened card is one container/i
+    : /carte aplatie forme un seul conteneur/i);
+  expect(text).toMatch(language === 'en' ? /More details disclosure/i : /panneau Plus de détails/i);
+  expect(text).toMatch(language === 'en' ? /one primary action per card/i : /une seule action principale par carte/i);
+  expect(text).toMatch(language === 'en'
+    ? /Newest first · source-reported date/i
+    : /Plus récent d’abord · date déclarée par la source/i);
+  expect(text).toMatch(language === 'en'
+    ? /compact hero counts in the stream header/i
+    : /compteurs compacts dans l’en-tête du fil/i);
+  expect(text).toMatch(language === 'en'
+    ? /footer next to that secondary coverage section/i
+    : /pied de page près de cette section secondaire de couverture/i);
+  expect(text).toMatch(language === 'en'
+    ? /exceptional partial, failed or preview-unavailable states appear inline next to the affected files/i
+    : /états exceptionnels partiels, en échec ou d’aperçu indisponible apparaissent en ligne à côté des dossiers concernés/i);
+  expect(text).toMatch(language === 'en' ? /flattened quiet Your files rail/i : /rail Vos dossiers aplati et discret/i);
+  expect(text).toMatch(language === 'en'
+    ? /one bounded retry \(at most two attempts total\)[^.]*not for other non-200 statuses or malformed 200 responses/i
+    : /un seul nouvel essai borné \(au plus deux tentatives au total\)[^.]*pas pour les autres statuts non-200 ni les réponses 200 malformées/i);
+  expect(text).toMatch(language === 'en'
+    ? /explicit failed coverage and no available coverage remains a definitive `failed`/i
+    : /couverture explicitement en échec et aucune couverture disponible demeure un `failed` définitif/i);
+  expect(text).toMatch(language === 'en'
+    ? /prior durable outcome and last success[^.]*Preview unavailable — last check/i
+    : /issue durable antérieure et la dernière réussite[^.]*Aperçu indisponible — dernière vérification/i);
+  expect(text).toMatch(language === 'en'
+    ? /only a definitive parsed response writes outcome and last-success/i
+    : /seule une réponse analysée définitive écrit l’issue et la dernière réussite/i);
+  expect(text).toContain('previewUnavailable');
+  expect(text).toMatch(language === 'en'
+    ? /legacy hosted `outcome=failed` rows from earlier transient failures are not bulk-reset/i
+    : /lignes hébergées héritées `outcome=failed` issues d’anciens échecs transitoires ne sont pas réinitialisées en masse/i);
+  expect(text).toMatch(language === 'en' ? /requires no migration/i : /n’exige aucune migration/i);
+  expect(text).toMatch(language === 'en'
+    ? /keyboard\/focus\/ARIA, 44px targets and 320px layout are preserved/i
+    : /navigation clavier\/focus\/ARIA, cibles de 44 px et mise en page à 320 px sont préservés/i);
+}
+
 function expectS9CoverageFacts(language: 'en' | 'fr', text: string) {
   expect(text).toContain('languages.en');
   expect(text).toContain('languages.fr');
@@ -342,6 +392,7 @@ describe('product docs truth', () => {
     const text = surfaceText(productSurface[language]);
     expectRouteSetupFacts(language, text);
     expectFeedFacts(language, text);
+    expectFeedRemediationFacts(language, text);
     expectS9CoverageFacts(language, text);
     expectProcurementAndClipFacts(language, text);
     expectWorkflowAndBoundaryFacts(language, text);
@@ -480,6 +531,13 @@ describe('product docs truth', () => {
     expect(journeys).toMatch(/Gazette manual checks remain a dark feature/i);
     expect(journeys).toMatch(/external brief email delivery/i);
     expect(journeys).toMatch(/not an all-clear/i);
+    expect(journeys).toMatch(/newest source-reported date first/i);
+    expect(journeys).toMatch(/previewUnavailable/);
+    expect(journeys).toMatch(/Preview unavailable — last check/);
+    expect(journeys).toMatch(/legacy hosted failed rows not bulk-reset/i);
+    expect(journeys).toMatch(/flattened one-container cards/i);
+    expect(journeys).toMatch(/inline next to affected files/i);
+    expect(journeys).toMatch(/quiet (?:desktop )?Your files rail|quiet files rail/i);
   });
 
   it('keeps resolved statuses and real remaining friction in FRICTION', () => {
@@ -533,6 +591,14 @@ describe('product docs truth', () => {
     expect(friction).toMatch(/full M05 replay acceptance scenario/i);
     expect(friction).toMatch(/full unified timeline (?:and|\/) full revision comparison remain bounded/i);
     expect(friction).not.toMatch(/review snapshot[- ]position/i);
+    expect(friction).toMatch(/newest source-reported date first/i);
+    expect(friction).toMatch(/previewUnavailable/);
+    expect(friction).toMatch(/Preview unavailable — last check/);
+    expect(friction).toMatch(/legacy hosted failed rows not bulk-reset/i);
+    expect(friction).toMatch(/flattened one-container cards/i);
+    expect(friction).toMatch(/inline next to (?:affected|affected) files/i);
+    expect(friction).toMatch(/quiet (?:desktop )?Your files rail/i);
+    expect(friction).toMatch(/M05\/M15 gaps open/i);
   });
 
   it('keeps the licence register honest about consultation metadata-only evidence and deferred sources', () => {
@@ -590,6 +656,38 @@ describe('product docs truth', () => {
     expect(experience).not.toMatch(/a unified evidence list, and full revision comparison\/timeline remain outstanding/i);
     expect(experience).not.toMatch(/Still \*\*target, not implemented\*\*: durable inbox paging/i);
     expect(experience).toMatch(/procurement V5\.3\/FIN-15\/FIN-16 rules are unchanged/i);
+    expect(experience).toMatch(/auto-sorted newest source-reported date first/i);
+    expect(experience).toMatch(/previewUnavailable/);
+    expect(experience).toMatch(/Preview unavailable — last check/);
+    expect(experience).toMatch(/no migration is involved|no migration and no bulk reset/i);
+    expect(experience).toMatch(/one authoritative coverage\/boundary\/no-all-clear note in a footer/i);
+    expect(experience).toMatch(/inline next to affected files/i);
+    expect(experience).toMatch(/quiet desktop Your files rail/i);
+    expect(experience).toMatch(/one-container flattened cards/i);
+  });
+
+  it('states Feed remediation truth: source-reported-date sort, resilient preview checks and consolidated presentation', () => {
+    const feedDocs = [journeys, friction, experience, contentSource];
+    for (const text of feedDocs) {
+      expect(text).toMatch(/newest source-reported date first|date déclarée par la source/i);
+      expect(text).toMatch(/previewUnavailable/);
+      expect(text).toMatch(/Preview unavailable — last check|Aperçu indisponible — dernière vérification/);
+      expect(text).toMatch(/one bounded retry|un seul nouvel essai borné/i);
+      expect(text).toMatch(/no migration|aucune migration/i);
+      expect(text).toMatch(/legacy hosted[^.\n]{0,90}(?:outcome[’'=]*failed|failed rows)[^.\n]{0,90}(?:not bulk-reset|ne sont pas réinitialisées)/i);
+      expect(text).toMatch(/More details disclosure|Plus de détails/i);
+      expect(text).toMatch(/one primary action per card|une seule action principale par carte/i);
+    }
+    for (const text of [journeys, friction, experience]) {
+      expect(text).toMatch(/footer coverage\/boundary\/no-all-clear note|footer boundary\/no-all-clear note|coverage\/boundary\/no-all-clear note in a footer/i);
+      expect(text).toMatch(/inline next to (?:the )?affected files/i);
+      expect(text).toMatch(/quiet (?:desktop )?(?:Your )?files rail/i);
+      expect(text).toMatch(/flattened one-container cards|one-container flattened cards|one-container cards/i);
+      expect(text).toMatch(/M05[^\n]{0,200}partial|M05\/M15[^\n]{0,100}partial/i);
+      expect(text).toMatch(/M15[^\n]{0,200}partial/i);
+    }
+    const docsCorpus = [journeys, friction, experience, contentSource, docsSource].join('\n');
+    expect(docsCorpus).not.toMatch(/cards in server row order/i);
   });
 
   it('keeps M05 Stage 1 Inbox paging truthful and retires stale preview-paging wording', () => {

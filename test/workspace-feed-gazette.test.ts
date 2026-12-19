@@ -396,6 +396,33 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     expectPhase5Feed(feedResult, rows[0]);
   });
 
+  it('sorts file feed rows newest source-reported date first across live and saved records', async () => {
+    await setFeedQuestion('M01 file feed date sort scope');
+    const live = (recordKey: string, title: string, date?: string) => ({
+      recordKey, source: 'gazette', kind: 'notice', title,
+      meta: { type: 'Canada Gazette', ...(date ? { date } : {}), language: 'en' },
+      matchReasons: ['term'], flags: [], saved: false, tracked: false,
+      reader: { path: '', contentState: 'metadata-only' },
+    });
+    const result = await readPolicyFileFeed(db, { ...owner, fileId }, {
+      language: 'en', previewRetryDelayMs: 0,
+      committeeRequest: async () => Response.json({
+        records: [
+          live('gazette:older', 'Older live notice', '2026-01-02'),
+          live('gazette:undated', 'Undated live notice'),
+          live('gazette:newer', 'Newer live notice', '2026-12-15'),
+        ],
+        coverage: checkedCoverage(), hiddenExclusionCount: 0, checkedAt: null,
+      }),
+    });
+    const keys = result.rows.map(row => row.recordKey);
+    expect(keys.indexOf('gazette:newer')).toBeLessThan(keys.indexOf('gazette:older'));
+    expect(keys.indexOf('gazette:older')).toBeLessThan(keys.indexOf('gazette:undated'));
+    expect(keys.indexOf('gazette:newer')).toBeGreaterThanOrEqual(0);
+    expect(keys.indexOf('gazette:undated')).toBe(keys.length - 1);
+    expect(result.rows.find(row => row.recordKey === 'gazette:newer')?.meta.dateISO).toBe('2026-12-15');
+  });
+
   it('sends both configured language criteria and records one shared success scope', async () => {
     await setFeedQuestion('M01 shared success scope');
     const covered: FeedCoverage[] = checkedCoverage();
@@ -403,12 +430,13 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     const response = (checkedAt: string | null, coverage: FeedCoverage[] = covered) => Response.json({ records: [], coverage,
       hiddenExclusionCount: 0, checkedAt });
     const call = (request: (path: string, query: Record<string, string | number>) => Promise<Response>) =>
-      readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: request });
+      readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: request, previewRetryDelayMs: 0 });
     let sent: Record<string, string | number> = {};
     const failedBeforeSuccess = await call(async () => new Response('unavailable', { status: 503 }));
     expect(failedBeforeSuccess.rows.some(row => row.meta.dateISO === '2026-11-18')).toBe(true);
-    expect(failedBeforeSuccess.observation).toMatchObject({ outcome: 'failed', lastSuccessAt: null,
-      coverageThrough: null, latestDocumentAt: '2026-11-18', monitoredLanguages: ['en', 'fr'] });
+    expect(failedBeforeSuccess.observation).toMatchObject({ outcome: 'unknown', lastSuccessAt: null,
+      coverageThrough: null, latestDocumentAt: '2026-11-18', monitoredLanguages: ['en', 'fr'],
+      previewUnavailable: true });
     const success = await call(async (_path, query) => { sent = query; return response(successAt); });
     expect(sent).toMatchObject({ termEn: 'cosmetic', termFr: 'cosmétique', exclusionsEn: 'advertising', exclusionsFr: 'publicité' });
     expect(success.observation).toMatchObject({ outcome: 'success', attemptedAt: expect.any(String), lastSuccessAt: expect.any(String),
@@ -428,7 +456,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     const response = (checkedAt: string | null, coverage: FeedCoverage[] = covered) => Response.json({ records: [], coverage,
       hiddenExclusionCount: 0, checkedAt });
     const call = (request: (path: string, query: Record<string, string | number>) => Promise<Response>) =>
-      readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: request });
+      readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: request, previewRetryDelayMs: 0 });
     const partialCoverage = covered.map(item => item.source === 'gazette'
       ? { ...item, state: 'partial' as const,
         languages: {
@@ -443,17 +471,24 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     expect(partial.observation.lastSuccessAt).not.toBe(staleCheckedAt);
     const partialSuccessAt = partial.observation.lastSuccessAt;
     const failed = await call(async () => new Response('unavailable', { status: 503 }));
-    expect(failed.observation).toMatchObject({ outcome: 'failed', attemptedAt: expect.any(String),
-      lastSuccessAt: partialSuccessAt });
-    expect(failed.checkedAt).toBeNull();
+    expect(failed.observation).toMatchObject({ outcome: 'partial', attemptedAt: expect.any(String),
+      lastSuccessAt: partialSuccessAt, previewUnavailable: true });
+    expect(failed.checkedAt).toBe(partialSuccessAt);
+    expect(failed.coverage).toEqual(defaultFeedCoverage());
+    expect(failed.coverage.some(item => item.state === 'covered' && item.source !== 'evidence' && item.source !== 'note')).toBe(false);
+    expect(failed.weekChange.state).not.toBe('quiet');
+    expect(failed.weekChange.state).not.toBe('new');
     for (const request of [
       async () => { throw new Error('timeout'); },
       async () => new Response('{not-json', { status: 200 }),
     ]) {
       const unavailable = await call(request);
-      expect(unavailable.observation).toMatchObject({ outcome: 'failed', attemptedAt: expect.any(String),
-        lastSuccessAt: partialSuccessAt });
-      expect(unavailable.checkedAt).toBeNull();
+      expect(unavailable.observation).toMatchObject({ outcome: 'partial', attemptedAt: expect.any(String),
+        lastSuccessAt: partialSuccessAt, previewUnavailable: true });
+      expect(unavailable.checkedAt).toBe(partialSuccessAt);
+      expect(unavailable.coverage).toEqual(defaultFeedCoverage());
+      expect(unavailable.weekChange.state).not.toBe('quiet');
+      expect(unavailable.weekChange.state).not.toBe('new');
     }
   }, 15_000);
 
@@ -462,7 +497,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     const response = (checkedAt: string | null, coverage: FeedCoverage[] = covered) => Response.json({ records: [], coverage,
       hiddenExclusionCount: 0, checkedAt });
     const call = (request: (path: string, query: Record<string, string | number>) => Promise<Response>) =>
-      readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: request });
+      readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: request, previewRetryDelayMs: 0 });
     await setFeedQuestion('M01 unavailable-source retention scope');
     const initialSuccess = await call(async () => response('2001-01-01T00:00:00.000Z'));
     const historicalLastSuccessAt = initialSuccess.observation.lastSuccessAt;
@@ -471,14 +506,15 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     expect(allUnavailable.checkedAt).toBeNull();
     expect(allUnavailable.observation).toMatchObject({ outcome: 'unknown', lastSuccessAt: historicalLastSuccessAt,
       coverageThrough: null });
+    expect(allUnavailable.observation.previewUnavailable).toBeUndefined();
 
     const setup = await createPolicySetups(db).readFileSetup({ ...owner, fileId });
     if (!setup) throw new Error('expected confirmed setup');
     await db.prepare('UPDATE policy_file_setup SET draft_json=?1 WHERE workspace_id=?2 AND id=?3')
       .bind(JSON.stringify({ ...setup.draft, question: 'changed rule scope' }), owner.workspaceId, fileId).run();
     const changedScope = await call(async () => new Response('unavailable', { status: 503 }));
-    expect(changedScope.observation).toMatchObject({ outcome: 'failed', lastSuccessAt: null,
-      monitoredLanguages: ['en', 'fr'] });
+    expect(changedScope.observation).toMatchObject({ outcome: 'unknown', lastSuccessAt: null,
+      monitoredLanguages: ['en', 'fr'], previewUnavailable: true });
 
     const questionSetup = await createPolicySetups(db).readFileSetup({ ...owner, fileId });
     if (!questionSetup) throw new Error('expected confirmed setup');
@@ -487,11 +523,13 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
         exclusionsEn: ['guidance'], exclusionsFr: ['publicité'] }), owner.workspaceId, fileId).run();
     let questionQuery: Record<string, string | number> = {};
     const questionObservation = await readPolicyFileFeed(db, { ...owner, fileId }, {
-      language: 'fr', committeeRequest: async (_path, query) => { questionQuery = query; return new Response('unavailable', { status: 503 }); },
+      language: 'fr', previewRetryDelayMs: 0,
+      committeeRequest: async (_path, query) => { questionQuery = query; return new Response('unavailable', { status: 503 }); },
     });
     expect(questionQuery).toMatchObject({ question: 'Cosmetics guidance', termEn: '', termFr: '',
       exclusionsEn: 'guidance', exclusionsFr: 'publicité' });
-    expect(questionObservation.observation).toMatchObject({ outcome: 'failed', monitoredLanguages: ['en'] });
+    expect(questionObservation.observation).toMatchObject({ outcome: 'unknown', monitoredLanguages: ['en'],
+      previewUnavailable: true });
   }, 15_000);
 
   it('persists partial success at local response-body completion, not the attempt or remote check time', async () => {
@@ -554,9 +592,10 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     expect(noAdapterFr.observation).toMatchObject({ outcome: 'unknown', attemptedAt: null,
       lastSuccessAt: historicalLastSuccessAt, monitoredLanguages: ['en'] });
 
-    const failed = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'fr',
+    const failed = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'fr', previewRetryDelayMs: 0,
       committeeRequest: async () => new Response('unavailable', { status: 503 }) });
-    expect(failed.observation).toMatchObject({ outcome: 'failed', lastSuccessAt: historicalLastSuccessAt });
+    expect(failed.observation).toMatchObject({ outcome: 'success', lastSuccessAt: historicalLastSuccessAt,
+      previewUnavailable: true });
     expect(failed.observation.attemptedAt).toEqual(expect.any(String));
 
     const noAdapterEn = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en' });
@@ -585,7 +624,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
       const partialResponse = gate<Response>();
       const successResponse = gate<Response>();
 
-      const failedAttempt = readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en',
+      const failedAttempt = readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', previewRetryDelayMs: 0,
         committeeRequest: async () => { failStarted.resolve(undefined); return failResponse.promise; } });
       await failStarted.promise;
       const partialAttempt = readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en',
@@ -609,9 +648,10 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
         checkedAt: '2001-01-01T00:00:00.000Z' }));
       const stalePartial = await partialAttempt;
       expect(staleFailure.observation).toMatchObject({ outcome: 'success', attemptedAt: baseTime.toISOString(),
-        lastSuccessAt: newerSuccessTime });
+        lastSuccessAt: newerSuccessTime, previewUnavailable: true });
       expect(stalePartial.observation).toMatchObject({ outcome: 'success', attemptedAt: baseTime.toISOString(),
         lastSuccessAt: newerSuccessTime });
+      expect(stalePartial.observation.previewUnavailable).toBeUndefined();
 
       const persisted = await db.prepare(`SELECT outcome,attempted_at AS attemptedAt,last_success_at AS lastSuccessAt
         FROM policy_file_feed_observation WHERE workspace_id=?1 AND file_id=?2 AND last_success_at=?3`)
@@ -623,6 +663,155 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
       vi.useRealTimers();
     }
   }, 30_000);
+
+  it('keeps prior durable outcome untouched during reservation and through bounded transient retry exhaustion', async () => {
+    await setFeedQuestion('M01 reservation and retry scope');
+    const partialCoverage = checkedCoverage().map(item => item.source === 'gazette'
+      ? { ...item, state: 'partial' as const,
+        languages: {
+          en: { state: 'partial' as const, reason: 'partial-source-window' as const },
+          fr: { state: 'partial' as const, reason: 'partial-source-window' as const },
+        } }
+      : item);
+    const response = (coverage: FeedCoverage[] = partialCoverage) => Response.json({ records: [], coverage,
+      hiddenExclusionCount: 0, checkedAt: null });
+    const base = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en',
+      committeeRequest: async () => response(), previewRetryDelayMs: 0 });
+    expect(base.observation.outcome).toBe('partial');
+    const priorSuccessAt = base.observation.lastSuccessAt;
+    const rowBefore = await db.prepare(`SELECT attempt_generation AS attemptGeneration,
+      last_success_generation AS lastSuccessGeneration FROM policy_file_feed_observation
+      WHERE workspace_id=?1 AND file_id=?2 AND last_success_at=?3`)
+      .bind(owner.workspaceId, fileId, priorSuccessAt)
+      .first<{ attemptGeneration: number; lastSuccessGeneration: number }>();
+    expect(rowBefore).toMatchObject({ attemptGeneration: 1, lastSuccessGeneration: 1 });
+
+    // In-flight reservation updates attempt metadata/generation but keeps the prior outcome intact.
+    let releaseResponse!: (value: Response) => void;
+    const pendingResponse = new Promise<Response>(resolve => { releaseResponse = resolve; });
+    let requestStarted!: () => void;
+    const started = new Promise<void>(resolve => { requestStarted = resolve; });
+    const pending = readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', previewRetryDelayMs: 0,
+      committeeRequest: async () => { requestStarted(); return pendingResponse; } });
+    await started;
+    const inFlight = await db.prepare(`SELECT outcome,last_success_at AS lastSuccessAt,attempted_at AS attemptedAt,
+      attempt_generation AS attemptGeneration FROM policy_file_feed_observation
+      WHERE workspace_id=?1 AND file_id=?2 AND last_success_at=?3`)
+      .bind(owner.workspaceId, fileId, priorSuccessAt)
+      .first<{ outcome: string; lastSuccessAt: string | null; attemptedAt: string | null; attemptGeneration: number }>();
+    expect(inFlight).toMatchObject({ outcome: 'partial', lastSuccessAt: priorSuccessAt, attemptGeneration: 2 });
+    releaseResponse(new Response('forbidden', { status: 403 }));
+    const denied = await pending;
+    expect(denied.observation).toMatchObject({ outcome: 'partial', lastSuccessAt: priorSuccessAt,
+      previewUnavailable: true });
+
+    // One bounded retry succeeds after a transient 5xx and updates outcome truthfully.
+    await new Promise(resolve => setTimeout(resolve, 10));
+    let attempts = 0;
+    const retried = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', previewRetryDelayMs: 0,
+      committeeRequest: async () => {
+        attempts += 1;
+        return attempts === 1 ? new Response('unavailable', { status: 503 }) : response(checkedCoverage());
+      } });
+    expect(attempts).toBe(2);
+    expect(retried.observation.outcome).toBe('success');
+    expect(retried.observation.previewUnavailable).toBeUndefined();
+    const successAt = retried.observation.lastSuccessAt;
+    expect(successAt).toEqual(expect.any(String));
+    expect(Date.parse(successAt ?? '')).toBeGreaterThan(Date.parse(priorSuccessAt ?? ''));
+
+    // Retry is bounded to two attempts for 429/5xx/timeout/network failures.
+    for (const make of [
+      () => new Response('slow down', { status: 429 }),
+      () => new Response('unavailable', { status: 503 }),
+      () => { throw new DOMException('The operation was aborted due to timeout', 'TimeoutError'); },
+      () => { throw new TypeError('network failed'); },
+    ]) {
+      let callCount = 0;
+      const unavailable = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', previewRetryDelayMs: 0,
+        committeeRequest: async () => { callCount += 1; return make(); } });
+      expect(callCount).toBe(2);
+      expect(unavailable.observation).toMatchObject({ outcome: 'success', lastSuccessAt: successAt,
+        previewUnavailable: true });
+      expect(unavailable.checkedAt).toBe(successAt);
+    }
+
+    // Non-retryable HTTP denial and malformed/invalid 200 bodies preserve state without retrying.
+    for (const make of [
+      () => new Response('forbidden', { status: 403 }),
+      () => new Response('{not-json', { status: 200 }),
+      () => Response.json({ records: [], coverage: [{ source: 'bill', state: 'covered',
+        languages: { en: { state: 'definitely-covered' } } }], hiddenExclusionCount: 0, checkedAt: null }),
+    ]) {
+      let callCount = 0;
+      const unavailable = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', previewRetryDelayMs: 0,
+        committeeRequest: async () => { callCount += 1; return make(); } });
+      expect(callCount).toBe(1);
+      expect(unavailable.observation).toMatchObject({ outcome: 'success', lastSuccessAt: successAt,
+        previewUnavailable: true });
+    }
+    const persisted = await db.prepare(`SELECT outcome,last_success_at AS lastSuccessAt
+      FROM policy_file_feed_observation WHERE workspace_id=?1 AND file_id=?2 AND last_success_at=?3`)
+      .bind(owner.workspaceId, fileId, successAt)
+      .first<{ outcome: string; lastSuccessAt: string | null }>();
+    expect(persisted).toMatchObject({ outcome: 'success', lastSuccessAt: successAt });
+  }, 30_000);
+
+  it('distinguishes an explicit failed source cell from a transient preview failure', async () => {
+    await setFeedQuestion('M01 explicit failure signal scope');
+    const failedCoverage: FeedCoverage[] = [{ source: 'bill', state: 'unavailable',
+      note: 'Retained snapshot could not be read.',
+      languages: {
+        en: { state: 'failed', reason: 'failed-attempt' },
+        fr: { state: 'failed', reason: 'failed-attempt' },
+      } }];
+    const failed = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', previewRetryDelayMs: 0,
+      committeeRequest: async () => Response.json({ records: [], coverage: failedCoverage,
+        hiddenExclusionCount: 0, checkedAt: null }) });
+    expect(failed.observation).toMatchObject({ outcome: 'failed', lastSuccessAt: null });
+    expect(failed.observation.previewUnavailable).toBeUndefined();
+    expect(failed.checkedAt).toBeNull();
+    expect(failed.coverage).toEqual(failedCoverage);
+    const persisted = await db.prepare(`SELECT outcome,last_success_at AS lastSuccessAt
+      FROM policy_file_feed_observation WHERE workspace_id=?1 AND file_id=?2 AND outcome='failed'`)
+      .bind(owner.workspaceId, fileId).first<{ outcome: string; lastSuccessAt: string | null }>();
+    expect(persisted).toMatchObject({ outcome: 'failed', lastSuccessAt: null });
+
+    const priorSuccess = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', previewRetryDelayMs: 0,
+      committeeRequest: async () => Response.json({ records: [], coverage: checkedCoverage(),
+        hiddenExclusionCount: 0, checkedAt: null }) });
+    const priorAt = priorSuccess.observation.lastSuccessAt;
+    expect(priorSuccess.observation.outcome).toBe('success');
+    const failedAfterSuccess = await readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', previewRetryDelayMs: 0,
+      committeeRequest: async () => Response.json({ records: [], coverage: failedCoverage,
+        hiddenExclusionCount: 0, checkedAt: null }) });
+    expect(failedAfterSuccess.observation).toMatchObject({ outcome: 'failed', lastSuccessAt: priorAt });
+    expect(failedAfterSuccess.observation.previewUnavailable).toBeUndefined();
+    expect(failedAfterSuccess.checkedAt).toBeNull();
+  }, 15_000);
+
+  it('does not let an older success completion replace a newer reservation', async () => {
+    await setFeedQuestion('M01 older completion ordering scope');
+    const covered = checkedCoverage();
+    const response = () => Response.json({ records: [], coverage: covered,
+      hiddenExclusionCount: 0, checkedAt: null });
+    const call = (request: (path: string, query: Record<string, string | number>) => Promise<Response>) =>
+      readPolicyFileFeed(db, { ...owner, fileId }, { language: 'en', committeeRequest: request, previewRetryDelayMs: 0 });
+    const base = await call(async () => response());
+    const priorAt = base.observation.lastSuccessAt;
+    let releaseResponse!: (value: Response) => void;
+    const pendingResponse = new Promise<Response>(resolve => { releaseResponse = resolve; });
+    let requestStarted!: () => void;
+    const started = new Promise<void>(resolve => { requestStarted = resolve; });
+    const older = call(async () => { requestStarted(); return pendingResponse; });
+    await started;
+    const newer = await call(async () => new Response('unavailable', { status: 503 }));
+    expect(newer.observation).toMatchObject({ outcome: 'success', lastSuccessAt: priorAt, previewUnavailable: true });
+    releaseResponse(response());
+    const olderResult = await older;
+    expect(olderResult.observation).toMatchObject({ outcome: 'success', lastSuccessAt: priorAt });
+    expect(olderResult.observation.previewUnavailable).toBeUndefined();
+  }, 15_000);
 
   it('fails closed without writing when asked to save a legacy live record', async () => {
     const gazette = createPolicyGazette(db);
