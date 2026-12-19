@@ -168,7 +168,7 @@ export default function ApiDocs() {
               <Input ref={searchInput} id="api-docs-search" size="touch" type="search" placeholder={t.placeholder} value={query}
                 onChange={event => setQuery(event.currentTarget.value)} aria-controls="docs-search-results" />
             </div>
-            {terms.length > 0 && <Button type="button" variant="ghost" size="touch" onPress={() => {
+            {terms.length > 0 && <Button type="button" variant="outline" size="touch" onPress={() => {
               setQuery('');
               searchInput.current?.focus();
             }}>{t.clear}</Button>}
@@ -186,9 +186,14 @@ export default function ApiDocs() {
           </header>
           <div id="docs-search-results">
             {terms.length > 0 && <p className="sr-only" role="status">{`${results.length} ${t.matches}`}</p>}
-            {terms.length > 0 && <section data-docs-part="results" aria-labelledby="docs-search-heading">
-              <h2 id="docs-search-heading">{t.results}</h2>
-              {results.length > 0 ? <EndpointList endpoints={results} language={language} summary /> : <p>{t.noResults}</p>}
+            {terms.length > 0 && <section data-docs-part="results" data-empty={results.length === 0 ? 'true' : undefined} aria-labelledby="docs-search-heading">
+              <div data-docs-part="results-head">
+                <h2 id="docs-search-heading">{t.results}</h2>
+                {results.length > 0 && <p data-docs-part="results-count">{`${results.length} ${t.matches}`}</p>}
+              </div>
+              {results.length > 0
+                ? <EndpointList endpoints={results} language={language} summary />
+                : <div data-docs-part="results-empty"><Search aria-hidden="true" /><p>{t.noResults}</p></div>}
             </section>}
           </div>
           <section data-docs-part="section" id="authentication" aria-labelledby="docs-authentication-title">
@@ -209,7 +214,7 @@ export default function ApiDocs() {
             </section>)}
             <div data-docs-part="surface-boundaries" aria-labelledby="docs-product-boundaries">
               <h3 id="docs-product-boundaries">{surface.boundariesHeading}</h3>
-              <ul>{surface.boundaries.map(boundary => <li key={boundary}>{boundary}</li>)}</ul>
+              <ul role="list">{surface.boundaries.map(boundary => <li key={boundary}>{boundary}</li>)}</ul>
             </div>
           </section>
           <section data-docs-part="section" id="discovery" aria-labelledby="docs-discovery-title">

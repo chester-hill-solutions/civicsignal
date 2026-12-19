@@ -8,7 +8,7 @@ import {
   accountExistsForEmail, findInvitation, hasMembership, invitationAcceptanceState, InvitationError, redeemForUser,
   signUpWithInvitation, type InvitationAcceptState, type InvitationView,
 } from '../../../../src/web/invitations.server';
-import { workspaceHref } from '../workspace-paths';
+import { workspaceFeedHref } from '../workspace-copy';
 import { appEnv } from '../env.server';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -29,7 +29,7 @@ export const copy = {
     expired: 'This invitation is no longer valid. Ask a workspace admin for a new one.',
     invalid: 'This invitation link is not valid. Ask a workspace admin for a new one.',
     consumed: 'This invitation was already used or canceled. Ask a workspace admin for a new one.',
-    joined: 'You have already joined this workspace.', openWorkspace: 'Open workspace',
+    joined: 'You have already joined this workspace.', openWorkspace: 'Open Feed',
     unverified: 'Verify your email address before accepting this invitation.',
     existing: 'An account already exists for this email. Sign in instead.',
     rateLimited: (minutes: number) => `Too many attempts. Try again in ${minutes} minutes.`,
@@ -49,7 +49,7 @@ export const copy = {
     expired: 'Cette invitation n’est plus valide. Demandez-en une nouvelle à un administrateur de l’espace.',
     invalid: 'Ce lien d’invitation n’est pas valide. Demandez-en un nouveau à un administrateur de l’espace.',
     consumed: 'Cette invitation a déjà été utilisée ou annulée. Demandez-en une nouvelle à un administrateur de l’espace.',
-    joined: 'Vous avez déjà joint cet espace.', openWorkspace: 'Ouvrir l’espace',
+    joined: 'Vous avez déjà joint cet espace.', openWorkspace: 'Ouvrir le fil',
     unverified: 'Vérifiez votre adresse courriel avant d’accepter cette invitation.',
     existing: 'Un compte existe déjà pour ce courriel. Connectez-vous plutôt.',
     rateLimited: (minutes: number) => `Trop de tentatives. Réessayez dans ${minutes} minutes.`,
@@ -129,7 +129,7 @@ export async function action({ context, request, url }: Route.ActionArgs) {
         token, name: String(form.get('name') ?? ''), password: String(form.get('password') ?? ''),
         sessionUser: session.user,
       });
-      const headers = new Headers({ Location: localeHref(workspaceHref(accepted.workspaceId), language), 'Cache-Control': 'private, no-store' });
+      const headers = new Headers({ Location: localeHref(workspaceFeedHref(accepted.workspaceId), language), 'Cache-Control': 'private, no-store' });
       mergeAuthSetCookieHeaders(headers, accepted.headers);
       return new Response(null, { status: 303, headers });
     } catch (error) { return failure(error); }
@@ -148,7 +148,7 @@ export async function action({ context, request, url }: Route.ActionArgs) {
     });
     return new Response(null, {
       status: 303,
-      headers: { Location: localeHref(workspaceHref(redeemed.workspaceId), language), 'Cache-Control': 'private, no-store' },
+      headers: { Location: localeHref(workspaceFeedHref(redeemed.workspaceId), language), 'Cache-Control': 'private, no-store' },
     });
   } catch (error) { return failure(error); }
 }
@@ -214,7 +214,7 @@ function InvitationBody({ state, t, language, token, invitePath, invitation, sig
     </div>;
     case 'joined': return <div className="auth-recovery">
       <p>{t.joined}</p>
-      {workspaceId && <Link className={primaryLink} to={localeHref(workspaceHref(workspaceId), language)}>{t.openWorkspace}</Link>}
+      {workspaceId && <Link className={primaryLink} to={localeHref(workspaceFeedHref(workspaceId), language)}>{t.openWorkspace}</Link>}
     </div>;
     case 'wrong-email': return <div className="auth-recovery">
       <p>{t.wrongEmail(invitation?.email ?? signedInEmail ?? '')}</p>

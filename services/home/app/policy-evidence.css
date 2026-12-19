@@ -155,6 +155,137 @@
   min-inline-size: 0;
 }
 
+/* Excerpt and finder disclosures read as explicit secondary controls. */
+#policy-file-evidence details > summary,
+#policy-file-evidence .policy-evidence details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: .65rem;
+  border: 1px solid var(--input);
+  border-radius: .45rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: .8rem;
+  font-weight: 650;
+  line-height: 1.3;
+  list-style: none;
+  cursor: pointer;
+}
+
+#policy-file-evidence details > summary::-webkit-details-marker {
+  display: none;
+}
+
+#policy-file-evidence details > summary::before {
+  content: '';
+  flex: none;
+  inline-size: .42rem;
+  block-size: .42rem;
+  margin-inline-start: .1rem;
+  border-block-start: 1.5px solid currentColor;
+  border-inline-end: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .15s ease;
+}
+
+#policy-file-evidence details[open] > summary::before {
+  transform: rotate(135deg);
+}
+
+#policy-file-evidence details[open] > summary,
+#policy-file-evidence details > summary:hover {
+  background: var(--muted);
+}
+
+/* Revision metadata: inline code + muted basis badge, no dangling separator. */
+#policy-file-evidence [data-evidence-revision] {
+  display: block;
+  line-height: 1.55;
+}
+
+#policy-file-evidence [data-evidence-revision] > code {
+  display: inline;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+#policy-file-evidence [data-evidence-revision-basis] {
+  display: inline-block;
+  max-inline-size: 100%;
+  margin-block-start: .1rem;
+  padding: .02rem .4rem;
+  border-radius: .3rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: .75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#policy-file-evidence .policy-evidence-actions {
+  margin-inline-start: auto;
+}
+
+/* Embedded clip rows use the evidence title scale and let copy/cite actions flow. */
+#policy-file-evidence [data-evidence-group='clip'] .workspace-editorial-title {
+  min-block-size: 0;
+  font-size: .95rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+#policy-file-evidence [data-evidence-group='clip'] .policy-clip-actions {
+  align-items: center;
+  gap: .4rem .8rem;
+}
+
+#policy-file-evidence [data-evidence-group='clip'] .policy-clip-copy {
+  flex: 0 1 auto;
+}
+
+/* Desktop rows: disclosure sits beside metadata; saved-by + actions span the footer row. */
+@media (min-width: 48rem) {
+  #policy-file-evidence .policy-evidence > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: .5rem 1rem;
+    padding: .65rem .85rem;
+  }
+
+  #policy-file-evidence .policy-evidence > li > div:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #policy-file-evidence .policy-evidence > li > details {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  #policy-file-evidence .policy-evidence > li > .policy-evidence-meta {
+    grid-column: 1 / -1;
+  }
+
+  #policy-file-evidence .policy-evidence > li:has(> details[open]) > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  #policy-file-evidence .policy-evidence > li > details[open] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+  }
+
+  #policy-file-evidence .policy-evidence > li:has(> details[open]) > .policy-evidence-meta {
+    grid-row: 3;
+  }
+}
+
 @media (max-width: 22rem) {
   #policy-file-evidence [data-evidence-filters] {
     grid-template-columns: minmax(0, 1fr);

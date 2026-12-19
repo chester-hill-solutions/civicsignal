@@ -1,8 +1,13 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { setSearchParamsWithUpdates } from '@chester-hill-solutions/search-params';
-import { ExternalLink } from 'lucide-react';
+import {
+  BookOpen, Coins, ExternalLink, FileText, Landmark, MessageSquare, MessagesSquare, Mic, Newspaper, ScrollText,
+  SlidersHorizontal, StickyNote, Users,
+} from 'lucide-react';
 import { Link, useFetcher, useLocation, useSearchParams, type FetcherWithComponents } from 'react-router';
-import { feedFlagKeys, feedSourceKeys, type FeedCoverage, type FeedFlag, type FeedRecord } from '../../../src/web/policy-file-feed';
+import {
+  feedFlagKeys, feedSourceKeys, type FeedCoverage, type FeedFlag, type FeedRecord, type FeedSource,
+} from '../../../src/web/policy-file-feed';
 import { readerCitation, readerRecordKey, safeHttpsSourceUrl, type ReaderRecord } from '../../../src/web/policy-reader';
 import {
   activeWorkspaceFeedFilterCount,
@@ -25,7 +30,7 @@ import { inputVariants } from '../components/ui/input';
 import { NativeSelect } from '../components/ui/native-select';
 import { FeedAttributionNotice } from './feed-attribution';
 import { localeHref, type AppLanguage } from './language-path';
-import { coverageMatrixAllClear, coverageMatrixCells, formatDate } from './policy-file-feed-copy';
+import { coverageMatrixAllClear, coverageMatrixCells, formatDate, formatDateTime } from './policy-file-feed-copy';
 import { buildReader, CoverageMatrix, editableFeedEvidenceActions } from './policy-file-feed';
 import {
   PolicyFileEvidenceActions,
@@ -41,7 +46,7 @@ import {
   workspaceFeedWhyText,
   type WorkspaceFeedCopy,
 } from './workspace-feed-copy';
-import { policyFileHref, workspaceFilesHref, workspaceFeedHref } from './workspace-copy';
+import { policyFileHref, workspaceFilesHref, workspaceFeedHref, workspaceHref } from './workspace-copy';
 
 type FlagIntent = 'flag' | 'unflag';
 type DismissReason = 'off-topic' | 'term-ambiguity' | 'wrong-subject';
@@ -63,6 +68,21 @@ type FeedFlagControls = {
 
 const FeedFlagControlsContext = createContext<FeedFlagControls | null>(null);
 const dismissReasons: DismissReason[] = ['off-topic', 'term-ambiguity', 'wrong-subject'];
+
+/** Source-family identity icons keep cards scannable without replacing text labels. */
+const sourceIcons: Record<FeedSource, typeof Users> = {
+  committee: Users,
+  'committee-report': FileText,
+  hansard: Mic,
+  gazette: Newspaper,
+  evidence: Landmark,
+  note: StickyNote,
+  bill: ScrollText,
+  consultation: MessagesSquare,
+  publication: BookOpen,
+  funding: Coins,
+  'written-question': MessageSquare,
+};
 
 function fileHref(workspaceId: string, fileId: string, language: AppLanguage) {
   return localeHref(policyFileHref(workspaceId, fileId), language);
@@ -248,6 +268,43 @@ function fileCoverageStatus(file: WorkspaceFeedFile, t: WorkspaceFeedCopy): stri
   return coverageMatrixAllClear(file.coverage) ? t.coverageNoGaps : t.coverageIncomplete;
 }
 
+function FileStatusLines({ file, workspaceId, language, t }: { file: WorkspaceFeedFile; workspaceId: string; language: AppLanguage; t: WorkspaceFeedCopy }) {
+  const state = workspaceFeedFileStateKey(file);
+  const monitored = file.state === 'available' ? file.observation?.monitoredLanguages ?? [] : [];
+  const missingLanguages = file.state === 'available' && file.hasCriteria
+    ? (['en', 'fr'] as const).filter(item => !monitored.includes(item))
+    : [];
+  const coverageStatus = fileCoverageStatus(file, t);
+  return <li className="workspace-feed-file-card" data-state={state}>
+    <Link className="workspace-feed-file-link" to={fileHref(workspaceId, file.id, language)}>{file.title}</Link>
+    <p className="workspace-editorial-meta">
+      <span className="workspace-feed-state" data-state={state}>{t.fileStates[state]}</span>
+      {file.state === 'unavailable' && <> · {t.fileUnavailable}</>}
+      {file.state === 'available' && !file.hasCriteria && <> · {t.fileNoCriteria}</>}
+    </p>
+    {file.state === 'available' && <>
+      {coverageStatus && <p className="workspace-editorial-meta">{coverageStatus}</p>}
+      {missingLanguages.length > 0 && <p className="workspace-editorial-meta">
+        {missingLanguages.map(item => t.missingLanguage(item)).join(' · ')}
+      </p>}
+      {monitored.length > 0 && <p className="workspace-editorial-meta">
+        {t.monitoredLanguages(monitored.map(item => t.languages[item]).join(', '))}
+      </p>}
+      {file.checkedAt && <p className="workspace-editorial-meta">{t.fileChecked(formatDateTime(file.checkedAt, language))}</p>}
+      <p className="workspace-editorial-meta">
+        {file.rowCount === 0 ? t.fileNoRows : t.fileRowCount(file.rowCount)}
+      </p>
+      {(file.hiddenExclusionCount > 0 || file.dismissedCount > 0) && <p className="workspace-editorial-meta">
+        {[
+          file.hiddenExclusionCount > 0 ? t.hiddenExclusions(file.hiddenExclusionCount) : null,
+          file.dismissedCount > 0 ? t.dismissedRecords(file.dismissedCount) : null,
+        ].filter(Boolean).join(' · ')}
+      </p>}
+      {file.truncated && <p className="workspace-editorial-meta">{t.fileRowsBound}</p>}
+    </>}
+  </li>;
+}
+
 function FileCoverage({ file, workspaceId, language, t }: {
   file: WorkspaceFeedFile; workspaceId: string; language: AppLanguage; t: WorkspaceFeedCopy;
 }) {
@@ -258,7 +315,7 @@ function FileCoverage({ file, workspaceId, language, t }: {
     : [];
   const matrixCoverage = file.state === 'unavailable' ? unavailableFileCoverage() : file.coverage;
   const coverageStatus = fileCoverageStatus(file, t);
-  return <li className="workspace-editorial-row">
+  return <li className="workspace-editorial-row workspace-feed-coverage-file">
     <div className="min-w-0">
       <h3 className="workspace-editorial-title">
         <Link to={fileHref(workspaceId, file.id, language)}>{file.title}</Link>
@@ -276,6 +333,7 @@ function FileCoverage({ file, workspaceId, language, t }: {
         {monitored.length > 0 && <p className="workspace-editorial-meta">
           {t.monitoredLanguages(monitored.map(item => t.languages[item]).join(', '))}
         </p>}
+        {file.checkedAt && <p className="workspace-editorial-meta">{t.fileChecked(formatDateTime(file.checkedAt, language))}</p>}
         {file.rowCount === 0 && <p className="workspace-editorial-meta">{t.fileNoRows}</p>}
         {(file.hiddenExclusionCount > 0 || file.dismissedCount > 0) && <p className="workspace-editorial-meta">
           {[
@@ -283,6 +341,7 @@ function FileCoverage({ file, workspaceId, language, t }: {
             file.dismissedCount > 0 ? t.dismissedRecords(file.dismissedCount) : null,
           ].filter(Boolean).join(' · ')}
         </p>}
+        {file.truncated && <p className="workspace-editorial-meta">{t.fileRowsBound}</p>}
       </>}
       <CoverageMatrix coverage={matrixCoverage} language={language}
         caption={`${t.coverageMatrix.caption}${language === 'fr' ? ' : ' : ': '}${file.title}`} />
@@ -294,19 +353,17 @@ function FeedRowMetadata({ row, language, t }: {
   row: WorkspaceFeedRow; language: AppLanguage; t: WorkspaceFeedCopy;
 }) {
   const colon = language === 'fr' ? ' : ' : ': ';
-  const dateValue = row.meta.dateISO ?? row.meta.date;
-  const dateLabel = dateValue ? formatDate(row.meta.dateISO ?? dateValue, language) : null;
+  const dateTimeValue = row.meta.dateISO ?? row.meta.date ?? null;
+  const dateLabel = dateTimeValue ? formatDate(row.meta.dateISO ?? dateTimeValue, language) : null;
   const deadline = workspaceFeedDeadline(row.meta, language);
   const details = workspaceFeedMetaDetails(row.meta, language);
-  const hasMeta = details.length > 0 || dateLabel !== null || deadline !== null || row.saved || row.tracked;
+  const hasMeta = details.length > 0 || dateLabel !== null || deadline !== null;
   if (!hasMeta) return null;
-  return <p className="workspace-editorial-meta">
+  return <p className="workspace-editorial-meta workspace-feed-card-details">
     {details.length > 0 && <span>{details.join(' · ')}</span>}
     {dateLabel && <>{details.length > 0 ? ' · ' : ''}{t.sourceDate}{colon}
-      <time dateTime={row.meta.dateISO ?? dateValue}>{dateLabel}</time></>}
+      <time dateTime={dateTimeValue ?? undefined}>{dateLabel}</time></>}
     {deadline && <> · {deadline}</>}
-    {row.saved && <> · {t.saved}</>}
-    {row.tracked && <> · {t.tracked}</>}
   </p>;
 }
 
@@ -316,6 +373,7 @@ function FeedRowItem({ row, file, workspaceId, language, t, actionPath, canWrite
   onOpenReader: (row: WorkspaceFeedRow, element: HTMLButtonElement) => void;
 }) {
   const dismissId = useId();
+  const titleId = useId();
   const controls = useContext(FeedFlagControlsContext);
   const [dismissReason, setDismissReason] = useState<DismissReason>('off-topic');
   const colon = language === 'fr' ? ' : ' : ': ';
@@ -330,43 +388,68 @@ function FeedRowItem({ row, file, workspaceId, language, t, actionPath, canWrite
   const citationRecord = buildReader(record, language, file?.coverage, file?.checkedAt ?? null);
   const flagPending = controls?.flagPending?.recordKey === row.recordKey ? controls.flagPending.flag : null;
   const dismissPending = controls?.dismissPendingRecordKey === row.recordKey;
-  return <li className="workspace-editorial-row workspace-feed-row">
-    <div className="min-w-0">
-      <h4 className="workspace-editorial-title">
+  const SourceIcon = sourceIcons[row.source];
+  const excerpt = row.readerContentState !== 'metadata-only' && row.readerExcerpt?.trim()
+    ? row.readerExcerpt.trim() : null;
+  return <li className="workspace-feed-card" data-source={row.source}
+    data-saved={row.saved || undefined} data-tracked={row.tracked || undefined}>
+    <article className="workspace-feed-card-inner" aria-labelledby={titleId}>
+      <header className="workspace-feed-card-header">
+        <span className="workspace-feed-source-identity">
+          <span className="workspace-feed-source-icon" aria-hidden="true"><SourceIcon size={16} /></span>
+          <span className="workspace-feed-source-badge">{t.sourceLabels[row.source]}</span>
+        </span>
+        <span className="workspace-feed-card-badges">
+          {row.saved && <span className="workspace-feed-indicator" data-kind="saved">{t.saved}</span>}
+          {row.tracked && <span className="workspace-feed-indicator" data-kind="tracked">{t.tracked}</span>}
+          {row.flags.map(flag => <span key={flag} className="workspace-feed-flag" data-flag={flag}>{t.flags[flag]}</span>)}
+        </span>
+      </header>
+      <h3 id={titleId} className="workspace-editorial-title workspace-feed-card-title">
         {readerEnabled
           ? <button type="button" className="workspace-feed-row-open" lang={languageKey ?? undefined}
               aria-haspopup="dialog" aria-label={`${row.title} · ${t.openReader}`}
               onClick={event => onOpenReader(row, event.currentTarget)}>{row.title}</button>
           : <Link to={itemHref(workspaceId, row, language)} lang={languageKey ?? undefined}
               aria-label={`${row.title} · ${t.openInFile}`}>{row.title}</Link>}
-      </h4>
-      <p className="workspace-editorial-meta workspace-feed-row-file">
-        {t.policyFile}{colon}<Link to={fileHref(workspaceId, row.fileId, language)}>{row.fileTitle}</Link>
-      </p>
-      <p className="workspace-editorial-meta">
+      </h3>
+      <p className="workspace-editorial-meta workspace-feed-card-meta">
+        <span className="workspace-feed-row-file workspace-feed-file-pill">
+          {t.policyFile}{colon}<Link to={fileHref(workspaceId, row.fileId, language)}>{row.fileTitle}</Link>
+        </span>
         <span>{t.sourceFamily}{colon}{t.sourceLabels[row.source]}</span>
-        {' · '}{t.languageLabel}{colon}
-        <span lang={languageKey ?? undefined}>{languageKey ? t.languages[languageKey] : t.languages.unknown}</span>
-        {sourceStateLabel && <> · <span className="workspace-feed-state" data-state={matrixCell.state}>{sourceStateLabel}</span></>}
+        <span>{t.languageLabel}{colon}
+          <span lang={languageKey ?? undefined}>{languageKey ? t.languages[languageKey] : t.languages.unknown}</span>
+        </span>
+        {sourceStateLabel && <span className="workspace-feed-state" data-state={matrixCell.state}>{sourceStateLabel}</span>}
       </p>
+      {excerpt && <div className="workspace-feed-card-excerpt">
+        <p className="workspace-feed-excerpt-label">{t.excerptLabel}</p>
+        <p lang={languageKey ?? undefined}>{excerpt}</p>
+      </div>}
       <FeedRowMetadata row={row} language={language} t={t} />
-      {row.flags.length > 0 && <p className="workspace-editorial-meta workspace-feed-row-flags">
-        {row.flags.map(flag => <span key={flag} className="workspace-feed-flag" data-flag={flag}>{t.flags[flag]}</span>)}
-      </p>}
-      {whyText && <p className="workspace-editorial-meta workspace-feed-row-why">
-        <span className="workspace-feed-row-why-label">{t.whyLabel}{colon}</span>{whyText}
-      </p>}
-      <p className="workspace-editorial-meta">
+      {whyText && <div className="workspace-feed-why">
+        <p className="workspace-editorial-meta workspace-feed-row-why">
+          <span className="workspace-feed-row-why-label">{t.whyLabel}{colon}</span>{whyText}
+        </p>
+      </div>}
+      {row.meta.attribution && <FeedAttributionNotice attribution={row.meta.attribution}
+        label={t.attribution} sourceLanguage={languageKey ?? undefined} />}
+      <p className="workspace-editorial-meta workspace-feed-card-official">
         {row.officialUrl
           ? <a href={row.officialUrl} target="_blank" rel="noopener noreferrer" lang={languageKey ?? undefined}
               aria-label={`${t.officialSource}: ${row.title}`}>{t.officialSource}
             <ExternalLink aria-hidden="true" size={13} /></a>
           : <span>{t.noOfficialSource}</span>}
       </p>
-      {row.meta.attribution && <FeedAttributionNotice attribution={row.meta.attribution}
-        label={t.attribution} sourceLanguage={languageKey ?? undefined} />}
-      <div className="workspace-feed-row-actions">
+      <div className="workspace-feed-row-actions" role="group" aria-label={t.rowActions(row.title)}>
         {rowActions && <PolicyFileEvidenceActions actions={rowActions} language={language} />}
+        {readerEnabled
+          ? <button type="button" className="workspace-feed-button" aria-haspopup="dialog"
+              aria-label={`${t.openReader}: ${row.title}`}
+              onClick={event => onOpenReader(row, event.currentTarget)}>{t.openReader}</button>
+          : <Link className="workspace-feed-button" to={itemHref(workspaceId, row, language)}
+              aria-label={`${t.openInFile}: ${row.title}`}>{t.openInFile}</Link>}
         <CopyCitationButton record={citationRecord} language={language} t={t} />
         {controls && <details className="workspace-feed-flag-details">
           <summary aria-label={`${t.flagActions}: ${row.title}`}>{t.filterFlag}</summary>
@@ -405,7 +488,7 @@ function FeedRowItem({ row, file, workspaceId, language, t, actionPath, canWrite
         </details>}
       </div>
       {!rowActions && <p className="workspace-editorial-meta workspace-feed-readonly">{t.readOnlyRecord}</p>}
-    </div>
+    </article>
   </li>;
 }
 
@@ -443,8 +526,12 @@ export function WorkspaceFeedView({ workspaceId, data, language, loading = false
   const matrixCells = data.files.flatMap(file => coverageMatrixCells(file.state === 'unavailable' ? unavailableFileCoverage() : file.coverage));
   const checkedCells = matrixCells.filter(cell => cell.state === 'checked').length;
   const partialCells = matrixCells.filter(cell => cell.state === 'partial').length;
-  const fileIdsWithRows = new Set(filtered.map(row => row.fileId));
-  const orderedFiles = data.files.filter(file => fileIdsWithRows.has(file.id));
+  const checkedTimes = data.files
+    .map(file => file.checkedAt)
+    .filter((value): value is string => value !== null && Number.isFinite(Date.parse(value)));
+  const latestCheckedAt = checkedTimes.length
+    ? checkedTimes.reduce((latest, value) => Date.parse(value) > Date.parse(latest) ? value : latest)
+    : null;
   const applyFilters = (next: WorkspaceFeedFilters) => {
     setSearchParamsWithUpdates(setSearchParams, workspaceFeedFilterUpdates(next), { replace: true });
   };
@@ -486,6 +573,9 @@ export function WorkspaceFeedView({ workspaceId, data, language, loading = false
     }
   };
 
+  const filteredSourceCounts = new Map<FeedSource, number>();
+  for (const row of data.rows) filteredSourceCounts.set(row.source, (filteredSourceCounts.get(row.source) ?? 0) + 1);
+
   const content = <>
     {data.files.length === 0
       ? <Empty>
@@ -506,135 +596,189 @@ export function WorkspaceFeedView({ workspaceId, data, language, loading = false
           </a>
         </div>
         : <>
-          <section className="workspace-surface-section" aria-labelledby="workspace-feed-coverage-title">
-            <h2 id="workspace-feed-coverage-title">{t.coverageTitle}</h2>
-            <p className="workspace-watch-summary">
-              {t.coverageSummary(data.files.length, checkedCells, matrixCells.length, partialCells, unavailableFiles.length)}
-            </p>
-            <p className="workspace-editorial-meta">{t.coverageBoundary}</p>
-            {limitedFiles.length > 0 && <div className="workspace-notice" role="status">
-              <p>{t.partialNotice(data.rows.length, limitedFiles.length)}</p>
-            </div>}
+          <div className="workspace-feed-layout">
+            <div className="workspace-feed-stream-column">
+              {limitedFiles.length > 0 && <div className="workspace-notice" role="status">
+                <p>{t.partialNotice(data.rows.length, limitedFiles.length)}</p>
+              </div>}
+              <div className="workspace-feed-toolbar">
+                <div className="workspace-feed-chips" role="group" aria-label={t.sourceChipsLabel}>
+                  <button type="button" className="workspace-feed-chip" aria-pressed={filters.source === 'all'}
+                    onClick={() => updateFilter('source', 'all')}>
+                    <span>{t.allUpdates}</span>
+                    <span className="workspace-feed-chip-count">{data.rows.length}</span>
+                  </button>
+                  {connectedSourceList.map(source => {
+                    const Icon = sourceIcons[source];
+                    return <button type="button" key={source} className="workspace-feed-chip"
+                      aria-pressed={filters.source === source} onClick={() => updateFilter('source', source)}>
+                      <Icon aria-hidden="true" size={15} />
+                      <span>{t.sourceLabels[source]}</span>
+                      <span className="workspace-feed-chip-count">{filteredSourceCounts.get(source) ?? 0}</span>
+                    </button>;
+                  })}
+                </div>
+                <details className="workspace-feed-filters-disclosure">
+                  <summary>
+                    <SlidersHorizontal aria-hidden="true" size={16} />
+                    <span>{t.filtersToggle}</span>
+                    {activeFilters > 0 && <span className="workspace-feed-filter-count">{activeFilters}</span>}
+                  </summary>
+                  <div role="search" aria-label={t.filterTitle} className="workspace-feed-filters">
+                    <div className="workspace-feed-filter">
+                      <label htmlFor={fileFilterId}>{t.filterFile}</label>
+                      <NativeSelect id={fileFilterId} value={filters.fileId} size="touch"
+                        onChange={event => updateFilter('fileId', event.currentTarget.value)}>
+                        <option value="all">{t.allFiles}</option>
+                        {data.files.map(file => <option key={file.id} value={file.id}>{file.title}</option>)}
+                      </NativeSelect>
+                    </div>
+                    <div className="workspace-feed-filter">
+                      <label htmlFor={sourceFilterId}>{t.filterSource}</label>
+                      <NativeSelect id={sourceFilterId} value={filters.source} size="touch"
+                        onChange={event => updateFilter('source', event.currentTarget.value as WorkspaceFeedFilters['source'])}>
+                        <option value="all">{t.allSources}</option>
+                        {connectedSourceList.map(source => <option key={source} value={source}>{t.sourceLabels[source]}</option>)}
+                        {unavailableSourceList.length > 0 && <optgroup label={t.unconnectedSources}>
+                          {unavailableSourceList.map(source => <option key={source} value={source} disabled>
+                            {t.sourceLabels[source]} · {t.sourceStates[sourceStates.get(source) ?? 'unavailable']}
+                          </option>)}
+                        </optgroup>}
+                      </NativeSelect>
+                    </div>
+                    <div className="workspace-feed-filter">
+                      <label htmlFor={languageFilterId}>{t.filterLanguage}</label>
+                      <NativeSelect id={languageFilterId} value={filters.language} size="touch"
+                        onChange={event => updateFilter('language', event.currentTarget.value as WorkspaceFeedFilters['language'])}>
+                        <option value="all">{t.allLanguages}</option>
+                        <option value="en">{t.languages.en}</option>
+                        <option value="fr">{t.languages.fr}</option>
+                      </NativeSelect>
+                    </div>
+                    <div className="workspace-feed-filter">
+                      <label htmlFor={flagFilterId}>{t.filterFlag}</label>
+                      <NativeSelect id={flagFilterId} value={filters.flag} size="touch"
+                        onChange={event => updateFilter('flag', event.currentTarget.value as WorkspaceFeedFilters['flag'])}>
+                        <option value="all">{t.allFlags}</option>
+                        {workspaceFeedFilterFlags.map(flag => <option key={flag} value={flag}>{t.flags[flag]}</option>)}
+                      </NativeSelect>
+                    </div>
+                    <div className="workspace-feed-filter">
+                      <label htmlFor={savedFilterId}>{t.filterSaved}</label>
+                      <NativeSelect id={savedFilterId} value={filters.saved} size="touch"
+                        onChange={event => updateFilter('saved', event.currentTarget.value as WorkspaceFeedFilters['saved'])}>
+                        <option value="all">{t.allSaved}</option>
+                        <option value="saved">{t.savedOption}</option>
+                        <option value="tracked">{t.trackedOption}</option>
+                      </NativeSelect>
+                    </div>
+                    <div className="workspace-feed-filter">
+                      <label htmlFor={fromFilterId}>{t.fromDate}</label>
+                      <input id={fromFilterId} type="date" className={inputVariants({ size: 'touch' })} value={filters.from}
+                        onChange={event => updateFilter('from', event.currentTarget.value)} />
+                    </div>
+                    <div className="workspace-feed-filter">
+                      <label htmlFor={toFilterId}>{t.toDate}</label>
+                      <input id={toFilterId} type="date" className={inputVariants({ size: 'touch' })} value={filters.to}
+                        onChange={event => updateFilter('to', event.currentTarget.value)} />
+                    </div>
+                    <Button type="button" variant="outline" size="touch" isDisabled={activeFilters === 0} onPress={clearFilters}>
+                      {t.clearFilters}
+                    </Button>
+                  </div>
+                </details>
+              </div>
+              <div className="workspace-feed-stream-head">
+                <h2 id="workspace-feed-records-title">{t.recordsTitle}</h2>
+                <p className="workspace-editorial-meta" role="status" aria-live="polite">
+                  {t.resultCount(filtered.length, data.rows.length)}
+                  {activeFilters > 0 && <> · {t.filtersApplied(activeFilters)}</>}
+                </p>
+              </div>
+              {data.rowsTruncated && <p className="workspace-editorial-meta">{t.rowsBound(data.rows.length, data.totalRowCount)}</p>}
+              {filtered.length === 0
+                ? <Empty>
+                  <EmptyHeader>
+                    <EmptyTitle>{activeFilters > 0 ? t.emptyFilteredTitle : t.emptyTitle}</EmptyTitle>
+                    <EmptyDescription>{activeFilters > 0 ? t.emptyFiltered : t.empty}</EmptyDescription>
+                  </EmptyHeader>
+                  {activeFilters > 0 && <EmptyContent>
+                    <Button type="button" variant="outline" size="touch" onPress={clearFilters}>{t.clearFilters}</Button>
+                  </EmptyContent>}
+                </Empty>
+                : <ul className="workspace-feed-stream" role="list">
+                  {filtered.map(row => <FeedRowItem key={`${row.fileId}:${row.recordKey}`} row={row}
+                    file={filesById.get(row.fileId)} workspaceId={workspaceId} language={language} t={t}
+                    actionPath={actionPath} canWrite={canWrite} canBrief={canBrief} readerEnabled={readerEnabled}
+                    onOpenReader={openRowReader} />)}
+                </ul>}
+            </div>
+            <aside className="workspace-feed-rail" aria-labelledby="workspace-feed-files-title">
+              <div className="workspace-feed-rail-head">
+                <h2 id="workspace-feed-files-title">{t.filesTitle}</h2>
+                <p className="workspace-editorial-meta">{t.railCoverageSummary(checkedCells, matrixCells.length, partialCells)}</p>
+              </div>
+              <ul className="workspace-feed-file-list" role="list">
+                {data.files.map(file => <FileStatusLines key={file.id} file={file} workspaceId={workspaceId}
+                  language={language} t={t} />)}
+              </ul>
+              <a className="workspace-feed-coverage-link" href="#workspace-feed-coverage">{t.coverageLink}</a>
+            </aside>
+          </div>
+
+          <section id="workspace-feed-coverage" className="workspace-feed-coverage" aria-labelledby="workspace-feed-coverage-title">
+            <header className="workspace-feed-coverage-head">
+              <h2 id="workspace-feed-coverage-title">{t.coverageTitle}</h2>
+              <p className="workspace-watch-summary">
+                {t.coverageSummary(data.files.length, checkedCells, matrixCells.length, partialCells, unavailableFiles.length)}
+              </p>
+              <p className="workspace-editorial-meta">{t.coverageBoundary}</p>
+              <p className="workspace-editorial-meta">{t.feedGenerated(formatDateTime(data.generatedAt, language))}</p>
+            </header>
+            <div className="workspace-feed-source-summary-wrap">
+              <h3 className="workspace-feed-subheading">{t.sourceSummaryLabel}</h3>
+              <ul className="workspace-feed-source-summary" role="list">
+                {feedSourceKeys.map(source => {
+                  const state = sourceStates.get(source) ?? 'unavailable';
+                  return <li key={source}>
+                    <span className="workspace-feed-state" data-state={state}>
+                      {`${t.sourceLabels[source]} · ${t.sourceStates[state]}`}
+                    </span>
+                  </li>;
+                })}
+              </ul>
+            </div>
             <ul className="workspace-editorial-list" role="list">
               {data.files.map(file => <FileCoverage key={file.id} file={file} workspaceId={workspaceId}
                 language={language} t={t} />)}
             </ul>
           </section>
-
-          <section className="workspace-surface-section" aria-labelledby="workspace-feed-records-title">
-            <h2 id="workspace-feed-records-title">{t.recordsTitle}</h2>
-            <div role="search" aria-label={t.filterTitle} className="workspace-feed-filters">
-              <div className="workspace-feed-filter">
-                <label htmlFor={fileFilterId}>{t.filterFile}</label>
-                <NativeSelect id={fileFilterId} value={filters.fileId} size="touch"
-                  onChange={event => updateFilter('fileId', event.currentTarget.value)}>
-                  <option value="all">{t.allFiles}</option>
-                  {data.files.map(file => <option key={file.id} value={file.id}>{file.title}</option>)}
-                </NativeSelect>
-              </div>
-              <div className="workspace-feed-filter">
-                <label htmlFor={sourceFilterId}>{t.filterSource}</label>
-                <NativeSelect id={sourceFilterId} value={filters.source} size="touch"
-                  onChange={event => updateFilter('source', event.currentTarget.value as WorkspaceFeedFilters['source'])}>
-                  <option value="all">{t.allSources}</option>
-                  {connectedSourceList.map(source => <option key={source} value={source}>{t.sourceLabels[source]}</option>)}
-                  {unavailableSourceList.length > 0 && <optgroup label={t.unconnectedSources}>
-                    {unavailableSourceList.map(source => <option key={source} value={source} disabled>
-                      {t.sourceLabels[source]} · {t.sourceStates[sourceStates.get(source) ?? 'unavailable']}
-                    </option>)}
-                  </optgroup>}
-                </NativeSelect>
-              </div>
-              <div className="workspace-feed-filter">
-                <label htmlFor={languageFilterId}>{t.filterLanguage}</label>
-                <NativeSelect id={languageFilterId} value={filters.language} size="touch"
-                  onChange={event => updateFilter('language', event.currentTarget.value as WorkspaceFeedFilters['language'])}>
-                  <option value="all">{t.allLanguages}</option>
-                  <option value="en">{t.languages.en}</option>
-                  <option value="fr">{t.languages.fr}</option>
-                </NativeSelect>
-              </div>
-              <div className="workspace-feed-filter">
-                <label htmlFor={flagFilterId}>{t.filterFlag}</label>
-                <NativeSelect id={flagFilterId} value={filters.flag} size="touch"
-                  onChange={event => updateFilter('flag', event.currentTarget.value as WorkspaceFeedFilters['flag'])}>
-                  <option value="all">{t.allFlags}</option>
-                  {workspaceFeedFilterFlags.map(flag => <option key={flag} value={flag}>{t.flags[flag]}</option>)}
-                </NativeSelect>
-              </div>
-              <div className="workspace-feed-filter">
-                <label htmlFor={savedFilterId}>{t.filterSaved}</label>
-                <NativeSelect id={savedFilterId} value={filters.saved} size="touch"
-                  onChange={event => updateFilter('saved', event.currentTarget.value as WorkspaceFeedFilters['saved'])}>
-                  <option value="all">{t.allSaved}</option>
-                  <option value="saved">{t.savedOption}</option>
-                  <option value="tracked">{t.trackedOption}</option>
-                </NativeSelect>
-              </div>
-              <div className="workspace-feed-filter">
-                <label htmlFor={fromFilterId}>{t.fromDate}</label>
-                <input id={fromFilterId} type="date" className={inputVariants({ size: 'touch' })} value={filters.from}
-                  onChange={event => updateFilter('from', event.currentTarget.value)} />
-              </div>
-              <div className="workspace-feed-filter">
-                <label htmlFor={toFilterId}>{t.toDate}</label>
-                <input id={toFilterId} type="date" className={inputVariants({ size: 'touch' })} value={filters.to}
-                  onChange={event => updateFilter('to', event.currentTarget.value)} />
-              </div>
-              <Button type="button" variant="outline" size="touch" isDisabled={activeFilters === 0} onPress={clearFilters}>
-                {t.clearFilters}
-              </Button>
-            </div>
-            <p className="workspace-editorial-meta" role="status" aria-live="polite">
-              {t.resultCount(filtered.length, data.rows.length)}
-              {activeFilters > 0 && <> · {t.filtersApplied(activeFilters)}</>}
-            </p>
-            {data.rowsTruncated && <p className="workspace-editorial-meta">{t.rowsBound(data.rows.length, data.totalRowCount)}</p>}
-            {filtered.length === 0
-              ? <Empty>
-                <EmptyHeader>
-                  <EmptyTitle>{activeFilters > 0 ? t.emptyFilteredTitle : t.emptyTitle}</EmptyTitle>
-                  <EmptyDescription>{activeFilters > 0 ? t.emptyFiltered : t.empty}</EmptyDescription>
-                </EmptyHeader>
-                {activeFilters > 0 && <EmptyContent>
-                  <Button type="button" variant="outline" size="touch" onPress={clearFilters}>{t.clearFilters}</Button>
-                </EmptyContent>}
-              </Empty>
-              : <div className="workspace-feed-groups">
-                {orderedFiles.map(file => {
-                  const rows = filtered.filter(row => row.fileId === file.id);
-                  const state = workspaceFeedFileStateKey(file);
-                  return <section className="workspace-feed-group" key={file.id} aria-labelledby={`workspace-feed-file-${file.id}`}>
-                    <header className="workspace-feed-group-header">
-                      <h3 id={`workspace-feed-file-${file.id}`}>
-                        <Link to={fileHref(workspaceId, file.id, language)}>{file.title}</Link>
-                      </h3>
-                      <p className="workspace-editorial-meta">
-                        <span className="workspace-feed-state" data-state={state}>{t.fileStates[state]}</span>
-                        {' · '}{t.groupCount(rows.length, file.rowCount)}
-                      </p>
-                      {file.truncated && <p className="workspace-editorial-meta">{t.fileRowsBound}</p>}
-                    </header>
-                    <ul className="workspace-editorial-list workspace-feed-list" role="list">
-                      {rows.map(row => <FeedRowItem key={`${row.fileId}:${row.recordKey}`} row={row}
-                        file={filesById.get(row.fileId)} workspaceId={workspaceId} language={language} t={t}
-                        actionPath={actionPath} canWrite={canWrite} canBrief={canBrief} readerEnabled={readerEnabled}
-                        onOpenReader={openRowReader} />)}
-                    </ul>
-                  </section>;
-                })}
-              </div>}
-          </section>
         </>}
   </>;
 
   return <section className="workspace-surface workspace-feed" aria-labelledby="workspace-feed-title" aria-busy={loading || undefined}>
-    <header className="workspace-surface-header"><div>
-      <h1 id="workspace-feed-title">{t.title}</h1>
-      <p className="workspace-surface-description">{t.description}</p>
-    </div></header>
+    <header className="workspace-feed-hero">
+      <div className="workspace-feed-hero-copy">
+        <h1 id="workspace-feed-title">{t.title}</h1>
+        <p className="workspace-surface-description">{t.description}</p>
+        <div className="workspace-feed-hero-stats">
+          <span className="workspace-feed-stat">{t.heroSummary(data.files.length, data.rows.length)}</span>
+          <span className="workspace-feed-stat">{t.lastChecked(latestCheckedAt ? formatDateTime(latestCheckedAt, language) : null)}</span>
+        </div>
+        <div className="workspace-feed-hero-actions">
+          <Link to={localeHref(workspaceHref(workspaceId), language)}
+            className={buttonVariants({ variant: 'outline', size: 'touch', className: 'whitespace-normal' })}>
+            {t.openInbox}
+          </Link>
+          <Link to={localeHref(workspaceFilesHref(workspaceId), language)}
+            className={buttonVariants({ variant: 'ghost', size: 'touch', className: 'whitespace-normal' })}>
+            {t.openFilesCta}
+          </Link>
+        </div>
+        <p className="workspace-editorial-meta workspace-feed-boundary">{t.boundary}</p>
+      </div>
+    </header>
     {loading && <p className="workspace-feed-loading" role="status" aria-live="polite">{t.loading}</p>}
-    <p className="workspace-editorial-meta workspace-feed-boundary">{t.boundary}</p>
     {data.filesTruncated && <p className="workspace-notice" role="status">{t.filesBound(data.files.length, data.fileCount)}</p>}
     {flagsEnabled && canWrite
       ? <FeedFlagDismissBoundary actionPath={actionPath} language={language}>{content}</FeedFlagDismissBoundary>

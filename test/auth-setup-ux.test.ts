@@ -95,6 +95,16 @@ describe('accept-invite recovery states', () => {
     expect(route).toContain('if (error) alertRef.current?.focus();');
   });
 
+  it('lands post-invite redirects and the open-workspace link on the workspace Feed with locale intact', () => {
+    expect(route).not.toContain("import { workspaceHref } from '../workspace-paths';");
+    expect(route).toContain("import { workspaceFeedHref } from '../workspace-copy';");
+    expect(route).toContain("Location: localeHref(workspaceFeedHref(accepted.workspaceId), language)");
+    expect(route).toContain("Location: localeHref(workspaceFeedHref(redeemed.workspaceId), language)");
+    expect(route).toContain('to={localeHref(workspaceFeedHref(workspaceId), language)}>{t.openWorkspace}</Link>');
+    expect(route).toContain("openWorkspace: 'Open Feed'");
+    expect(route).toContain("openWorkspace: 'Ouvrir le fil'");
+  });
+
   it('offers recovery links and localized sign-in continue paths instead of dead ends', () => {
     expect(route).toContain("case 'invalid': return <div className=\"auth-recovery\">");
     expect(route).toContain("case 'expired': return <div className=\"auth-recovery\">");
@@ -140,9 +150,12 @@ describe('workspaces list hierarchy', () => {
     expect(route).toContain('className="workspace-list workspaces-list"');
   });
 
-  it('keeps the single-workspace redirect unchanged', () => {
+  it('keeps the single-workspace redirect pointed at the workspace Feed with auth headers', () => {
     expect(route).toContain('if (workspaces.length === 1 && workspace)');
-    expect(route).toContain('throw redirect(localeHref(workspaceHref(workspace.id), language), { headers });');
+    expect(route).toContain('throw redirect(localeHref(workspaceFeedHref(workspace.id), language), { headers });');
+    expect(route).toContain(`<Link to={localeHref(workspaceFeedHref(workspace.id), language)}>{workspace.name}</Link>`);
+    expect(route).toContain("lead: 'Choose a workspace to open its Feed.'");
+    expect(route).toContain("lead: 'Choisissez un espace de travail pour ouvrir son fil.'");
   });
 
   it('gives workspace links a touch target and focus outline', () => {

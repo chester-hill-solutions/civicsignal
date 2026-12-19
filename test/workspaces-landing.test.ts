@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { RouterContextProvider } from 'react-router';
+import { createElement, type ComponentType } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter, RouterContextProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { appEnv, type AppEnv } from '../services/home/app/env.server';
 import { workspaceRequest } from '../services/home/app/workspace.server';
@@ -7,6 +9,7 @@ import { createWorkspaceAccess, type WorkspaceSummary } from '../src/web/workspa
 import { testD1 } from './helpers/d1';
 
 type RouteModule = {
+  default: ComponentType<{ loaderData: unknown }>;
   loader: (args: {
     context: RouterContextProvider;
     request: Request;
@@ -101,10 +104,10 @@ function resultData(result: unknown): { workspaces: WorkspaceSummary[] } {
 
 describe('workspaces landing redirect', () => {
   it.each([
-    ['/workspaces', '/workspaces/ws-one'],
-    ['/workspaces?lang=fr', '/workspaces/ws-one?lang=fr'],
-    ['/workspaces?lang=en', '/workspaces/ws-one'],
-  ])('sends a single-workspace user from %s to their Inbox (%s) and keeps auth headers', async (path, location) => {
+    ['/workspaces', '/workspaces/ws-one/feed'],
+    ['/workspaces?lang=fr', '/workspaces/ws-one/feed?lang=fr'],
+    ['/workspaces?lang=en', '/workspaces/ws-one/feed'],
+  ])('sends a single-workspace user from %s to their Feed (%s) and keeps auth headers', async (path, location) => {
     const f = fixture();
     const result = await load(f, 'u-one', path);
     expect(result).toBeInstanceOf(Response);
@@ -150,13 +153,31 @@ describe('workspaces landing redirect', () => {
       .toEqual([{ id: 'ws-one', role: 'member' }]);
     const mixed = await load(f, 'u-mixed', '/workspaces?lang=fr');
     expect(mixed).toBeInstanceOf(Response);
-    expect((mixed as Response).headers.get('Location')).toBe('/workspaces/ws-one?lang=fr');
+    expect((mixed as Response).headers.get('Location')).toBe('/workspaces/ws-one/feed?lang=fr');
   });
 
-  it('ignores client-supplied workspace hints and still redirects to the server-listed workspace', async () => {
+  it('ignores client-supplied workspace hints and still redirects to the server-listed workspace Feed', async () => {
     const f = fixture();
     const result = await load(f, 'u-one', '/workspaces?workspaceId=ws-denied&lang=fr');
     expect(result).toBeInstanceOf(Response);
-    expect((result as Response).headers.get('Location')).toBe('/workspaces/ws-one?lang=fr');
+    expect((result as Response).headers.get('Location')).toBe('/workspaces/ws-one/feed?lang=fr');
+  });
+
+  it('links every workspace-list entry to its Feed in EN and FR and names the Feed in the lead', async () => {
+    const f = fixture();
+    const result = await load(f, 'u-many', '/workspaces');
+    const workspaces = resultData(result).workspaces;
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/workspaces'] },
+      createElement(workspacesRoute.default, { loaderData: { workspaces } })));
+    expect(html).toContain('Choose a workspace to open its Feed.');
+    expect(html).toContain('href="/workspaces/ws-a/feed"');
+    expect(html).toContain('href="/workspaces/ws-b/feed"');
+    expect(html).not.toContain('href="/workspaces/ws-a"');
+    expect(html).not.toContain('Inbox');
+
+    const french = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/workspaces?lang=fr'] },
+      createElement(workspacesRoute.default, { loaderData: { workspaces } })));
+    expect(french).toContain('Choisissez un espace de travail pour ouvrir son fil.');
+    expect(french).toContain('href="/workspaces/ws-a/feed?lang=fr"');
   });
 });

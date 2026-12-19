@@ -244,10 +244,15 @@ describe('history hierarchy, unread scan and error recovery', () => {
     expect(unavailable).toContain('Durable history is unavailable right now.');
     expect(unavailable).toContain('href="/workspaces/ws/files/f"');
     expect(unavailable).toContain('Refresh history for newer events');
+    expect(unavailable.match(/Refresh history for newer events/g)).toHaveLength(1);
+    expect(unavailable).toContain('data-slot="button"');
+    expect(unavailable).toContain('policy-file-history-action');
     const invalid = await renderHistory(null, 'invalid-cursor', 'fr');
     expect(invalid).toContain('Impossible de confirmer la page d’historique affichée.');
     expect(invalid).toContain('Actualiser l’historique pour voir les nouveaux événements');
-    expect(historySource).toContain('<p><Link to={refreshHref(location.pathname, location.search)} reloadDocument>{t.refresh}</Link></p>');
+    expect(invalid.match(/Actualiser l’historique pour voir les nouveaux événements/g)).toHaveLength(1);
+    expect(historySource).toContain("className={buttonVariants({ variant: 'outline', size: 'touch', className: 'policy-file-history-action' })}");
+    expect(historySource).toContain("{state === 'ready' && page && <p><Link data-slot=\"button\"");
   });
 
   it('styles timeline cards, metadata rows and 320px wrapping without banned font one-offs', () => {

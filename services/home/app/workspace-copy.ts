@@ -57,10 +57,9 @@ export type WorkspaceDestination =
   | 'overview' | 'feed' | 'calendar' | 'files' | 'watchlist' | 'records' | 'sources' | 'briefings' | 'procurement' | 'members' | 'keys';
 
 /**
- * Rail labels in reading order. The home destination keeps the `overview` key and
- * `/workspaces/:id` href because links and route tests pin them, but after M17 the
- * surface there is the authorized-files inbox, so the visible label says so instead
- * of promising a second, overlapping overview.
+ * Rail labels in reading order. Feed is the primary workspace destination; the
+ * Inbox keeps the `overview` key and `/workspaces/:id` href because links and
+ * route tests pin them, and stays clearly available as a secondary destination.
  */
 export const workspaceDestinationLabels: Record<'en' | 'fr', Record<WorkspaceDestination, string>> = {
   en: {
@@ -86,8 +85,8 @@ export function workspaceDestinations(workspaceId: string,
   options: { canManageMembers?: boolean; canManageKeys?: boolean } = {}) {
   const path = workspaceHref(workspaceId);
   return [
-    { key: 'overview' as const, href: path },
     { key: 'feed' as const, href: workspaceFeedHref(workspaceId) },
+    { key: 'overview' as const, href: path },
     { key: 'calendar' as const, href: workspaceCalendarHref(workspaceId) },
     { key: 'files' as const, href: workspaceFilesHref(workspaceId) },
     { key: 'watchlist' as const, href: workspaceWatchlistHref(workspaceId) },

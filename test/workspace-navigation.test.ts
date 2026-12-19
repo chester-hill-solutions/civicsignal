@@ -3,19 +3,25 @@ import { policyCriteriaEditHref, policyFileHref, policyFileTabActive, policyFile
 import { workspaceKeysHref } from '../services/home/app/workspace-paths';
 
 describe('workspace rail destinations', () => {
-  it('puts procurement in the rail in reading order', () => {
+  it('puts Feed first and keeps Inbox available second in reading order', () => {
     const keys = workspaceDestinations('ws-1', { canManageMembers: true }).map(item => item.key);
-    expect(keys).toEqual(['overview', 'feed', 'calendar', 'files', 'watchlist', 'sources', 'briefings', 'procurement', 'members']);
+    expect(keys).toEqual(['feed', 'overview', 'calendar', 'files', 'watchlist', 'sources', 'briefings', 'procurement', 'members']);
+    expect(keys[0]).toBe('feed');
+    expect(keys.indexOf('overview')).toBe(1);
     expect(keys.indexOf('procurement')).toBeGreaterThan(keys.indexOf('briefings'));
     expect(keys).not.toContain('records');
   });
 
-  it('adds the feed destination in reading order with EN/FR labels', () => {
-    const item = workspaceDestinations('ws-1').find(destination => destination.key === 'feed');
+  it('adds the feed destination first in reading order with EN/FR labels while Inbox stays labelled', () => {
+    const destinations = workspaceDestinations('ws-1');
+    const item = destinations.find(destination => destination.key === 'feed');
+    expect(destinations[0]?.key).toBe('feed');
     expect(item?.href).toBe('/workspaces/ws-1/feed');
     expect(item?.href).toBe(workspaceFeedHref('ws-1'));
     expect(workspaceDestinationLabels.en.feed).toBe('Feed');
     expect(workspaceDestinationLabels.fr.feed).toBe('Fil');
+    expect(workspaceDestinationLabels.en.overview).toBe('Inbox');
+    expect(workspaceDestinationLabels.fr.overview).toBe('Boîte de réception');
   });
 
   it('links procurement to the workspace procurement watch', () => {
@@ -36,7 +42,7 @@ describe('workspace rail destinations', () => {
     // Manager with WORKSPACE_API_KEYS=on.
     const manager = workspaceDestinations('ws-1', { canManageMembers: true, canManageKeys: true });
     expect(manager.map(item => item.key))
-      .toEqual(['overview', 'feed', 'calendar', 'files', 'watchlist', 'sources', 'briefings', 'procurement', 'members', 'keys']);
+      .toEqual(['feed', 'overview', 'calendar', 'files', 'watchlist', 'sources', 'briefings', 'procurement', 'members', 'keys']);
     expect(manager.find(item => item.key === 'keys')?.href).toBe('/workspaces/ws-1/keys');
     // A member never sees it, even when the flag is on.
     expect(rail({ canManageMembers: false, canManageKeys: true })).not.toContain('keys');

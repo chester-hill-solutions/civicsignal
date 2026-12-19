@@ -147,8 +147,7 @@ function EvidenceSourceDetails({ source, language, parlvu, sourceType, subtype, 
   return <div>
     <h4 lang={source.language}><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{evidenceTitle(source)}</a></h4>
     <p className="muted">{parlvu && <>{t.parlvu} · </>}{t.source}: {sourceType}{subtype && <> · {t.type}: {subtype}</>} · {t[source.language]}</p>
-    <p className="muted" data-evidence-revision>{t.revision}: <code>{source.revisionId}</code>
-      {' · '}<span data-evidence-revision-basis={source.revisionBasis}>{policyRevisionBasisLabel(source.revisionBasis, language)}</span></p>
+    <p className="muted" data-evidence-revision><span>{t.revision}:</span>{' '}<code>{source.revisionId}</code>{' '}<span data-evidence-revision-basis={source.revisionBasis}>{policyRevisionBasisLabel(source.revisionBasis, language)}</span></p>
     {sourceDate && <p className="muted"><time dateTime={sourceDate}>{sourceDate}</time></p>}
     {parlvu && source.section && <p className="muted">{t.range}: <span>{source.section}</span></p>}
     {parlvu && <p className="muted">{t.parlvuCaveat}</p>}

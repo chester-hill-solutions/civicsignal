@@ -298,7 +298,8 @@ function HistoryComparison({ event, language, citation }: {
   const after = event.after ?? null;
   const headingId = `policy-file-comparison-${event.position}`;
   const sourceLang = event.language === 'en' || event.language === 'fr' ? event.language : undefined;
-  const officialLink = citation && <p><a href={citation}>{t.viewOfficialSource}</a></p>;
+  const officialLink = citation && <p><a href={citation} data-slot="button"
+    className={buttonVariants({ variant: 'outline', size: 'touch', className: 'policy-file-history-action' })}>{t.viewOfficialSource}</a></p>;
   if (before === null) {
     if (after === null) {
       const expectedPrevious = comparisonExpectedPreviousKinds.includes(event.eventKind);
@@ -308,7 +309,7 @@ function HistoryComparison({ event, language, citation }: {
         <p className="muted">{t.comparisonBoundary}</p>
         <div className="policy-file-history-comparison-unavailable"
           data-comparison-state={expectedPrevious ? 'unavailable' : 'not-available'}>
-          <p>{expectedPrevious ? t.comparisonUnavailable : t.unavailableSide}</p>
+          <p className="policy-file-history-comparison-notice">{expectedPrevious ? t.comparisonUnavailable : t.unavailableSide}</p>
           {officialLink}
         </div>
       </section>;
@@ -320,7 +321,7 @@ function HistoryComparison({ event, language, citation }: {
       <h4 id={headingId}>{t.comparison}</h4>
       <p className="muted">{t.comparisonBoundary}</p>
       <div className="policy-file-history-comparison-unavailable">
-        <p>{t.comparisonUnavailable}</p>
+        <p className="policy-file-history-comparison-notice">{t.comparisonUnavailable}</p>
         {officialLink}
         <div className="policy-file-history-current">
           <h5>{t.after}</h5>
@@ -345,7 +346,7 @@ function HistoryComparison({ event, language, citation }: {
       <h4 id={headingId}>{t.comparison}</h4>
       <p className="muted">{t.comparisonBoundary}</p>
       <div className="policy-file-history-comparison-unavailable">
-        <p>{t.unavailableSide}</p>
+        <p className="policy-file-history-comparison-notice">{t.unavailableSide}</p>
         {officialLink}
         <dl className="policy-file-history-diff">
           {removedRows.map(row => <div key={JSON.stringify(row.path)} className="policy-file-history-diff-row policy-file-history-diff-row--removed">
@@ -571,7 +572,8 @@ export function PolicyFileHistory({ page, cursor, state, language, focusEventPos
     {state !== 'ready' || !page
       ? <div role="alert">
         <p>{state === 'invalid-cursor' ? t.invalid : t.historyUnavailable}</p>
-        <p><Link to={refreshHref(location.pathname, location.search)} reloadDocument>{t.refresh}</Link></p>
+        <p><Link data-slot="button" className={buttonVariants({ variant: 'outline', size: 'touch', className: 'policy-file-history-action' })}
+          to={refreshHref(location.pathname, location.search)} reloadDocument>{t.refresh}</Link></p>
       </div>
       : page.events.length === 0 ? <Empty className="policy-file-history-empty">
         <EmptyHeader>
@@ -606,7 +608,9 @@ export function PolicyFileHistory({ page, cursor, state, language, focusEventPos
             to={cursorHref(location.pathname, location.search, page.nextCursor)}>{t.older}</Link>
         </nav>}
       </>}
-    <p><Link to={refreshHref(location.pathname, location.search)} reloadDocument>{t.refresh}</Link></p>
+    {state === 'ready' && page && <p><Link data-slot="button"
+      className={buttonVariants({ variant: 'outline', size: 'touch', className: 'policy-file-history-action' })}
+      to={refreshHref(location.pathname, location.search)} reloadDocument>{t.refresh}</Link></p>}
     {state === 'ready' && <p className="muted">{t.fixedSnapshot}</p>}
   </section>;
 }

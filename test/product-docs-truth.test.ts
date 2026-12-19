@@ -364,6 +364,10 @@ describe('product docs truth', () => {
         ? /does not assert that these surfaces are available in a hosted environment/i
         : /n’affirme pas la disponibilité de ces surfaces dans un environnement hébergé/i);
     }
+    expect(surfaceText(productSurface.en)).toMatch(/primary workspace screen and default landing surface/i);
+    expect(surfaceText(productSurface.en)).toMatch(/continuous cross-file stream of rich cards/i);
+    expect(surfaceText(productSurface.fr)).toMatch(/écran principal de l’espace de travail et la surface d’atterrissage par défaut/i);
+    expect(surfaceText(productSurface.fr)).toMatch(/flux continu inter-dossiers de cartes riches/i);
     expect(surfaceText(productSurface.en)).toMatch(/not an all-clear/i);
     expect(surfaceText(productSurface.fr)).toMatch(/pas une confirmation d’absence de changements/i);
     expect(surfaceText(productSurface.en)).toMatch(/no rights or excerpt expansion/i);
@@ -409,7 +413,9 @@ describe('product docs truth', () => {
   });
 
   it('keeps shipped journey coverage and remaining boundaries in JOURNEYS', () => {
-    expect(journeys).toMatch(/single-workspace post-login lands in Inbox/i);
+    expect(journeys).toMatch(/single-workspace post-login lands on Feed/i);
+    expect(journeys).toMatch(/cross-file Feed is the primary workspace screen and default landing surface/i);
+    expect(journeys).toMatch(/continuous rich cross-file stream of source cards/i);
     expect(journeys).toMatch(/autosaves drafts with explicit Save and review\/Confirm/i);
     expect(journeys).toMatch(/explains matches, supports proof-gated actions and in-place reader/i);
     expect(journeys).toMatch(/Personal unread\/review remains independent/i);
@@ -481,7 +487,8 @@ describe('product docs truth', () => {
     expect(friction).toMatch(/Partially resolved in tree\.\*\* The file page provides in-place/i);
     expect(friction).toMatch(/Partially resolved in tree\.\*\* Proof-gated Save to file/i);
     expect(friction).toMatch(/Resolved in tree\.\*\* Saved brief detail supports Share snapshot/i);
-    expect(friction).toMatch(/Resolved in tree \(core\)\.\*\* Workspace home is Inbox-first/i);
+    expect(friction).toMatch(/Resolved in tree \(core\)\.\*\* Workspace home is Feed-first/i);
+    expect(friction).toMatch(/continuous rich cross-file stream of source cards/i);
     expect(friction).toMatch(/Proof-capable Feed row\/reader offers Save to file \/ Add to brief/i);
     expect(friction).toMatch(/Resolved in tree\.\*\* Workspace watch views include Find a chain/i);
     expect(friction).toMatch(/Resolved in tree\.\*\* Watch returns to exact record anchor/i);
@@ -556,6 +563,8 @@ describe('product docs truth', () => {
     expect(experience).not.toMatch(/assignment and resolution do not/i);
     expect(experience).not.toMatch(/The current create\/edit paths, source-to-evidence capture, brief sharing, workspace home, and role editor do not yet provide/i);
     expect(experience).not.toMatch(/All inbox-wide, unified evidence, paged history, comparison, assignment, brief snapshot, customizable RBAC, digest, and notification behavior is a \*\*target\*\*, not implemented behavior/i);
+    expect(experience).toMatch(/workspace home is \*\*Feed-first\*\*/i);
+    expect(experience).toMatch(/rich unified cross-file stream of source cards/i);
     expect(experience).toMatch(/durable, cursor-paged cross-file personal unread Inbox/i);
     expect(experience).toMatch(/M05 is \*\*partial \/ Stage 1 only\*\*/i);
     expect(experience).toMatch(/the Feed stays a bounded live preview/i);
