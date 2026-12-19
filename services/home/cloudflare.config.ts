@@ -1,5 +1,21 @@
 import { bindings, defineConfig } from "cf/config";
 
+// `cf dev` loads local values for declared secret bindings from `.dev.vars`
+// (which is gitignored). Production builds keep the fixed public values and
+// omit the local-only secret declarations.
+const localDev = process.env.CIVICSIGNAL_LOCAL_DEV === "1";
+const localSecrets = localDev ? {
+	APP_ORIGIN: bindings.secret(),
+	APP_STAFF_DOMAIN: bindings.secret(),
+	APP_AUTH_SECRET: bindings.secret(),
+	APP_GOOGLE_CLIENT_ID: bindings.secret(),
+	APP_GOOGLE_CLIENT_SECRET: bindings.secret(),
+	APP_PASSWORD_AUTH: bindings.secret(),
+	WORKSPACE_STATUTE_LOOKUP_ID: bindings.secret(),
+	WORKSPACE_STATUTE_LOOKUP_KEY: bindings.secret(),
+	CIVICSIGNAL_API_URL: bindings.secret(),
+} : {};
+
 // Dedicated cf project for the Home worker. This mirrors wrangler.jsonc;
 // preview deployments use a temporary worker name/binding and secrets
 // supplied separately, never committed here.
@@ -28,6 +44,7 @@ export default defineConfig({
 			CIVICSIGNAL_API: bindings.worker({ worker: "civicsignal" }),
 			DAT_05: bindings.worker({ worker: "civicsignal-stage-dat-05" }),
 			PARLVU_PREVIEW: bindings.text("on"),
+			...localSecrets,
 		},
 	},
 });
