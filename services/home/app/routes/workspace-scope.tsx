@@ -4,7 +4,7 @@ import { Binoculars, CalendarDays, ChevronDown, FileSearch, FileStack, Files, Ke
 import { Badge } from '../../components/ui/badge';
 import { appEnv } from '../env.server';
 import { localeHref, useAppLanguage } from '../root';
-import { workspaceDestinations, workspaceRoleLabel, type WorkspaceDestination } from '../workspace-copy';
+import { workspaceDestinationGroup, workspaceDestinations, workspaceRoleLabel, type WorkspaceDestination } from '../workspace-copy';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, workspaceGate, workspaceScopeMiddleware } from '../middleware.server';
 import type { Route } from './+types/workspace-scope';
@@ -24,8 +24,8 @@ export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
 }
 
 const copy = {
-  en: { navigation: 'Workspace navigation', overview: 'Inbox', feed: 'Feed', files: 'Policy files', calendar: 'Calendar', watchlist: 'Watchlist', records: 'Source records', sources: 'Saved sources', briefings: 'Briefings', procurement: 'Procurement', members: 'Members', keys: 'API keys', workspaces: 'Your workspaces' },
-  fr: { navigation: 'Navigation de l’espace de travail', overview: 'Boîte de réception', feed: 'Fil', files: 'Dossiers', calendar: 'Calendrier', watchlist: 'Liste de veille', records: 'Documents sources', sources: 'Sources enregistrées', briefings: 'Notes de breffage', procurement: 'Approvisionnement', members: 'Membres', keys: 'Clés API', workspaces: 'Vos espaces de travail' },
+  en: { navigation: 'Workspace navigation', more: 'More', overview: 'Inbox', feed: 'Feed', files: 'Policy files', calendar: 'Calendar', watchlist: 'Watchlist', records: 'Source records', sources: 'Saved sources', briefings: 'Briefings', procurement: 'Procurement', members: 'Members', keys: 'API keys', workspaces: 'Your workspaces' },
+  fr: { navigation: 'Navigation de l’espace de travail', more: 'Plus', overview: 'Boîte de réception', feed: 'Fil', files: 'Dossiers', calendar: 'Calendrier', watchlist: 'Liste de veille', records: 'Documents sources', sources: 'Sources enregistrées', briefings: 'Notes de breffage', procurement: 'Approvisionnement', members: 'Membres', keys: 'Clés API', workspaces: 'Vos espaces de travail' },
 };
 
 /**
@@ -70,18 +70,35 @@ export default function WorkspaceScope({ loaderData }: Route.ComponentProps) {
     const path = localeHref(href, language).split('?')[0];
     return key === 'overview' ? pathname === path : pathname === path || pathname.startsWith(`${path}/`);
   });
+  const primary = destinations.filter(({ key }) => workspaceDestinationGroup(key) === 'monitoring');
+  const more = destinations.filter(({ key }) => workspaceDestinationGroup(key) === 'more');
+  const currentInMore = currentDestination ? workspaceDestinationGroup(currentDestination.key) === 'more' : false;
+  const renderDestination = ({ key, href }: (typeof destinations)[number]) => {
+    const Icon = destinationIcons[key];
+    return <li key={key}>
+      <NavLink to={localeHref(href, language)} end><Icon aria-hidden="true" />{t[key]}</NavLink>
+    </li>;
+  };
   // The same <nav> in both layouts: at narrow widths it is disclosed from a
-  // closed <details>, so the ten links no longer precede the page heading in
-  // tab or screen-reader order. Nothing is rendered twice and no href changes.
+  // closed <details>, so the workspace links no longer precede the page heading
+  // in tab or screen-reader order. Primary monitoring destinations stay first;
+  // lower-frequency and manager destinations sit in one quiet disclosure that
+  // opens itself when the current page lives there. Nothing is rendered twice
+  // and no href changes.
   const navigation = <nav aria-label={t.navigation}>
-    <ul>
-      {destinations.map(({ key, href }) => {
-        const Icon = destinationIcons[key];
-        return <li key={key}>
-          <NavLink to={localeHref(href, language)} end><Icon aria-hidden="true" />{t[key]}</NavLink>
-        </li>;
-      })}
+    <ul data-rail-group="primary">
+      {primary.map(renderDestination)}
     </ul>
+    {more.length > 0 && <details key={currentInMore ? 'more-open' : 'more-closed'} className="workspace-rail-more" open={currentInMore || undefined}>
+      <summary>
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
+        <span>{t.more}</span>
+        {!narrow && currentInMore && currentDestination && <span className="workspace-rail-current">· {t[currentDestination.key]}</span>}
+      </summary>
+      <ul>
+        {more.map(renderDestination)}
+      </ul>
+    </details>}
   </nav>;
   return <div className="workspace-shell">
     <div className="workspace-rail">

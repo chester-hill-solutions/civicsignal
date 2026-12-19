@@ -259,12 +259,12 @@ describe('history hierarchy, unread scan and error recovery', () => {
     expect(cssRule(css, '.policy-file-history-list')).toContain('list-style: none');
     expect(cssRule(css, '.policy-file-history-event > article')).toContain('border: 1px solid var(--border)');
     expect(cssRule(css, ".policy-file-history-event[data-read='false'] > article")).toContain('border-inline-start: 3px solid var(--primary)');
-    const meta = cssRule(css, '.policy-file-history-event > article > dl');
+    const meta = cssRule(css, '.policy-file-history-metadata');
     expect(meta).toContain('grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr)');
     expect(meta).toContain('min-inline-size: 0');
-    expect(cssRule(css, '.policy-file-history-event > article > dl a')).toContain('min-block-size: 44px');
+    expect(cssRule(css, '.policy-file-history-metadata a')).toContain('min-block-size: 44px');
     expect(cssRule(css, '.policy-file-history-disclosure > summary')).toContain('min-block-size: 44px');
-    expect(css).toContain('.policy-file-history-event > article > dl { grid-template-columns: minmax(0, 1fr); gap: .1rem; }');
+    expect(css).toContain('.policy-file-history-metadata { grid-template-columns: minmax(0, 1fr); gap: .1rem; }');
     expect(css).toContain(".policy-file-history > [role='alert']");
   });
 });
@@ -278,22 +278,34 @@ describe('policy-file shell jump navigation, notes and criteria polish', () => {
   const settingsSource = appDir('routes/policy-file-settings.tsx');
   const css = appDir('app.css');
 
-  it('adds section anchors and an accessible jump navigation on the file index only when not editing criteria', () => {
-    for (const id of ['policy-file-feed', 'policy-file-history', 'policy-file-evidence', 'policy-file-notes', 'policy-file-watch-setup']) {
+  it('adds section anchors and an accessible jump navigation for the main flow only when not editing criteria', () => {
+    for (const id of ['policy-file-feed', 'policy-file-history', 'policy-file-evidence', 'policy-file-notes']) {
       expect(routeSource).toContain('href="#' + id + '"');
     }
     expect(feedSource).toContain('id="policy-file-feed"');
     expect(historySource).toContain('id="policy-file-history"');
     expect(evidenceSource).toContain('id="policy-file-evidence"');
     expect(routeSource).toContain('id="policy-file-notes"');
-    expect(routeSource).toContain('id="policy-file-watch-setup"');
     expect(routeSource).toContain('{!criteriaEditMode && <nav className="policy-file-jump" aria-label={t.jumpTo}>');
+    const nav = routeSource.slice(routeSource.indexOf('<nav className="policy-file-jump"'), routeSource.indexOf('</nav>', routeSource.indexOf('<nav className="policy-file-jump"')));
+    expect(nav.indexOf('jumpFeed')).toBeLessThan(nav.indexOf('jumpHistory'));
+    expect(nav.indexOf('jumpHistory')).toBeLessThan(nav.indexOf('jumpEvidence'));
+    expect(nav.indexOf('jumpEvidence')).toBeLessThan(nav.indexOf('jumpNotes'));
+    expect(nav).not.toContain('policy-file-watch-setup');
+    expect(routeSource).toContain('<footer className="policy-file-footer">');
+    expect(routeSource).toContain('<details id="policy-file-watch-setup" className="policy-file-setup-disclosure">');
+    expect(routeSource).toContain('id="policy-file-watch-setup-title"');
     expect(routeSource).toContain("jumpTo: 'Jump to section'");
     expect(routeSource).toContain("jumpTo: 'Aller à la section'");
     expect(routeSource).toContain('focusTarget.tabIndex = -1;');
     expect(routeSource).toContain('focusTarget.focus({ preventScroll: true });');
     expect(cssRule(css, '.policy-file-jump > a')).toContain('min-block-size: 44px');
     expect(css).toContain('#policy-file-feed,');
+    const surfaces = appDir('workspace-surfaces.css');
+    expect(surfaces).toContain('@container (inline-size >= 52rem)');
+    expect(surfaces).toContain('.policy-file-grid > .policy-notes-section');
+    expect(cssRule(surfaces, '.policy-file-setup-disclosure > summary')).toContain('min-block-size: 44px');
+    expect(routeSource).toContain('<summary><h2 id="policy-file-watch-setup-title">{t.watchSetup}</h2></summary>');
   });
 
   it('lets the note form cancel, focuses an invalid field and returns focus to the trigger after save or cancel', () => {

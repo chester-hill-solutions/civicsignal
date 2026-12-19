@@ -56,6 +56,17 @@ export function workspaceRoleLabel(language: 'en' | 'fr', role: string) {
 export type WorkspaceDestination =
   | 'overview' | 'feed' | 'calendar' | 'files' | 'watchlist' | 'records' | 'sources' | 'briefings' | 'procurement' | 'members' | 'keys';
 
+export type WorkspaceDestinationGroup = 'monitoring' | 'more';
+
+/**
+ * Four daily monitoring destinations stay visible in the rail; Calendar,
+ * Watchlist, Saved sources, Procurement, Members and API keys sit in the quiet
+ * secondary disclosure instead of competing with them.
+ */
+export function workspaceDestinationGroup(key: WorkspaceDestination): WorkspaceDestinationGroup {
+  return key === 'feed' || key === 'overview' || key === 'files' || key === 'briefings' ? 'monitoring' : 'more';
+}
+
 /**
  * Rail labels in reading order. Feed is the primary workspace destination; the
  * Inbox keeps the `overview` key and `/workspaces/:id` href because links and

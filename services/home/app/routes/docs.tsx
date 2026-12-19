@@ -160,7 +160,7 @@ export default function ApiDocs() {
   return (
     <CivicSignalShell section="docs">
       <div data-api-docs>
-        <aside data-docs-part="rail" aria-label={t.navigation}>
+        <aside data-docs-part="rail">
           <div data-docs-part="search" role="search" aria-label={t.search}>
             <label htmlFor="api-docs-search">{t.search}</label>
             <div data-docs-part="search-field">
@@ -179,9 +179,9 @@ export default function ApiDocs() {
             </li>)}</ul>
           </nav>
         </aside>
-        <article data-docs-part="article">
+        <article data-docs-part="article" aria-labelledby="docs-page-title">
           <header data-docs-part="heading">
-            <div><h1>{t.pageTitle}</h1><p>{t.lead}</p></div>
+            <div><h1 id="docs-page-title">{t.pageTitle}</h1><p>{t.lead}</p></div>
             <LinkButton href={docsUrl(capabilitiesPath)} variant="outline" size="touch">{t.liveCapabilities}<ArrowUpRight aria-hidden="true" /></LinkButton>
           </header>
           <div id="docs-search-results">

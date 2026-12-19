@@ -32,29 +32,42 @@ function sourceFunction(name: string) {
 }
 
 describe('Workspace overview layout contract', () => {
-  it('renders files, then briefings, then updated in ascending source order', () => {
-    const layout = between('export default function WorkspaceHome', '\n}');
-    const files = layout.indexOf('<RecentFiles ');
-    const briefings = layout.indexOf('<RecentBriefings ');
-    const watch = layout.indexOf('<RecentWatch ');
-    expect(files).toBeGreaterThanOrEqual(0);
-    expect(briefings).toBeGreaterThan(files);
-    expect(watch).toBeGreaterThan(briefings);
+  const page = () => between('export default function WorkspaceHome', 'export function ErrorBoundary');
+
+  it('orders the page: header, visit bar, unread inbox, coverage gaps, quiet workspace links', () => {
+    const layout = page();
+    const header = layout.indexOf('<header className="workspace-surface-header">');
+    const visit = layout.indexOf('<InboxStrip ');
+    const unread = layout.indexOf('<UnreadInbox ');
+    const coverage = layout.indexOf('<CoverageGaps ');
+    const secondary = layout.indexOf('<nav className="workspace-home-secondary"');
+    for (const index of [header, visit, unread, coverage, secondary]) expect(index).toBeGreaterThanOrEqual(0);
+    expect(visit).toBeGreaterThan(header);
+    expect(unread).toBeGreaterThan(visit);
+    expect(coverage).toBeGreaterThan(unread);
+    expect(secondary).toBeGreaterThan(coverage);
   });
 
-  it('puts RecentFiles as a direct child of the layout and briefings + watch inside the rail', () => {
-    const leftColumn = between('<div className="workspace-home-layout">', '<div className="workspace-home-rail">');
-    expect(leftColumn.trim()).toMatch(/^<RecentFiles[^>]*\/>$/);
-    const rail = between('<div className="workspace-home-rail">', '</div>');
-    expect(rail.trim()).toMatch(/^<RecentBriefings[^>]*\/>\s*<RecentWatch[^>]*\/>$/);
+  it('keeps the one-line purpose and digest preview link in the compact header', () => {
+    const header = between('<header className="workspace-surface-header">', '</header>');
+    expect(header).toContain('<h1 id="workspace-home-title">{t.title}</h1>');
+    expect(header).toContain('<p className="workspace-surface-description">{t.description}</p>');
+    expect(header).toContain('<WorkspaceDigestLink workspaceId={workspaceId} language={language} />');
+    expect(page().indexOf('<LiveNow ')).toBeLessThan(page().indexOf('<InboxStrip '));
   });
 
-  it('leads with the inbox strip above both columns', () => {
-    const layout = between('export default function WorkspaceHome', '\n}');
-    const inbox = layout.indexOf('<InboxStrip ');
-    expect(inbox).toBeGreaterThanOrEqual(0);
-    expect(inbox).toBeLessThan(layout.indexOf('<RecentFiles '));
-    expect(inbox).toBeLessThan(layout.indexOf('<div className="workspace-home-rail">'));
+  it('reduces secondary surfaces to quiet links and keeps deferred panels off the primary canvas', () => {
+    const layout = page();
+    for (const removed of ['<RecentFiles', '<RecentBriefings', '<RecentWatch', 'workspace-home-layout', 'workspace-home-rail']) {
+      expect(layout).not.toContain(removed);
+    }
+    expect(layout).toContain('<nav className="workspace-home-secondary" aria-labelledby="home-secondary-title">');
+    expect(layout).toContain('<h2 id="home-secondary-title">{t.secondaryTitle}</h2>');
+    expect(layout).toContain('const destinations = workspaceDestinationLabels[language];');
+    expect(layout).toContain('<li><Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{destinations.files}</Link></li>');
+    expect(layout).toContain('<li><Link to={localeHref(workspaceBriefingsHref(workspaceId), language)}>{destinations.briefings}</Link></li>');
+    expect(layout).toContain('<li><Link to={localeHref(workspaceWatchlistHref(workspaceId), language)}>{destinations.watchlist}</Link></li>');
+    expect(source).not.toContain('secondaryDescription');
   });
 
   it('labels the watch section with home-updated instead of home-watch', () => {
@@ -64,13 +77,15 @@ describe('Workspace overview layout contract', () => {
     expect(source).not.toContain('id="home-watch"');
   });
 
-  it('keeps one page h1, an h2 per section and an h3 per row', () => {
-    const layout = between('export default function WorkspaceHome', '\n}');
+  it('keeps one page h1, the unread h2, coverage SectionHeader and file-group h3s', () => {
+    const layout = page();
     expect(layout.match(/<h1 /g)).toHaveLength(1);
     // The h2-per-section markup contract moved to test/section-header.test.ts with the shared component.
     expect(source).toContain('<SectionHeader');
-    expect(source).toContain('<h2 id="home-inbox">{t.inbox}</h2>');
-    expect(source.match(/<h3 className="workspace-editorial-title">/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(source).toContain('<h2 id="home-unread" className="workspace-home-inbox-heading" ref={headingRef} tabIndex={-1}>{t.unread}</h2>');
+    expect(source).toContain('<h3 id={headingId} className="workspace-editorial-title">');
+    expect(source).toContain('<h3 className="workspace-editorial-title">');
+    expect(source).toMatch(/<h4 className="workspace-editorial-title">/u);
   });
 
   it('keeps every existing section id and link label', () => {
@@ -166,7 +181,9 @@ describe('Workspace overview streaming', () => {
 describe('Workspace overview inbox', () => {
   const strip = between('function InboxStrip(', 'type RecentWatchOverview');
 
-  it('offers a Reviewed action that posts the review intent', () => {
+  it('offers a Reviewed action that posts the review intent in a compact visit bar', () => {
+    expect(strip).toContain('<section className="workspace-home-inbox" aria-label={t.inbox}>');
+    expect(strip).not.toContain('<h2 id="home-inbox">');
     expect(strip).toContain('<form method="post"');
     expect(strip).toContain('name="intent" value="review"');
     expect(strip).toContain('<button type="submit"');

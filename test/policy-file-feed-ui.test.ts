@@ -576,17 +576,22 @@ describe('Policy file feed visual hierarchy contracts', () => {
     expect(filters).toContain('min-block-size: 44px');
   });
 
-  it('shows the coverage matrix in a visible coverage area instead of hiding it in the Filters disclosure', () => {
+  it('keeps the coverage summary visible and puts the full matrix in an accessible disclosure outside Filters', () => {
     const panelStart = feedSource.indexOf('className="feed-filters-panel"');
     expect(panelStart).toBeGreaterThan(-1);
     const panel = feedSource.slice(panelStart, feedSource.indexOf('</details>', panelStart));
     expect(panel).not.toContain('className="feed-coverage"');
+    expect(panel).not.toContain('CoverageMatrix');
     expect(feedSource).toContain('className="feed-coverage"');
     expect(feedSource).toContain('className="feed-coverage-summary"');
+    expect(feedSource).toContain('<details className="feed-coverage-matrix">');
+    expect(feedSource).toContain('<summary>{t.coverageList}</summary>');
+    expect(feedSource).toContain('className="muted feed-coverage-boundary">{t.coverageBoundary}');
     expect(feedSource).toContain('<CoverageMatrix coverage={feed.coverage} language={language} />');
-    expect(feedSource).not.toContain('<details className="feed-coverage"');
     expect(feedSource).not.toContain('item.note');
     expect(css).not.toContain('.feed-coverage > summary');
+    const surfaces = readFileSync(new URL('../services/home/app/workspace-surfaces.css', import.meta.url), 'utf8');
+    expect(cssRule(surfaces, '.policy-file-feed .feed-coverage-matrix > summary')).toContain('min-block-size: 44px');
     expect(cssRule(css, '.coverage-matrix-wrap')).toContain('overflow-x: auto');
     expect(css).toMatch(/\.coverage-matrix\s*\{[^}]*table-layout: fixed/u);
   });

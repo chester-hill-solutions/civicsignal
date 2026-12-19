@@ -369,7 +369,7 @@ describe('workspace home inbox shown-set review UI', () => {
     for (const value of ['file-a', '2', 'evt-a2', '1', 'evt-a1']) expect(en).toContain(`value="${value}"`);
     expect(en).toContain('action="/workspaces/team?view=compact"');
     expect(en).toContain('<fieldset class="workspace-home-inbox-review-group">');
-    expect(en).toContain('<legend class="workspace-home-inbox-review-legend">Mark shown changes read</legend>');
+    expect(en).toContain('<legend class="workspace-home-inbox-review-legend sr-only">Mark shown changes read</legend>');
     expect(en).toContain('Applies only to the 2 changes shown on this page, not other pages or the whole file.');
     expect(en).toContain('This changes only your personal read state, not shared workflow; new or later changes stay unread, and you can undo.');
     expect(en).not.toContain('role="status"');
@@ -498,7 +498,7 @@ describe('workspace home inbox shown-set review UI', () => {
     expect(homeCss).toContain('.workspace-home-inbox-undo button { inline-size: 100%; }');
 
     expect(homeSource.indexOf('<UnreadInbox')).toBeLessThan(homeSource.indexOf('<CoverageGaps'));
-    expect(homeSource.indexOf('<CoverageGaps')).toBeLessThan(homeSource.indexOf('<div className=\"workspace-home-layout\">'));
+    expect(homeSource.indexOf('<CoverageGaps')).toBeLessThan(homeSource.indexOf('<nav className=\"workspace-home-secondary\"'));
     expect(homeSource).toContain('inboxAfter={loaderData.inboxAfter} inboxCursorInvalid={loaderData.inboxCursorInvalid}');
     expect(homeSource).toContain("<Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{t.showAll}</Link>");
     expect(homeSource).toContain('{inbox.workflowAvailable ? t.assignmentsShared : t.assignmentsBound}');

@@ -156,6 +156,8 @@ describe('unified saved evidence list', () => {
       expect(html).toContain(language === 'fr' ? 'Enregistré par Analyst' : 'Saved by Analyst');
       expect(html).toContain('<time dateTime="2026-12-07T21:30:00.000Z">');
       expect(html).toContain('data-evidence-revision-basis');
+      expect(html).toContain('<details class="policy-evidence-details">');
+      expect(html).toContain(`<summary>${t.details}</summary>`);
       expect(html).toContain(language === 'fr' ? 'Identifiant de révision natif à la source' : 'Source-native revision ID');
       expect(html).toContain(language === 'fr'
         ? 'Empreinte de métadonnées v1 (métadonnées seulement; pas une révision du contenu)'

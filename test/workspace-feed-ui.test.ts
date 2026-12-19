@@ -820,17 +820,26 @@ describe('feed-first rich stream redesign', () => {
     expect(html).toContain('data-source="evidence"');
   });
 
-  it('renders a compact Feed hero with counts, last stored check, Inbox triage link and bounded copy', () => {
+  it('renders a compact Feed header with counts, last stored check, Inbox triage link and bounded copy', () => {
     const english = renderAt('', 'en', crossData);
-    expect(english).toContain('New developments across the policy files you follow.');
-    expect(english).toContain('3 files · 3 records');
-    expect(english).toContain('Last stored check:');
-    expect(english).toContain('Triage unread in Inbox');
-    expect(english).toContain('href="/workspaces/ws"');
-    expect(english).toContain('Policy files');
+    expect(english).toContain('<header class="workspace-feed-header">');
+    expect(english).not.toContain('workspace-feed-hero');
+    expect(english).not.toContain('class="workspace-feed-stat"');
+    const headerEnd = english.indexOf('</header>');
+    const header = english.slice(english.indexOf('<header class="workspace-feed-header">'), headerEnd);
+    expect(header).toContain('<h1 id="workspace-feed-title">Feed</h1>');
+    expect(header).toContain('New developments across the policy files you follow.');
+    expect(header).toContain('3 files · 3 records');
+    expect(header).toContain('Last stored check:');
+    expect(header).toContain('Triage unread in Inbox');
+    expect(header).toContain('href="/workspaces/ws"');
+    expect(header).not.toContain('Policy files');
+    expect(header).not.toContain('Bounded live preview');
+    expect(english).toContain('href="/workspaces/ws/files"');
     expect(english).toContain('Bounded live preview');
 
     const french = renderAt('?lang=fr', 'fr', crossData);
+    expect(french).toContain('<header class="workspace-feed-header">');
     expect(french).toContain('Les nouveautés dans les dossiers que vous suivez.');
     expect(french).toContain('3 dossiers · 3 documents');
     expect(french).toContain('Dernière vérification enregistrée :');
@@ -839,52 +848,52 @@ describe('feed-first rich stream redesign', () => {
     expect(french).not.toContain('All updates');
   });
 
-  it('offers source-family quick chips with counts, active state and compact Filters disclosure', () => {
+  it('folds optional filtering into one compact Filters disclosure without source-chip rows', () => {
     const all = renderAt('', 'en');
-    const chipsStart = all.indexOf('class="workspace-feed-chips"');
-    const chips = all.slice(chipsStart, all.indexOf('<details', chipsStart));
-    expect(chips).toContain('aria-label="Filter by source"');
-    expect(chips).toContain('All updates');
-    expect(chips).toContain('Gazette');
-    expect(chips).toContain('Notes');
-    expect(chips).not.toContain('Committees');
-    expect(chips).toContain('aria-pressed="true"><span>All updates</span><span class="workspace-feed-chip-count">2</span>');
+    expect(all).not.toContain('workspace-feed-chips');
+    expect(all).not.toContain('workspace-feed-chip');
+    expect(all).not.toContain('Filter by source');
+    expect(all).not.toContain('All updates');
     expect(all).toContain('<details class="workspace-feed-filters-disclosure">');
     expect(all).toContain('<span>Filters</span>');
     expect(all).toContain('role="search" aria-label="Filter feed"');
+    expect(all).toMatch(/<option[^>]*value="gazette"[^>]*>Gazette<\/option>/u);
+    expect(all).toMatch(/<option[^>]*value="publication"[^>]*disabled=""[^>]*>Publications · Not covered<\/option>/u);
 
     const gazetteOnly = renderAt('?source=gazette', 'en');
-    const gazetteChips = gazetteOnly.slice(gazetteOnly.indexOf('class="workspace-feed-chips"'), gazetteOnly.indexOf('<details'));
-    expect(gazetteChips).toContain('aria-pressed="false"><span>All updates</span><span class="workspace-feed-chip-count">2</span>');
-    expect(gazetteChips).toContain('aria-pressed="true"><svg');
-    expect(gazetteChips).toContain('<span>Gazette</span><span class="workspace-feed-chip-count">1</span>');
     expect(gazetteOnly).toContain('1 of 2 records');
     expect(gazetteOnly).toContain('1 filter applied');
+    expect(gazetteOnly).toContain('<span class="workspace-feed-filter-count">1</span>');
+    expect(gazetteOnly).toContain('<span class="workspace-feed-filter-summary-names">Gazette</span>');
+    expect(gazetteOnly).not.toContain('workspace-feed-chip');
 
     const filtered = renderAt('?file=alpha&flag=priority&from=2026-12-14', 'en');
     expect(filtered).toContain('<span class="workspace-feed-filter-count">3</span>');
   });
 
-  it('keeps the files rail and coverage secondary to the stream with complete matrices and freshness', () => {
+  it('keeps the files list and coverage as quiet footer sections below the stream with complete matrices and freshness', () => {
     const html = renderAt('', 'en');
-    expect(html).toContain('<aside class="workspace-feed-rail" aria-labelledby="workspace-feed-files-title">');
+    expect(html).toContain('<section class="workspace-feed-files" aria-labelledby="workspace-feed-files-title">');
+    expect(html).not.toContain('workspace-feed-rail');
+    expect(html).not.toContain('<aside');
     expect(html).toContain('<h2 id="workspace-feed-files-title">Your files</h2>');
     expect(html).toContain('class="workspace-feed-file-link" href="/workspaces/ws/files/alpha"');
     expect(html).toContain('class="workspace-feed-file-link" href="/workspaces/ws/files/beta"');
     expect(html).toContain('2 records hidden by file exclusions · 1 dismissed record hidden');
-    expect(html).toContain('View full coverage and matrices');
+    expect(html).toContain('class="workspace-feed-coverage-link" href="#workspace-feed-coverage"');
+    expect(html).not.toContain('workspace-feed-rail-head');
     expect(html).toContain('<section id="workspace-feed-coverage" class="workspace-feed-coverage" aria-labelledby="workspace-feed-coverage-title">');
     expect(html).toContain('<caption>Source and language coverage: Clean electricity</caption>');
     expect(html).toContain('<caption>Source and language coverage: Housing</caption>');
     expect(html).toContain('Preview assembled:');
     expect(html).toContain('Source coverage summary');
 
-    const streamIndex = html.indexOf('class="workspace-feed-stream-column"');
-    const railIndex = html.indexOf('<aside class="workspace-feed-rail"');
+    const streamIndex = html.indexOf('<ul class="workspace-feed-stream"');
+    const filesIndex = html.indexOf('<section class="workspace-feed-files"');
     const coverageIndex = html.indexOf('id="workspace-feed-coverage"');
     expect(streamIndex).toBeGreaterThan(-1);
-    expect(railIndex).toBeGreaterThan(streamIndex);
-    expect(coverageIndex).toBeGreaterThan(railIndex);
+    expect(filesIndex).toBeGreaterThan(streamIndex);
+    expect(coverageIndex).toBeGreaterThan(filesIndex);
   });
 
   it('shows source excerpts only when the server provides honest non-metadata content', () => {
@@ -907,18 +916,22 @@ describe('feed-first rich stream redesign', () => {
     expect(metadataCard).not.toContain('Excerpt from source');
   });
 
-  it('keeps stream, rail, chips and filters accessible and 320px-safe in CSS', () => {
+  it('keeps the flat stream, filters and footer sections accessible and 320px-safe in CSS', () => {
     const css = readFileSync(new URL('../services/home/app/workspace-feed.css', import.meta.url), 'utf8');
-    expect(css).toContain('.workspace-feed-layout {');
-    const layoutRule = css.slice(css.indexOf('.workspace-feed-layout {'), css.indexOf('}', css.indexOf('.workspace-feed-layout {')));
-    expect(layoutRule).toContain('grid-template-columns: minmax(0, 1fr)');
-    expect(css).toContain('@container workspace-main (inline-size >= 52rem)');
-    expect(css).toContain('grid-template-columns: minmax(0, 1fr) minmax(15rem, 18.5rem)');
-    const chipRule = css.slice(css.indexOf('.workspace-feed-chip {'), css.indexOf('}', css.indexOf('.workspace-feed-chip {')));
-    expect(chipRule).toContain('min-block-size: 2.75rem');
-    expect(chipRule).toContain('min-inline-size: 2.75rem');
-    expect(css).toContain('.workspace-feed-chip:focus-visible');
+    expect(css).toContain('.workspace-feed-stream {');
+    const streamRule = css.slice(css.indexOf('.workspace-feed-stream {'), css.indexOf('}', css.indexOf('.workspace-feed-stream {')));
+    expect(streamRule).toContain('border-block-start: 1px solid var(--border)');
+    const cardRule = css.slice(css.indexOf('.workspace-feed-card {'), css.indexOf('}', css.indexOf('.workspace-feed-card {')));
+    expect(cardRule).toContain('border-block-end: 1px solid var(--border)');
+    expect(cardRule).not.toContain('border: 1px');
     expect(css).toContain('.workspace-feed-filters-disclosure > summary:focus-visible');
+    expect(css).toContain('.workspace-feed-files-links a:focus-visible');
+    expect(css).toContain('@container workspace-main (inline-size >= 44rem)');
+    expect(css).not.toContain('@container workspace-main (inline-size >= 52rem)');
+    expect(css).not.toContain('.workspace-feed-rail');
+    expect(css).not.toContain('.workspace-feed-chip');
+    expect(css).not.toContain('.workspace-feed-hero');
+    expect(css).not.toContain('position: sticky');
     expect(css).toContain('@media (max-width: 24rem)');
     expect(css).toContain('overflow-wrap: anywhere');
   });

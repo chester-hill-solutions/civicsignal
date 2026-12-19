@@ -51,18 +51,44 @@ function rule(css: string, selector: string) {
 describe('Inbox hierarchy, state clarity and 320px readability', () => {
   it('keeps personal unread state distinct from shared workflow and labels metadata for scanning', () => {
     const itemSource = homeSource.slice(homeSource.indexOf('function InboxItem('), homeSource.indexOf('function InboxFileGroup('));
-    expect(itemSource).toContain('<p className="workspace-inbox-item-state"><StatusBadge tone="action">{t.unreadForYou}</StatusBadge></p>');
+    expect(itemSource).toContain('<div className="workspace-inbox-item-head">');
+    expect(itemSource).toContain('<span className="workspace-inbox-item-state"><StatusBadge tone="action">{t.unreadForYou}</StatusBadge></span>');
     expect(itemSource.indexOf('{t.unreadForYou}')).toBeLessThan(itemSource.indexOf('<PolicyFileWorkflow'));
     expect(itemSource).toContain('<dl className="workspace-inbox-meta" id={id}>');
-    for (const label of ['t.fileLabel', 't.sourceLabel', 't.languageLabel', 't.published', 't.firstObserved']) {
+    for (const label of ['t.sourceLabel', 't.languageLabel', 't.published', 't.firstObserved']) {
       expect(itemSource).toContain('<dt>{' + label + '}</dt>');
     }
+    // The file title lives once in the group heading, not repeated per item.
+    expect(itemSource).not.toContain('t.fileLabel');
+    expect(itemSource).not.toContain('item.fileTitle');
     expect(itemSource).toContain('item.firstObservedAt');
     expect(itemSource).toContain('workspaceSourceLabel(item.source, language, t.unknownSource)');
     expect(itemSource).toContain('workspaceSourceDateLabel(date, language)');
     expect(itemSource).toContain('t.languages[item.language]');
     expect(itemSource).not.toContain('item.language.toUpperCase()');
     expect(itemSource).not.toContain('item.sourceDate.value}</time>');
+  });
+
+  it('keeps coverage gap rows scannable with a labelled details disclosure for lanes and terms', () => {
+    const coverageSource = homeSource.slice(homeSource.indexOf('function CoverageRow('), homeSource.indexOf('function CoverageGaps('));
+    const detailsAt = coverageSource.indexOf('<details className="workspace-coverage-details">');
+    expect(detailsAt).toBeGreaterThanOrEqual(0);
+    const inlineCoverage = coverageSource.slice(coverageSource.indexOf('return <li'), detailsAt);
+    // Missing-language warnings stay visible inline; lane detail and terms fold.
+    expect(inlineCoverage).toContain('t.unconfiguredLanguages(unconfiguredLanguages)');
+    expect(inlineCoverage).toContain('t.missingLanguages(coverage.missingLanguages)');
+    const details = coverageSource.slice(detailsAt);
+    expect(details).toContain('<summary>{t.coverageDetails}</summary>');
+    expect(details).toContain('laneLine(lane, language)');
+    expect(details).toContain('t.configuredLanguages(coverage.configuredLanguages)');
+    expect(details).toContain('t.addTerms');
+    expect(details).toContain('monitoring.readOnlyTerms');
+    const summary = rule(homeCss, '.workspace-coverage-details > summary');
+    expect(summary).toContain('min-block-size: 2.75rem');
+    expect(summary).toContain('min-inline-size: 2.75rem');
+    expect(summary).toContain('overflow-wrap: anywhere');
+    expect(homeCss).toContain('.workspace-coverage-details > summary:focus-visible');
+    expect(homeCss).toContain('outline: 2px solid var(--ring)');
   });
 
   it('keeps file groups and the unread list labelled for assistive tech without moving counts', () => {
@@ -109,7 +135,7 @@ describe('Inbox hierarchy, state clarity and 320px readability', () => {
   it('keeps EN and FR inbox labels in parity without delivery, all-clear or verified claims', () => {
     const en = homeSource.match(/  en: \{([\s\S]*?)\n  \},\n  fr: \{/u)?.[1] ?? '';
     const fr = homeSource.match(/  fr: \{([\s\S]*?)\n  \},\n\};/u)?.[1] ?? '';
-    for (const key of ['fileLabel', 'sourceLabel', 'languageLabel', 'firstObserved', 'unknownSource', 'unreadListLabel', 'languages']) {
+    for (const key of ['sourceLabel', 'languageLabel', 'firstObserved', 'unknownSource', 'unreadListLabel', 'languages', 'coverageDetails']) {
       expect(en, key).toContain(key + ':');
       expect(fr, key).toContain(key + ':');
     }

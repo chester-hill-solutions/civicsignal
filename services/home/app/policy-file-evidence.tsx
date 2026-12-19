@@ -18,7 +18,7 @@ export const copy = {
     title: 'Evidence', find: 'Find a federal provision', empty: 'No evidence saved yet. Search for a federal provision or save a supported source from its feed row.',
     readEmpty: 'No evidence has been saved to this file.', en: 'English', fr: 'French',
     savedBy: 'Saved by', former: 'Former user', excerpt: 'Read saved excerpt', cite: 'Use citation in note',
-    source: 'Source', type: 'Type', revision: 'Revision',
+    source: 'Source', type: 'Type', revision: 'Revision', details: 'Record details',
     statute: 'Federal legislation', committee: 'Committee record', hansard: 'House and Senate debate', gazette: 'Canada Gazette',
     consultation: 'Consultations', bill: feedCopy.en.bill.type,
     follow: 'Follow provision', unfollow: 'Unfollow provision', following: 'Following', adding: 'Following…', removing: 'Unfollowing…',
@@ -34,7 +34,7 @@ export const copy = {
     title: 'Preuves', find: 'Trouver une disposition fédérale', empty: 'Aucune preuve enregistrée. Recherchez une disposition fédérale ou enregistrez une source prise en charge depuis son fil.',
     readEmpty: 'Aucune preuve n’a été enregistrée dans ce dossier.', en: 'Anglais', fr: 'Français',
     savedBy: 'Enregistré par', former: 'Ancien compte', excerpt: 'Lire l’extrait enregistré', cite: 'Insérer la référence dans la note',
-    source: 'Source', type: 'Type', revision: 'Révision',
+    source: 'Source', type: 'Type', revision: 'Révision', details: 'Détails du document',
     statute: 'Législation fédérale', committee: 'Document de comité', hansard: 'Débats de la Chambre et du Sénat', gazette: 'Gazette du Canada',
     consultation: 'Consultations', bill: feedCopy.fr.bill.type,
     follow: 'Suivre la disposition', unfollow: 'Cesser de suivre la disposition', following: 'Suivie', adding: 'Activation du suivi…', removing: 'Arrêt du suivi…',
@@ -147,12 +147,15 @@ function EvidenceSourceDetails({ source, language, parlvu, sourceType, subtype, 
   return <div>
     <h4 lang={source.language}><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{evidenceTitle(source)}</a></h4>
     <p className="muted">{parlvu && <>{t.parlvu} · </>}{t.source}: {sourceType}{subtype && <> · {t.type}: {subtype}</>} · {t[source.language]}</p>
-    <p className="muted" data-evidence-revision><span>{t.revision}:</span>{' '}<code>{source.revisionId}</code>{' '}<span data-evidence-revision-basis={source.revisionBasis}>{policyRevisionBasisLabel(source.revisionBasis, language)}</span></p>
-    {sourceDate && <p className="muted"><time dateTime={sourceDate}>{sourceDate}</time></p>}
-    {parlvu && source.section && <p className="muted">{t.range}: <span>{source.section}</span></p>}
-    {parlvu && <p className="muted">{t.parlvuCaveat}</p>}
     {isBill ? <p className="muted">{feedCopy[language].bill.attribution}</p>
       : source.attribution && <p className="muted" lang={attributionLanguage}>{source.attribution}</p>}
+    {parlvu && <p className="muted">{t.parlvuCaveat}</p>}
+    <details className="policy-evidence-details">
+      <summary>{t.details}</summary>
+      <p className="muted" data-evidence-revision><span>{t.revision}:</span>{' '}<code>{source.revisionId}</code>{' '}<span data-evidence-revision-basis={source.revisionBasis}>{policyRevisionBasisLabel(source.revisionBasis, language)}</span></p>
+      {sourceDate && <p className="muted"><time dateTime={sourceDate}>{sourceDate}</time></p>}
+      {parlvu && source.section && <p className="muted">{t.range}: <span>{source.section}</span></p>}
+    </details>
   </div>;
 }
 

@@ -24,7 +24,7 @@ import { setupCopy } from '../policy-setup-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { savedBriefCopy } from '../saved-brief-copy';
-import { policyCriteriaEditHref, workspaceMonitoringCopy, workspaceOnboardingState,
+import { policyCriteriaEditHref, workspaceDestinationLabels, workspaceMonitoringCopy, workspaceOnboardingState,
   workspaceSourceDateLabel, workspaceSourceLabel, liveOverviewCopy, liveNowSession, workspaceLiveHref } from '../workspace-copy';
 import { policyFileHref, policyGazetteHref, policySetupHref, policyWatchHref, savedBriefHref,
   workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-paths';
@@ -67,7 +67,7 @@ export const copy = {
     loadingFiles: 'Loading recent policy files…', filesUnavailable: 'Recent policy files could not load.',
     unread: 'Unread changes', showAll: 'Show all policy files',
     unreadSummary: (total: number, files: number) => total + ' unread ' + (total === 1 ? 'change' : 'changes') + ' across ' + files + ' ' + (files === 1 ? 'file' : 'files'),
-    unreadEmpty: 'No unread changes in stored observations. This does not mean nothing changed at a source: changes appear only after configured checks record them, and coverage may be incomplete. Review coverage below.',
+    unreadEmpty: 'No unread changes in stored observations. This does not mean nothing changed at a source; coverage may be incomplete. Review coverage gaps below.',
     unreadForYou: 'Unread for you',
     reviewGroupLabel: 'Mark shown changes read',
     reviewShownLabel: (count: number) => count === 1 ? 'Mark 1 shown change read for me'
@@ -107,13 +107,14 @@ export const copy = {
     assignmentsBound: 'Shared assignment, backup, due date and resolution are temporarily unavailable. This inbox’s unread state is personal to you; no shared owner, backup or resolution is shown.',
     assignmentsShared: 'Shared assignment, backup, due date and resolution are available on each item below. They are shared with other readers and separate from your personal unread state.',
     published: 'Source-reported date',
-    fileLabel: 'File', sourceLabel: 'Source', languageLabel: 'Language', firstObserved: 'First observed',
+    sourceLabel: 'Source', languageLabel: 'Language', firstObserved: 'First observed',
     unknownSource: 'Other source', unreadListLabel: 'Unread changes by policy file',
     languages: { en: 'English', fr: 'French', unknown: 'Language unknown' },
     coverage: 'Coverage gaps', coverageLink: 'Open policy files',
     coverageSummary: (gaps: number, unchecked: number, unmonitored: number, unknown: number) => gaps + ' with failed, partial or incomplete configured coverage · ' + unchecked + ' configured, no successful check yet · ' + unmonitored + ' not monitored · ' + unknown + ' unknown',
     coveragePreviewBound: (shown: number, total: number, truncated: boolean) => 'Coverage counts below reflect ' + shown + ' of ' + total + ' readable files.' + (truncated ? ' Some lane or criteria data exceeded the bounded read, so affected coverage is marked unknown.' : ''),
     coverageBoundary: 'Coverage comes only from stored source observations. A saved or published date is not proof that a source was checked.',
+    coverageDetails: 'Coverage details',
     coverageNoFiles: 'No policy files are readable yet, so there are no monitoring criteria or stored coverage observations to show.',
     coverageNone: 'No coverage gap is recorded in the stored observations for these files.',
     coveragePreviewIncomplete: 'No gap is recorded among the files in this bounded view; other readable files are outside it.',
@@ -131,7 +132,6 @@ export const copy = {
     addTerms: 'Edit monitoring terms on this file',
     lastSuccess: (value: string) => 'Last successful check ' + value,
     secondaryTitle: 'More in this workspace',
-    secondaryDescription: 'Recent policy files, briefings and watch updates are kept below your inbox and coverage.',
   },
   fr: {
     title: 'Boîte de réception', description: 'Changements non lus et lacunes de couverture dans les dossiers que vous pouvez consulter.',
@@ -164,7 +164,7 @@ export const copy = {
     loadingFiles: 'Chargement des dossiers récents…', filesUnavailable: 'Les dossiers récents n’ont pas pu être chargés.',
     unread: 'Changements non lus', showAll: 'Voir tous les dossiers',
     unreadSummary: (total: number, files: number) => total + ' ' + (total === 1 ? 'changement non lu' : 'changements non lus') + ' dans ' + files + ' ' + (files === 1 ? 'dossier' : 'dossiers'),
-    unreadEmpty: 'Aucun changement non lu dans les observations enregistrées. Cela ne signifie pas que rien n’a changé à la source : les changements n’apparaissent qu’après leur consignation par les vérifications configurées, et la couverture peut être incomplète. Consultez la couverture ci-dessous.',
+    unreadEmpty: 'Aucun changement non lu dans les observations enregistrées. Cela ne signifie pas que rien n’a changé à la source ; la couverture peut être incomplète. Consultez les lacunes de couverture ci-dessous.',
     unreadForYou: 'Non lu pour vous',
     reviewGroupLabel: 'Marquer les changements affichés comme lus',
     reviewShownLabel: (count: number) => count === 1 ? 'Marquer 1 changement affiché comme lu pour moi'
@@ -205,13 +205,14 @@ export const copy = {
     assignmentsBound: 'L’attribution partagée d’un responsable et d’un suppléant, l’échéance et la résolution sont temporairement indisponibles. L’état non lu de cette boîte de réception est personnel; aucun responsable, suppléant ni résultat partagé n’est affiché.',
     assignmentsShared: 'L’attribution partagée d’un responsable et d’un suppléant, l’échéance et la résolution sont disponibles pour chaque élément ci-dessous. Elles sont partagées avec les autres lecteurs et distinctes de votre état non lu personnel.',
     published: 'Date déclarée par la source',
-    fileLabel: 'Dossier', sourceLabel: 'Source', languageLabel: 'Langue', firstObserved: 'Première observation',
+    sourceLabel: 'Source', languageLabel: 'Langue', firstObserved: 'Première observation',
     unknownSource: 'Autre source', unreadListLabel: 'Changements non lus par dossier',
     languages: { en: 'Anglais', fr: 'Français', unknown: 'Langue inconnue' },
     coverage: 'Lacunes de couverture', coverageLink: 'Ouvrir les dossiers',
     coverageSummary: (gaps: number, unchecked: number, unmonitored: number, unknown: number) => gaps + ' avec couverture configurée échouée, partielle ou incomplète · ' + unchecked + ' configurés, aucune vérification réussie à ce jour · ' + unmonitored + ' non surveillés · ' + unknown + ' inconnus',
     coveragePreviewBound: (shown: number, total: number, truncated: boolean) => 'Les comptes de couverture ci-dessous portent sur ' + shown + ' des ' + total + ' dossiers consultables.' + (truncated ? ' Certaines données de sources ou de critères dépassent la lecture limitée; la couverture concernée est indiquée comme inconnue.' : ''),
     coverageBoundary: 'La couverture provient uniquement des observations de sources enregistrées. Une date enregistrée ou publiée ne prouve pas qu’une source a été contrôlée.',
+    coverageDetails: 'Détails de la couverture',
     coverageNoFiles: 'Aucun dossier n’est encore consultable; il n’y a donc aucun critère de surveillance ni aucune observation de couverture enregistrée à afficher.',
     coverageNone: 'Aucune lacune de couverture n’est enregistrée dans les observations conservées pour ces dossiers.',
     coveragePreviewIncomplete: 'Aucune lacune n’est enregistrée parmi les dossiers de cet aperçu limité; d’autres dossiers consultables n’y figurent pas.',
@@ -229,7 +230,6 @@ export const copy = {
     addTerms: 'Modifier les termes de surveillance de ce dossier',
     lastSuccess: (value: string) => 'Dernière vérification réussie ' + value,
     secondaryTitle: 'Plus dans cet espace de travail',
-    secondaryDescription: 'Les dossiers récents, les notes de breffage et la mise à jour de la veille sont conservés sous votre boîte de réception et votre couverture.',
   },
 };
 
@@ -466,36 +466,35 @@ function InboxStrip({ inbox, visitBaseline, workspace, language }: {
   }, [reviewing]);
   const watchlist = localeHref(workspaceWatchlistHref(workspace.id), language);
   const briefings = localeHref(workspaceBriefingsHref(workspace.id), language);
-  return <section className="workspace-home-inbox" aria-labelledby="home-inbox">
+  return <section className="workspace-home-inbox" aria-label={t.inbox}>
     <div className="workspace-home-inbox-head">
-      <h2 id="home-inbox">{t.inbox}</h2>
-      <form method="post" className="workspace-home-review">
-        <input type="hidden" name="intent" value="review" />
-        <button type="submit" disabled={reviewing}>{reviewing ? t.reviewing : t.reviewed}</button>
-      </form>
+      {visitBaseline === null && <p className="workspace-home-inbox-baseline">
+        <strong>{t.firstVisit}</strong> <span>{t.firstVisitDetail}</span>
+      </p>}
+      <Suspense fallback={<p className="workspace-home-inbox-loading" role="status" aria-live="polite">{t.loadingActivity}</p>}>
+        <Await resolve={inbox} errorElement={<PanelError message={t.activityUnavailable} retry={t.retry} />}>
+          {activity => {
+            const fresh = activity.newSinceVisit.checks + activity.newSinceVisit.briefs + activity.newSinceVisit.files;
+            const urgent = activity.flagCount + activity.draftBriefCount;
+            return <>
+              {visitBaseline !== null && <p className="workspace-home-inbox-new">
+                {t.newSince(fresh)}
+                {fresh > 0 && <span className="workspace-home-inbox-breakdown"> · {t.newBreakdown(activity.newSinceVisit)}</span>}
+              </p>}
+              {urgent > 0 && <p className="workspace-home-inbox-action">
+                <span>{t.needAction(urgent)}</span>
+                {activity.flagCount > 0 && <Link to={watchlist}>{t.flagged(activity.flagCount)}</Link>}
+                {activity.draftBriefCount > 0 && <Link to={briefings}>{t.draftBriefs(activity.draftBriefCount)}</Link>}
+              </p>}
+            </>;
+          }}
+        </Await>
+      </Suspense>
     </div>
-    {visitBaseline === null && <p className="workspace-home-inbox-baseline">
-      <strong>{t.firstVisit}</strong> <span>{t.firstVisitDetail}</span>
-    </p>}
-    <Suspense fallback={<p className="workspace-home-inbox-loading" role="status" aria-live="polite">{t.loadingActivity}</p>}>
-      <Await resolve={inbox} errorElement={<PanelError message={t.activityUnavailable} retry={t.retry} />}>
-        {activity => {
-          const fresh = activity.newSinceVisit.checks + activity.newSinceVisit.briefs + activity.newSinceVisit.files;
-          const urgent = activity.flagCount + activity.draftBriefCount;
-          return <>
-            {visitBaseline !== null && <p className="workspace-home-inbox-new">
-              {t.newSince(fresh)}
-              {fresh > 0 && <span className="workspace-home-inbox-breakdown"> · {t.newBreakdown(activity.newSinceVisit)}</span>}
-            </p>}
-            {urgent > 0 && <p className="workspace-home-inbox-action">
-              <span>{t.needAction(urgent)}</span>
-              {activity.flagCount > 0 && <Link to={watchlist}>{t.flagged(activity.flagCount)}</Link>}
-              {activity.draftBriefCount > 0 && <Link to={briefings}>{t.draftBriefs(activity.draftBriefCount)}</Link>}
-            </p>}
-          </>;
-        }}
-      </Await>
-    </Suspense>
+    <form method="post" className="workspace-home-review">
+      <input type="hidden" name="intent" value="review" />
+      <button type="submit" disabled={reviewing}>{reviewing ? t.reviewing : t.reviewed}</button>
+    </form>
     {announced && <p className="sr-only" role="status">{t.markedReviewed}</p>}
   </section>;
 }
@@ -747,7 +746,7 @@ function InboxReviewShown({ inbox, destination, language, headingRef }: {
     {inbox.reviewAvailable && count > 0 && <reviewFetcher.Form method="post" action={destination}
       className="workspace-home-inbox-review-form" onSubmit={() => setLatest('review')}>
       <fieldset className="workspace-home-inbox-review-group">
-        <legend className="workspace-home-inbox-review-legend">{t.reviewGroupLabel}</legend>
+        <legend className="workspace-home-inbox-review-legend sr-only">{t.reviewGroupLabel}</legend>
         <p className="workspace-editorial-meta workspace-home-inbox-review-note">{t.reviewOnlyShown(count)}</p>
         <input type="hidden" name="intent" value="review-shown" />
         {inbox.items.map(item => <Fragment key={item.eventId}>
@@ -799,12 +798,13 @@ function InboxItem({ item, workspaceId, language, workflowAvailable, canWrite, a
   const visibleDate = date ? workspaceSourceDateLabel(date, language) : null;
   return <li className="workspace-editorial-row">
     <div>
-      <h4 className="workspace-editorial-title">
-        <Link to={href} aria-describedby={id}>{historyEventKindLabel(item.eventKind, language)}</Link>
-      </h4>
-      <p className="workspace-inbox-item-state"><StatusBadge tone="action">{t.unreadForYou}</StatusBadge></p>
+      <div className="workspace-inbox-item-head">
+        <h4 className="workspace-editorial-title">
+          <Link to={href} aria-describedby={id}>{historyEventKindLabel(item.eventKind, language)}</Link>
+        </h4>
+        <span className="workspace-inbox-item-state"><StatusBadge tone="action">{t.unreadForYou}</StatusBadge></span>
+      </div>
       <dl className="workspace-inbox-meta" id={id}>
-        <div><dt>{t.fileLabel}</dt><dd>{item.fileTitle}</dd></div>
         <div><dt>{t.sourceLabel}</dt><dd>{sourceName}</dd></div>
         <div><dt>{t.languageLabel}</dt><dd lang={item.language === 'unknown' ? undefined : item.language}>{t.languages[item.language]}</dd></div>
         {date && visibleDate && <div><dt>{t.published}</dt><dd>{date.precision === 'year' ? visibleDate
@@ -831,10 +831,12 @@ function InboxFileGroup({ file, items, workspaceId, language, workflowAvailable,
   const headingId = useId();
   return <li className="workspace-editorial-row">
     <div>
-      <h3 id={headingId} className="workspace-editorial-title">
-        <Link to={localeHref(policyFileHref(workspaceId, fileId), language)}>{fileTitle}</Link>
-      </h3>
-      <p className="workspace-editorial-meta workspace-inbox-file-count">{file ? t.fileUnread(file.unreadCount) : t.fileCountUnavailable}</p>
+      <div className="workspace-inbox-file-head">
+        <h3 id={headingId} className="workspace-editorial-title">
+          <Link to={localeHref(policyFileHref(workspaceId, fileId), language)}>{fileTitle}</Link>
+        </h3>
+        <p className="workspace-editorial-meta workspace-inbox-file-count">{file ? t.fileUnread(file.unreadCount) : t.fileCountUnavailable}</p>
+      </div>
       <ul className="workspace-editorial-list" role="list" aria-labelledby={headingId}>
         {items.map(item => <InboxItem key={item.eventId} item={item} workspaceId={workspaceId} language={language}
           workflowAvailable={workflowAvailable} canWrite={canWrite} assignableMembers={assignableMembers}
@@ -938,8 +940,10 @@ export function UnreadInbox({ inbox, workspaceId, language, canWrite, assignable
     </header>
     {pageAnnouncement && <p key={pageAnnouncement.page ?? 'newest'} className="sr-only" role="status">{t.pageLoaded(pageAnnouncement.count)}</p>}
     <InboxCursorAlert inboxCursorInvalid={inboxCursorInvalid} newestHref={newestHref} language={language} />
-    <p className="workspace-watch-summary workspace-home-summary">{t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)}</p>
-    <InboxPageSummary inbox={inbox} onCursorPage={onCursorPage} language={language} />
+    <div className="workspace-home-inbox-overview">
+      <p className="workspace-watch-summary workspace-home-summary">{t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)}</p>
+      <InboxPageSummary inbox={inbox} onCursorPage={onCursorPage} language={language} />
+    </div>
     <InboxReviewShown inbox={inbox} destination={destination} language={language} headingRef={headingRef} />
     <UnreadInboxEntries inbox={inbox} groups={groups} filesById={filesById} workspaceId={workspaceId} language={language}
       canWrite={canWrite} assignableMembers={assignableMembers} destination={destination}
@@ -984,24 +988,29 @@ function CoverageRow({ file, workspaceId, language, canWrite }: {
         <StatusBadge tone={coverageTone[coverage.state]}>{t.coverageStates[coverage.state]}</StatusBadge>
         {coverage.lastSuccessAt && <>{' · '}{t.lastSuccess(inboxDate(coverage.lastSuccessAt, language))}</>}
       </p>
-      {coverage.lanes.length ? <ul className="workspace-editorial-list" role="list">
-        {coverage.lanes.map(lane => <li className="workspace-editorial-meta"
-          key={JSON.stringify([lane.source, lane.language, lane.partition])}>{laneLine(lane, language)}</li>)}
-      </ul> : <p className="workspace-editorial-meta">
-        {coverage.state === 'unknown' ? t.lanesUnavailable : coverage.state === 'not-monitored' ? t.noLanes : t.noLanesYet}
-      </p>}
-      {coverage.state !== 'unknown' && coverage.configuredLanguages.length > 0 && <p className="workspace-editorial-meta">
-        {t.configuredLanguages(coverage.configuredLanguages)}
-      </p>}
       {coverage.state !== 'unknown' && unconfiguredLanguages.length > 0
         && (coverage.configuredLanguages.length > 0 || coverage.state !== 'not-monitored')
         && <p className="workspace-editorial-meta">{t.unconfiguredLanguages(unconfiguredLanguages)}</p>}
       {coverage.state !== 'unknown' && coverage.missingLanguages.length > 0 && <p className="workspace-editorial-meta">
         {t.missingLanguages(coverage.missingLanguages)}
       </p>}
-      {canWrite
-        ? <p className="workspace-editorial-meta"><Link to={criteriaEditHref}>{t.addTerms}</Link></p>
-        : <p className="workspace-editorial-meta">{monitoring.readOnlyTerms}</p>}
+      <details className="workspace-coverage-details">
+        <summary>{t.coverageDetails}</summary>
+        <div className="workspace-coverage-details-body">
+          {coverage.lanes.length ? <ul className="workspace-editorial-list" role="list">
+            {coverage.lanes.map(lane => <li className="workspace-editorial-meta"
+              key={JSON.stringify([lane.source, lane.language, lane.partition])}>{laneLine(lane, language)}</li>)}
+          </ul> : <p className="workspace-editorial-meta">
+            {coverage.state === 'unknown' ? t.lanesUnavailable : coverage.state === 'not-monitored' ? t.noLanes : t.noLanesYet}
+          </p>}
+          {coverage.state !== 'unknown' && coverage.configuredLanguages.length > 0 && <p className="workspace-editorial-meta">
+            {t.configuredLanguages(coverage.configuredLanguages)}
+          </p>}
+          {canWrite
+            ? <p className="workspace-editorial-meta"><Link to={criteriaEditHref}>{t.addTerms}</Link></p>
+            : <p className="workspace-editorial-meta">{monitoring.readOnlyTerms}</p>}
+        </div>
+      </details>
     </div>
   </li>;
 }
@@ -1056,7 +1065,7 @@ export default function WorkspaceHome({ loaderData }: Route.ComponentProps) {
             files: overview.inbox.files,
             truncated: overview.inbox.filesTruncated || overview.inbox.coverageTruncated,
           });
-          const hasReadableFiles = overview.inbox.fileCount > 0;
+          const destinations = workspaceDestinationLabels[language];
           return <>
             {onboarding !== 'ready' && <WorkspaceOnboardingNotice kind={onboarding} language={language}
               workspaceId={workspaceId} canWrite={overview.workspace.canWritePolicy} firstFileId={overview.inbox.files[0]?.id} />}
@@ -1065,22 +1074,14 @@ export default function WorkspaceHome({ loaderData }: Route.ComponentProps) {
               inboxAfter={loaderData.inboxAfter} inboxCursorInvalid={loaderData.inboxCursorInvalid} />
             <CoverageGaps inbox={overview.inbox} workspaceId={workspaceId} language={language}
               canWrite={overview.workspace.canWritePolicy} />
-            <section className="workspace-home-secondary" aria-labelledby="home-secondary-title">
-              <header className="workspace-home-secondary-header">
-                <h2 id="home-secondary-title">{t.secondaryTitle}</h2>
-                <p>{t.secondaryDescription}</p>
-              </header>
-              <div className="workspace-home-layout">
-                <RecentFiles files={overview.deferred.files} workspace={overview.workspace} language={language}
-                  showSetup={hasReadableFiles} />
-                <div className="workspace-home-rail">
-                  <RecentBriefings briefs={overview.deferred.briefs} inbox={overview.deferred.inbox}
-                    workspace={overview.workspace} language={language} />
-                  <RecentWatch checks={overview.deferred.checks} inbox={overview.deferred.inbox}
-                    gazetteAvailable={overview.gazetteAvailable} workspace={overview.workspace} language={language} />
-                </div>
-              </div>
-            </section>
+            <nav className="workspace-home-secondary" aria-labelledby="home-secondary-title">
+              <h2 id="home-secondary-title">{t.secondaryTitle}</h2>
+              <ul role="list">
+                <li><Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{destinations.files}</Link></li>
+                <li><Link to={localeHref(workspaceBriefingsHref(workspaceId), language)}>{destinations.briefings}</Link></li>
+                <li><Link to={localeHref(workspaceWatchlistHref(workspaceId), language)}>{destinations.watchlist}</Link></li>
+              </ul>
+            </nav>
           </>;
         }}
       </Await>

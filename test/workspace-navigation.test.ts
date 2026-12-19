@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { policyCriteriaEditHref, policyFileHref, policyFileTabActive, policyFileTabs, policySetupHref, workspaceDestinationLabels, workspaceDestinations, workspaceFeedHref, workspaceProcurementHref } from '../services/home/app/workspace-copy';
+import { policyCriteriaEditHref, policyFileHref, policyFileTabActive, policyFileTabs, policySetupHref, workspaceDestinationGroup, workspaceDestinationLabels, workspaceDestinations, workspaceFeedHref, workspaceProcurementHref } from '../services/home/app/workspace-copy';
 import { workspaceKeysHref } from '../services/home/app/workspace-paths';
 
 describe('workspace rail destinations', () => {
@@ -22,6 +22,17 @@ describe('workspace rail destinations', () => {
     expect(workspaceDestinationLabels.fr.feed).toBe('Fil');
     expect(workspaceDestinationLabels.en.overview).toBe('Inbox');
     expect(workspaceDestinationLabels.fr.overview).toBe('Boîte de réception');
+  });
+
+  it('groups the four daily monitoring destinations first and keeps every other link in the secondary disclosure', () => {
+    const keys = workspaceDestinations('ws-1', { canManageMembers: true, canManageKeys: true }).map(item => item.key);
+    const primary = keys.filter(key => workspaceDestinationGroup(key) === 'monitoring');
+    const secondary = keys.filter(key => workspaceDestinationGroup(key) === 'more');
+    expect(primary).toEqual(['feed', 'overview', 'files', 'briefings']);
+    expect(secondary).toEqual(['calendar', 'watchlist', 'sources', 'procurement', 'members', 'keys']);
+    // Every destination stays reachable; grouping only classifies, it never drops a link.
+    expect([...primary, ...secondary].sort()).toEqual([...keys].sort());
+    expect(new Set(keys).size).toBe(keys.length);
   });
 
   it('links procurement to the workspace procurement watch', () => {

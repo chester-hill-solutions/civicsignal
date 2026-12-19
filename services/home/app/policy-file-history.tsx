@@ -306,7 +306,6 @@ function HistoryComparison({ event, language, citation }: {
       return <section className="policy-file-history-comparison" aria-labelledby={headingId}
         data-event-kind={event.eventKind} data-source-language={event.language}>
         <h4 id={headingId}>{t.comparison}</h4>
-        <p className="muted">{t.comparisonBoundary}</p>
         <div className="policy-file-history-comparison-unavailable"
           data-comparison-state={expectedPrevious ? 'unavailable' : 'not-available'}>
           <p className="policy-file-history-comparison-notice">{expectedPrevious ? t.comparisonUnavailable : t.unavailableSide}</p>
@@ -319,7 +318,6 @@ function HistoryComparison({ event, language, citation }: {
       data-event-kind={event.eventKind} data-source-language={event.language}
       data-comparison-state="missing-previous">
       <h4 id={headingId}>{t.comparison}</h4>
-      <p className="muted">{t.comparisonBoundary}</p>
       <div className="policy-file-history-comparison-unavailable">
         <p className="policy-file-history-comparison-notice">{t.comparisonUnavailable}</p>
         {officialLink}
@@ -344,7 +342,6 @@ function HistoryComparison({ event, language, citation }: {
       data-event-kind={event.eventKind} data-source-language={event.language}
       data-comparison-state="missing-current">
       <h4 id={headingId}>{t.comparison}</h4>
-      <p className="muted">{t.comparisonBoundary}</p>
       <div className="policy-file-history-comparison-unavailable">
         <p className="policy-file-history-comparison-notice">{t.unavailableSide}</p>
         {officialLink}
@@ -365,7 +362,6 @@ function HistoryComparison({ event, language, citation }: {
     data-event-kind={event.eventKind} data-source-language={event.language}
     data-comparison-state={rows.length === 0 ? 'no-changes' : 'changes'}>
     <h4 id={headingId}>{t.comparison}</h4>
-    <p className="muted">{t.comparisonBoundary}</p>
     {rows.length === 0 ? <p>{t.noComparisonChanges}</p> : <dl className="policy-file-history-diff">
       {rows.map(row => {
         const diff = row.state === 'changed' ? stringDiffSegments(row.before, row.after) : null;
@@ -414,26 +410,29 @@ function HistoryEvent({ event, matchObservations, matchObservationsTruncated, la
           <span className="sr-only">{t.eventKind}: </span>{historyEventKindLabel(event.eventKind, language)}
           <span className="policy-file-history-position">#{event.position}</span>
         </h3>
-        <p className="muted">{t.noLegalEffect}</p>
         <p><strong>{event.readAt ? t.read : t.unread}</strong>
           {event.readAt && <> · <time dateTime={event.readAt}>{formatDateTime(event.readAt, language)}</time>
             <span className="muted"> ({t.observedTimeZone})</span></>}</p>
       </header>
-      <dl>
-        <dt>{t.source}</dt><dd>{event.source}</dd>
-        <dt>{t.nativeId}</dt><dd>{event.nativeId}</dd>
-        <dt>{t.language}</dt>
-        <dd><span lang={event.language === 'en' || event.language === 'fr' ? event.language : undefined}>{event.language}</span></dd>
-        {sourceDate(event.published, language, 'published')}
-        {sourceDate(event.effective, language, 'effective')}
-        {sourceDate(event.event, language, 'eventDate')}
-        <dt>{t.firstObserved}</dt><dd><time dateTime={event.firstObservedAt}>{formatDateTime(event.firstObservedAt, language)}</time>
-          <span className="muted"> ({t.observedTimeZone})</span></dd>
-        <dt>{t.citation}</dt><dd>{citation ? <a href={citation}>{event.sourceUrl}</a> : event.sourceUrl ?? '—'}</dd>
-      </dl>
+      <HistoryComparison event={event} language={language} citation={citation} />
       <PolicyFileWorkflow language={language} available={workflowAvailable} state={workflow}
         fileId={event.fileId} eventId={event.eventId} position={event.position} eventLabel={eventLabel}
         canWrite={canWrite} assignableMembers={assignableMembers} destination={destination} />
+      <details className="policy-file-history-disclosure">
+        <summary>{t.eventDetails}</summary>
+        <dl className="policy-file-history-metadata">
+          <dt>{t.source}</dt><dd>{event.source}</dd>
+          <dt>{t.nativeId}</dt><dd>{event.nativeId}</dd>
+          <dt>{t.language}</dt>
+          <dd><span lang={event.language === 'en' || event.language === 'fr' ? event.language : undefined}>{event.language}</span></dd>
+          {sourceDate(event.published, language, 'published')}
+          {sourceDate(event.effective, language, 'effective')}
+          {sourceDate(event.event, language, 'eventDate')}
+          <dt>{t.firstObserved}</dt><dd><time dateTime={event.firstObservedAt}>{formatDateTime(event.firstObservedAt, language)}</time>
+            <span className="muted"> ({t.observedTimeZone})</span></dd>
+          <dt>{t.citation}</dt><dd>{citation ? <a href={citation}>{event.sourceUrl}</a> : event.sourceUrl ?? '—'}</dd>
+        </dl>
+      </details>
       <details className="policy-file-history-disclosure">
         <summary>{t.matchObservations(matchObservations.length, matchObservationsTruncated)}</summary>
         <p>{t.matchExplanationBoundary}</p>
@@ -457,7 +456,6 @@ function HistoryEvent({ event, matchObservations, matchObservationsTruncated, la
         </ul>}
         {matchObservationsTruncated && <p>{t.matchObservationsBound}</p>}
       </details>
-      <HistoryComparison event={event} language={language} citation={citation} />
       <details className="policy-file-history-disclosure">
         <summary>{t.payload}</summary>
         <pre>{jsonText(event.payload)}</pre>
@@ -566,7 +564,6 @@ export function PolicyFileHistory({ page, cursor, state, language, focusEventPos
     <header>
       <h2 id="policy-file-history-title">{t.heading}</h2>
       <p className="muted">{t.previewBoundary}</p>
-      <p>{t.sourceCoverage}</p>
       {loadingEarlier && <p role="status" aria-live="polite">{t.loading}</p>}
     </header>
     {state !== 'ready' || !page
@@ -611,6 +608,12 @@ export function PolicyFileHistory({ page, cursor, state, language, focusEventPos
     {state === 'ready' && page && <p><Link data-slot="button"
       className={buttonVariants({ variant: 'outline', size: 'touch', className: 'policy-file-history-action' })}
       to={refreshHref(location.pathname, location.search)} reloadDocument>{t.refresh}</Link></p>}
-    {state === 'ready' && <p className="muted">{t.fixedSnapshot}</p>}
+    <details className="policy-file-history-disclosure policy-file-history-notes">
+      <summary>{t.readingNotes}</summary>
+      <p>{t.noLegalEffect}</p>
+      <p>{t.comparisonBoundary}</p>
+      <p>{t.sourceCoverage}</p>
+      {state === 'ready' && <p>{t.fixedSnapshot}</p>}
+    </details>
   </section>;
 }

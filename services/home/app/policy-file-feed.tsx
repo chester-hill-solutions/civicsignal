@@ -713,13 +713,16 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     </div>
     {coverageSummary && <div className="feed-coverage">
       <p className="feed-coverage-summary">{coverageSummary}</p>
-      <CoverageMatrix coverage={feed.coverage} language={language} />
+      <details className="feed-coverage-matrix">
+        <summary>{t.coverageList}</summary>
+        <p className="muted feed-coverage-boundary">{t.coverageBoundary}</p>
+        <CoverageMatrix coverage={feed.coverage} language={language} />
+      </details>
     </div>}
     {weekChangeStripVisible(feed) && <WeekChangeStrip change={feed.weekChange} language={language} />}
     {visible.length === 0 ? <div className="feed-relevance-empty">
         <WorkspaceEmpty title={activeFilters > 0
           ? t.filtersOnly : covered ? (feed.checkedAt ? t.nothingNew(checkedSources, formatDate(feed.checkedAt, language)) : t.noMatches(range)) : t.notChecked} />
-        {!covered && <p className="muted">{t.coverageBoundary}</p>}
         <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
         <div className="feed-empty-actions">
           {activeFilters > 0 && <button type="button" className="feed-show-all" onClick={clearFilters}>{t.clearFilters}</button>}

@@ -87,15 +87,36 @@ function expectFeedRemediationFacts(language: 'en' | 'fr', text: string) {
     ? /Newest first · source-reported date/i
     : /Plus récent d’abord · date déclarée par la source/i);
   expect(text).toMatch(language === 'en'
-    ? /compact hero counts in the stream header/i
-    : /compteurs compacts dans l’en-tête du fil/i);
+    ? /keyboard\/focus\/ARIA, 44px targets and 320px layout are preserved/i
+    : /navigation clavier\/focus\/ARIA, cibles de 44 px et mise en page à 320 px sont préservés/i);
+}
+function expectFeedReductionFacts(language: 'en' | 'fr', text: string) {
   expect(text).toMatch(language === 'en'
-    ? /footer next to that secondary coverage section/i
-    : /pied de page près de cette section secondaire de couverture/i);
+    ? /compact plain header shows the stream counts and last check without a tinted hero card or stat pills/i
+    : /en-tête simple et compact affiche les compteurs du fil et la dernière vérification, sans carte d’accroche teintée ni pastilles de statistiques/i);
+  expect(text).toMatch(language === 'en'
+    ? /no source-family quick chips or source icons above the stream/i
+    : /aucune puce rapide ni icône de source n’est affichée au-dessus du fil/i);
+  expect(text).toMatch(language === 'en'
+    ? /compact Filters disclosure retains every existing filter, including source, language, file, flag, saved\/tracked and date filters/i
+    : /panneau compact Filtres conserve tous les filtres existants, y compris la source, la langue, le dossier, le drapeau, les éléments enregistrés\/suivis et les dates/i);
+  expect(text).toMatch(language === 'en'
+    ? /stream is one flat divider-separated list\. Below it, quiet footer sections separated by flat dividers hold the files list/i
+    : /fil est une liste plate séparée par des filets\. Sous celui-ci, des sections de pied de page discrètes séparées par des filets plats contiennent la liste des dossiers/i);
+  expect(text).toMatch(language === 'en'
+    ? /there is no right-hand Your files rail/i
+    : /il n’y a pas de rail Vos dossiers à droite/i);
+  expect(text).toMatch(language === 'en'
+    ? /footer with that secondary coverage section/i
+    : /pied de page avec cette section secondaire de couverture/i);
   expect(text).toMatch(language === 'en'
     ? /exceptional partial, failed or preview-unavailable states appear inline next to the affected files/i
     : /états exceptionnels partiels, en échec ou d’aperçu indisponible apparaissent en ligne à côté des dossiers concernés/i);
-  expect(text).toMatch(language === 'en' ? /flattened quiet Your files rail/i : /rail Vos dossiers aplati et discret/i);
+  expect(text).toMatch(language === 'en'
+    ? /More details disclosure for additional metadata, attribution and the Copy citation action/i
+    : /panneau Plus de détails pour les métadonnées additionnelles, l’attribution et l’action Copier la référence/i);
+}
+function expectFeedResilienceFacts(language: 'en' | 'fr', text: string) {
   expect(text).toMatch(language === 'en'
     ? /one bounded retry \(at most two attempts total\)[^.]*not for other non-200 statuses or malformed 200 responses/i
     : /un seul nouvel essai borné \(au plus deux tentatives au total\)[^.]*pas pour les autres statuts non-200 ni les réponses 200 malformées/i);
@@ -393,6 +414,8 @@ describe('product docs truth', () => {
     expectRouteSetupFacts(language, text);
     expectFeedFacts(language, text);
     expectFeedRemediationFacts(language, text);
+    expectFeedResilienceFacts(language, text);
+    expectFeedReductionFacts(language, text);
     expectS9CoverageFacts(language, text);
     expectProcurementAndClipFacts(language, text);
     expectWorkflowAndBoundaryFacts(language, text);
@@ -537,7 +560,16 @@ describe('product docs truth', () => {
     expect(journeys).toMatch(/legacy hosted failed rows not bulk-reset/i);
     expect(journeys).toMatch(/flattened one-container cards/i);
     expect(journeys).toMatch(/inline next to affected files/i);
-    expect(journeys).toMatch(/quiet (?:desktop )?Your files rail|quiet files rail/i);
+    expect(journeys).toMatch(/flat divider-separated (?:list|stream)/i);
+    expect(journeys).toMatch(/quiet footer (?:files and full coverage|files\/coverage) sections/i);
+    expect(journeys).toMatch(/no right-hand (?:Your )?files rail/i);
+    expect(journeys).toMatch(/triage-only Inbox canvas/i);
+    expect(journeys).toMatch(/Coverage details disclosure/i);
+    expect(journeys).toMatch(/More in this workspace links/i);
+    expect(journeys).toMatch(/Feed → History → Evidence → Team notes/i);
+    expect(journeys).toMatch(/Event record details/i);
+    expect(journeys).toMatch(/Record details/i);
+    expect(journeys).toMatch(/Reading notes/i);
   });
 
   it('keeps resolved statuses and real remaining friction in FRICTION', () => {
@@ -597,7 +629,17 @@ describe('product docs truth', () => {
     expect(friction).toMatch(/legacy hosted failed rows not bulk-reset/i);
     expect(friction).toMatch(/flattened one-container cards/i);
     expect(friction).toMatch(/inline next to (?:affected|affected) files/i);
-    expect(friction).toMatch(/quiet (?:desktop )?Your files rail/i);
+    expect(friction).toMatch(/flat divider-separated stream/i);
+    expect(friction).toMatch(/quiet footer files\/coverage sections/i);
+    expect(friction).toMatch(/no right-hand (?:Your )?files rail/i);
+    expect(friction).toMatch(/triage-only Inbox canvas/i);
+    expect(friction).toMatch(/Coverage details disclosure/i);
+    expect(friction).toMatch(/More in this workspace links/i);
+    expect(friction).toMatch(/Feed → History → Evidence → Team notes/i);
+    expect(friction).toMatch(/Coverage by source and language/i);
+    expect(friction).toMatch(/Event record details/i);
+    expect(friction).toMatch(/Record details/i);
+    expect(friction).toMatch(/Reading notes/i);
     expect(friction).toMatch(/M05\/M15 gaps open/i);
   });
 
@@ -662,7 +704,17 @@ describe('product docs truth', () => {
     expect(experience).toMatch(/no migration is involved|no migration and no bulk reset/i);
     expect(experience).toMatch(/one authoritative coverage\/boundary\/no-all-clear note in a footer/i);
     expect(experience).toMatch(/inline next to affected files/i);
-    expect(experience).toMatch(/quiet desktop Your files rail/i);
+    expect(experience).toMatch(/flat divider-separated stream/i);
+    expect(experience).toMatch(/quiet footer sections/i);
+    expect(experience).toMatch(/no right-hand Your files rail/i);
+    expect(experience).toMatch(/triage-only: the unread list/i);
+    expect(experience).toMatch(/Coverage details disclosure/i);
+    expect(experience).toMatch(/More in this workspace/i);
+    expect(experience).toMatch(/Feed → History → Evidence → Team notes/i);
+    expect(experience).toMatch(/Coverage by source and language/i);
+    expect(experience).toMatch(/Event record details/i);
+    expect(experience).toMatch(/Record details/i);
+    expect(experience).toMatch(/Reading notes/i);
     expect(experience).toMatch(/one-container flattened cards/i);
   });
 
@@ -681,7 +733,10 @@ describe('product docs truth', () => {
     for (const text of [journeys, friction, experience]) {
       expect(text).toMatch(/footer coverage\/boundary\/no-all-clear note|footer boundary\/no-all-clear note|coverage\/boundary\/no-all-clear note in a footer/i);
       expect(text).toMatch(/inline next to (?:the )?affected files/i);
-      expect(text).toMatch(/quiet (?:desktop )?(?:Your )?files rail/i);
+      expect(text).toMatch(/flat divider-separated (?:list|stream)/i);
+      expect(text).toMatch(/quiet footer/i);
+      expect(text).not.toMatch(/quiet (?:desktop )?(?:Your )?files rail/i);
+      expect(text).toMatch(/no right-hand (?:Your )?(?:files )?rail/i);
       expect(text).toMatch(/flattened one-container cards|one-container flattened cards|one-container cards/i);
       expect(text).toMatch(/M05[^\n]{0,200}partial|M05\/M15[^\n]{0,100}partial/i);
       expect(text).toMatch(/M15[^\n]{0,200}partial/i);
@@ -762,5 +817,64 @@ describe('product docs truth', () => {
     // No hosted deployment claim attached to this Stage 1 slice.
     expect(docsCorpus).not.toMatch(/M05[^.\n]*deployed/i);
     expect(docsCorpus).not.toMatch(/M15[^.\n]*deployed/i);
+  });
+
+  it('states the Inbox and policy-file IA reductions truthfully in EN/FR content and docs', () => {
+    for (const language of ['en', 'fr'] as const) {
+      const text = surfaceText(productSurface[language]);
+      expect(text).toMatch(language === 'en'
+        ? /The Inbox canvas is triage-only/i
+        : /La zone de travail de la boîte de réception est consacrée au tri/i);
+      expect(text).toMatch(language === 'en'
+        ? /compact visit bar replaces the former activity card/i
+        : /barre de visite compacte remplace l’ancienne carte d’activité/i);
+      expect(text).toMatch(language === 'en' ? /review legend is screen-reader-only/i : /légende d’examen est réservée aux lecteurs d’écran/i);
+      expect(text).toMatch(language === 'en' ? /unread summary and page summary are combined/i : /résumé des non-lus et le résumé de page sont regroupés/i);
+      expect(text).toMatch(language === 'en' ? /per-item repeated file labels are removed/i : /l’étiquette de dossier répétée sur chaque élément est supprimée/i);
+      expect(text).toMatch(language === 'en'
+        ? /compact More in this workspace navigation links to Policy files, Briefings and Watchlist/i
+        : /navigation compacte « Plus dans cet espace de travail » renvoie vers Dossiers, Notes de breffage et Liste de veille/i);
+      expect(text).toMatch(language === 'en' ? /Coverage details disclosure/i : /panneau Détails de la couverture/i);
+      expect(text).toMatch(language === 'en'
+        ? /missing\/unconfigured language warnings and boundary notes remain inline/i
+        : /avertissements de langues manquantes ou non configurées et les notes de limites restent en ligne/i);
+      expect(text).toMatch(language === 'en'
+        ? /policy-file page reads Feed → History → Evidence → Team notes in that order/i
+        : /page du dossier se lit Fil → Historique → Preuves → Notes de l’équipe dans cet ordre/i);
+      expect(text).toMatch(language === 'en'
+        ? /watch setup and criteria summary sit in a footer disclosure/i
+        : /configuration de la veille et le résumé des critères se trouvent dans un panneau de pied de page/i);
+      expect(text).toMatch(language === 'en'
+        ? /Coverage by source and language disclosure/i
+        : /panneau accessible « Couverture par source et langue »/i);
+      expect(text).toMatch(language === 'en'
+        ? /comparison first with per-event source\/date metadata under Event record details/i
+        : /montre d’abord la comparaison puis les métadonnées de source et de date de chaque événement sous « Détails du registre de l’événement »/i);
+      expect(text).toMatch(language === 'en'
+        ? /revision, date and ParlVu range under Record details/i
+        : /révision, la date et la plage ParlVu sous « Détails du document »/i);
+      expect(text).toMatch(language === 'en'
+        ? /consolidated once into a Reading notes footer disclosure/i
+        : /regroupés une seule fois dans un panneau de pied de page « Notes de lecture »/i);
+    }
+    const docsCorpus = [journeys, friction, experience, contentSource, docsSource].join('\n');
+    expect(docsCorpus).not.toMatch(/source-family quick chips that set the source filter/i);
+    expect(docsCorpus).not.toMatch(/flattened quiet Your files rail/i);
+    expect(docsCorpus).not.toMatch(/quiet desktop Your files rail/i);
+    expect(docsCorpus).not.toMatch(/source\/record\/briefing lists remain secondary/i);
+  });
+
+  it('keeps the docs page reduced and scannable while preserving every section and touch target', () => {
+    expect(cssSource).not.toContain('counter-reset: docs-boundary');
+    expect(cssSource).not.toContain('counter-reset');
+    expect(cssSource).toContain('max-inline-size: 68ch');
+    expect(cssSource).toContain('max-inline-size: 62rem');
+    expect(cssSource).toContain('@media (width < 48rem)');
+    expect(cssSource).toContain('min-block-size: 2.75rem');
+    expect(docsSource).toContain('aria-labelledby="docs-page-title"');
+    expect(docsSource).not.toContain('<aside data-docs-part="rail" aria-label={t.navigation}>');
+    for (const anchor of ['authentication', 'product', 'discovery', 'statutes', 'publications', 'mcp', 'errors']) {
+      expect(docsSource).toContain(`id="${anchor}"`);
+    }
   });
 });

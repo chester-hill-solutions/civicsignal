@@ -276,7 +276,9 @@ describe('file-event history comparison and deep-link rendering', () => {
       expect(comparison).toContain('Comparison unavailable: no previous value was captured for this event. Check the official source.');
       expect(comparison).toContain('href="https://gazette.example/notice-11"');
       expect(comparison).toContain('Open the official source');
-      expect(comparison).toContain('not an assessment of legal effect');
+      expect(comparison).not.toContain('This comparison is not an assessment of legal effect.');
+      expect(html).toContain('Values are shown as source-reported event data. This comparison is not an assessment of legal effect.');
+      expect(html.match(/This comparison is not an assessment of legal effect\./gu)).toHaveLength(1);
       expect(comparison).toContain('data-comparison-state="unavailable"');
       expect(comparison).not.toContain('payload-only-marker');
       expect(comparison).not.toContain('<del');
@@ -299,17 +301,19 @@ describe('file-event history comparison and deep-link rendering', () => {
     const fr = await renderHistory(historyPage([historyEvent({ eventKind: 'changed', before: null, after: null, sourceUrl: null })]), 'fr');
     const frComparison = comparisonMarkup(fr);
     expect(frComparison).toContain('Comparaison indisponible');
-    expect(frComparison).toContain('ne constitue pas une évaluation de l’effet juridique');
+    expect(fr).toContain('ne constitue pas une évaluation de l’effet juridique');
     expect(frComparison).not.toContain('Ouvrir la source officielle');
     expect(frComparison).not.toContain('payload-only-marker');
   });
 
   it('keeps truthful no-changes copy when both sides serialize identically', async () => {
     const same = { title: 'Same', nested: { a: 1, b: [true, null] } };
-    const comparison = comparisonMarkup(await renderHistory(historyPage([historyEvent({ before: same, after: same })]), 'en'));
+    const html = await renderHistory(historyPage([historyEvent({ before: same, after: same })]), 'en');
+    const comparison = comparisonMarkup(html);
     expect(comparison).toContain('data-comparison-state="no-changes"');
     expect(comparison).toContain('The source-reported previous and current values match.');
-    expect(comparison).toContain('not an assessment of legal effect');
+    expect(html).toContain('Values are shown as source-reported event data. This comparison is not an assessment of legal effect.');
+    expect(html.match(/This comparison is not an assessment of legal effect\./gu)).toHaveLength(1);
     expect(comparison).not.toContain('<del');
     expect(comparison).not.toContain('<ins');
     const fr = comparisonMarkup(await renderHistory(historyPage([historyEvent({ before: same, after: same })]), 'fr'));
@@ -337,8 +341,14 @@ describe('file-event history comparison and deep-link rendering', () => {
     expect(html).toContain('<dt>Source language</dt><dd><span lang="fr">fr</span></dd>');
     expect(html).toContain('<dt>Official source citation</dt><dd><a href="https://gazette.example/notice-11">https://gazette.example/notice-11</a></dd>');
     expect(html).toContain('This label is source-reported and is not an assessment of legal effect.');
+    expect(html.match(/This label is source-reported and is not an assessment of legal effect\./gu)).toHaveLength(1);
+    expect(html).toContain('Values are shown as source-reported event data. This comparison is not an assessment of legal effect.');
+    expect(html).toContain('<details class="policy-file-history-disclosure"><summary>Event record details</summary><dl class="policy-file-history-metadata">');
+    const twoEvents = await renderHistory(historyPage([historyEvent(), historyEvent({ eventId: 'evt-10', position: 10 })]), 'en');
+    expect(twoEvents.match(/This label is source-reported and is not an assessment of legal effect\./gu)).toHaveLength(1);
+    expect(twoEvents.match(/This comparison is not an assessment of legal effect\./gu)).toHaveLength(1);
+    expect(twoEvents.match(/<summary>Event record details<\/summary>/gu)).toHaveLength(2);
     const comparison = comparisonMarkup(html);
-    expect(comparison).toContain('Values are shown as source-reported event data. This comparison is not an assessment of legal effect.');
     expect(comparison).toContain('lang="fr"');
   });
 

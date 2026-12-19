@@ -44,7 +44,30 @@ describe('workspace rail at narrow widths', () => {
   it('keeps the bilingual summary label from existing copy', () => {
     expect(scope).toContain("en: { navigation: 'Workspace navigation'");
     expect(scope).toContain("fr: { navigation: 'Navigation de l’espace de travail'");
+    expect(scope).toContain("more: 'More'");
+    expect(scope).toContain("more: 'Plus'");
     expect(scope).toContain('{t.navigation}');
+  });
+
+  it('renders primary monitoring links first and groups the rest in one quiet disclosure', () => {
+    // One shared renderer keeps every href and the exact NavLink contract; no link is duplicated.
+    expect(scope.match(/\{primary\.map\(renderDestination\)\}/g)).toHaveLength(1);
+    expect(scope.match(/\{more\.map\(renderDestination\)\}/g)).toHaveLength(1);
+    expect(scope).toContain('workspaceDestinationGroup(key) === \'monitoring\'');
+    expect(scope).toContain('workspaceDestinationGroup(key) === \'more\'');
+    expect(scope).toContain('const currentInMore = currentDestination ? workspaceDestinationGroup(currentDestination.key) === \'more\' : false;');
+    expect(scope).toContain('<ul data-rail-group="primary">');
+    expect(scope).toContain('className="workspace-rail-more" open={currentInMore || undefined}');
+    expect(scope).toContain('<span>{t.more}</span>');
+    expect(scope).toContain('{!narrow && currentInMore && currentDestination && <span className="workspace-rail-current">· {t[currentDestination.key]}</span>}');
+    // The secondary disclosure opens itself when the current page is inside it, keeping orientation.
+    const nav = scope.slice(scope.indexOf('const navigation ='));
+    expect(nav.indexOf('data-rail-group="primary"')).toBeLessThan(nav.indexOf('workspace-rail-more'));
+    // Styles keep 44px disclosures and the two-column narrow list.
+    const css = source('workspace-surfaces.css');
+    expect(css).toContain('.workspace-rail-more > summary');
+    expect(css).toContain('min-block-size: 2.75rem');
+    expect(css).toContain('@media (width <= 27rem)');
   });
 });
 

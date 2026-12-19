@@ -64,7 +64,7 @@ const copy = {
     unavailable: 'Couldn’t save the note. Try again.', resubmit: 'Reload the file and try again.', former: 'Former user',
     brief: 'Prepare brief', watch: 'Followed provisions', gazette: 'Canada Gazette',
     fileSections: 'File sections', jumpTo: 'Jump to section', jumpFeed: 'Feed', jumpHistory: 'History',
-    jumpEvidence: 'Evidence', jumpNotes: 'Team notes', jumpWatch: 'Watch setup', cancel: 'Cancel',
+    jumpEvidence: 'Evidence', jumpNotes: 'Team notes', cancel: 'Cancel',
     linkedRecords: 'Linked records',
     noStructuralLinks: 'No structural link is recorded for this file.', addStructuralLink: 'Link a record',
     linkPromptHint: 'Choose a committee study, report or government response to connect directly to this file. Links are never inferred from watch terms.',
@@ -87,7 +87,7 @@ const copy = {
     unavailable: 'Impossible d’enregistrer la note. Réessayez.', resubmit: 'Rechargez le dossier et réessayez.', former: 'Ancien compte',
     brief: 'Préparer une note de breffage', watch: 'Dispositions suivies', gazette: 'Gazette du Canada',
     fileSections: 'Sections du dossier', jumpTo: 'Aller à la section', jumpFeed: 'Fil', jumpHistory: 'Historique',
-    jumpEvidence: 'Preuves', jumpNotes: 'Notes de l’équipe', jumpWatch: 'Configuration de la veille', cancel: 'Annuler',
+    jumpEvidence: 'Preuves', jumpNotes: 'Notes de l’équipe', cancel: 'Annuler',
     linkedRecords: 'Documents liés',
     noStructuralLinks: 'Aucun lien structurel n’est consigné pour ce dossier.', addStructuralLink: 'Lier un document',
     linkPromptHint: 'Choisissez une étude de comité, un rapport ou une réponse du gouvernement à relier directement à ce dossier. Les liens ne sont jamais déduits des termes de veille.',
@@ -924,7 +924,6 @@ function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCr
       <a href="#policy-file-history" onClick={event => jumpToSection(event, 'policy-file-history')}>{t.jumpHistory}</a>
       <a href="#policy-file-evidence" onClick={event => jumpToSection(event, 'policy-file-evidence')}>{t.jumpEvidence}</a>
       <a href="#policy-file-notes" onClick={event => jumpToSection(event, 'policy-file-notes')}>{t.jumpNotes}</a>
-      {workspace.canWritePolicy && <a href="#policy-file-watch-setup" onClick={event => jumpToSection(event, 'policy-file-watch-setup')}>{t.jumpWatch}</a>}
     </nav>}
     {!criteriaEditMode && feedEnabled && <PolicyFileFeed feed={feed} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled}
       settingsHref={settingsHref} canWrite={workspace.canWritePolicy} canBrief={canBrief} briefReady={briefReady}
@@ -943,16 +942,20 @@ function PolicyFileContent({ workspace, file, notes, typedSources, setup, fileCr
           onOpen={openNote} onCancel={() => setNoteOpen(false)} draft={draft} bodyRef={bodyRef} triggerRef={noteTriggerRef}
           fetcher={noteFetcher} destination={destination} time={time} />
       </div>
-      {workspace.canWritePolicy && <section id="policy-file-watch-setup" className="workspace-section" aria-labelledby="policy-file-watch-setup-title">
-        <h2 id="policy-file-watch-setup-title">{t.watchSetup}</h2>
-        {fileCriteria ? <PolicyFileCriteriaSummary record={fileCriteria} fileId={file.id} language={language} />
-          : setup ? <PolicySetupSummary draft={setup.draft} language={language}
-            state={{ stage: 'confirmed', createdLocales: setup.confirmation.createdLocales, lanes, checksAvailable }} />
-          : <p className="muted">{t.noWatchSetup}</p>}
-        <Link className={buttonVariants({ variant: 'outline', size: 'touch' })} to={fileCriteria || setup ? criteriaEditHref : setupHref}>
-          {fileCriteria || setup ? t.editWatchTerms : t.setWatchTerms}
-        </Link>
-      </section>}
+      {workspace.canWritePolicy && <footer className="policy-file-footer">
+        <details id="policy-file-watch-setup" className="policy-file-setup-disclosure">
+          <summary><h2 id="policy-file-watch-setup-title">{t.watchSetup}</h2></summary>
+          <div className="policy-file-setup-body">
+            {fileCriteria ? <PolicyFileCriteriaSummary record={fileCriteria} fileId={file.id} language={language} />
+              : setup ? <PolicySetupSummary draft={setup.draft} language={language}
+                state={{ stage: 'confirmed', createdLocales: setup.confirmation.createdLocales, lanes, checksAvailable }} />
+              : <p className="muted">{t.noWatchSetup}</p>}
+            <Link className={buttonVariants({ variant: 'outline', size: 'touch' })} to={fileCriteria || setup ? criteriaEditHref : setupHref}>
+              {fileCriteria || setup ? t.editWatchTerms : t.setWatchTerms}
+            </Link>
+          </div>
+        </details>
+      </footer>}
     </>}
   </>;
 }

@@ -122,9 +122,10 @@ function cardFor(html: string, title: string) {
   return html.slice(start, end + 14);
 }
 
-function railFor(html: string) {
-  const start = html.indexOf('<aside class="workspace-feed-rail"');
-  return html.slice(start, html.indexOf('</aside>', start));
+function filesFor(html: string) {
+  const start = html.indexOf('<section class="workspace-feed-files"');
+  if (start < 0) throw new Error('missing files section');
+  return html.slice(start, html.indexOf('</section>', start));
 }
 
 function noteFor(html: string) {
@@ -174,18 +175,23 @@ function copyStrings(value: unknown): string[] {
 }
 
 describe('workspace feed anti-slop cleanup', () => {
-  it('keeps one quiet coverage note in the secondary section, not a hero warning card or repeated rail prose', () => {
+  it('keeps one quiet coverage note in the secondary section, not a hero warning card or repeated footer prose', () => {
     const english = renderAt('', 'en');
     expect(english).not.toContain('workspace-feed-legend');
     expect(english.match(/Bounded live preview/gu)).toHaveLength(1);
-    const heroStart = english.indexOf('<header class="workspace-feed-hero">');
-    const hero = english.slice(heroStart, english.indexOf('</header>', heroStart));
-    expect(hero).toContain('<h1 id="workspace-feed-title">Feed</h1>');
-    expect(hero).toContain('Triage unread in Inbox');
-    expect(hero).toContain('Policy files');
-    expect(hero).not.toContain('Bounded live preview');
-    expect(hero).not.toContain('all-clear');
-    expect(hero).not.toContain('Preview bounds');
+    expect(english).not.toContain('workspace-feed-hero');
+    expect(english).not.toContain('class="workspace-feed-stat"');
+    expect(english).not.toContain('workspace-feed-chip');
+    expect(english).not.toContain('workspace-feed-rail');
+    const headerStart = english.indexOf('<header class="workspace-feed-header">');
+    expect(headerStart).toBeGreaterThan(-1);
+    const header = english.slice(headerStart, english.indexOf('</header>', headerStart));
+    expect(header).toContain('<h1 id="workspace-feed-title">Feed</h1>');
+    expect(header).toContain('Triage unread in Inbox');
+    expect(header).not.toContain('Policy files');
+    expect(header).not.toContain('Bounded live preview');
+    expect(header).not.toContain('all-clear');
+    expect(header).not.toContain('Preview bounds');
 
     const note = noteFor(english);
     expect(note).toContain('role="note"');
@@ -200,9 +206,9 @@ describe('workspace feed anti-slop cleanup', () => {
     const outsideNote = english.slice(0, noteStart) + english.slice(noteEnd);
     expect(outsideNote).not.toContain('all-clear');
     expect(outsideNote).not.toContain('incomplete or unavailable');
-    expect(railFor(english)).not.toContain('all-clear');
-    expect(railFor(english)).not.toContain('Bounded live preview');
-    expect(railFor(english)).not.toContain('Not every source-language cell');
+    expect(filesFor(english)).not.toContain('all-clear');
+    expect(filesFor(english)).not.toContain('Bounded live preview');
+    expect(filesFor(english)).not.toContain('Not every source-language cell');
     const coverageBeforeNote = english.slice(
       english.indexOf('id="workspace-feed-coverage"'),
       english.indexOf('<footer id="workspace-feed-coverage-note"'),
@@ -234,7 +240,7 @@ describe('workspace feed anti-slop cleanup', () => {
       + singlePartial.slice(singlePartial.indexOf('</footer>') + 9);
     expect(outside).not.toContain('all-clear');
     expect(outside).not.toContain('Not every source-language cell is checked for this file');
-    expect(railFor(singlePartial)).toContain('Not all source-language cells checked');
+    expect(filesFor(singlePartial)).toContain('Not all source-language cells checked');
     expect(singlePartial.match(/<table class="coverage-matrix">/gu)).toHaveLength(1);
   });
 
@@ -281,8 +287,11 @@ describe('workspace feed anti-slop cleanup', () => {
     expect(card).not.toContain('No official source link provided');
     expect(card).not.toContain('workspace-feed-file-pill');
     expect(card).not.toContain('workspace-feed-excerpt-label');
+    expect(card).not.toContain('workspace-feed-source-icon');
+    expect(card).not.toContain('workspace-feed-source-identity');
     expect(card).toContain('<details class="workspace-feed-card-more">');
     expect(card).toContain('<summary>More details</summary>');
+    expect(card.indexOf('<summary>More details</summary>')).toBeLessThan(card.indexOf('>Copy citation</button>'));
     expect(card).toContain('Consultation notice</p>');
     expect(visible).not.toContain('EXCERPT FROM SOURCE');
 
@@ -321,6 +330,9 @@ describe('workspace feed anti-slop cleanup', () => {
     expect(proofCard).toContain('aria-label="Open reader: Accessibility consultation"');
     expect(proofCard).toContain('class="workspace-feed-button workspace-feed-button-quiet"');
     expect(proofCard).toContain('>Copy citation</button>');
+    expect(proofCard.indexOf('<details class="workspace-feed-card-more">')).toBeLessThan(proofCard.indexOf('>Copy citation</button>'));
+    const actionRow = proofCard.slice(proofCard.indexOf('class="workspace-feed-row-actions"'));
+    expect(actionRow).not.toContain('>Copy citation</button>');
     expect(proofCard).toContain('<details class="workspace-feed-flag-details">');
     expect(proofCard).toContain('name="intent" value="save-source-evidence"');
     expect(proofCard).toContain('name="intent" value="add-source-to-brief"');
@@ -367,26 +379,27 @@ describe('workspace feed anti-slop cleanup', () => {
 
   it('keeps the files list quiet and compact while preserving the full coverage matrices', () => {
     const english = renderAt('', 'en');
-    const rail = railFor(english);
-    expect(rail.match(/class="workspace-feed-file-card"/gu)).toHaveLength(2);
-    expect(rail.match(/class="workspace-feed-file-link"/gu)).toHaveLength(2);
-    expect(rail).toContain('Clean electricity');
-    expect(rail).toContain('Housing');
-    expect(rail.match(/data-state="partial">Partial<\/span>/gu)).toHaveLength(1);
-    expect(rail.match(/data-state="unavailable">Unavailable<\/span>/gu)).toHaveLength(1);
-    expect(rail).toContain('Last check:');
-    expect(rail).toContain('4 records');
-    expect(rail).toContain('<details class="workspace-feed-file-more">');
-    expect(rail).toContain('<summary>File details</summary>');
-    expect(rail).toContain('Not all source-language cells checked');
-    expect(rail).toContain('French not monitored');
-    expect(rail).toContain('Monitored languages: English');
-    expect(rail).toContain('2 records hidden by file exclusions · 1 dismissed record hidden');
-    expect(rail).toContain('More records exist in this file than are shown here.');
-    expect(rail).toContain('This file’s feed could not be loaded');
-    expect(rail).toContain('View full coverage and matrices');
-    expect(rail).not.toContain('coverage-matrix');
-    expect(rail).not.toContain('workspace-feed-pill');
+    const files = filesFor(english);
+    expect(files.match(/class="workspace-feed-file-card"/gu)).toHaveLength(2);
+    expect(files.match(/class="workspace-feed-file-link"/gu)).toHaveLength(2);
+    expect(files).toContain('Clean electricity');
+    expect(files).toContain('Housing');
+    expect(files.match(/data-state="partial">Partial<\/span>/gu)).toHaveLength(1);
+    expect(files.match(/data-state="unavailable">Unavailable<\/span>/gu)).toHaveLength(1);
+    expect(files).toContain('Last check:');
+    expect(files).toContain('4 records');
+    expect(files).toContain('<details class="workspace-feed-file-more">');
+    expect(files).toContain('<summary>File details</summary>');
+    expect(files).toContain('Not all source-language cells checked');
+    expect(files).toContain('French not monitored');
+    expect(files).toContain('Monitored languages: English');
+    expect(files).toContain('2 records hidden by file exclusions · 1 dismissed record hidden');
+    expect(files).toContain('More records exist in this file than are shown here.');
+    expect(files).toContain('This file’s feed could not be loaded');
+    expect(files).toContain('View full coverage and matrices');
+    expect(files).toContain('class="workspace-feed-coverage-link" href="#workspace-feed-coverage"');
+    expect(files).not.toContain('coverage-matrix');
+    expect(files).not.toContain('workspace-feed-pill');
 
     const coverage = coverageFor(english);
     expect(coverage).toContain('Coverage and availability');
@@ -433,38 +446,38 @@ describe('workspace feed anti-slop cleanup', () => {
     });
 
     const enPartial = renderAt('', 'en', single(previewPartialFile));
-    const enRail = railFor(enPartial);
-    expect(enRail).toContain('data-preview-unavailable="true"');
-    expect(enRail).toContain('role="status"');
-    expect(enRail).toContain('data-state="preview-unavailable">Preview unavailable</span>');
-    expect(enRail).toContain('— last check: Partial at');
-    expect(enRail).toContain('1 record');
-    expect(enRail).not.toContain('Last check:');
-    expect(enRail).not.toContain('data-state="success">Checked</span>');
+    const enFiles = filesFor(enPartial);
+    expect(enFiles).toContain('data-preview-unavailable="true"');
+    expect(enFiles).toContain('role="status"');
+    expect(enFiles).toContain('data-state="preview-unavailable">Preview unavailable</span>');
+    expect(enFiles).toContain('— last check: Partial at');
+    expect(enFiles).toContain('1 record');
+    expect(enFiles).not.toContain('Last check:');
+    expect(enFiles).not.toContain('data-state="success">Checked</span>');
     expect(noteFor(enPartial)).toContain('Not every source-language cell is checked for this file; this is not an all-clear.');
     expect(noteFor(enPartial)).toContain('never an all-clear');
 
     const enSuccess = renderAt('', 'en', single(previewSuccessFile));
-    const enSuccessRail = railFor(enSuccess);
-    expect(enSuccessRail).toContain('data-state="preview-unavailable">Preview unavailable</span>');
-    expect(enSuccessRail).toContain('— last check: Checked at');
-    expect(enSuccessRail).not.toContain('data-state="success">Checked</span>');
+    const enSuccessFiles = filesFor(enSuccess);
+    expect(enSuccessFiles).toContain('data-state="preview-unavailable">Preview unavailable</span>');
+    expect(enSuccessFiles).toContain('— last check: Checked at');
+    expect(enSuccessFiles).not.toContain('data-state="success">Checked</span>');
 
     const enUnknown = renderAt('', 'en', single(previewUnknownFile));
-    expect(railFor(enUnknown)).toContain('Preview unavailable');
-    expect(railFor(enUnknown)).toContain('— no completed check yet; last attempt at');
+    expect(filesFor(enUnknown)).toContain('Preview unavailable');
+    expect(filesFor(enUnknown)).toContain('— no completed check yet; last attempt at');
 
     const frPartial = renderAt('?lang=fr', 'fr', single(previewPartialFile));
-    const frRail = railFor(frPartial);
-    expect(frRail).toContain('data-preview-unavailable="true"');
-    expect(frRail).toContain('data-state="preview-unavailable">Aperçu indisponible</span>');
-    expect(frRail).toContain('— dernière vérification : Partiel à');
-    expect(frRail).toContain('<summary>Détails du dossier</summary>');
-    expect(frRail).not.toContain('Dernière vérification :');
+    const frFiles = filesFor(frPartial);
+    expect(frFiles).toContain('data-preview-unavailable="true"');
+    expect(frFiles).toContain('data-state="preview-unavailable">Aperçu indisponible</span>');
+    expect(frFiles).toContain('— dernière vérification : Partiel à');
+    expect(frFiles).toContain('<summary>Détails du dossier</summary>');
+    expect(frFiles).not.toContain('Dernière vérification :');
 
     const frUnknown = renderAt('?lang=fr', 'fr', single(previewUnknownFile));
-    expect(railFor(frUnknown)).toContain('Aperçu indisponible');
-    expect(railFor(frUnknown)).toContain('— aucune vérification terminée; dernière tentative à');
+    expect(filesFor(frUnknown)).toContain('Aperçu indisponible');
+    expect(filesFor(frUnknown)).toContain('— aucune vérification terminée; dernière tentative à');
   });
 
   it('keeps loading, truncation, partial, empty and error states honest in both languages', () => {
@@ -526,6 +539,9 @@ describe('workspace feed anti-slop cleanup', () => {
     expect('whyLabelShort' in workspaceFeedCopy.en).toBe(false);
     expect('noOfficialSourceShort' in workspaceFeedCopy.en).toBe(false);
     expect('legendTitle' in workspaceFeedCopy.en).toBe(false);
+    expect('sourceChipsLabel' in workspaceFeedCopy.en).toBe(false);
+    expect('allUpdates' in workspaceFeedCopy.en).toBe(false);
+    expect('railCoverageSummary' in workspaceFeedCopy.en).toBe(false);
 
     const allStrings = [...copyStrings(workspaceFeedCopy.en), ...copyStrings(workspaceFeedCopy.fr)];
     for (const text of allStrings) {
@@ -556,15 +572,22 @@ describe('workspace feed anti-slop cleanup', () => {
     expect(cssRule(css, '.workspace-feed-card-excerpt')).not.toContain('border-inline-start');
     expect(cssRule(css, '.workspace-feed-card-excerpt')).not.toContain('border: 1px');
     expect(cssRule(css, '.workspace-feed-card-excerpt')).not.toContain('text-transform');
-    expect(cssRule(css, '.workspace-feed-source-icon')).not.toContain('background:');
-    expect(cssRule(css, '.workspace-feed-source-icon')).not.toContain('border:');
+    expect(cssRule(css, '.workspace-feed-header')).not.toContain('background:');
+    expect(cssRule(css, '.workspace-feed-header')).not.toContain('border: 1px');
+    expect(cssRule(css, '.workspace-feed-header')).not.toContain('border-radius');
+    expect(cssRule(css, '.workspace-feed-card-inner')).not.toContain('border: 1px');
+    expect(cssRule(css, '.workspace-feed-card-inner')).not.toContain('background:');
+    expect(cssRule(css, '.workspace-feed-stream')).toContain('border-block-start: 1px solid var(--border)');
+    expect(cssRule(css, '.workspace-feed-card')).toContain('border-block-end: 1px solid var(--border)');
     expect(cssRule(css, '.workspace-feed-indicator')).not.toContain('border-radius:');
     expect(cssRule(css, '.workspace-feed-indicator')).not.toContain('background: var');
     expect(cssRule(css, '.workspace-feed-indicator')).not.toContain('background: color');
     expect(cssRule(css, '.workspace-feed-why')).not.toContain('background:');
     expect(cssRule(css, '.workspace-feed-why')).not.toContain('border-inline-start:');
-    expect(cssRule(css, '.workspace-feed-rail')).not.toContain('border: 1px');
-    expect(cssRule(css, '.workspace-feed-rail')).not.toContain('background:');
+    expect(cssRule(css, '.workspace-feed-files')).not.toContain('border: 1px');
+    expect(cssRule(css, '.workspace-feed-files')).not.toContain('background:');
+    expect(cssRule(css, '.workspace-feed-coverage')).not.toContain('border: 1px');
+    expect(cssRule(css, '.workspace-feed-coverage')).not.toContain('background:');
     expect(cssRule(css, '.workspace-feed-file-card')).not.toContain('border: 1px');
     expect(cssRule(css, '.workspace-feed-file-card')).not.toContain('background: var(--card)');
     expect(cssRule(css, '.workspace-feed-card-title')).toContain('font-size: clamp(');
@@ -576,9 +599,15 @@ describe('workspace feed anti-slop cleanup', () => {
     expect(css).not.toContain('workspace-feed-excerpt-label');
     expect(cssRule(css, '.workspace-feed-coverage-note').length).toBeGreaterThan(0);
     expect(css).not.toContain('.workspace-feed-legend');
+    expect(css).not.toContain('.workspace-feed-hero');
+    expect(css).not.toContain('.workspace-feed-chip');
+    expect(css).not.toContain('.workspace-feed-rail');
+    expect(css).not.toContain('.workspace-feed-layout');
+    expect(css).not.toContain('.workspace-feed-toolbar');
+    expect(css).not.toContain('position: sticky');
 
     for (const selector of [
-      '.workspace-feed-chip', '.workspace-feed-filters-disclosure > summary', '.workspace-feed-file-link',
+      '.workspace-feed-filters-disclosure > summary', '.workspace-feed-files-links a', '.workspace-feed-file-link',
       '.workspace-feed-coverage-link', '.workspace-feed-card-official a', '.workspace-feed-card a',
       '.workspace-feed-card-more > summary', '.workspace-feed-file-more > summary',
       '.workspace-feed-row-open', '.workspace-feed-button', '.workspace-feed-undo-button',
@@ -588,15 +617,16 @@ describe('workspace feed anti-slop cleanup', () => {
       expect(rule, selector).toContain('min-block-size: 2.75rem');
     }
     for (const selector of [
-      '.workspace-feed-file-link:focus-visible', '.workspace-feed-file-more > summary:focus-visible',
+      '.workspace-feed-files-links a:focus-visible', '.workspace-feed-file-link:focus-visible',
+      '.workspace-feed-file-more > summary:focus-visible',
       '.workspace-feed-coverage-link:focus-visible', '.workspace-feed-coverage-file a:focus-visible',
-      '.workspace-feed-chip:focus-visible', '.workspace-feed-filters-disclosure > summary:focus-visible',
+      '.workspace-feed-filters-disclosure > summary:focus-visible',
       '.workspace-feed-card-more > summary:focus-visible', '.workspace-feed-row-open:focus-visible',
       '.workspace-feed-button:focus-visible', '.workspace-feed-flag-details > summary:focus-visible',
     ]) expect(css).toContain(selector);
     expect(css).toContain('outline: 2px solid var(--ring)');
     expect(css).toContain('@container workspace-main (inline-size >= 44rem)');
-    expect(css).toContain('@container workspace-main (inline-size >= 52rem)');
+    expect(css).not.toContain('@container workspace-main (inline-size >= 52rem)');
     expect(css).toContain('@media (max-width: 24rem)');
     expect(cssRule(css, '.workspace-feed-card')).toContain('overflow-wrap: anywhere');
     for (const state of [

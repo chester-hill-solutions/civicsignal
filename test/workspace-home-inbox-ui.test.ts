@@ -23,7 +23,7 @@ function copyKeys(block: string) {
 describe('M17 workspace inbox home UI contract', () => {
   it('puts unread items first and keeps complete unread totals visible beside paged rows', () => {
     expect(homeSource.indexOf('<UnreadInbox')).toBeLessThan(homeSource.indexOf('<CoverageGaps'));
-    expect(homeSource.indexOf('<CoverageGaps')).toBeLessThan(homeSource.indexOf('<div className="workspace-home-layout">'));
+    expect(homeSource.indexOf('<CoverageGaps')).toBeLessThan(homeSource.indexOf('<nav className="workspace-home-secondary"'));
     expect(homeSource).toContain('t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)');
     expect(homeSource).toContain('t.pageSummary(inbox.items.length, inbox.unreadTotal)');
     expect(homeSource).toContain('t.pageSummaryLater(inbox.items.length, inbox.unreadTotal)');
@@ -117,7 +117,11 @@ describe('M17 workspace inbox home UI contract', () => {
     expect(homeSource).toContain('<Link to={criteriaEditHref}>{t.addTerms}</Link>');
     expect(coverageSource).not.toContain('policySetupHref');
     expect(coverageSource).not.toContain('/setup');
-    expect(coverageSource).toContain("{canWrite\n        ? <p className=\"workspace-editorial-meta\"><Link to={criteriaEditHref}>{t.addTerms}</Link></p>\n        : <p className=\"workspace-editorial-meta\">{monitoring.readOnlyTerms}</p>}");
+    expect(coverageSource).toContain('{canWrite');
+    expect(coverageSource).toContain('<Link to={criteriaEditHref}>{t.addTerms}</Link>');
+    expect(coverageSource).toContain('{monitoring.readOnlyTerms}');
+    expect(coverageSource).toContain('<details className="workspace-coverage-details">');
+    expect(coverageSource).toContain('<summary>{t.coverageDetails}</summary>');
     expect(homeSource).toContain('link={{ label: t.coverageLink, target: localeHref(workspaceFilesHref(workspaceId), language) }}');
   });
 
@@ -126,9 +130,8 @@ describe('M17 workspace inbox home UI contract', () => {
     expect(homeSource).toContain("onboarding !== 'ready' && <WorkspaceOnboardingNotice kind={onboarding}");
     expect(homeSource).toContain('canWrite={overview.workspace.canWritePolicy}');
     expect(homeSource).toContain('firstFileId={overview.inbox.files[0]?.id}');
-    expect(homeSource).toContain('overview.inbox.fileCount > 0');
     expect(homeSource).toContain('inbox.fileCount === 0 ? t.coverageNoFiles');
-    expect(homeSource).toContain("unreadEmpty: 'No unread changes in stored observations. This does not mean nothing changed at a source:");
+    expect(homeSource).toContain("unreadEmpty: 'No unread changes in stored observations. This does not mean nothing changed at a source; coverage may be incomplete. Review coverage gaps below.'");
     expect(homeSource).toContain('coverage may be incomplete');
     expect(homeSource).not.toContain('No unread changes. New source-reported events will appear here.');
     expect(homeSource).not.toContain('No unread changes. New source-reported events will appear here');
@@ -149,22 +152,30 @@ describe('M17 workspace inbox home UI contract', () => {
     expect(homeCss).toContain('overflow-wrap: anywhere');
   });
 
-  it('keeps inbox and coverage primary and labels retained secondary sections without hiding counts or warnings', () => {
-    expect(homeSource).toContain('<section className="workspace-home-secondary" aria-labelledby="home-secondary-title">');
+  it('keeps inbox and coverage primary and reduces secondary surfaces to quiet workspace links', () => {
+    const page = homeSource.slice(homeSource.indexOf('export default function WorkspaceHome'), homeSource.indexOf('export function ErrorBoundary'));
+    expect(page.indexOf('<InboxStrip')).toBeLessThan(page.indexOf('<UnreadInbox'));
+    expect(page.indexOf('<UnreadInbox')).toBeLessThan(page.indexOf('<CoverageGaps'));
+    expect(page.indexOf('<CoverageGaps')).toBeLessThan(page.indexOf('<nav className="workspace-home-secondary"'));
+    expect(homeSource).toContain('<nav className="workspace-home-secondary" aria-labelledby="home-secondary-title">');
     expect(homeSource).toContain('<h2 id="home-secondary-title">{t.secondaryTitle}</h2>');
-    expect(homeSource.indexOf('<CoverageGaps')).toBeLessThan(homeSource.indexOf('<section className="workspace-home-secondary"'));
     expect(homeSource).toContain('secondaryTitle:');
-    expect(homeSource).toContain('secondaryDescription:');
+    expect(homeSource).not.toContain('secondaryDescription');
+    expect(homeSource).toContain('const destinations = workspaceDestinationLabels[language];');
+    expect(homeSource).toContain('<li><Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{destinations.files}</Link></li>');
+    expect(homeSource).toContain('<li><Link to={localeHref(workspaceBriefingsHref(workspaceId), language)}>{destinations.briefings}</Link></li>');
+    expect(homeSource).toContain('<li><Link to={localeHref(workspaceWatchlistHref(workspaceId), language)}>{destinations.watchlist}</Link></li>');
     expect(homeCss).toContain('.workspace-home-secondary');
-    expect(homeSource).toContain("files: 'Recent policy files'");
-    expect(homeSource).toContain("briefings: 'Recent briefings'");
-    expect(homeSource).toContain("watch: 'Recently updated'");
-    expect(homeSource).toContain('aria-labelledby="home-policy-files"');
-    expect(homeSource).toContain('aria-labelledby="home-briefings"');
-    expect(homeSource).toContain('aria-labelledby="home-updated"');
+    expect(homeCss).toContain('.workspace-home-secondary a:focus-visible');
+    // Deferred recent files, briefings and watch panels stay off the primary canvas.
+    expect(page).not.toContain('<RecentFiles');
+    expect(page).not.toContain('<RecentBriefings');
+    expect(page).not.toContain('<RecentWatch');
+    expect(page).not.toContain('workspace-home-layout');
     expect(homeSource).toContain("<Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{t.showAll}</Link>");
     expect(homeSource).toContain('t.unreadSummary(inbox.unreadTotal, inbox.unreadFileCount)');
     expect(homeSource).toContain('t.coverageSummary(gapCount, notCheckedCount, notMonitoredCount, unknownCount)');
+    expect(homeSource).toContain('t.needAction(urgent)');
     expect(homeSource).toContain('t.watchSummary(watchCount, flagCount, gazetteAvailable)');
     expect(homeSource).toContain('inbox.filesTruncated');
     expect(homeSource).toContain('inbox.coverageTruncated');
