@@ -67,6 +67,16 @@ def published_resources(series):
     return observation[0], resources
 
 
+SCHEMA_BASE = "https://open.canada.ca/data/recombinant/published-schema/"
+LEGACY_SCHEMA_BASE = "https://open.canada.ca/data/recombinant-published-schema/"
+
+
+def same_schema_url(entry_url, schema_url):
+    """The publisher moved this family (301) while its CKAN metadata still lists the
+    old URL; both generations name the same schema document, so compare canonically."""
+    return (entry_url or "").replace(LEGACY_SCHEMA_BASE, SCHEMA_BASE) == schema_url
+
+
 def disclosure_catalogue(root, opener, series):
     dataset_id, dictionary_name, registered = DISCLOSURES[series]
     catalogue_url = "https://open.canada.ca/data/api/3/action/package_show?id=" + dataset_id
@@ -90,7 +100,7 @@ def disclosure_catalogue(root, opener, series):
     entries = {row["id"]: row for row in package["resources"]}
     if (len(entries) != len(package["resources"])
             or not set(registered).issubset(entries)
-            or not any(entry.get("url") == schema_url for entry in entries.values())):
+            or not any(same_schema_url(entry.get("url"), schema_url) for entry in entries.values())):
         raise ValueError(f"{series} catalogue lacks registered resources or its schema")
     schema, schema_ref = read_json(schema_url)
     if not isinstance(schema, dict) or not schema:
