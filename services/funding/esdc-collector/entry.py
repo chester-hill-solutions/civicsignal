@@ -43,13 +43,33 @@ class R2Store:
             raise ValueError(f"Conflicting ESDC archive contents: {key}")
 
 
+async def _fetch_hop(resolved):
+    return await js.fetch(resolved, js_object({
+        "redirect": "manual", "signal": js.AbortSignal.timeout(35000),
+        "headers": {"Accept": "text/html", "User-Agent": "civicsignal.ca research crawler (info@civicsignal.ca)"},
+    }))
+
+
+async def fetch_hop(resolved):
+    """One hop, retried once on a stall.
+
+    Two different canada.ca pages timed out past 35 s on 2026-12-17 and
+    2026-12-20 while the publisher answered in seconds; a second immediate
+    attempt distinguishes a stalled connection from a dead page.
+    """
+    try:
+        return await _fetch_hop(resolved)
+    except Exception as error:
+        if "TimeoutError" not in f"{type(error).__name__}: {error}":
+            raise
+        js.console.log(js_object({"event": "esdc-fetch-timeout-retry", "url": resolved}))
+        return await _fetch_hop(resolved)
+
+
 async def fetch_page(url):
     resolved = publisher_url(url)
     for _ in range(6):
-        response = await js.fetch(resolved, js_object({
-            "redirect": "manual", "signal": js.AbortSignal.timeout(35000),
-            "headers": {"Accept": "text/html", "User-Agent": "civicsignal.ca research crawler (info@civicsignal.ca)"},
-        }))
+        response = await fetch_hop(resolved)
         status = response.status
         ref = {"url": url, "resolvedUrl": resolved, "status": status}
         if status != 200 or response.headers.has("content-range"):
