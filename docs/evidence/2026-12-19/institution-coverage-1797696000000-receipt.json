@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "instanceId": "institution-coverage-1797696000000",
+  "scheduledTime": 1797696000000,
+  "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1797696000000.json",
+  "status": "degraded",
+  "mode": "refresh",
+  "report": {
+    "key": "weekly/institution-coverage/reports/0ad5dd1a190ccdc1ae411fa3fc3b3698b28dde9c16640082ea3071fe7a22e611.json",
+    "sha256": "0ad5dd1a190ccdc1ae411fa3fc3b3698b28dde9c16640082ea3071fe7a22e611",
+    "bytes": 2876501
+  },
+  "state": {
+    "key": "weekly/institution-coverage/manifests/041ad4095722cd9fdb4d881f032a4c31fcc61436bfce8966459a9bb88c4c7b8c.json",
+    "sha256": "041ad4095722cd9fdb4d881f032a4c31fcc61436bfce8966459a9bb88c4c7b8c",
+    "bytes": 50100
+  },
+  "attempts": [
+    {
+      "source": "ati-summaries",
+      "exitCodes": [
+        0
+      ],
+      "ok": true,
+      "elapsedSeconds": 6.441
+    },
+    {
+      "source": "grant-awards",
+      "exitCodes": [
+        0
+      ],
+      "ok": true,
+      "elapsedSeconds": 77.381
+    },
+    {
+      "source": "proactive-travel",
+      "exitCodes": [
+        1
+      ],
+      "ok": false,
+      "elapsedSeconds": 0.666,
+      "diagnostic": "proactive-travel catalogue lacks registered resources or its schema\n"
+    },
+    {
+      "source": "proactive-hospitality",
+      "exitCodes": [
+        1
+      ],
+      "ok": false,
+      "elapsedSeconds": 0.667,
+      "diagnostic": "proactive-hospitality catalogue lacks registered resources or its schema\n"
+    },
+    {
+      "source": "proactive-contracts",
+      "exitCodes": [
+        1
+      ],
+      "ok": false,
+      "elapsedSeconds": 0.666,
+      "diagnostic": "proactive-contracts catalogue lacks registered resources or its schema\n"
+    },
+    {
+      "source": "briefing-notes",
+      "exitCodes": [
+        0
+      ],
+      "ok": true,
+      "elapsedSeconds": 7.582
+    },
+    {
+      "source": "federal-procurement",
+      "exitCodes": [
+        1
+      ],
+      "ok": false,
+      "elapsedSeconds": 0.516,
+      "diagnostic": "CanadaBuys data index is missing a tender, award, or contract-history dataset link at https://canadabuys.canada.ca/en/procurement-and-contracting-data; anchors seen: []\n"
+    },
+    {
+      "source": "federal-disclosures",
+      "exitCodes": [
+        0
+      ],
+      "ok": true,
+      "elapsedSeconds": 10.049
+    },
+    {
+      "source": "eccc",
+      "exitCodes": [
+        0,
+        0
+      ],
+      "ok": true,
+      "elapsedSeconds": 965.092,
+      "servingTestsPassed": 2
+    },
+    {
+      "source": "federal-report-directories",
+      "exitCodes": [
+        0
+      ],
+      "ok": true,
+      "elapsedSeconds": 5.832
+    },
+    {
+      "source": "departmental-report-editions",
+      "exitCodes": [
+        2,
+        0
+      ],
+      "ok": false,
+      "elapsedSeconds": 254.742,
+      "diagnostic": "nks\": 36, \"expectedPages\": 86, \"failedPages\": 8, \"fetchedPages\": 78, \"gaps\": 56, \"indexLinks\": 743, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 779}, \"departmental-results/fr\": {\"directEditionLinks\": 29, \"expectedPages\": 86, \"failedPages\": 8, \"fetchedPages\": 78, \"gaps\": 58, \"indexLinks\": 710, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 739}, \"regulatory-plans/en\": {\"directEditionLinks\": 0, \"expectedPages\": 45, \"failedPages\": 3, \"fetchedPages\": 42, \"gaps\": 3, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 68, \"skippedPages\": 0, \"yearLabelledLinks\": 0}, \"regulatory-plans/fr\": {\"directEditionLinks\": 0, \"expectedPages\": 46, \"failedPages\": 3, \"fetchedPages\": 42, \"gaps\": 7, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 47, \"skippedPages\": 1, \"yearLabelledLinks\": 0}}, \"directEditionLinks\": 117, \"gaps\": 234, \"indexLinks\": 2903, \"issuerLandingPagesExpected\": 435, \"issuerLandingPagesFailed\": 38, \"issuerLandingPagesFetched\": 396, \"issuerLandingPagesPending\": 0, \"issuerLandingPagesSkipped\": 1, \"labelledDiscoveryLinks\": 115, \"yearLabelledLinks\": 3020}}\n{\"report\": \"data/corpus/departmental-report-editions/generations/8f369194c9896137ce5feb6f6e2b0122.json\", \"runId\": \"8f369194c9896137ce5feb6f6e2b0122\", \"sourceInventorySha256\": \"8e2cd164deb223c5121f9e49c5c96d2a5b5e88e6bd82adddb8f62b59c0133ec4\", \"status\": \"partial\", \"summary\": {\"acquisitionFailures\": 38, \"byFamilyLanguage\": {\"departmental-plans/en\": {\"directEditionLinks\": 26, \"expectedPages\": 86, \"failedPages\": 8, \"fetchedPages\": 78, \"gaps\": 54, \"indexLinks\": 733, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 759}, \"departmental-plans/fr\": {\"directEditionLinks\": 26, \"expectedPages\": 86, \"failedPages\": 8, \"fetchedPages\": 78, \"gaps\": 56, \"indexLinks\": 717, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 743}, \"departmental-results/en\": {\"directEditionLinks\": 36, \"expectedPages\": 86, \"failedPages\": 8, \"fetchedPages\": 78, \"gaps\": 56, \"indexLinks\": 743, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 779}, \"departmental-results/fr\": {\"directEditionLinks\": 29, \"expectedPages\": 86, \"failedPages\": 8, \"fetchedPages\": 78, \"gaps\": 58, \"indexLinks\": 710, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 739}, \"regulatory-plans/en\": {\"directEditionLinks\": 0, \"expectedPages\": 45, \"failedPages\": 3, \"fetchedPages\": 42, \"gaps\": 3, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 68, \"skippedPages\": 0, \"yearLabelledLinks\": 0}, \"regulatory-plans/fr\": {\"directEditionLinks\": 0, \"expectedPages\": 46, \"failedPages\": 3, \"fetchedPages\": 42, \"gaps\": 7, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 47, \"skippedPages\": 1, \"yearLabelledLinks\": 0}}, \"directEditionLinks\": 117, \"gaps\": 234, \"indexLinks\": 2903, \"issuerLandingPagesExpected\": 435, \"issuerLandingPagesFailed\": 38, \"issuerLandingPagesFetched\": 396, \"issuerLandingPagesPending\": 0, \"issuerLandingPagesSkipped\": 1, \"labelledDiscoveryLinks\": 115, \"yearLabelledLinks\": 3020}}\n"
+    },
+    {
+      "source": "departmental-report-documents",
+      "exitCodes": [
+        2,
+        0
+      ],
+      "ok": false,
+      "elapsedSeconds": 16.448,
+      "diagnostic": "{\"report\": \"data/corpus/departmental-report-documents/generations/8243175c948eea8f7674e52f881b0a77.json\", \"runId\": \"8243175c948eea8f7674e52f881b0a77\", \"status\": \"partial\", \"summary\": {\"archivedBodyBytes\": 108647233, \"byFamilyLanguage\": {\"departmental-plans/en\": {\"acquisitionFailures\": 1, \"citations\": 26, \"languageMismatches\": 0, \"review\": 0, \"verified\": 25, \"yearMismatches\": 0}, \"departmental-plans/fr\": {\"acquisitionFailures\": 2, \"citations\": 26, \"languageMismatches\": 1, \"review\": 2, \"verified\": 22, \"yearMismatches\": 0}, \"departmental-results/en\": {\"acquisitionFailures\": 0, \"citations\": 36, \"languageMismatches\": 1, \"review\": 7, \"verified\": 29, \"yearMismatches\": 6}, \"departmental-results/fr\": {\"acquisitionFailures\": 0, \"citations\": 29, \"languageMismatches\": 0, \"review\": 3, \"verified\": 26, \"yearMismatches\": 3}}, \"directLinkCitations\": 117, \"failedTargets\": 3, \"fetchedTargets\": 113, \"readableTargets\": 113, \"reviewCitations\": 15, \"uniquePdfTargets\": 116, \"verifiedCitations\": 102}}\n{\"runId\": \"8243175c948eea8f7674e52f881b0a77\", \"status\": \"partial\", \"summary\": {\"archivedBodyBytes\": 108647233, \"byFamilyLanguage\": {\"departmental-plans/en\": {\"acquisitionFailures\": 1, \"citations\": 26, \"languageMismatches\": 0, \"review\": 0, \"verified\": 25, \"yearMismatches\": 0}, \"departmental-plans/fr\": {\"acquisitionFailures\": 2, \"citations\": 26, \"languageMismatches\": 1, \"review\": 2, \"verified\": 22, \"yearMismatches\": 0}, \"departmental-results/en\": {\"acquisitionFailures\": 0, \"citations\": 36, \"languageMismatches\": 1, \"review\": 7, \"verified\": 29, \"yearMismatches\": 6}, \"departmental-results/fr\": {\"acquisitionFailures\": 0, \"citations\": 29, \"languageMismatches\": 0, \"review\": 3, \"verified\": 26, \"yearMismatches\": 3}}, \"directLinkCitations\": 117, \"failedTargets\": 3, \"fetchedTargets\": 113, \"readableTargets\": 113, \"reviewCitations\": 15, \"uniquePdfTargets\": 116, \"verifiedCitations\": 102}}\n"
+    },
+    {
+      "source": "departmental-report-html",
+      "exitCodes": [
+        2
+      ],
+      "ok": false,
+      "elapsedSeconds": 59.918,
+      "diagnostic": "{\"freeBytes\": 7408275456, \"processedTargets\": 40, \"remainingPending\": 0, \"runId\": \"fa532af11934cb371029f61ae75fc49b\", \"statusCounts\": {\"fetch-failed\": 20, \"fetched\": 1717, \"not-found\": 4, \"unreadable\": 1}}\n{\"candidateCitations\": 1754, \"candidateTargets\": 1742, \"processedTargets\": 40, \"remainingPending\": 0, \"report\": \"data/corpus/departmental-report-documents/html-generations/fa532af11934cb371029f61ae75fc49b.json\", \"runId\": \"fa532af11934cb371029f61ae75fc49b\", \"status\": \"pending\", \"targetStatusCounts\": {\"fetch-failed\": 20, \"fetched\": 1717, \"not-found\": 4, \"unreadable\": 1}}\n"
+    },
+    {
+      "source": "federal-regulatory-plans",
+      "exitCodes": [
+        2,
+        0
+      ],
+      "ok": false,
+      "elapsedSeconds": 22.061,
+      "diagnostic": "{\"receipt\": \"/app/data/corpus/federal-regulatory-plans/dist/receipt.json\", \"report\": \"/app/data/corpus/federal-regulatory-plans/dist/generations/20261219T162725679737Z-091428007cd7.json\", \"runId\": \"20261219T162725679737Z-091428007cd7\", \"status\": \"partial\", \"summary\": {\"archiveBytes\": 1919144, \"discoveryLinks\": 119, \"failedTargets\": 2, \"forwardPlanCandidates\": 72, \"namedInitiatives\": 95, \"relatedOrUnattributedTargets\": 0, \"verifiedPlanEditions\": 70}}\n{\"attempts\": 72, \"complete\": true, \"planEditions\": 70, \"relatedInitiatives\": 95, \"runId\": \"20261219T162725679737Z-091428007cd7\", \"sourceSha256\": \"7d86b07a2d2bc5a2e8eaef093bc7a072126006fb11fd3c1cc8eb3999dc01d0c2\", \"verifiedArchives\": 70}\n"
+    },
+    {
+      "source": "federal-publications",
+      "exitCodes": [
+        0
+      ],
+      "ok": true,
+      "elapsedSeconds": 0.917
+    },
+    {
+      "source": "federal-publication-checklists",
+      "exitCodes": [
+        0,
+        0
+      ],
+      "ok": true,
+      "elapsedSeconds": 75.498
+    },
+    {
+      "source": "federal-guidance",
+      "exitCodes": [
+        2
+      ],
+      "ok": false,
+      "elapsedSeconds": 0.567,
+      "diagnostic": "Official URLs 4, cached 0, fetching 4\nFetch result [('HTTP 403', 4)]\nfederal-guidance intake failed: Official index is not present in local archive: https://www.tbs-sct.canada.ca/pol/a-z-eng.aspx\n"
+    },
+    {
+      "source": "federal-policy-editions",
+      "exitCodes": [
+        2,
+        0
+      ],
+      "ok": false,
+      "elapsedSeconds": 110.742,
+      "diagnostic": "{\"reportSha256\": \"a6bbd63479eeb34450b90a49f64aac8b54a5eb52c1ca64666e371050662fa400\", \"summary\": {\"registeredLanguageIds\": 1378, \"linkedPolicyLanguageIds\": 444, \"catalogueIds\": 534, \"uniquePdfTargets\": 537, \"latestFetch\": {\"retrieved\": 535, \"failed\": 2}, \"catalogueEditionLinks\": 537, \"titleChecks\": {\"review\": 10, \"matched\": 527}, \"editionIdentityChecks\": {\"printed-catalogue-title\": 2, \"catalogue-title-first-three-pages\": 527, \"printed-catalogue-heading\": 1, \"printed-register-title\": 6, \"printed-former-catalogue-title\": 1}}}\n{\"replayedTargets\": 537, \"summary\": {\"catalogueEditionLinks\": 537, \"catalogueIds\": 534, \"editionIdentityChecks\": {\"catalogue-title-first-three-pages\": 527, \"printed-catalogue-heading\": 1, \"printed-catalogue-title\": 2, \"printed-former-catalogue-title\": 1, \"printed-register-title\": 6}, \"latestFetch\": {\"failed\": 2, \"retrieved\": 535}, \"linkedPolicyLanguageIds\": 444, \"registeredLanguageIds\": 1378, \"titleChecks\": {\"matched\": 527, \"review\": 10}, \"uniquePdfTargets\": 537}}\n"
+    },
+    {
+      "source": "geds",
+      "exitCodes": [
+        0
+      ],
+      "ok": true,
+      "elapsedSeconds": 5.298,
+      "servingTestsPassed": 1
+    }
+  ],
+  "sources": 41,
+  "registeredSeries": 18,
+  "namesWithRecords": 99,
+  "provisionalNames": 109,
+  "inputState": {
+    "key": "weekly/institution-coverage/manifests/61edf291997d772d6c1d22c479ebfa610e0b0a0c40ddf4289cd114e86d28a918.json",
+    "sha256": "61edf291997d772d6c1d22c479ebfa610e0b0a0c40ddf4289cd114e86d28a918",
+    "bytes": 46040
+  },
+  "inputs": {
+    "official-titles": {
+      "instanceId": "federal-discovery-1797688811000",
+      "scheduledTime": 1797688811000,
+      "receiptKey": "weekly/official-titles/runs/federal-discovery-1797688811000.json",
+      "status": "complete"
+    },
+    "service-inventory": {
+      "instanceId": "federal-discovery-1797084011000",
+      "scheduledTime": 1797084011000,
+      "receiptKey": "weekly/service-inventory/runs/federal-discovery-1797084011000.json",
+      "status": "complete"
+    }
+  },
+  "discovery": {
+    "key": "weekly/federal-discovery/runs/federal-discovery-1796479211000.json",
+    "sha256": "ec68e1cf97ce830b65d504251dabb0552ab5fae8e1793cb591ccf508fa9698d5",
+    "bytes": 790
+  },
+  "inputFreshness": {
+    "weekly": false,
+    "consultations": true
+  },
+  "consultations": {
+    "observedAt": "2026-12-19T15:15:00.000Z",
+    "csvSha256": "4be0c4975462f7063ca6a58cf8381dcd340d4536adc0746b41fc09926e4cff91",
+    "projection": {
+      "key": "weekly/institution-coverage/consultations/4ab636f46f930df1365e945a62be9cfd3bcd6a16fa8772dc1ddb60c741d94512.json",
+      "sha256": "4ab636f46f930df1365e945a62be9cfd3bcd6a16fa8772dc1ddb60c741d94512",
+      "bytes": 6253
+    }
+  }
+}
