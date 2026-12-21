@@ -1,0 +1,28 @@
+{
+  "collection": "cib-investment-disclosures",
+  "epoch": "publication-cib-investment-disclosures-1797796800000",
+  "date": "2026-12-21",
+  "classification": "OURS",
+  "publisherRequest": {
+    "url": "https://cib-bic.ca/en/investments/",
+    "note": "the map page cites /dist/scripts/main.js?id=09c6b491ae9c5136ca3681e7f2a4d2fa; the collector pinned id=79217103f97e6f19b39c1201fbf7cb35"
+  },
+  "observed": "ValueError: CIB map page does not cite the captured publisher script: en",
+  "expected": "the publisher script the bilingual map pages actually cite, still containing the GraphQL map endpoint and showOnPartnershipMap",
+  "fix": "derive the script URL from both language map pages (they must agree) instead of pinning its cache-busting id; byte_limit accepts any cib-bic.ca main.js id; CIB replay matches sources by URL because request order is page-derived",
+  "backwardsCompatibility": "the 2026-12-01 last-good archive replayed unchanged (122 paired project profiles, 11 sources)",
+  "tests": [
+    "test/test_cib_investment_disclosures.py"
+  ],
+  "reverified": {
+    "mode": "fresh acquire then offline --verify-archive (python3.12)",
+    "manifestSha256": "1bf9ee7fdbd9fb8416a791c173082e6a245f3b3ea2d27ba8b3dd53cc2c75f172",
+    "coverage": {
+      "pairedFinancialCloses": 17,
+      "pairedProjectProfiles": 123,
+      "complete": true
+    },
+    "sourcesVerified": 11,
+    "status": "complete"
+  }
+}

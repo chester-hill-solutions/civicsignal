@@ -63,8 +63,13 @@ def _publish(output, root, packet, sources, *, retain_complete):
     return packet
 
 
-def replay_inventory(output, collection, collect, byte_limit):
-    """Reconstruct a strict collector inventory from its retained source objects."""
+def replay_inventory(output, collection, collect, byte_limit, *, ordered=True):
+    """Reconstruct a strict collector inventory from its retained source objects.
+
+    Sources are matched in request order by default. Pass ordered=False only when
+    the request order is derived from publisher pages rather than being evidence:
+    every source URL must still appear exactly as often as it was archived.
+    """
     output = Path(output)
     raw = output.read_bytes()
     checksum = sha256(raw).hexdigest()
@@ -75,12 +80,22 @@ def replay_inventory(output, collection, collect, byte_limit):
     sources = packet.pop('sources')
     remaining = list(sources)
     position = 0
+    by_url = {}
+    if not ordered:
+        for ref in remaining:
+            by_url.setdefault(ref['url'], []).append(ref)
 
     def replay(url):
         nonlocal position
-        ref = remaining[position] if position < len(remaining) else None
-        if not ref or ref['url'] != url:
-            raise ValueError(f'Missing or out-of-order source receipt: {url}')
+        if ordered:
+            ref = remaining[position] if position < len(remaining) else None
+            if not ref or ref['url'] != url:
+                raise ValueError(f'Missing or out-of-order source receipt: {url}')
+        else:
+            refs = by_url.get(url)
+            ref = refs.pop(0) if refs else None
+            if ref is None:
+                raise ValueError(f'Missing source receipt: {url}')
         position += 1
         digest = ref['sha256']
         size = ref['bytes']

@@ -21,7 +21,8 @@ COLLECTION = "cib-investment-disclosures"
 REPORTS = {"en": "https://cib-bic.ca/en/corporate-reporting-and-financial-results/",
            "fr": "https://cib-bic.ca/fr/rapports-dentreprise-et-resultats-financiers/"}
 PROJECTS = {"en": "https://cib-bic.ca/en/investments/", "fr": "https://cib-bic.ca/fr/investissements/"}
-PROJECT_SCRIPT = "https://cib-bic.ca/dist/scripts/main.js?id=79217103f97e6f19b39c1201fbf7cb35"
+PROJECT_SCRIPT_ORIGIN = "https://cib-bic.ca"
+PROJECT_SCRIPT = re.compile(re.escape(PROJECT_SCRIPT_ORIGIN) + r"/dist/scripts/main\.js\?id=[0-9a-f]{32}")
 PROJECT_ENDPOINT = "https://cib-bic.ca/admin/actions/graphql/api"
 SITES = {"en": ("1", "/en/projects/"), "fr": ("2", "/fr/projets/")}
 PROJECT_QUERIES = {
@@ -66,7 +67,7 @@ MAP_PATTERN = {
 def byte_limit(url):
     if url in (*ANNUAL.values(), *QUARTERLY.values()):
         return 15_000_000
-    if url in (*REPORTS.values(), *PROJECTS.values(), *PROJECT_RESPONSES.values(), PROJECT_SCRIPT):
+    if url in (*REPORTS.values(), *PROJECTS.values(), *PROJECT_RESPONSES.values()) or PROJECT_SCRIPT.fullmatch(url):
         return 1_000_000
     raise ValueError(f"Unexpected CIB source: {url}")
 
@@ -195,11 +196,23 @@ def compare_projects(projects):
                 raise ValueError(f"The official bilingual project directories disagree on category IDs: {project_id}, {field}")
 
 
+def project_script(pages):
+    """Return the single publisher map script both language pages cite."""
+    cited = {}
+    for lang, page in pages.items():
+        scripts = {node.attrs["src"] for node in page.findall(
+            lambda node: node.tag == "script" and (node.attrs.get("src") or "").startswith("/dist/scripts/main.js?id="))}
+        if len(scripts) != 1:
+            raise ValueError(f"CIB map page does not cite one publisher script: {lang}")
+        cited[lang] = PROJECT_SCRIPT_ORIGIN + scripts.pop()
+    if len(set(cited.values())) != 1:
+        raise ValueError(f"CIB bilingual map pages cite different publisher scripts: {sorted(cited.values())}")
+    return cited["en"]
+
+
 def collect(_scope, get):
     editions, markets, rows, totals, projects_by_language = {}, {}, {}, {}, {}
-    script = get(PROJECT_SCRIPT).decode("utf-8")
-    if urlsplit(PROJECT_ENDPOINT).path not in script or "showOnPartnershipMap" not in script:
-        raise ValueError("CIB publisher script no longer identifies the map query")
+    pages = {}
     for lang in REPORTS:
         index = tree(get(REPORTS[lang]).decode("utf-8-sig"))
         projects = tree(get(PROJECTS[lang]).decode("utf-8-sig"))
@@ -207,12 +220,16 @@ def collect(_scope, get):
             html = page.find(lambda node: node.tag == "html")
             if html is None or html.attrs.get("lang") != lang:
                 raise ValueError(f"CIB source language differs: {lang}")
+        pages[lang] = (index, projects)
+    script_url = project_script({lang: projects for lang, (_, projects) in pages.items()})
+    script = get(script_url).decode("utf-8")
+    if urlsplit(PROJECT_ENDPOINT).path not in script or "showOnPartnershipMap" not in script:
+        raise ValueError("CIB publisher script no longer identifies the map query")
+    for lang in REPORTS:
+        index, projects = pages[lang]
         for url, label in zip((ANNUAL[lang], QUARTERLY[lang]), EDITION[lang][:2], strict=True):
             if not index.find(lambda node: node.tag == "a" and node.attrs.get("href") == url and node.text() == label):
                 raise ValueError(f"CIB report is not identified on the publisher index: {url}")
-        script_path = urlsplit(PROJECT_SCRIPT)
-        if not projects.find(lambda node: node.tag == "script" and node.attrs.get("src") == script_path.path + "?" + script_path.query):
-            raise ValueError(f"CIB map page does not cite the captured publisher script: {lang}")
         rows[lang], totals[lang] = financial_closes(get(ANNUAL[lang]), lang)
         markets[lang] = market_control(get(QUARTERLY[lang]), projects, lang)
         projects_by_language[lang] = project_register(get(PROJECT_RESPONSES[lang]), lang)
@@ -227,7 +244,7 @@ def collect(_scope, get):
         raise ValueError("CIB bilingual row order, commitments or summary figures differ")
     compare_projects(projects_by_language)
     return {"schemaVersion": 1, "collection": COLLECTION, "observedAt": datetime.now(timezone.utc).isoformat(),
-            "editions": editions, "annualTotals": totals["en"], "quarterlyMetrics": markets["en"], "projectListScriptUrl": PROJECT_SCRIPT,
+            "editions": editions, "annualTotals": totals["en"], "quarterlyMetrics": markets["en"], "projectListScriptUrl": script_url,
             "coverage": {"complete": True, "scope": "CIB 2025–26 annual closes, Q2 2026–27 summary and public project map",
                          "financialClosesByLanguage": {lang: len(items) for lang, items in rows.items()},
                          "pairedFinancialCloses": len(keys["en"]),
@@ -244,7 +261,8 @@ def main():
     if args.output:
         result = archive_inventory(args.output, None, collect, fetch, retain_complete=True)
     else:
-        result = replay_inventory(args.verify_archive, COLLECTION, collect, byte_limit)
+        # The map script URL is read from the publisher page, so its request order is not evidence.
+        result = replay_inventory(args.verify_archive, COLLECTION, collect, byte_limit, ordered=False)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
