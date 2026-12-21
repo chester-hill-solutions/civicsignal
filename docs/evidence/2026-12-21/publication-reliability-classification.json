@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-21",
+  "sourceBatch": "docs/evidence/2026-12-20/native-readback.json",
+  "scope": "17 degraded collections assigned for reliability triage (parliament-business-status is degraded in the batch but outside this assignment)",
+  "groups": [
+    {
+      "group": "Justice Laws (laws-lois.justice.gc.ca) Cloudflare challenge",
+      "collections": [
+        "justice-annual-statutes",
+        "justice-point-in-time",
+        "justice-public-statutes-table",
+        "special-warrants",
+        "species-at-risk-listings"
+      ],
+      "classification": "PUBLISHER",
+      "reproduction": "curl https://laws-lois.justice.gc.ca/eng/TablePublicStatutes/index.html (and PITIndex.html, AnnualStatutes/2025_3/FullText.html) returns HTTP 403 with server: cloudflare and cf-mitigated: challenge for every User-Agent tried: curl default, 'CivicSignal Justice Laws intake/1.0', 'civicsignal.ca research crawler (info@civicsignal.ca)' and a browser-compatible CivicSignalBot UA",
+      "reason": "The publisher now serves a Cloudflare managed challenge for the whole host. A challenge is not bypassed; no collector change can obtain the content.",
+      "reVerified": "not re-verified: no archive can be acquired while the challenge stands"
+    },
+    {
+      "group": "GC InfoBase retired tables",
+      "collections": [
+        "gc-infobase-spending"
+      ],
+      "classification": "PUBLISHER",
+      "reproduction": "package_show for a35cf382-690c-4221-a971-cf0fd189a46f no longer lists 4beb37df-3245-4a68-9a6d-759f1c7948f5 (organizations_voted_lapse.csv, 5832 rows in the last-good archive) or bcb71642-e684-4034-ba42-b66d23bc6abd (organizations_statutory_lapse.csv, 943 rows); resource_search for organizations_voted_lapse.csv returns count 0",
+      "reason": "The declared publisher resources were removed with no replacement. Dropping them from TABLES would narrow scope and weaken the verify check, so the collection stays degraded.",
+      "reVerified": "not re-verified: the verifier correctly rejects the incomplete catalogue"
+    },
+    {
+      "group": "OAG audit-report index",
+      "collections": [
+        "oag-reports"
+      ],
+      "classification": "PUBLISHER",
+      "reproduction": "the 2026-12-20 receipt reports 'The publisher returned fewer records in the same collection period'; on 2026-12-21 the index has 144 entries per language versus 172 in the restored last-good archive, 58 removed URLs now answer HTTP 404 (e.g. /en/auditor-general/our-work/audit-reports/nun-202109-e.html), and 2 new reports were added",
+      "reason": "The Auditor General deleted older catalogue entries. Stale content is not accepted.",
+      "reVerified": "not re-verified: the decline check must keep failing"
+    },
+    {
+      "group": "HillNotes catalogue",
+      "collections": [
+        "library-hillnotes"
+      ],
+      "classification": "BLOCKED",
+      "reproduction": "the Library of Parliament's WP catalogue has 263 English and 264 French posts versus 267/268 in the restored 2026-11-28 last-good archive; feeds still update (latest 2026-12-08)",
+      "reason": "Catalogue entries were removed by the publisher. Only the Library of Parliament can restore or confirm them.",
+      "reVerified": "not re-verified: the coverage-decline check must keep failing"
+    },
+    {
+      "group": "Orders in Council overlap",
+      "collections": [
+        "orders-in-council"
+      ],
+      "classification": "OURS (operational)",
+      "reproduction": "the collector and publisher are reachable; run.py refuses because the last-good cutoff is 2026-11-28 and the 21-day overlap bound was exceeded",
+      "reason": "Docs/REFRESH.md requires dated catch-up occurrences with cutoffs no more than 14 days apart (2026-12-05, 2026-12-12, 2026-12-19) before the regular schedule resumes. This is a workflow operation, not a collector defect.",
+      "reVerified": "not re-verified here: requires invoking those occurrence dates against the archived state"
+    }
+  ],
+  "outcomes": [
+    {
+      "collection": "accessibility-standards-reviews",
+      "classification": "OURS",
+      "outcome": "fixed: tab-delimited curl status line; fresh archive verifies"
+    },
+    {
+      "collection": "charter-statements",
+      "classification": "TRANSIENT",
+      "outcome": "fixed: transport retry; 49/49 bilingual, verifies"
+    },
+    {
+      "collection": "cib-investment-disclosures",
+      "classification": "OURS",
+      "outcome": "fixed: page-cited map script, URL-ordered replay; fresh and last-good archives verify"
+    },
+    {
+      "collection": "federal-corporations",
+      "classification": "OURS",
+      "outcome": "fixed: exact duplicate row tolerated and counted; 1,587,568 paired, verifies"
+    },
+    {
+      "collection": "federal-public-inquiries",
+      "classification": "OURS",
+      "outcome": "fixed: both PCO register layouts plus endnote row; fresh and last-good archives verify"
+    },
+    {
+      "collection": "gc-infobase-spending",
+      "classification": "PUBLISHER",
+      "outcome": "open: two declared CSVs retired from the catalogue with no replacement"
+    },
+    {
+      "collection": "justice-annual-statutes",
+      "classification": "PUBLISHER",
+      "outcome": "open: laws-lois Cloudflare challenge"
+    },
+    {
+      "collection": "justice-point-in-time",
+      "classification": "PUBLISHER",
+      "outcome": "open: laws-lois Cloudflare challenge"
+    },
+    {
+      "collection": "justice-public-statutes-table",
+      "classification": "PUBLISHER",
+      "outcome": "open: laws-lois Cloudflare challenge"
+    },
+    {
+      "collection": "library-hillnotes",
+      "classification": "BLOCKED",
+      "outcome": "open: Library of Parliament catalogue removed 4 posts per language"
+    },
+    {
+      "collection": "oag-reports",
+      "classification": "PUBLISHER",
+      "outcome": "open: 58 older index entries deleted (404)"
+    },
+    {
+      "collection": "open-government-action-plan",
+      "classification": "OURS",
+      "outcome": "fixed: both schema generations; fresh and last-good archives verify"
+    },
+    {
+      "collection": "orders-in-council",
+      "classification": "OURS (operational)",
+      "outcome": "open: dated catch-ups at 2026-12-05, 12-12, 12-19 required"
+    },
+    {
+      "collection": "procurement-ombud-reports",
+      "classification": "TRANSIENT",
+      "outcome": "fixed: curl timeout retry; verifies"
+    },
+    {
+      "collection": "special-warrants",
+      "classification": "PUBLISHER",
+      "outcome": "open: laws-lois Cloudflare challenge"
+    },
+    {
+      "collection": "species-at-risk-listings",
+      "classification": "PUBLISHER",
+      "outcome": "open: laws-lois Cloudflare challenge"
+    },
+    {
+      "collection": "statcan-daily",
+      "classification": "TRANSIENT",
+      "outcome": "retry fixed; re-run replays but coverage remains incomplete from bilingual feed skew (publisher)"
+    }
+  ]
+}
