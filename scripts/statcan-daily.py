@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from lib.html_tree import tree
+from lib.http_retry import retry_http
 from lib.parliament_intake import archive_inventory
 
 
@@ -58,23 +59,33 @@ def source_policy(url):
 
 
 def fetch_url(url):
-    media, limit = source_policy(url)
     try:
-        response = subprocess.run(["curl", "--disable", "--silent", "--show-error", "--globoff", "--proto", "=https",
-                                   "--connect-timeout", "5", "--max-time", "12", "--max-filesize", str(limit),
-                                   "--fail", "--write-out", "%{stderr}\n%{http_code} %{content_type}", url],
-                                  capture_output=True, timeout=15)
-        details = response.stderr.decode("utf-8", errors="replace").strip().splitlines()
-        status, _, content_type = (details[-1] if details else "").partition(" ")
-        if re.fullmatch(r"[1-5][0-9]{2}", status) and status != "200":
-            raise OSError(f"Publisher returned HTTP {status}")
-        if response.returncode:
-            raise OSError(" ".join(details[:-1]) or f"curl exited {response.returncode}")
-        if status != "200" or content_type.partition(";")[0].strip().lower() != media or not 0 < len(response.stdout) <= limit:
-            raise OSError(f"Expected a nonempty HTTP 200 {media} response of at most {limit} bytes")
-        return response.stdout
-    except (OSError, subprocess.TimeoutExpired) as error:
+        return retry_http(url, lambda: fetch_once(url), attempts=2,
+                          retryable=(TimeoutError, ConnectionError, subprocess.TimeoutExpired))
+    except (OSError, ValueError) as error:
         raise OSError(f"Could not acquire Statistics Canada source {url}: {error}") from error
+
+
+def fetch_once(url):
+    media, limit = source_policy(url)
+    response = subprocess.run(["curl", "--disable", "--silent", "--show-error", "--globoff", "--proto", "=https",
+                               "--connect-timeout", "5", "--max-time", "12", "--max-filesize", str(limit),
+                               "--fail", "--write-out", "%{stderr}\n%{http_code} %{content_type}", url],
+                              capture_output=True, timeout=15)
+    details = response.stderr.decode("utf-8", errors="replace").strip().splitlines()
+    status, _, content_type = (details[-1] if details else "").partition(" ")
+    if re.fullmatch(r"[1-5][0-9]{2}", status) and status != "200":
+        raise OSError(f"Publisher returned HTTP {status}")
+    if response.returncode:
+        detail = " ".join(details[:-1]) or f"curl exited {response.returncode}"
+        if response.returncode == 28:
+            raise TimeoutError(detail)
+        if response.returncode in (7, 35, 56):
+            raise ConnectionError(detail)
+        raise OSError(detail)
+    if status != "200" or content_type.partition(";")[0].strip().lower() != media or not 0 < len(response.stdout) <= limit:
+        raise OSError(f"Expected a nonempty HTTP 200 {media} response of at most {limit} bytes")
+    return response.stdout
 
 
 def timestamp(value):

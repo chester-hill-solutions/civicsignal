@@ -30,6 +30,12 @@ class ProcurementOmbudReportsTests(unittest.TestCase):
                          str(SCRIPTS / "lib" / "entrust-ov-tls-issuing-rsa-ca-2.pem"))
         self.assertNotIn("--insecure", command)
 
+    def test_one_curl_timeout_is_retried(self):
+        responses = [SimpleNamespace(returncode=28, stdout=b"", stderr=b"curl: (28) timed out", args=["curl"]),
+                     SimpleNamespace(returncode=0, stdout=b"ok\n200", stderr=b"", args=["curl"])]
+        with patch.object(procurement.subprocess, "run", side_effect=responses):
+            self.assertEqual(procurement.fetch(procurement.INDEXES["annual"]["en"]), b"ok")
+
 
 if __name__ == "__main__":
     unittest.main()

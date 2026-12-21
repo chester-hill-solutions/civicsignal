@@ -12,6 +12,7 @@ import subprocess
 from urllib.parse import urldefrag, urljoin
 
 from lib.html_tree import tree
+from lib.http_retry import retry_http
 from lib.parliament_intake import archive_inventory, replay_inventory
 
 COLLECTION = "procurement-ombud-reports"
@@ -43,12 +44,23 @@ def byte_limit(url):
 
 def fetch(url):
     limit = byte_limit(url)
+    return retry_http(url, lambda: fetch_once(url, limit), retryable=(TimeoutError, ConnectionError))
+
+
+def fetch_once(url, limit):
     # The publisher's leaf is issued by Entrust's OV intermediate, which the
     # container trust store may not carry. Supply it without disabling checks.
     result = subprocess.run(["curl", "--silent", "--show-error", "--fail", "--proto", "=https",
                              "--cacert", str(Path(__file__).with_name("lib") / "entrust-ov-tls-issuing-rsa-ca-2.pem"),
                              "--max-time", "45", "--max-filesize", str(limit), "--write-out", "\n%{response_code}", url],
-                            capture_output=True, check=True, timeout=50)
+                            capture_output=True, timeout=50)
+    if result.returncode:
+        detail = result.stderr.decode("utf-8", errors="replace").strip()
+        if result.returncode == 28:
+            raise TimeoutError(detail or "curl timed out")
+        if result.returncode in (7, 35, 56):
+            raise ConnectionError(detail or f"curl exited {result.returncode}")
+        raise subprocess.CalledProcessError(result.returncode, result.args, result.stdout, result.stderr)
     body, _, status = result.stdout.rpartition(b"\n")
     if status != b"200" or not 0 < len(body) <= limit:
         raise ValueError(f"Invalid Procurement Ombud response: {url}")

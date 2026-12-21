@@ -1,0 +1,26 @@
+{
+  "collection": "statcan-daily",
+  "epoch": "publication-statcan-daily-1797786000000",
+  "date": "2026-12-21",
+  "classification": "TRANSIENT",
+  "publisherRequest": {
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261218/dq261218a-eng.htm",
+    "method": "GET",
+    "note": "curl, 12 s max-time"
+  },
+  "observed": "curl (28) Operation timed out after 12002 milliseconds with 0 bytes received; the URL answered HTTP 200 in 0.2 s on 2026-12-21",
+  "expected": "HTTP 200 text/html from www150.statcan.gc.ca",
+  "fix": "one retry with backoff for curl timeouts and connection failures (shared helper); no change to the 12 s bound or release limit",
+  "tests": [
+    "test/test_statcan_daily.py"
+  ],
+  "reverified": {
+    "mode": "fresh acquire then offline --verify-archive (python3.12)",
+    "manifestSha256": "83339de865706ec096bf1d8a0cc3ed44740e2a53033defcc349760b1856d4081",
+    "coverage": {
+      "complete": false,
+      "note": "archived and replayed, but the current bilingual feeds disagree (en 347, fr 345 entries): 14 feed-edition-unlisted gaps remain publisher-side"
+    },
+    "status": "degraded (publisher feed skew)"
+  }
+}

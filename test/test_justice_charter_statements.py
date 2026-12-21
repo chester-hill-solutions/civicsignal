@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
@@ -134,6 +135,21 @@ class CharterStatementsTests(unittest.TestCase):
         self.assertEqual(result["coverage"]["gaps"], [
             {"billNumber": "C-31", "language": None, "reason": "tabling-date-or-chamber-disagree"},
         ])
+
+
+class FetchRetryTests(unittest.TestCase):
+    def test_one_transport_failure_is_retried(self):
+        calls = []
+
+        def once(url):
+            calls.append(url)
+            if len(calls) == 1:
+                raise charter.SourceUnavailable("Publisher refused the anonymous request")
+            return b"ok"
+
+        with patch.object(charter, "fetch_once", side_effect=once):
+            self.assertEqual(charter.fetch(charter.CATALOGUES["en"]), b"ok")
+        self.assertEqual(len(calls), 2)
 
 
 if __name__ == "__main__":

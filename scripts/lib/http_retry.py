@@ -24,14 +24,18 @@ def _host_lock(url):
         return _LOCKS.setdefault(host, threading.Lock())
 
 
-def retry_http(url, call, attempts=3, sleep=time.sleep):
-    """Run call(), retrying transport failures, then name the URL in the error."""
+def retry_http(url, call, attempts=3, sleep=time.sleep, retryable=RETRYABLE):
+    """Run call(), retrying transport failures, then name the URL in the error.
+
+    Collectors whose transport reports failures as their own exception type pass
+    retryable explicitly; the default set is unchanged.
+    """
     last = None
     with _host_lock(url):
         for attempt in range(attempts):
             try:
                 return call()
-            except RETRYABLE as error:
+            except retryable as error:
                 last = error
                 if attempt + 1 < attempts:
                     sleep(min(4.0, 2 ** attempt) + random.uniform(0, 0.4))

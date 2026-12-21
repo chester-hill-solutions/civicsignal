@@ -4,6 +4,7 @@ from html import escape
 import importlib.util
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -119,6 +120,15 @@ class DailyTest(unittest.TestCase):
             archived.write_bytes(pages[article_url].replace(b"Publisher", b"publisher"))
             with self.assertRaisesRegex(daily.ArchiveIntegrityError, "source hash differs"):
                 daily.verify_archive(output)
+
+
+class FetchRetryTests(unittest.TestCase):
+    def test_one_curl_timeout_is_retried(self):
+        url = "https://www150.statcan.gc.ca/n1/daily-quotidien/261218/dq261218a-eng.htm"
+        responses = [SimpleNamespace(returncode=28, stdout=b"", stderr=b"curl: (28) timed out"),
+                     SimpleNamespace(returncode=0, stdout=b"<html>ok</html>", stderr=b"\n200 text/html")]
+        with patch.object(daily.subprocess, "run", side_effect=responses):
+            self.assertEqual(daily.fetch_url(url), b"<html>ok</html>")
 
 
 if __name__ == "__main__":

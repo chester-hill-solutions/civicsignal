@@ -13,6 +13,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from lib.html_tree import tree
+from lib.http_retry import retry_http
 from lib.parliament_intake import archive_inventory
 
 
@@ -80,6 +81,10 @@ def source_url(url):
 
 
 def fetch(url):
+    return retry_http(url, lambda: fetch_once(url), retryable=(SourceUnavailable,))
+
+
+def fetch_once(url):
     source_url(url)
     request = Request(url, headers={"Accept": "text/html", "User-Agent": "CivicSignal Charter Statements intake/1.0"})
     try:

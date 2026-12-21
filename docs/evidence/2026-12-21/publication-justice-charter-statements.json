@@ -1,0 +1,28 @@
+{
+  "collection": "charter-statements",
+  "epoch": "publication-charter-statements-1797786000000",
+  "date": "2026-12-21",
+  "classification": "TRANSIENT",
+  "publisherRequest": {
+    "url": "https://www.justice.gc.ca/eng/csj-sjc/pl/charter-charte/index.html",
+    "method": "GET",
+    "userAgent": "CivicSignal Charter Statements intake/1.0"
+  },
+  "observed": "The publisher did not return the Charter Statement: https://www.justice.gc.ca/eng/csj-sjc/pl/charter-charte/index.html (URLError)",
+  "expected": "HTTP 200 text/html from justice.gc.ca; the same request returned 200 under python3.12 on 2026-12-21",
+  "fix": "retry the transport failure once with the shared bounded backoff helper (SourceUnavailable is the collector's transport error)",
+  "tests": [
+    "test/test_justice_charter_statements.py"
+  ],
+  "reverified": {
+    "mode": "fresh acquire then offline --verify-archive (python3.12)",
+    "manifestSha256": "c086e6d448037df82a5a7a58e0d518108271f0cf86e95558a25968e7b1a2ad15",
+    "coverage": {
+      "listedBills": 49,
+      "bilingualVerifiedBills": 49,
+      "gaps": []
+    },
+    "sources": 100,
+    "status": "complete"
+  }
+}

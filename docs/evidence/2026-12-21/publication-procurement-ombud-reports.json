@@ -1,0 +1,31 @@
+{
+  "collection": "procurement-ombud-reports",
+  "epoch": "publication-procurement-ombud-reports-1797807600000",
+  "date": "2026-12-21",
+  "classification": "TRANSIENT",
+  "publisherRequest": {
+    "url": "https://opo-boa.gc.ca/praapp-prorev/2026/acsi-acis-01-2026-3-fra.html",
+    "method": "GET",
+    "note": "curl with the pinned Entrust OV intermediate"
+  },
+  "observed": "curl exit 28 (operation timed out) after 45 s; the same URL answered HTTP 200 in 0.2 s on 2026-12-21",
+  "expected": "HTTP 200 from the publisher",
+  "fix": "retry curl timeouts and connection failures with the shared bounded backoff helper; keep the pinned CA and all certificate checks",
+  "tests": [
+    "test/test_procurement_ombud_reports.py"
+  ],
+  "reverified": {
+    "mode": "fresh acquire then offline --verify-archive (python3.12)",
+    "manifestSha256": "98782b8a4bd6b3fe114b5e7e7acbb066bc6fafeddbdbea75b2cd481d01f9aef0",
+    "coverage": {
+      "complete": true,
+      "publicationsPerLanguage": {
+        "annual": 18,
+        "practice-review": 44,
+        "complaint-review": 29,
+        "follow-up": 20
+      }
+    },
+    "status": "complete"
+  }
+}
