@@ -1,0 +1,32 @@
+{
+  "collection": "open-government-action-plan",
+  "epoch": "publication-open-government-action-plan-1797796800000",
+  "date": "2026-12-21",
+  "classification": "OURS",
+  "publisherRequest": {
+    "urls": [
+      "https://open.canada.ca/data/api/action/package_show?id=059f7416-cfb3-44e9-a6f8-4c5f74bd5b4f",
+      "https://open.canada.ca/data/recombinant-published-schema/nap6.json"
+    ],
+    "method": "GET"
+  },
+  "observed": "the 2026-12-20 receipt was 'Open-government publication redirected outside its registered download'; on 2026-12-21 the catalogue listed https://open.canada.ca/data/recombinant-published-schema/nap6.json (the hyphen generation) while the collector required only the slash generation, so the registered-download guard also refused the generation move",
+  "expected": "the schema generation the Treasury Board catalogue lists, fetched from open.canada.ca",
+  "fix": "accept both published schema generations, fetch the one the catalogue lists, allow a redirect only between those registered generations, and bound both in byte_limit",
+  "backwardsCompatibility": "the 2026-12-01 last-good archive (hyphen generation) replayed unchanged",
+  "tests": [
+    "test/test_open_government_action_plan.py"
+  ],
+  "reverified": {
+    "mode": "fresh acquire then offline --verify-archive; last-good archive replayed (python3.12)",
+    "manifestSha256": "3d67e57cd920775be885d1ed7d976a48e2d96b3aa6472d782d5952049ccf6d71",
+    "lastGoodManifestSha256": "0af5f4eebb76e4ecbf612f2cc00613a8e04aeb177bb7227f5aa2f9070119bfdd",
+    "coverage": {
+      "commitments": 4,
+      "milestones": 19,
+      "indicatorsPerLanguage": 65,
+      "complete": true
+    },
+    "status": "complete"
+  }
+}

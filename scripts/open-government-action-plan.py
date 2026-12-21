@@ -22,7 +22,9 @@ PORTAL = "https://open.canada.ca/data"
 PACKAGE = "059f7416-cfb3-44e9-a6f8-4c5f74bd5b4f"
 RESOURCE = "c515847c-9209-4841-8207-1afc412b5791"
 CATALOGUE = f"{PORTAL}/api/action/package_show?id={PACKAGE}"
-SCHEMA = f"{PORTAL}/recombinant/published-schema/nap6.json"
+# The schema family has moved in both directions; fetch the generation the catalogue lists.
+SCHEMA_GENERATIONS = (f"{PORTAL}/recombinant/published-schema/nap6.json",
+                      f"{PORTAL}/recombinant-published-schema/nap6.json")
 DATA = f"{PORTAL}/dataset/{PACKAGE}/resource/{RESOURCE}/download/nap6.csv"
 TRACKERS = {"en": "https://search.open.canada.ca/nap6/", "fr": "https://rechercher.ouvert.canada.ca/pan6/"}
 PERIOD = r"[0-9]{4}-(?:0[1-9]|1[0-2])"
@@ -32,7 +34,7 @@ PAGE_SIZE = 10
 
 
 def byte_limit(url):
-    if url in {CATALOGUE, SCHEMA, DATA}:
+    if url in {CATALOGUE, DATA, *SCHEMA_GENERATIONS}:
         return 2_000_000
     for tracker in TRACKERS.values():
         if url.startswith(tracker):
@@ -44,6 +46,8 @@ def byte_limit(url):
 
 class PortalResourceRedirect(HTTPRedirectHandler):
     def redirect_request(self, request, stream, code, message, headers, target):
+        if request.full_url in SCHEMA_GENERATIONS and target in SCHEMA_GENERATIONS:
+            return super().redirect_request(request, stream, code, message, headers, target)
         address = urlsplit(target)
         expected = ("https", "opencanada.blob.core.windows.net", f"/opengovprod/resources/{RESOURCE}/nap6.csv")
         if request.full_url != DATA or (address.scheme, address.netloc, address.path) != expected:
@@ -67,13 +71,14 @@ def publisher_resources(body):
     resources = {item["id"]: item for item in result["resources"]}
     data = resources[RESOURCE]
     urls = {item["url"].rstrip("/") for item in resources.values()}
-    expected = {SCHEMA, *(tracker.rstrip("/") for tracker in TRACKERS.values())}
+    expected = {*(tracker.rstrip("/") for tracker in TRACKERS.values())}
+    schema_url = next((url for url in SCHEMA_GENERATIONS if url.rstrip("/") in urls), None)
     if (payload.get("success") is not True or result["id"] != PACKAGE or result["organization"]["name"] != "tbs-sct"
             or len(resources) != len(result["resources"]) or data["url"] != DATA or data["format"] != "CSV"
-            or set(data["language"]) != set(TRACKERS) or not expected <= urls):
+            or set(data["language"]) != set(TRACKERS) or schema_url is None or not expected <= urls):
         raise ValueError("Treasury Board catalogue lacks the expected Open Government Plan resources")
     return data, {"packageId": PACKAGE, "resourceId": RESOURCE, "licence": result["license_id"],
-                  "declaredFrequency": result["frequency"], "resourceLastModified": data["last_modified"]}
+                  "declaredFrequency": result["frequency"], "resourceLastModified": data["last_modified"]}, schema_url
 
 
 def checked_rows(raw, resource, fields):
@@ -173,8 +178,8 @@ def detail_controls(lang, get, histories, status_labels):
 
 
 def collect(_scope, get):
-    data_resource, catalogue = publisher_resources(get(CATALOGUE))
-    schema = json.loads(get(SCHEMA))
+    data_resource, catalogue, schema_url = publisher_resources(get(CATALOGUE))
+    schema = json.loads(get(schema_url))
     if schema["dataset_type"] != "nap6" or len(schema["resources"]) != 1:
         raise ValueError("Unexpected Treasury Board NAP6 schema")
     fields = {field["id"]: field for field in schema["resources"][0]["fields"]}
