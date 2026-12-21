@@ -39,14 +39,24 @@ HOGUE = {
         "release": "/nouvelles/article/la-commission-publie-son-rapport-final-sur-ingerence-etrangere",
     },
 }
-HEADERS = {
-    "en": ("Name of commission", "Title of report", "Date", "Chair", "Commissioners", "Language",
-           "Original commission name", "Notes"),
-    "fr": ("Nom de la commission", "Titre du rapport", "Date", "Président(e)", "Commissaires", "Langue",
-           "Titre original de la commission", "Notes"),
-}
 FIELDS = ("commission", "report", "printedDate", "chair", "commissioners", "printedLanguage",
           "originalCommissionName", "notes")
+# The publisher dropped the Commissioners and Original commission name columns;
+# both generations are accepted so retained archives still replay.
+LAYOUTS = {
+    "en": (
+        (("Name of commission", "Title of report", "Date", "Chair", "Commissioners", "Language",
+          "Original commission name", "Notes"), FIELDS),
+        (("Name of commission", "Title of report", "Date", "Chair", "Language", "Notes"),
+         ("commission", "report", "printedDate", "chair", "printedLanguage", "notes")),
+    ),
+    "fr": (
+        (("Nom de la commission", "Titre du rapport", "Date", "Président(e)", "Commissaires", "Langue",
+          "Titre original de la commission", "Notes"), FIELDS),
+        (("Nom de la commission", "Titre du rapport", "Date", "Président(e)", "Langue", "Notes"),
+         ("commission", "report", "printedDate", "chair", "printedLanguage", "notes")),
+    ),
+}
 PROCEDURES = {"en": "/Procedural_Documents/", "fr": "/Documents_proceduraux/"}
 HEARING_PATTERN = {"en": r"Day (\d+) - (.+)", "fr": r"Jour (\d+) - (.+)"}
 HEARING_CONTROLS = {
@@ -110,18 +120,25 @@ def catalogue(get, lang):
     if table is None:
         raise ValueError("Missing PCO commission register")
     header, *rows = table.findall(lambda n: n.tag == "tr")
-    if tuple(c.text() for c in header.children if c.tag == "th") != HEADERS[lang] or not rows:
+    labels = tuple(c.text() for c in header.children if c.tag == "th")
+    fields = next((fields for expected, fields in LAYOUTS[lang] if labels == expected), None)
+    if fields is None or not rows:
         raise ValueError(f"PCO index layout changed: {url}")
+    absent = tuple(field for field in FIELDS if field not in fields)
     records = []
     for ordinal, row in enumerate(rows, 1):
         cells = [c for c in row.children if c.tag == "td"]
-        record = dict(zip(FIELDS, (cell.text() for cell in cells), strict=True))
+        # The register closes with one table-wide endnote row, not a publication.
+        if (len(cells) == 1 and cells[0].attrs.get("colspan") == str(len(fields))
+                and cells[0].text().startswith(("Endnote", "Note de bas de page"))):
+            continue
+        record = {**{field: "" for field in absent}, **dict(zip(fields, (cell.text() for cell in cells), strict=True))}
         if not record["commission"] or not record["printedDate"]:
             raise ValueError(f"PCO index is missing identity fields: {lang}, row {ordinal}")
-        citations = [dict(link, field=field) for field, cell in zip(FIELDS, cells, strict=True)
+        citations = [dict(link, field=field) for field, cell in zip(fields, cells, strict=True)
                      for link in links(cell, url)]
         records.append(dict(record, indexRow=ordinal, links=citations))
-    return records
+    return records, absent
 
 
 def report_identity(url):
@@ -235,8 +252,9 @@ def check_hearing_routes(get, hogue):
 
 def collect(_scope, get):
     records, order, hogue = {}, {}, {}
+    absent_fields = {}
     for lang in PCO:
-        records[lang] = catalogue(get, lang)
+        records[lang], absent_fields[lang] = catalogue(get, lang)
         if not any(link["citationUrl"] == ORDER[lang] for row in records[lang] for link in row["links"]):
             raise ValueError(f"Public Order Emergency Commission final report is not cited by PCO: {lang}")
         page = official_page(get, ORDER[lang], lang)
@@ -256,6 +274,7 @@ def collect(_scope, get):
         link_count = Counter(link["citationUrl"] for row in rows for link in row["links"])
         counts[lang] = {"registerRows": len(rows), "linkedRegisterRows": sum(bool(row["links"]) for row in rows),
                         "registerLinkOccurrences": sum(link_count.values()), "distinctRegisterLinks": len(link_count),
+                        **({"registerFieldsAbsent": list(absent_fields[lang])} if absent_fields[lang] else {}),
                         "emergencyReportVolumes": len(order[lang]), "hogueFinalReportVolumes": len(hogue[lang]["finalReportVolumeLinks"]),
                         "hogueProcedureDocuments": len(hogue[lang]["procedureLinks"]),
                         "hogueHearingDays": len(hogue[lang]["hearingDays"]),

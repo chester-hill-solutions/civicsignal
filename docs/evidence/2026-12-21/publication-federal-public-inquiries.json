@@ -1,0 +1,35 @@
+{
+  "collection": "federal-public-inquiries",
+  "epoch": "publication-federal-public-inquiries-1797800400000",
+  "date": "2026-12-21",
+  "classification": "OURS",
+  "publisherRequest": {
+    "url": "https://www.canada.ca/en/privy-council/services/commissions-inquiry.html",
+    "method": "GET",
+    "userAgent": "civicsignal.ca research crawler (info@civicsignal.ca)"
+  },
+  "observed": "ValueError: PCO index layout changed: https://www.canada.ca/en/privy-council/services/commissions-inquiry.html - the register header dropped the Commissioners and Original commission name columns (8 to 6)",
+  "expected": "the PCO register table with its published columns; both generations are still served in retained archives",
+  "fix": "accept both published register layouts, fill the absent columns with an explicit empty value, record registerFieldsAbsent in coverage, and skip only the table-wide endnote row",
+  "backwardsCompatibility": "the 2026-12-02 last-good archive (8-column register) replayed unchanged",
+  "tests": [
+    "test/test_federal_public_inquiries.py"
+  ],
+  "reverified": {
+    "mode": "fresh acquire then offline --verify-archive (python3.12)",
+    "manifestSha256": "e41f79f79632e74042b6988d739fe29fc7791db0f30cae30aa6e9eabd4957251",
+    "coverage": {
+      "registerRows": {
+        "en": 372,
+        "fr": 372
+      },
+      "registerFieldsAbsent": [
+        "commissioners",
+        "originalCommissionName"
+      ],
+      "complete": true
+    },
+    "sourcesVerified": 20,
+    "status": "complete"
+  }
+}
