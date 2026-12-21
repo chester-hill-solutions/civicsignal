@@ -1,0 +1,35 @@
+{
+  "collection": "accessibility-standards-reviews",
+  "epoch": "publication-accessibility-standards-reviews-1797793200000",
+  "date": "2026-12-21",
+  "classification": "OURS",
+  "publisherRequest": {
+    "url": "https://accessibilite.canada.ca/elaboration-normes-accessibilite/normes-en-cours-dexamen-public",
+    "method": "GET",
+    "redirects": "declared canonical only"
+  },
+  "observed": "curl write-out line was '301 text/html; charset=utf-8 https://accessibilite.canada.ca/normes-et-guides-techniques/normes-en-cours-dexamen-public'; the collector split the line on spaces, so 'charset=utf-8' became part of the Location and the declared canonical redirect was refused",
+  "expected": "https://accessibilite.canada.ca/normes-et-guides-techniques/normes-en-cours-dexamen-public",
+  "fix": "parse the write-out status line with tab delimiters; keep the legacy French index URL as the configured source so retained archives still replay, with the canonical target declared",
+  "tests": [
+    "test/test_accessibility_standards_reviews.py"
+  ],
+  "reverified": {
+    "mode": "fresh acquire then offline --verify-archive (same collector, python3.12)",
+    "manifestSha256": "eeff730a1c139348529d2b59913bd973ffffe528b1cd14bf15b3673329bd7a28",
+    "coverage": {
+      "workProgramRecords": 39,
+      "publicReviews": {
+        "en": 0,
+        "fr": 0
+      },
+      "explicitZeroReviews": {
+        "en": true,
+        "fr": true
+      },
+      "complete": true
+    },
+    "sourcesVerified": 3,
+    "status": "complete"
+  }
+}

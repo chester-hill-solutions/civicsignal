@@ -46,25 +46,33 @@ class AccessibilityStandardsTest(unittest.TestCase):
 class RedirectTests(unittest.TestCase):
     """A 301 is followed only to the declared official target."""
 
-    def curl(self, status, redirect=""):
+    def curl(self, status, redirect="", content_type="text/html"):
         result = unittest.mock.Mock()
         result.returncode = 0
         result.stdout = b"<html><main></main></html>"
-        result.stderr = f"\n{status} text/html {redirect}".encode()
+        result.stderr = f"\n{status}\t{content_type}\t{redirect}".encode()
         return result
 
-    def run_with(self, source, target):
+    def run_with(self, source, target, content_type="text/html"):
         calls = []
         def run(args, **options):
             url = args[-1]
             calls.append(url)
-            return self.curl(301, target) if url == source else self.curl(200)
+            return self.curl(301, target, content_type) if url == source else self.curl(200)
         return calls, unittest.mock.patch.object(MODULE.subprocess, "run", run)
 
     def test_official_canonical_redirect_is_followed(self):
         source = MODULE.INDEXES["fr"]
         target = MODULE.CANONICAL_REDIRECTS[source]
         calls, patcher = self.run_with(source, target)
+        with patcher:
+            self.assertEqual(MODULE.fetch(source), b"<html><main></main></html>")
+        self.assertEqual(calls, [source, target])
+
+    def test_charset_content_type_does_not_corrupt_the_redirect_target(self):
+        source = MODULE.INDEXES["fr"]
+        target = MODULE.CANONICAL_REDIRECTS[source]
+        calls, patcher = self.run_with(source, target, content_type="text/html; charset=utf-8")
         with patcher:
             self.assertEqual(MODULE.fetch(source), b"<html><main></main></html>")
         self.assertEqual(calls, [source, target])

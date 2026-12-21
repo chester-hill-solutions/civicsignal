@@ -34,9 +34,10 @@ def policy(url):
 
 def fetch(url, hops=0):
     limit=policy(url)
-    r=subprocess.run(["curl","--disable","--silent","--show-error","--globoff","--proto","=https","--connect-timeout","5","--max-time","20","--max-filesize",str(limit),"--fail","--write-out","%{stderr}\n%{http_code} %{content_type} %{redirect_url}",url],capture_output=True,timeout=23)
-    lines=r.stderr.decode("utf8","replace").strip().splitlines(); status,_,rest=(lines[-1] if lines else "").partition(" ")
-    typ,_,location=rest.partition(" ")
+    r=subprocess.run(["curl","--disable","--silent","--show-error","--globoff","--proto","=https","--connect-timeout","5","--max-time","20","--max-filesize",str(limit),"--fail","--write-out","%{stderr}\n%{http_code}\t%{content_type}\t%{redirect_url}",url],capture_output=True,timeout=23)
+    # Tab-delimited: a Content-Type such as "text/html; charset=utf-8" contains a space.
+    lines=r.stderr.decode("utf8","replace").strip().splitlines(); status,_,rest=(lines[-1] if lines else "").partition("\t")
+    typ,_,location=rest.partition("\t")
     if status in ("301","302","303","307","308") and location:
         target=urljoin(url,location); p=urlsplit(target); declared=CANONICAL_REDIRECTS.get(url)
         if p.scheme!="https" or p.hostname not in HOSTS:
