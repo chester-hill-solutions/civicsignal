@@ -1,0 +1,100 @@
+{
+  "scope": "civicsignal",
+  "date": "2026-12-21",
+  "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
+  "summary": {
+    "verifiedFamilies": 7,
+    "degradedFamilies": 1,
+    "verifiedIds": [
+      "canadabuys-tender-notices",
+      "cihr-funding-opportunities",
+      "health-canada-recalls",
+      "house-business-status",
+      "parliament-business-status",
+      "crtc-proceedings",
+      "federal-announcements"
+    ],
+    "pendingIds": [
+      "federal-web-archive",
+      "institution-coverage"
+    ]
+  },
+  "verified": [
+    {
+      "id": "publication-canadabuys-tender-notices-1797863400000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-21/publication-canadabuys-tender-notices-1797863400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1797863400000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-21/publication-cihr-funding-opportunities-1797863400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-recalls-1797863400000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-21/publication-health-canada-recalls-1797863400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-house-business-status-1797863400000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-21/publication-house-business-status-1797863400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-parliament-business-status-1797863400000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-21/publication-parliament-business-status-1797863400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-crtc-proceedings-1797863400000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-21/publication-crtc-proceedings-1797863400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-announcements-1797863400000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-21/publication-federal-announcements-1797863400000.json",
+      "status": "complete"
+    }
+  ],
+  "degraded": [
+    {
+      "id": "publication-health-canada-notices-of-compliance-1797863400000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-21/publication-health-canada-notices-of-compliance-1797863400000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1:     result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1405, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1360, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno 104] Connection reset by peer>",
+      "lastGood": {
+        "instanceId": "publication-health-canada-notices-of-compliance-1797777000000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-health-canada-notices-of-compliance/runs/publication-health-canada-notices-of-compliance-1797777000000.json"
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "institution-coverage",
+      "reason": "The 2026-12-19T16:00Z occurrence completed at its registry key with the 16 GB disk, but its receipt is degraded (proactive sources failed on the schema-URL equality check, fixed in 4f71a77 and not yet deployed). Recorded verbatim in docs/evidence/2026-12-19/native-readback.json.",
+      "lastGood": "weekly/institution-coverage/runs/institution-coverage-1797696000000.json (status degraded)"
+    },
+    {
+      "id": "federal-web-archive",
+      "reason": "GOV-24 is parked by owner decision: LAC throttled both 24h-capped probes. No further probes scheduled.",
+      "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
+    }
+  ]
+}
