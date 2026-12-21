@@ -1,0 +1,36 @@
+{
+  "collection": "federal-corporations",
+  "epoch": "publication-federal-corporations-1797800400000",
+  "date": "2026-12-21",
+  "classification": "OURS",
+  "publisherRequest": {
+    "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactive-or-dissolved-cbca-en.csv",
+    "method": "GET",
+    "note": "the bilingual bulk CSV pair for inactiveCbca"
+  },
+  "observed": "ValueError: Registry number or bilingual status conflict: inactiveCbca, 10706540 - the publisher repeats corporation 10706540 verbatim in both language editions",
+  "expected": "one row per registry number; a repeated row must be identical or it is a conflict",
+  "fix": "tolerate only an exact duplicate row within the same scope, count it as publisherDuplicateRows, and keep the cross-scope and differing-row conflict checks unchanged",
+  "liveReproduction": {
+    "scope": "inactiveCbca",
+    "pairedRows": 846630,
+    "publisherDuplicateRows": 1,
+    "note": "register() run against the live bilingual CSVs on 2026-12-21"
+  },
+  "tests": [
+    "test/test_federal_corporations.py"
+  ],
+  "reverified": {
+    "mode": "fresh acquire then offline --verify-archive (python3.12)",
+    "manifestSha256": "fc4093ef9269aec1673edfe7e8e215b7e8e56cac9518c017f4539e687c42d341",
+    "coverage": {
+      "pairedCorporations": 1587568,
+      "pairedFloor": 1582665,
+      "publisherDuplicateRows": {
+        "inactiveCbca": 1
+      },
+      "complete": true
+    },
+    "status": "complete"
+  }
+}

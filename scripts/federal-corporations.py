@@ -226,6 +226,8 @@ def csv_stream(raw):
 def register(get, pair, seen, controls, scope):
     status = {lang: Counter() for lang in MONTHLY}
     source_rows = 0
+    duplicate_rows = 0
+    local = {}
     edition_gaps = []
     with csv_stream(get(pair["en"]["url"])) as english, csv_stream(get(pair["fr"]["url"])) as french:
         en, fr = (csv.reader(stream, strict=True) for stream in (english, french))
@@ -236,10 +238,19 @@ def register(get, pair, seen, controls, scope):
             if a is None or b is None or len(a) != 18 or len(b) != 18 or a[:4] != b[:4] or not a[2]:
                 raise ValueError(f"The bilingual snapshot differs in identity or row shape: {scope}, row {source_rows + 1}")
             entity = number(a[0])
-            if entity in seen or b[5] != STATUS_PAIRS.get(a[5]):
+            if b[5] != STATUS_PAIRS.get(a[5]):
+                raise ValueError(f"Registry number or bilingual status conflict: {scope}, {a[0]}")
+            if entity in local:
+                # The publisher repeats some rows exactly; only a differing repeat is a conflict.
+                if local[entity] != (tuple(a), tuple(b)):
+                    raise ValueError(f"Registry number or bilingual status conflict: {scope}, {a[0]}")
+                duplicate_rows += 1
+                continue
+            if entity in seen:
                 raise ValueError(f"Registry number or bilingual status conflict: {scope}, {a[0]}")
             if (scope.startswith("active") and a[5] != "Active") or (scope.startswith("inactive") and a[5] == "Active"):
                 raise ValueError(f"Scope does not agree with corporate status: {scope}, {a[0]}")
+            local[entity] = (tuple(a), tuple(b))
             seen.add(entity)
             status["en"][a[5]] += 1
             status["fr"][b[5]] += 1
@@ -251,8 +262,11 @@ def register(get, pair, seen, controls, scope):
                                     "status": {"en": a[5], "fr": b[5]}}
     if not source_rows:
         raise ValueError(f"Empty corporation scope: {scope}")
-    return {"pairedRows": source_rows, "statuses": {lang: dict(counter) for lang, counter in status.items()},
-            "publisherFieldGaps": edition_gaps}
+    facts = {"pairedRows": source_rows, "statuses": {lang: dict(counter) for lang, counter in status.items()},
+             "publisherFieldGaps": edition_gaps}
+    if duplicate_rows:
+        facts["publisherDuplicateRows"] = duplicate_rows
+    return facts
 
 
 def collect(_scope, get):

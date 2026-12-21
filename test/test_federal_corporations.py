@@ -198,6 +198,23 @@ class FederalCorporationsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Registry number or bilingual status conflict"):
             fc.register(pages.__getitem__, pair, seen, {}, "activeCbca")
 
+    def test_register_tolerates_an_exact_duplicate_row(self):
+        pair = {"en": {"url": "en"}, "fr": {"url": "fr"}}
+        row = ("1234567-8", "Inactive", "Example Ltd.")
+        pages = {"en": csv_body("en", [row, row]), "fr": csv_body("fr", [row, row])}
+        facts = fc.register(pages.__getitem__, pair, set(), {}, "inactiveCbca")
+        self.assertEqual(facts["pairedRows"], 1)
+        self.assertEqual(facts["publisherDuplicateRows"], 1)
+
+    def test_register_rejects_a_differing_duplicate_row(self):
+        pair = {"en": {"url": "en"}, "fr": {"url": "fr"}}
+        pages = {"en": csv_body("en", [("1234567-8", "Inactive", "First Ltd."),
+                                       ("1234567-8", "Inactive", "Second Ltd.")]),
+                 "fr": csv_body("fr", [("1234567-8", "Inactif", "First Ltd."),
+                                       ("1234567-8", "Inactif", "Second Ltd.")])}
+        with self.assertRaisesRegex(ValueError, "Registry number or bilingual status conflict"):
+            fc.register(pages.__getitem__, pair, set(), {}, "inactiveCbca")
+
     def test_register_records_a_blank_publisher_status(self):
         pair = {"en": {"url": "en"}, "fr": {"url": "fr"}}
         pages = {"en": csv_body("en", [("1234567-8", "", "Example Ltd.")]),
