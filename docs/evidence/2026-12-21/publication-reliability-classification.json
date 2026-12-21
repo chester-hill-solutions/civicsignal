@@ -43,7 +43,7 @@
         "library-hillnotes"
       ],
       "classification": "BLOCKED",
-      "reproduction": "the Library of Parliament's WP catalogue has 263 English and 264 French posts versus 267/268 in the restored 2026-11-28 last-good archive; feeds still update (latest 2026-12-08)",
+      "reproduction": "the Library of Parliament's WP catalogue has 263 English and 264 French posts versus 267/268 in the restored 2026-11-28 last-good archive; feeds still update (latest 2026-12-08); several previously catalogued post URLs now answer HTTP 404 (e.g. hillnotes.ca/2021/10/18/personal-income-taxes-in-canada-revenue-rates-and-rationale-2/)",
       "reason": "Catalogue entries were removed by the publisher. Only the Library of Parliament can restore or confirm them.",
       "reVerified": "not re-verified: the coverage-decline check must keep failing"
     },
