@@ -1,0 +1,105 @@
+{
+  "scope": "civicsignal",
+  "date": "2026-12-22",
+  "method": "cf workflows instances list (per-page 100) + native receipt verifiers",
+  "summary": {
+    "verifiedFamilies": 6,
+    "degradedFamilies": 2,
+    "verifiedIds": [
+      "federal-announcements",
+      "health-canada-notices-of-compliance",
+      "house-business-status",
+      "parliament-business-status",
+      "canadabuys-tender-notices",
+      "health-canada-recalls"
+    ],
+    "pendingIds": [
+      "federal-web-archive",
+      "institution-coverage"
+    ]
+  },
+  "verified": [
+    {
+      "id": "publication-federal-announcements-1797949800000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-22/publication-federal-announcements-1797949800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1797949800000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-22/publication-health-canada-notices-of-compliance-1797949800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-house-business-status-1797949800000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-22/publication-house-business-status-1797949800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-parliament-business-status-1797949800000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-22/publication-parliament-business-status-1797949800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-canadabuys-tender-notices-1797949800000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-22/publication-canadabuys-tender-notices-1797949800000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-recalls-1797949800000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-22/publication-health-canada-recalls-1797949800000.json",
+      "status": "complete"
+    }
+  ],
+  "degraded": [
+    {
+      "id": "publication-cihr-funding-opportunities-1797949800000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-22/publication-cihr-funding-opportunities-1797949800000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: cihr-funding-opportunities.py [-h]\n                                     (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\n                                     [--historical]\ncihr-funding-opportunities.py: error: CIHR source unavailable or invalid: https://www.researchnet-recherchenet.ca/rnr16/srch.do?all=1&language=E&masterList=true&org=CIHR&search=true&sort=program&view=currentOpps (HTTP 403, curl: (55) The requested URL returned error: 403)",
+      "lastGood": {
+        "instanceId": "publication-cihr-funding-opportunities-1797863400000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-cihr-funding-opportunities/runs/publication-cihr-funding-opportunities-1797863400000.json"
+      }
+    },
+    {
+      "id": "publication-crtc-proceedings-1797949800000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-22/publication-crtc-proceedings-1797949800000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: crtc-proceedings.py [-h]\n                           (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\ncrtc-proceedings.py: error: CRTC source unavailable anonymously: https://crtc.gc.ca/eng/rss/daily.xml (HTTP 502)",
+      "lastGood": {
+        "instanceId": "publication-crtc-proceedings-1797863400000",
+        "status": "complete",
+        "receiptKey": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1797863400000.json"
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "institution-coverage",
+      "reason": "No occurrence in the window. The next scheduled run is 2026-12-26T16:00Z on the deployed pin, canonical schema URL and 16 GB disk.",
+      "lastGood": "weekly/institution-coverage/runs/institution-coverage-1797696000000.json (status degraded)"
+    },
+    {
+      "id": "federal-web-archive",
+      "reason": "GOV-24 is parked by owner decision: LAC throttled both 24h-capped probes. No further probes scheduled.",
+      "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
+    }
+  ]
+}
