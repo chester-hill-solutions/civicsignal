@@ -3,10 +3,17 @@
   "date": "2026-12-29",
   "method": "cf workflows instances list (per-page 100) + native occurrence verifiers; 600000 ms per verifier, retry once on failure or empty output",
   "summary": {
-    "verifiedFamilies": 1,
-    "degradedFamilies": 0,
+    "verifiedFamilies": 8,
+    "degradedFamilies": 1,
     "verifiedIds": [
-      "statcan-daily"
+      "statcan-daily",
+      "canadabuys-tender-notices",
+      "cihr-funding-opportunities",
+      "federal-announcements",
+      "health-canada-notices-of-compliance",
+      "health-canada-recalls",
+      "house-business-status",
+      "parliament-business-status"
     ],
     "pendingIds": [
       "federal-web-archive"
@@ -19,9 +26,79 @@
       "collection": "statcan-daily",
       "receipt": "docs/evidence/2026-12-28/publication-statcan-daily-1798479900000.json",
       "status": "complete"
+    },
+    {
+      "id": "publication-canadabuys-tender-notices-1798554600000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-29/publication-canadabuys-tender-notices-1798554600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1798554600000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-29/publication-cihr-funding-opportunities-1798554600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-announcements-1798554600000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-29/publication-federal-announcements-1798554600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1798554600000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-29/publication-health-canada-notices-of-compliance-1798554600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-recalls-1798554600000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-29/publication-health-canada-recalls-1798554600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-house-business-status-1798554600000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-29/publication-house-business-status-1798554600000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-parliament-business-status-1798554600000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-29/publication-parliament-business-status-1798554600000.json",
+      "status": "complete"
     }
   ],
-  "degraded": [],
+  "degraded": [
+    {
+      "id": "publication-crtc-proceedings-1798554600000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-29/publication-crtc-proceedings-1798554600000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: crtc-proceedings.py [-h]\n                           (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\ncrtc-proceedings.py: error: CRTC source unavailable anonymously: https://crtc.gc.ca/eng/rss/daily.xml (HTTP 403)",
+      "lastGood": {
+        "collection": "crtc-proceedings",
+        "scheduledTime": 1798036200000,
+        "instanceId": "publication-crtc-proceedings-1798036200000",
+        "receiptKey": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1798036200000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-crtc-proceedings/manifests/87a339b4a72d3dc1b4ac404cec0b64fb11962cb1cdc3773146d4658cabce3daf.json",
+          "sha256": "87a339b4a72d3dc1b4ac404cec0b64fb11962cb1cdc3773146d4658cabce3daf",
+          "bytes": 358
+        }
+      }
+    }
+  ],
   "pending": [
     {
       "id": "federal-web-archive",
