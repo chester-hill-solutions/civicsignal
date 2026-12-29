@@ -1,0 +1,32 @@
+{
+  "scope": "civicsignal",
+  "date": "2026-12-29",
+  "method": "cf workflows instances list (per-page 100) + native occurrence verifiers; 600000 ms per verifier, retry once on failure or empty output",
+  "summary": {
+    "verifiedFamilies": 1,
+    "degradedFamilies": 0,
+    "verifiedIds": [
+      "statcan-daily"
+    ],
+    "pendingIds": [
+      "federal-web-archive"
+    ]
+  },
+  "verified": [
+    {
+      "id": "publication-statcan-daily-1798479900000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-28/publication-statcan-daily-1798479900000.json",
+      "status": "complete"
+    }
+  ],
+  "degraded": [],
+  "pending": [
+    {
+      "id": "federal-web-archive",
+      "reason": "GOV-24 is parked by owner decision: LAC throttled both 24h-capped probes. No further probes scheduled.",
+      "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
+    }
+  ]
+}
