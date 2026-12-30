@@ -75,6 +75,13 @@
       "collection": "parliament-business-status",
       "receipt": "docs/evidence/2026-12-29/publication-parliament-business-status-1798554600000.json",
       "status": "complete"
+    },
+    {
+      "id": "publication-statcan-daily-1798566300000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-29/publication-statcan-daily-1798566300000.json",
+      "status": "complete"
     }
   ],
   "degraded": [
