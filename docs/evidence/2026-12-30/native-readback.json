@@ -3,7 +3,7 @@
   "date": "2026-12-30",
   "method": "cf workflows instances list (per-page 100) + native occurrence verifiers; 600000 ms per verifier, retry once on failure or empty output",
   "summary": {
-    "verifiedFamilies": 7,
+    "verifiedFamilies": 8,
     "degradedFamilies": 1,
     "verifiedIds": [
       "canadabuys-tender-notices",
@@ -12,7 +12,8 @@
       "health-canada-notices-of-compliance",
       "health-canada-recalls",
       "house-business-status",
-      "parliament-business-status"
+      "parliament-business-status",
+      "statcan-daily"
     ],
     "pendingIds": [
       "federal-web-archive"
@@ -66,6 +67,13 @@
       "kind": "publications",
       "collection": "parliament-business-status",
       "receipt": "docs/evidence/2026-12-30/publication-parliament-business-status-1798641000000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-statcan-daily-1798652700000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-30/publication-statcan-daily-1798652700000.json",
       "status": "complete"
     }
   ],
