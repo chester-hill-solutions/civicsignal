@@ -1,0 +1,121 @@
+{
+  "scope": "civicsignal",
+  "date": "2026-12-31",
+  "method": "cf workflows instances list (per-page 100) + native occurrence verifiers; 600000 ms per verifier, retry once on failure or empty output",
+  "summary": {
+    "verifiedFamilies": 7,
+    "degradedFamilies": 2,
+    "verifiedIds": [
+      "canadabuys-tender-notices",
+      "cihr-funding-opportunities",
+      "federal-announcements",
+      "health-canada-recalls",
+      "house-business-status",
+      "parliament-business-status",
+      "statcan-daily"
+    ],
+    "pendingIds": [
+      "federal-web-archive"
+    ]
+  },
+  "verified": [
+    {
+      "id": "publication-canadabuys-tender-notices-1798727400000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-31/publication-canadabuys-tender-notices-1798727400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1798727400000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-31/publication-cihr-funding-opportunities-1798727400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-announcements-1798727400000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-31/publication-federal-announcements-1798727400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-recalls-1798727400000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-31/publication-health-canada-recalls-1798727400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-house-business-status-1798727400000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-31/publication-house-business-status-1798727400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-parliament-business-status-1798727400000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-31/publication-parliament-business-status-1798727400000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-statcan-daily-1798739100000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-31/publication-statcan-daily-1798739100000.json",
+      "status": "complete"
+    }
+  ],
+  "degraded": [
+    {
+      "id": "publication-crtc-proceedings-1798727400000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-31/publication-crtc-proceedings-1798727400000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: crtc-proceedings.py [-h]\n                           (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\ncrtc-proceedings.py: error: CRTC source unavailable anonymously: https://crtc.gc.ca/eng/rss/daily.xml (HTTP 403)",
+      "lastGood": {
+        "collection": "crtc-proceedings",
+        "scheduledTime": 1798036200000,
+        "instanceId": "publication-crtc-proceedings-1798036200000",
+        "receiptKey": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1798036200000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-crtc-proceedings/manifests/87a339b4a72d3dc1b4ac404cec0b64fb11962cb1cdc3773146d4658cabce3daf.json",
+          "sha256": "87a339b4a72d3dc1b4ac404cec0b64fb11962cb1cdc3773146d4658cabce3daf",
+          "bytes": 358
+        }
+      }
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1798727400000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-31/publication-health-canada-notices-of-compliance-1798727400000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1:     result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1405, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1360, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno 104] Connection reset by peer>",
+      "lastGood": {
+        "collection": "health-canada-notices-of-compliance",
+        "scheduledTime": 1798641000000,
+        "instanceId": "publication-health-canada-notices-of-compliance-1798641000000",
+        "receiptKey": "weekly/publication-health-canada-notices-of-compliance/runs/publication-health-canada-notices-of-compliance-1798641000000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-health-canada-notices-of-compliance/manifests/d6229daefcf1ba9740ec9c15b3310db7e8bec7c27960b6b47702755fba7eb05c.json",
+          "sha256": "d6229daefcf1ba9740ec9c15b3310db7e8bec7c27960b6b47702755fba7eb05c",
+          "bytes": 2683
+        }
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "federal-web-archive",
+      "reason": "GOV-24 is parked by owner decision: LAC throttled both 24h-capped probes. No further probes scheduled.",
+      "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
+    }
+  ]
+}
