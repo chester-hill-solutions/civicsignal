@@ -3,15 +3,16 @@
   "date": "2027-01-01",
   "method": "cf workflows instances list (per-page 100) + native occurrence verifiers; 600000 ms per verifier, retry once on failure or empty output",
   "summary": {
-    "verifiedFamilies": 6,
-    "degradedFamilies": 2,
+    "verifiedFamilies": 7,
+    "degradedFamilies": 3,
     "verifiedIds": [
       "canadabuys-tender-notices",
       "cihr-funding-opportunities",
       "federal-announcements",
       "health-canada-notices-of-compliance",
       "health-canada-recalls",
-      "house-business-status"
+      "house-business-status",
+      "statcan-daily"
     ],
     "pendingIds": [
       "federal-web-archive"
@@ -59,6 +60,13 @@
       "collection": "house-business-status",
       "receipt": "docs/evidence/2027-01-01/publication-house-business-status-1798813800000.json",
       "status": "complete"
+    },
+    {
+      "id": "publication-statcan-daily-1798825500000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2027-01-01/publication-statcan-daily-1798825500000.json",
+      "status": "complete"
     }
   ],
   "degraded": [
@@ -99,6 +107,26 @@
           "key": "weekly/publication-parliament-business-status/manifests/0e9222a05ccb4df0c540259385dc73eb1625690abf36b82b8672ee9977903e2c.json",
           "sha256": "0e9222a05ccb4df0c540259385dc73eb1625690abf36b82b8672ee9977903e2c",
           "bytes": 372
+        }
+      }
+    },
+    {
+      "id": "publication-federal-hydrometric-data-1798837200000",
+      "kind": "publications",
+      "collection": "federal-hydrometric-data",
+      "receipt": "docs/evidence/2027-01-01/publication-federal-hydrometric-data-1798837200000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1:     lambda url: stabilise(url, fetch(url, catalogue_byte_limit)),\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/federal-hydrometric-data.py\", line 95, in fetch\n    return retry_http(url, lambda: read(url, cap))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/lib/http_retry.py\", line 42, in retry_http\n    raise ValueError(f\"{url}: {type(last).__name__}: {last}\") from last\nValueError: https://api.weather.gc.ca/collections/hydrometric-stations?f=json: URLError: <urlopen error [Errno 104] Connection reset by peer>",
+      "lastGood": {
+        "collection": "federal-hydrometric-data",
+        "scheduledTime": 1796834437526,
+        "instanceId": "publication-federal-hydrometric-data-1796834437526",
+        "receiptKey": "weekly/publication-federal-hydrometric-data/runs/publication-federal-hydrometric-data-1796834437526.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-federal-hydrometric-data/manifests/03e5b0457a61492a051b668f1f8784e81d2a84c59b14134c9e283f09c9742237.json",
+          "sha256": "03e5b0457a61492a051b668f1f8784e81d2a84c59b14134c9e283f09c9742237",
+          "bytes": 370
         }
       }
     }
