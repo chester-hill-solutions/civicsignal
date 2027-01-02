@@ -1,0 +1,133 @@
+{
+  "scope": "civicsignal",
+  "date": "2027-01-02",
+  "method": "cf workflows instances list (last 48 hours UTC) + native occurrence verifiers; 600-second shell timeout per verifier, retry once on failure or empty output",
+  "summary": {
+    "verifiedFamilies": 6,
+    "degradedFamilies": 3,
+    "verifiedIds": [
+      "canadabuys-tender-notices",
+      "cihr-funding-opportunities",
+      "federal-announcements",
+      "health-canada-notices-of-compliance",
+      "health-canada-recalls",
+      "house-business-status"
+    ],
+    "pendingIds": [
+      "federal-web-archive"
+    ]
+  },
+  "verified": [
+    {
+      "id": "publication-canadabuys-tender-notices-1798900200000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2027-01-02/publication-canadabuys-tender-notices-1798900200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1798900200000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2027-01-02/publication-cihr-funding-opportunities-1798900200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-federal-announcements-1798900200000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2027-01-02/publication-federal-announcements-1798900200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1798900200000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2027-01-02/publication-health-canada-notices-of-compliance-1798900200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-health-canada-recalls-1798900200000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2027-01-02/publication-health-canada-recalls-1798900200000.json",
+      "status": "complete"
+    },
+    {
+      "id": "publication-house-business-status-1798900200000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2027-01-02/publication-house-business-status-1798900200000.json",
+      "status": "complete"
+    }
+  ],
+  "degraded": [
+    {
+      "id": "publication-crtc-proceedings-1798900200000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2027-01-02/publication-crtc-proceedings-1798900200000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: crtc-proceedings.py [-h]\n                           (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\ncrtc-proceedings.py: error: CRTC source unavailable anonymously: https://crtc.gc.ca/eng/rss/daily.xml (HTTP 403)",
+      "lastGood": {
+        "collection": "crtc-proceedings",
+        "scheduledTime": 1798036200000,
+        "instanceId": "publication-crtc-proceedings-1798036200000",
+        "receiptKey": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1798036200000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-crtc-proceedings/manifests/87a339b4a72d3dc1b4ac404cec0b64fb11962cb1cdc3773146d4658cabce3daf.json",
+          "sha256": "87a339b4a72d3dc1b4ac404cec0b64fb11962cb1cdc3773146d4658cabce3daf",
+          "bytes": 358
+        }
+      }
+    },
+    {
+      "id": "publication-parliament-business-status-1798900200000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2027-01-02/publication-parliament-business-status-1798900200000.json",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: parliament-business-status.py [-h]\n                                     (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\n                                     [--chamber {both,senate}]\nparliament-business-status.py: error: Parliamentary business-status source returned HTTP 303: https://sencanada.ca/en/in-the-chamber/progress/45-1",
+      "lastGood": {
+        "collection": "parliament-business-status",
+        "scheduledTime": 1798727400000,
+        "instanceId": "publication-parliament-business-status-1798727400000",
+        "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1798727400000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-parliament-business-status/manifests/0e9222a05ccb4df0c540259385dc73eb1625690abf36b82b8672ee9977903e2c.json",
+          "sha256": "0e9222a05ccb4df0c540259385dc73eb1625690abf36b82b8672ee9977903e2c",
+          "bytes": 372
+        }
+      }
+    },
+    {
+      "id": "parliament-1798894800000",
+      "kind": "parliament",
+      "collection": "parliament",
+      "receipt": "docs/evidence/2027-01-02/parliament-native-readback.json",
+      "status": "degraded",
+      "reason": "-B exited 2: usage: parliament-senate-votes.py [-h] [--session SESSION]\n                                  (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\nparliament-senate-votes.py: error: en Senate votes HTML appears truncated",
+      "lastGood": {
+        "scheduledTime": 1798290000000,
+        "instanceId": "parliament-1798290000000",
+        "receiptKey": "weekly/parliament/runs/parliament-1798290000000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/parliament/manifests/79bdd6283dd164db41ecf6b21ac5c3ebbe6f6114457c3f0db87e7ba49cbe9238.json",
+          "sha256": "79bdd6283dd164db41ecf6b21ac5c3ebbe6f6114457c3f0db87e7ba49cbe9238",
+          "bytes": 7101
+        }
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "federal-web-archive",
+      "reason": "GOV-24 is parked by owner decision: LAC throttled both 24h-capped probes. No further probes scheduled.",
+      "lastGood": "docs/evidence/2026-11-29/federal-web-archive-replay.json (manifest 35e28bd3)"
+    }
+  ],
+  "note": "The Parliament native verifier exited non-zero and wrote an empty stdout file on both attempts. The saved parliament-native-readback.json records the live degraded occurrence receipt and the verifier error."
+}
